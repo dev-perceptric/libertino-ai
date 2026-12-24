@@ -19,6 +19,11 @@
       "hours": "本月工时",
       "worth": "本月计费工时金额",
       "earned": "本月收入",
+      "cost": "本月成本",
+      "profit": "本月利润",
+      "margin": "本月利润率",
+      "price_per_hour": "本月每小时价格",
+      "earned_and_cost": "收入与成本",
       "invoiced": "本月开票",
       "to_invoice": "可开票",
       "unpaid": "仍待付款",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "每月收入",
+      "cost": "按月统计的成本",
+      "profit": "按月统计的利润",
+      "margin": "按月统计的利润率",
+      "price_per_hour": "按月统计的每小时价格",
+      "earned_and_cost": "按月统计的收入与成本",
       "invoiced": "每月开票"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "条形",
+      "columns": "柱形图",
       "donut": "环形",
       "line": "折线"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}：{value}。查看明细",
     "billed_time": "计费工时",
     "nothing": "目前没有可显示的内容。",
+    "currencies": "这里有多种货币，因此没有一个总数。",
+    "left_out": "因为是其他货币，未显示：{names}",
     "in_period": {
       "done": "已完成的工作项",
       "hours": "小时",
       "worth": "计费工时的金额",
       "earned": "收入",
+      "cost": "成本",
+      "profit": "利润",
+      "margin": "利润率",
+      "price_per_hour": "每小时价格",
+      "earned_and_cost": "收入与成本",
       "invoiced": "开票",
       "busy": "计费时间占比"
     },

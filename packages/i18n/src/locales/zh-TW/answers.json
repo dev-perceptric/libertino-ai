@@ -7,6 +7,8 @@
       "team": "團隊"
     },
     "question": {
+      "profit": "我們有利潤嗎？",
+      "client_profit": "哪些客戶讓我們有利潤？",
       "budgets": "哪些預算有問題？",
       "ready": "今天可以開立哪些發票？",
       "owes": "誰還沒付款，拖了多久？",
@@ -19,6 +21,25 @@
       "own_time": "我們自己的時間花在哪裡？"
     },
     "sentence": {
+      "profit": {
+        "made": "您收入 {earned}，支出 {spent}，其中 {margin}% 是利潤。",
+        "small": "您收入 {earned}，支出 {spent}，剩餘 {profit}。",
+        "lost": "您收入 {earned}，支出 {spent}，虧損 {lost}。",
+        "nothing_earned": "您在此期間支出 {spent}，沒有收入。",
+        "nothing": "此期間沒有收入，也沒有支出。",
+        "no_costs": "您收入 {earned}。加入團隊成員的成本後，就能看到是否有利潤。",
+        "currencies": "您收入 {earned}，支出 {spent}。貨幣不同，因此無法顯示利潤。"
+      },
+      "client_profit": {
+        "some": "利潤最高的是 {best}，{amount}；最低的是 {worst}，{least}。",
+        "loss": "利潤最高的是 {best}，{amount}。虧損最多的是 {worst}，{loss}。",
+        "one": "您從 {best} 獲得利潤 {amount}。",
+        "one_loss": "您在 {worst} 上虧損 {loss}。",
+        "all_lost": "沒有客戶帶來利潤。虧損最多的是 {worst}，{loss}。",
+        "none": "此期間沒有客戶相關的收入或支出。",
+        "no_costs": "請先加入團隊成員的成本，就能看到哪些客戶讓您有利潤。",
+        "currencies": "這裡的收入和支出貨幣不同，因此沒有可比較的利潤。"
+      },
       "budgets": {
         "over": "{count, plural, one {# 個預算} other {# 個預算}}需要留意。{name} 超出 {hours}。",
         "over_amount": "{count, plural, one {# 個預算} other {# 個預算}}需要留意。{name} 超出 {amount}。",
@@ -78,6 +99,9 @@
       "waiting": "{hours} 仍在等待核准，所以沒有算進您的收入。",
       "no_budget": "{hours} 的客戶工時還沒有歸入預算，所以在這裡沒有產生收入。",
       "drafts": "還有 {amount} 在 {count, plural, one {# 份草稿} other {# 份草稿}}中。",
+      "no_cost": "{names}未設定成本，其工時按零計算。",
+      "other_currencies": "{count, plural, other {# 位客戶}}因為是其他貨幣，未參與比較。",
+      "on_its_way": "{count, plural, other {# 張發票}}的 {amount} 已在途中。",
       "now": "截至今天。"
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "查看他們的工時",
       "see_own_time": "查看您的工時",
       "make_budget": "建立預算",
-      "set_hours": "設定工作時間"
+      "set_hours": "設定工作時間",
+      "set_costs": "設定成本",
+      "see_budgets": "查看預算"
     },
     "column": {
       "budget": "預算",
@@ -117,6 +143,7 @@
       "due": "到期日",
       "days_late": "逾期天數",
       "left": "待付",
+      "on_its_way": "在途",
       "planned": "計畫",
       "worked": "已完成",
       "over": "超出",
@@ -127,7 +154,12 @@
       "free": "空檔",
       "share": "占比",
       "missing": "缺少",
-      "date": "完成日期"
+      "date": "完成日期",
+      "earned": "收入",
+      "cost": "成本",
+      "profit": "利潤",
+      "margin": "利潤率",
+      "price_per_hour": "每小時價格"
     },
     "ages": {
       "title": "逾期多久",
@@ -141,7 +173,8 @@
       "nearly": "快用完了",
       "past_end": "已過結束日期",
       "address": "缺少地址",
-      "recipient": "沒有收件人"
+      "recipient": "沒有收件人",
+      "currencies": "貨幣不同"
     },
     "flag": {
       "over": "太多",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "約定費用",
         "invoice": "已開立發票",
-        "rest": "未細分"
+        "rest": "未細分",
+        "expense": "已計費支出",
+        "finish": "完成時的收入",
+        "spent": "支出",
+        "people": "工時成本"
       },
       "empty": "這個數字背後沒有記錄。"
     },

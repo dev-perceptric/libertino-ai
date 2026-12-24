@@ -143,6 +143,10 @@
       "projects": "Projeler",
       "worth": "Tutar",
       "earned": "Kazanılan",
+      "cost": "Maliyet",
+      "profit": "Kâr",
+      "margin": "Kâr marjı",
+      "price_per_hour": "Saatlik fiyat",
       "invoiced": "Faturalanan",
       "to_invoice": "Faturalanmaya hazır",
       "unpaid": "Hâlâ ödenecek"
@@ -296,6 +300,7 @@
       "overlap_label": "İki etiketi olan iş ikisi için de sayılır; bu yüzden satırların toplamı genel toplamı aşabilir.",
       "hidden": "Bu sayıya erişiminiz yok",
       "hidden_amounts": "{count, plural, one {Bu raporda göremediğiniz bir tutar var.} other {Bu raporda göremediğiniz # tutar var.}}",
+      "no_result": "Çizgi, hesaplanacak bir şey olmadığını ya da birden fazla para birimi olduğunu gösterir.",
       "behind": "{name}, {column}: {value}. Arkasında ne olduğunu görün",
       "rows": "{shown} / {count, plural, one {# satır} other {# satır}}",
       "show_more": "Daha fazla göster",

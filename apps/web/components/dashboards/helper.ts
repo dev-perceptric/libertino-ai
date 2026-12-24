@@ -19,6 +19,8 @@ import type {
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 // local imports
 import { MEASURES, getKinds } from "./measures";
 
@@ -38,12 +40,16 @@ export const NEW_CHART: Omit<TDashboardChart, "id"> = {
   width: 2,
 };
 
-export const getSplits = (measure: TChartMeasure): TChartSplit[] => ["", ...MEASURES[measure].splits];
+export const getSplits = (measure: TChartMeasure): TChartSplit[] => {
+  const { splits, isAlwaysSplit } = MEASURES[measure];
+  return isAlwaysSplit ? splits : ["", ...splits];
+};
 
 /** The chart after a change, with the choices that don't fit anymore replaced by ones that do. */
 export const changeChart = (chart: TDashboardChart, change: Partial<TDashboardChart>): TDashboardChart => {
   const next = { ...chart, ...change };
-  if (!getSplits(next.measure).includes(next.split)) next.split = "";
+  const splits = getSplits(next.measure);
+  if (!splits.includes(next.split)) next.split = splits[0];
   const kinds = getKinds(next.measure, next.split);
   if (!kinds.includes(next.kind)) next.kind = kinds[0];
   return next;
@@ -100,10 +106,17 @@ export const useChartValue = (measure: TChartMeasure) => {
         return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(value / 100);
       return new Intl.NumberFormat(
         locale,
-        unit === "money" ? { style: "currency", currency, maximumFractionDigits: 0 } : {}
+        // Cents matter for the price of one hour
+        unit === "money"
+          ? {
+              style: "currency",
+              currency,
+              maximumFractionDigits: measure === "price_per_hour" ? getDigits(currency) : 0,
+            }
+          : {}
       ).format(value);
     },
-    [unit, formatDuration, currentLocale, currency]
+    [measure, unit, formatDuration, currentLocale, currency]
   );
 };
 
@@ -125,7 +138,7 @@ export const useShortChartValue = (measure: TChartMeasure) => {
           unitDisplay: "narrow",
           maximumFractionDigits: 1,
         }).format(value / 60);
-      if (unit === "money" && value >= 10000)
+      if (unit === "money" && Math.abs(value) >= 10000)
         return new Intl.NumberFormat(locale, {
           style: "currency",
           currency,
@@ -135,6 +148,25 @@ export const useShortChartValue = (measure: TChartMeasure) => {
       return formatValue(value);
     },
     [unit, formatValue, currentLocale, currency]
+  );
+};
+
+const MOST_NAMES = 3;
+
+/** "Riverside, Harbor, Mill, and 2 others" */
+export const useNamesText = () => {
+  const { t, currentLocale } = useTranslation();
+  return useCallback(
+    (names: string[]) => {
+      // One more name is as short as saying there's one more
+      const shown = names.length > MOST_NAMES + 1 ? names.slice(0, MOST_NAMES) : names;
+      const rest = names.length - shown.length;
+      return new Intl.ListFormat(getIntlLocale(currentLocale)).format([
+        ...shown,
+        ...(rest > 0 ? [t("dashboards.others", { count: rest })] : []),
+      ]);
+    },
+    [t, currentLocale]
   );
 };
 

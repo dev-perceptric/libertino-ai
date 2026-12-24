@@ -143,6 +143,10 @@
       "projects": "Projekty",
       "worth": "Wartość",
       "earned": "Zarobiono",
+      "cost": "Koszt",
+      "profit": "Zysk",
+      "margin": "Marża",
+      "price_per_hour": "Cena za godzinę",
       "invoiced": "Zafakturowano",
       "to_invoice": "Do zafakturowania",
       "unpaid": "Jeszcze do zapłaty"
@@ -296,6 +300,7 @@
       "overlap_label": "Praca z dwiema etykietami liczy się w obu, więc suma wierszy może być większa niż razem.",
       "hidden": "Nie masz dostępu do tej liczby",
       "hidden_amounts": "{count, plural, one {W tym raporcie jest kwota, której nie możesz zobaczyć.} few {W tym raporcie są # kwoty, których nie możesz zobaczyć.} many {W tym raporcie jest # kwot, których nie możesz zobaczyć.} other {W tym raporcie jest # kwoty, których nie możesz zobaczyć.}}",
+      "no_result": "Kreska oznacza, że nie ma z czego tego policzyć albo że jest więcej niż jedna waluta.",
       "behind": "{name}, {column}: {value}. Zobacz, co się za tym kryje",
       "rows": "{shown} z {count, plural, one {# wiersza} few {# wierszy} many {# wierszy} other {# wiersza}}",
       "show_more": "Pokaż więcej",

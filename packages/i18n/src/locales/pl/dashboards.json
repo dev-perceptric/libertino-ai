@@ -19,6 +19,11 @@
       "hours": "Godziny w tym miesiącu",
       "worth": "Wartość płatnego czasu w tym miesiącu",
       "earned": "Zarobiono w tym miesiącu",
+      "cost": "Koszt w tym miesiącu",
+      "profit": "Zysk w tym miesiącu",
+      "margin": "Marża w tym miesiącu",
+      "price_per_hour": "Cena za godzinę w tym miesiącu",
+      "earned_and_cost": "Zarobiono i koszt",
       "invoiced": "Zafakturowano w tym miesiącu",
       "to_invoice": "Do zafakturowania",
       "unpaid": "Jeszcze do zapłaty",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Zarobiono według miesięcy",
+      "cost": "Koszt według miesiąca",
+      "profit": "Zysk według miesiąca",
+      "margin": "Marża według miesiąca",
+      "price_per_hour": "Cena za godzinę według miesiąca",
+      "earned_and_cost": "Zarobiono i koszt według miesiąca",
       "invoiced": "Zafakturowano według miesięcy"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Słupki",
+      "columns": "Kolumny",
       "donut": "Pierścień",
       "line": "Linia"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Zobacz, co się za tym kryje",
     "billed_time": "Naliczone godziny",
     "nothing": "Na razie nie ma tu nic do pokazania.",
+    "currencies": "Jest tu więcej niż jedna waluta, więc nie ma jednej liczby.",
+    "left_out": "Nie pokazano z powodu innych walut: {names}",
     "in_period": {
       "done": "Ukończone elementy pracy",
       "hours": "Godziny",
       "worth": "Wartość płatnego czasu",
       "earned": "Zarobiono",
+      "cost": "Koszt",
+      "profit": "Zysk",
+      "margin": "Marża",
+      "price_per_hour": "Cena za godzinę",
+      "earned_and_cost": "Zarobiono i koszt",
       "invoiced": "Zafakturowano",
       "busy": "Udział naliczonego czasu"
     },

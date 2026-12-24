@@ -143,6 +143,10 @@
       "projects": "Proyek",
       "worth": "Nilai",
       "earned": "Pendapatan",
+      "cost": "Biaya",
+      "profit": "Laba",
+      "margin": "Margin",
+      "price_per_hour": "Harga per jam",
       "invoiced": "Ditagih",
       "to_invoice": "Siap ditagih",
       "unpaid": "Masih harus dibayar"
@@ -296,6 +300,7 @@
       "overlap_label": "Pekerjaan dengan dua label dihitung untuk keduanya, jadi jumlah baris bisa melebihi total.",
       "hidden": "Anda tidak punya akses ke angka ini",
       "hidden_amounts": "{count, plural, one {Laporan ini berisi jumlah uang yang tidak bisa Anda lihat.} other {Laporan ini berisi # jumlah uang yang tidak bisa Anda lihat.}}",
+      "no_result": "Tanda hubung berarti belum ada yang bisa dihitung, atau ada lebih dari satu mata uang.",
       "behind": "{name}, {column}: {value}. Lihat rinciannya",
       "rows": "{shown} dari {count, plural, other {# baris}}",
       "show_more": "Tampilkan lebih banyak",

@@ -7,6 +7,8 @@
       "team": "Takım"
     },
     "question": {
+      "profit": "Kâr ediyor muyuz?",
+      "client_profit": "Hangi müşterilerden kâr ediyoruz?",
       "budgets": "Hangi bütçeler sorunlu?",
       "ready": "Bugün neyi faturalayabiliriz?",
       "owes": "Kim ödemedi ve ne zamandır?",
@@ -19,6 +21,25 @@
       "own_time": "Kendi zamanımız nereye gidiyor?"
     },
     "sentence": {
+      "profit": {
+        "made": "{earned} kazandınız ve {spent} harcadınız, yani yüzde {margin} kâr var.",
+        "small": "{earned} kazandınız ve {spent} harcadınız, geriye {profit} kalıyor.",
+        "lost": "{earned} kazandınız ve {spent} harcadınız, yani {lost} zarar ettiniz.",
+        "nothing_earned": "Bu dönemde {spent} harcadınız ve hiçbir şey kazanmadınız.",
+        "nothing": "Bu dönemde hiçbir şey kazanılmadı ya da harcanmadı.",
+        "no_costs": "{earned} kazandınız. Ekibinizin maliyetini ekleyin, kâr edip etmediğinizi görün.",
+        "currencies": "{earned} kazandınız ve {spent} harcadınız. Para birimleri farklı, bu yüzden burada kâr yok."
+      },
+      "client_profit": {
+        "some": "En çok kâr {best} müşterisinden, {amount}, en az kâr {worst} müşterisinden, {least}.",
+        "loss": "En çok kâr {best} müşterisinden, {amount}. En çok zarar {worst} müşterisinden, {loss}.",
+        "one": "{best} müşterisinden {amount} kâr ettiniz.",
+        "one_loss": "{worst} müşterisinden {loss} zarar ettiniz.",
+        "all_lost": "Hiçbir müşteriden kâr etmediniz. En çok zarar {worst} müşterisinden, {loss}.",
+        "none": "Bu dönemde müşteriler için hiçbir şey kazanılmadı ya da harcanmadı.",
+        "no_costs": "Önce ekibinizin maliyetini ekleyin, hangi müşterilerden kâr ettiğinizi görün.",
+        "currencies": "Burada kazandığınız ve harcadığınız farklı para birimlerinde, bu yüzden karşılaştırılacak kâr yok."
+      },
       "budgets": {
         "over": "{count, plural, one {# bütçeye} other {# bütçeye}} bakmak gerekiyor. {name} planı {hours} aştı.",
         "over_amount": "{count, plural, one {# bütçeye} other {# bütçeye}} bakmak gerekiyor. {name} planı {amount} aştı.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} hâlâ onay bekliyor, bu yüzden kazandığınız tutara dahil değil.",
       "no_budget": "Müşteriler için {hours} henüz bir bütçede değil, bu yüzden burada bir şey kazandırmadı.",
       "drafts": "{count, plural, one {# taslakta} other {# taslakta}} {amount} daha bekliyor.",
+      "no_cost": "Maliyeti girilmemiş: {names}. Zamanları sıfır sayılıyor.",
+      "other_currencies": "Başka para birimleri yüzünden {count, plural, one {# müşteri} other {# müşteri}} karşılaştırılmıyor.",
+      "on_its_way": "{count, plural, one {# fatura} other {# fatura}} için {amount} zaten yolda.",
       "now": "Bugün itibarıyla."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Zamanlarını gör",
       "see_own_time": "Kendi zamanınızı gör",
       "make_budget": "Bütçe oluştur",
-      "set_hours": "Çalışma saatlerini ayarla"
+      "set_hours": "Çalışma saatlerini ayarla",
+      "set_costs": "Maliyetleri ayarla",
+      "see_budgets": "Bütçeleri gör"
     },
     "column": {
       "budget": "Bütçe",
@@ -117,6 +143,7 @@
       "due": "Son ödeme",
       "days_late": "Geciken gün",
       "left": "Ödenecek",
+      "on_its_way": "Yolda",
       "planned": "Planlanan",
       "worked": "Çalışılan",
       "over": "Aşım",
@@ -127,7 +154,12 @@
       "free": "Boş",
       "share": "Pay",
       "missing": "Eksik",
-      "date": "Tamamlanma tarihi"
+      "date": "Tamamlanma tarihi",
+      "earned": "Kazanılan",
+      "cost": "Maliyet",
+      "profit": "Kâr",
+      "margin": "Kâr marjı",
+      "price_per_hour": "Saatlik fiyat"
     },
     "ages": {
       "title": "Ne kadar gecikti",
@@ -141,7 +173,8 @@
       "nearly": "Neredeyse tükendi",
       "past_end": "Bitiş tarihi geçti",
       "address": "Adres eksik",
-      "recipient": "Gönderilecek kimse yok"
+      "recipient": "Gönderilecek kimse yok",
+      "currencies": "Farklı para birimleri"
     },
     "flag": {
       "over": "Çok fazla",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Anlaşılan ücret",
         "invoice": "Zaten faturalandı",
-        "rest": "Bölünmemiş"
+        "rest": "Bölünmemiş",
+        "expense": "Faturalanan gider",
+        "finish": "Bitirilince kazanılan",
+        "spent": "Gider",
+        "people": "Saatlerin maliyeti"
       },
       "empty": "Bu sayının arkasında bir şey yok."
     },

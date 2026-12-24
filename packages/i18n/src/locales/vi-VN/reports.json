@@ -143,6 +143,10 @@
       "projects": "Dự án",
       "worth": "Giá trị",
       "earned": "Kiếm được",
+      "cost": "Chi phí",
+      "profit": "Lợi nhuận",
+      "margin": "Biên lợi nhuận",
+      "price_per_hour": "Giá mỗi giờ",
       "invoiced": "Đã xuất hóa đơn",
       "to_invoice": "Sẵn sàng xuất hóa đơn",
       "unpaid": "Còn phải thanh toán"
@@ -296,6 +300,7 @@
       "overlap_label": "Việc có hai nhãn được tính cho cả hai, nên tổng các hàng có thể lớn hơn tổng chung.",
       "hidden": "Bạn không có quyền xem số này",
       "hidden_amounts": "{count, plural, one {Báo cáo này có một số tiền bạn không thể xem.} other {Báo cáo này có # số tiền bạn không thể xem.}}",
+      "no_result": "Dấu gạch nghĩa là chưa có gì để tính, hoặc có nhiều loại tiền tệ.",
       "behind": "{name}, {column}: {value}. Xem chi tiết phía sau",
       "rows": "{shown} trên {count, plural, other {# hàng}}",
       "show_more": "Xem thêm",

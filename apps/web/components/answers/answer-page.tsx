@@ -153,6 +153,8 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
 
   const renderChart = ({ chart, columns }: TAnswer) => {
     if (!chart) return null;
+    // A month in these columns is no row of the table
+    if (chart.kind === "columns") return <AnswerChart chart={chart} />;
     const [series] = chart.series;
     const column = columns.find(({ key, has_records: hasRecords }) => key === series?.key && hasRecords);
     const { currency } = chart;

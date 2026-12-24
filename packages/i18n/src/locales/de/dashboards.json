@@ -19,6 +19,11 @@
       "hours": "Stunden in diesem Monat",
       "worth": "Wert der abrechenbaren Zeit in diesem Monat",
       "earned": "Diesen Monat verdient",
+      "cost": "Kosten diesen Monat",
+      "profit": "Gewinn diesen Monat",
+      "margin": "Marge diesen Monat",
+      "price_per_hour": "Preis pro Stunde diesen Monat",
+      "earned_and_cost": "Verdient und Kosten",
       "invoiced": "Diesen Monat abgerechnet",
       "to_invoice": "Bereit zur Abrechnung",
       "unpaid": "Noch zu bezahlen",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Verdient pro Monat",
+      "cost": "Kosten nach Monat",
+      "profit": "Gewinn nach Monat",
+      "margin": "Marge nach Monat",
+      "price_per_hour": "Preis pro Stunde nach Monat",
+      "earned_and_cost": "Verdient und Kosten nach Monat",
       "invoiced": "Abgerechnet pro Monat"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Balken",
+      "columns": "Säulen",
       "donut": "Ring",
       "line": "Linie"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Ansehen, was dahintersteckt",
     "billed_time": "Berechnete Stunden",
     "nothing": "Im Moment gibt es hier nichts zu sehen.",
+    "currencies": "Hier gibt es mehr als eine Währung, deshalb gibt es keine einzelne Zahl.",
+    "left_out": "Wegen anderer Währungen nicht gezeigt: {names}",
     "in_period": {
       "done": "Erledigte Arbeitselemente",
       "hours": "Stunden",
       "worth": "Wert der abrechenbaren Zeit",
       "earned": "Verdient",
+      "cost": "Kosten",
+      "profit": "Gewinn",
+      "margin": "Marge",
+      "price_per_hour": "Preis pro Stunde",
+      "earned_and_cost": "Verdient und Kosten",
       "invoiced": "Abgerechnet",
       "busy": "Berechneter Anteil der Zeit"
     },

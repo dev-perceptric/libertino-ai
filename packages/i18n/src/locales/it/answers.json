@@ -7,6 +7,8 @@
       "team": "Team"
     },
     "question": {
+      "profit": "Abbiamo un utile?",
+      "client_profit": "Con quali clienti abbiamo un utile?",
       "budgets": "Quali budget sono in difficoltà?",
       "ready": "Che cosa possiamo fatturare oggi?",
       "owes": "Chi non ha pagato, e da quanto?",
@@ -19,6 +21,25 @@
       "own_time": "Dove va il nostro tempo interno?"
     },
     "sentence": {
+      "profit": {
+        "made": "Ha guadagnato {earned} e speso {spent}, quindi il {margin} per cento è utile.",
+        "small": "Ha guadagnato {earned} e speso {spent}, quindi restano {profit}.",
+        "lost": "Ha guadagnato {earned} e speso {spent}, quindi ha perso {lost}.",
+        "nothing_earned": "Ha speso {spent} e non ha guadagnato nulla in questo periodo.",
+        "nothing": "In questo periodo non è stato guadagnato né speso nulla.",
+        "no_costs": "Ha guadagnato {earned}. Aggiunga quanto costano le Sue persone e vedrà se ha un utile.",
+        "currencies": "Ha guadagnato {earned} e speso {spent}. Sono valute diverse, quindi non c'è un utile da mostrare."
+      },
+      "client_profit": {
+        "some": "Guadagna di più con {best}, {amount}, e di meno con {worst}, {least}.",
+        "loss": "Guadagna di più con {best}, {amount}. Perde di più con {worst}, {loss}.",
+        "one": "Ha guadagnato {amount} con {best}.",
+        "one_loss": "Ha perso {loss} con {worst}.",
+        "all_lost": "Non ha avuto un utile con nessun cliente. Ha perso di più con {worst}, {loss}.",
+        "none": "In questo periodo non è stato guadagnato né speso nulla per i clienti.",
+        "no_costs": "Aggiunga prima quanto costano le Sue persone e vedrà con quali clienti ha un utile.",
+        "currencies": "Quanto guadagnato e speso qui è in valute diverse, quindi non c'è un utile da confrontare."
+      },
       "budgets": {
         "over": "{count, plural, one {# budget richiede} many {# budget richiedono} other {# budget richiedono}} un'occhiata. {name} ha superato di {hours}.",
         "over_amount": "{count, plural, one {# budget richiede} many {# budget richiedono} other {# budget richiedono}} un'occhiata. {name} ha superato di {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} attendono ancora l'approvazione, quindi non rientrano in quanto guadagnato.",
       "no_budget": "{hours} per i clienti non sono ancora in un budget, quindi qui non hanno reso nulla.",
       "drafts": "Altri {amount} sono in {count, plural, one {# bozza} many {# bozze} other {# bozze}}.",
+      "no_cost": "{names} non {count, plural, one {ha} many {hanno} other {hanno}} un costo, quindi il loro tempo conta come zero.",
+      "other_currencies": "{count, plural, one {# cliente non è confrontato} many {# clienti non sono confrontati} other {# clienti non sono confrontati}} per via di altre valute.",
+      "on_its_way": "{amount} sono già in arrivo, per {count, plural, one {# fattura} many {# fatture} other {# fatture}}.",
       "now": "A oggi."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Vedi il loro tempo",
       "see_own_time": "Vedi il Suo tempo",
       "make_budget": "Crea un budget",
-      "set_hours": "Imposta l'orario di lavoro"
+      "set_hours": "Imposta l'orario di lavoro",
+      "set_costs": "Imposta i costi",
+      "see_budgets": "Vedi i budget"
     },
     "column": {
       "budget": "Budget",
@@ -117,6 +143,7 @@
       "due": "Scadenza",
       "days_late": "Giorni di ritardo",
       "left": "Da pagare",
+      "on_its_way": "In arrivo",
       "planned": "Previste",
       "worked": "Lavorate",
       "over": "In più",
@@ -127,7 +154,12 @@
       "free": "Libere",
       "share": "Quota",
       "missing": "Mancanti",
-      "date": "Concluso il"
+      "date": "Concluso il",
+      "earned": "Guadagnato",
+      "cost": "Costo",
+      "profit": "Utile",
+      "margin": "Margine",
+      "price_per_hour": "Prezzo all'ora"
     },
     "ages": {
       "title": "Quanto ritardo",
@@ -141,7 +173,8 @@
       "nearly": "Quasi esaurito",
       "past_end": "Oltre la data di fine",
       "address": "Indirizzo mancante",
-      "recipient": "Nessuno a cui inviarla"
+      "recipient": "Nessuno a cui inviarla",
+      "currencies": "Valute diverse"
     },
     "flag": {
       "over": "Troppo",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Compenso concordato",
         "invoice": "Già fatturato",
-        "rest": "Non suddiviso"
+        "rest": "Non suddiviso",
+        "expense": "Spesa fatturata",
+        "finish": "Guadagnato alla conclusione",
+        "spent": "Spesa",
+        "people": "Costo delle ore"
       },
       "empty": "Dietro questo numero non c'è nulla."
     },

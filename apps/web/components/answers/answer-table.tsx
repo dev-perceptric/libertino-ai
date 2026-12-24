@@ -24,6 +24,8 @@ const LINK =
 
 /** The one number a row is about, which stands out on a phone. */
 const MAIN_COLUMNS: Record<TAnswer["key"], string> = {
+  profit: "profit",
+  client_profit: "profit",
   budgets: "left_minutes",
   ready: "amount",
   owes: "left",
@@ -37,6 +39,8 @@ const MAIN_COLUMNS: Record<TAnswer["key"], string> = {
 };
 
 const WORK = "work";
+/** What to call a row about nothing: hours on no work item, or work for no client. */
+const NOTHING_NAMES: Record<string, string> = { [WORK]: "time_weeks.work.no_item", client: "time.report.no_client" };
 /** What each row is called. */
 const NAME_COLUMNS: Partial<Record<TAnswer["key"], string>> = { client_hours: WORK, own_time: WORK };
 
@@ -63,12 +67,13 @@ export function AnswerTable({ answer, onPick }: Props) {
   if (!rows.length || !name) return null;
 
   const getRowName = ({ cells }: TAnswerRow) =>
-    name.key === WORK && !cells[WORK] ? t("time_weeks.work.no_item") : getCellText(name.kind, cells[name.key]);
+    cells[name.key] || !NOTHING_NAMES[name.key] ? getCellText(name.kind, cells[name.key]) : t(NOTHING_NAMES[name.key]);
 
   const renderValue = (column: TAnswerColumn, value: TAnswerCell, row?: TAnswerRow): ReactNode => {
     const text = getCellText(column.kind, value);
-    // Less than nothing left, or late
-    const isLate = !isAmount(value) && (column.key === "days_late" ? Number(value) > 0 : Number(value) < 0);
+    // Less than nothing left, a loss, or late
+    const amount = Number(isAmount(value) ? value.amount : value);
+    const isLate = column.key === "days_late" ? amount > 0 : amount < 0;
     const className = cn("tabular-nums", isLate && "text-danger-primary");
     if (!column.has_records || !value || text === NOTHING) return <span className={className}>{text}</span>;
     const rowName = row ? getRowName(row) : t("answers.total");

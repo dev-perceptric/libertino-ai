@@ -11,7 +11,7 @@ import type { TAmount, TAnswerRecords } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { useMoney } from "@/components/budgets/helper";
-import { useNumberText } from "@/components/reports/helper";
+import { NOTHING, useNumberText } from "@/components/reports/helper";
 import { RecordsList, RecordsPanel } from "@/components/reports/records-list";
 import { useDuration } from "@/components/time-tracking/helper";
 // hooks
@@ -35,7 +35,8 @@ const useValueText = () => {
   const formatMoney = useMoney();
   const formatDuration = useDuration();
   const getNumberText = useNumberText();
-  return (kind: TAnswerRecords["kind"], value: number | TAmount): string => {
+  return (kind: TAnswerRecords["kind"], value: number | TAmount | null): string => {
+    if (value === null) return NOTHING;
     if (isAmount(value)) return formatMoney(value.amount, value.currency);
     return kind === "deals" ? getNumberText("count", value) : formatDuration(value);
   };

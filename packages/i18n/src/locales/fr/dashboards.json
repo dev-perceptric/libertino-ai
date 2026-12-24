@@ -19,6 +19,11 @@
       "hours": "Heures ce mois-ci",
       "worth": "Valeur du temps facturable ce mois-ci",
       "earned": "Gagné ce mois-ci",
+      "cost": "Coût ce mois-ci",
+      "profit": "Bénéfice ce mois-ci",
+      "margin": "Marge ce mois-ci",
+      "price_per_hour": "Prix par heure ce mois-ci",
+      "earned_and_cost": "Gagné et coût",
       "invoiced": "Facturé ce mois-ci",
       "to_invoice": "À facturer",
       "unpaid": "Reste à payer",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Gagné par mois",
+      "cost": "Coût par mois",
+      "profit": "Bénéfice par mois",
+      "margin": "Marge par mois",
+      "price_per_hour": "Prix par heure par mois",
+      "earned_and_cost": "Gagné et coût par mois",
       "invoiced": "Facturé par mois"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Barres",
+      "columns": "Colonnes",
       "donut": "Anneau",
       "line": "Courbe"
     },
@@ -115,11 +126,18 @@
     "behind": "{name} : {value}. Voir le détail",
     "billed_time": "Heures facturées",
     "nothing": "Rien à afficher pour le moment.",
+    "currencies": "Il y a plus d’une devise ici, donc pas de chiffre unique.",
+    "left_out": "Non affiché à cause d’autres devises : {names}",
     "in_period": {
       "done": "Éléments de travail terminés",
       "hours": "Heures",
       "worth": "Valeur du temps facturable",
       "earned": "Gagné",
+      "cost": "Coût",
+      "profit": "Bénéfice",
+      "margin": "Marge",
+      "price_per_hour": "Prix par heure",
+      "earned_and_cost": "Gagné et coût",
       "invoiced": "Facturé",
       "busy": "Part du temps facturée"
     },

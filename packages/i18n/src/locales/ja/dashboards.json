@@ -19,6 +19,11 @@
       "hours": "今月の時間",
       "worth": "今月の請求対象時間の金額",
       "earned": "今月稼いだ金額",
+      "cost": "今月のコスト",
+      "profit": "今月の利益",
+      "margin": "今月の利益率",
+      "price_per_hour": "今月の1時間あたりの単価",
+      "earned_and_cost": "稼いだ金額とコスト",
       "invoiced": "今月請求した金額",
       "to_invoice": "請求できるもの",
       "unpaid": "未払いの金額",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "月ごとの稼いだ金額",
+      "cost": "月別のコスト",
+      "profit": "月別の利益",
+      "margin": "月別の利益率",
+      "price_per_hour": "月別の1時間あたりの単価",
+      "earned_and_cost": "月別の稼いだ金額とコスト",
       "invoiced": "月ごとの請求した金額"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "棒",
+      "columns": "縦棒",
       "donut": "ドーナツ",
       "line": "折れ線"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}：{value}。内訳を見る",
     "billed_time": "請求時間",
     "nothing": "今は表示するものがありません。",
+    "currencies": "複数の通貨が含まれるため、1つの数字では表せません。",
+    "left_out": "ほかの通貨のため表示していません：{names}",
     "in_period": {
       "done": "完了した作業項目",
       "hours": "時間",
       "worth": "請求対象の時間の金額",
       "earned": "稼いだ金額",
+      "cost": "コスト",
+      "profit": "利益",
+      "margin": "利益率",
+      "price_per_hour": "1時間あたりの単価",
+      "earned_and_cost": "稼いだ金額とコスト",
       "invoiced": "請求した金額",
       "busy": "請求した時間の割合"
     },

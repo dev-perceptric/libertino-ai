@@ -143,6 +143,10 @@
       "projects": "Proiecte",
       "worth": "Valoare",
       "earned": "Câștigat",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Marjă",
+      "price_per_hour": "Preț pe oră",
       "invoiced": "Facturat",
       "to_invoice": "De facturat",
       "unpaid": "Încă de plătit"
@@ -296,6 +300,7 @@
       "overlap_label": "Munca cu două etichete contează pentru amândouă, deci rândurile pot însuma mai mult decât totalul.",
       "hidden": "Nu aveți acces la acest număr",
       "hidden_amounts": "{count, plural, one {Raportul conține o sumă pe care nu o puteți vedea.} few {Raportul conține # sume pe care nu le puteți vedea.} other {Raportul conține # de sume pe care nu le puteți vedea.}}",
+      "no_result": "O liniuță înseamnă că nu există din ce să se calculeze sau că sunt mai multe monede.",
       "behind": "{name}, {column}: {value}. Vedeți ce se află în spate",
       "rows": "{shown} din {count, plural, one {# rând} few {# rânduri} other {# de rânduri}}",
       "show_more": "Arată mai multe",

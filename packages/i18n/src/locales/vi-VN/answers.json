@@ -7,6 +7,8 @@
       "team": "Nhóm"
     },
     "question": {
+      "profit": "Chúng ta có lợi nhuận không?",
+      "client_profit": "Chúng ta có lợi nhuận từ khách hàng nào?",
       "budgets": "Ngân sách nào đang gặp vấn đề?",
       "ready": "Hôm nay chúng ta có thể xuất hóa đơn gì?",
       "owes": "Ai chưa thanh toán, và đã bao lâu?",
@@ -19,6 +21,25 @@
       "own_time": "Thời gian nội bộ của chúng ta dùng vào đâu?"
     },
     "sentence": {
+      "profit": {
+        "made": "Bạn kiếm được {earned} và chi {spent}, nên {margin} phần trăm là lợi nhuận.",
+        "small": "Bạn kiếm được {earned} và chi {spent}, nên còn lại {profit}.",
+        "lost": "Bạn kiếm được {earned} và chi {spent}, nên bạn lỗ {lost}.",
+        "nothing_earned": "Bạn đã chi {spent} và không kiếm được gì trong kỳ này.",
+        "nothing": "Không có khoản nào kiếm được hay chi ra trong kỳ này.",
+        "no_costs": "Bạn kiếm được {earned}. Hãy thêm chi phí của mọi người trong nhóm để xem bạn có lợi nhuận không.",
+        "currencies": "Bạn kiếm được {earned} và chi {spent}. Hai loại tiền tệ khác nhau, nên không có lợi nhuận để hiển thị."
+      },
+      "client_profit": {
+        "some": "Bạn có lợi nhuận nhiều nhất từ {best}, {amount}, và ít nhất từ {worst}, {least}.",
+        "loss": "Bạn có lợi nhuận nhiều nhất từ {best}, {amount}. Bạn lỗ nhiều nhất với {worst}, {loss}.",
+        "one": "Bạn có lợi nhuận {amount} từ {best}.",
+        "one_loss": "Bạn lỗ {loss} với {worst}.",
+        "all_lost": "Bạn không có lợi nhuận từ khách hàng nào. Bạn lỗ nhiều nhất với {worst}, {loss}.",
+        "none": "Không có khoản nào kiếm được hay chi ra cho khách hàng trong kỳ này.",
+        "no_costs": "Trước tiên hãy thêm chi phí của mọi người trong nhóm để xem bạn có lợi nhuận từ khách hàng nào.",
+        "currencies": "Số tiền kiếm được và chi ra ở đây khác loại tiền tệ, nên không có lợi nhuận để so sánh."
+      },
       "budgets": {
         "over": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} vượt {hours}.",
         "over_amount": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} vượt {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} vẫn đang chờ duyệt, nên chưa tính vào số tiền bạn kiếm được.",
       "no_budget": "{hours} cho khách hàng chưa thuộc ngân sách nào, nên chưa mang lại gì ở đây.",
       "drafts": "Còn {amount} nữa đang chờ trong {count, plural, one {# bản nháp} other {# bản nháp}}.",
+      "no_cost": "{names} chưa có chi phí, nên thời gian của họ tính là 0.",
+      "other_currencies": "{count, plural, other {# khách hàng}} không được so sánh vì tiền tệ khác.",
+      "on_its_way": "{amount} đang trên đường về, cho {count, plural, other {# hóa đơn}}.",
       "now": "Tính đến hôm nay."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Xem giờ của họ",
       "see_own_time": "Xem giờ của bạn",
       "make_budget": "Tạo ngân sách",
-      "set_hours": "Đặt giờ làm việc"
+      "set_hours": "Đặt giờ làm việc",
+      "set_costs": "Đặt chi phí",
+      "see_budgets": "Xem ngân sách"
     },
     "column": {
       "budget": "Ngân sách",
@@ -117,6 +143,7 @@
       "due": "Hạn thanh toán",
       "days_late": "Số ngày quá hạn",
       "left": "Cần thanh toán",
+      "on_its_way": "Đang về",
       "planned": "Dự kiến",
       "worked": "Đã làm",
       "over": "Vượt",
@@ -127,7 +154,12 @@
       "free": "Trống",
       "share": "Tỷ lệ",
       "missing": "Còn thiếu",
-      "date": "Hoàn thành ngày"
+      "date": "Hoàn thành ngày",
+      "earned": "Đã thu",
+      "cost": "Chi phí",
+      "profit": "Lợi nhuận",
+      "margin": "Biên lợi nhuận",
+      "price_per_hour": "Giá mỗi giờ"
     },
     "ages": {
       "title": "Quá hạn bao lâu",
@@ -141,7 +173,8 @@
       "nearly": "Gần hết",
       "past_end": "Đã qua ngày kết thúc",
       "address": "Thiếu địa chỉ",
-      "recipient": "Chưa có người nhận"
+      "recipient": "Chưa có người nhận",
+      "currencies": "Khác loại tiền tệ"
     },
     "flag": {
       "over": "Quá nhiều",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Phí đã thỏa thuận",
         "invoice": "Đã xuất hóa đơn",
-        "rest": "Không chia nhỏ"
+        "rest": "Không chia nhỏ",
+        "expense": "Khoản chi đã tính tiền",
+        "finish": "Kiếm được khi kết thúc",
+        "spent": "Khoản chi",
+        "people": "Chi phí của số giờ"
       },
       "empty": "Không có gì đằng sau con số này."
     },

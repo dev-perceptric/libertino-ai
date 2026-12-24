@@ -143,6 +143,10 @@
       "projects": "Projekte",
       "worth": "Wert",
       "earned": "Verdient",
+      "cost": "Kosten",
+      "profit": "Gewinn",
+      "margin": "Marge",
+      "price_per_hour": "Preis pro Stunde",
       "invoiced": "Abgerechnet",
       "to_invoice": "Bereit zur Abrechnung",
       "unpaid": "Noch zu bezahlen"
@@ -296,6 +300,7 @@
       "overlap_label": "Arbeit mit zwei Labels zählt für beide. Die Zeilen können deshalb zusammen mehr ergeben als die Gesamtzahl.",
       "hidden": "Sie haben keinen Zugriff auf diese Zahl",
       "hidden_amounts": "{count, plural, one {Dieser Bericht enthält einen Betrag, den Sie nicht sehen können.} other {Dieser Bericht enthält # Beträge, die Sie nicht sehen können.}}",
+      "no_result": "Ein Strich heißt, dass es nichts zu berechnen gibt oder mehr als eine Währung darin steckt.",
       "behind": "{name}, {column}: {value}. Ansehen, was dahintersteckt",
       "rows": "{shown} von {count, plural, one {# Zeile} other {# Zeilen}}",
       "show_more": "Mehr anzeigen",

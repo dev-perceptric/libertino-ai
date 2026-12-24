@@ -143,6 +143,10 @@
       "projects": "Projekty",
       "worth": "Hodnota",
       "earned": "Zarobené",
+      "cost": "Náklady",
+      "profit": "Zisk",
+      "margin": "Marža",
+      "price_per_hour": "Cena za hodinu",
       "invoiced": "Vyfakturované",
       "to_invoice": "Na fakturáciu",
       "unpaid": "Ešte na zaplatenie"
@@ -296,6 +300,7 @@
       "overlap_label": "Práca s dvoma štítkami sa počíta pri oboch, takže riadky môžu dokopy dať viac ako spolu.",
       "hidden": "K tomuto číslu nemáte prístup",
       "hidden_amounts": "{count, plural, one {V tomto reporte je suma, ktorú nevidíte.} few {V tomto reporte sú # sumy, ktoré nevidíte.} many {V tomto reporte je # sumy, ktorú nevidíte.} other {V tomto reporte je # súm, ktoré nevidíte.}}",
+      "no_result": "Pomlčka znamená, že to nie je z čoho vypočítať, alebo že je tu viac ako jedna mena.",
       "behind": "{name}, {column}: {value}. Pozrite sa, čo je za tým",
       "rows": "{shown} z {count, plural, one {# riadka} few {# riadkov} many {# riadka} other {# riadkov}}",
       "show_more": "Zobraziť ďalšie",

@@ -143,6 +143,10 @@
       "projects": "Proyectos",
       "worth": "Valor",
       "earned": "Ganado",
+      "cost": "Coste",
+      "profit": "Beneficio",
+      "margin": "Margen",
+      "price_per_hour": "Precio por hora",
       "invoiced": "Facturado",
       "to_invoice": "Por facturar",
       "unpaid": "Pendiente de pago"
@@ -296,6 +300,7 @@
       "overlap_label": "El trabajo con dos etiquetas cuenta para ambas, así que las filas pueden sumar más que el total.",
       "hidden": "No tiene acceso a este número",
       "hidden_amounts": "{count, plural, one {Este informe tiene un importe que no puede ver.} other {Este informe tiene # importes que no puede ver.}}",
+      "no_result": "Un guion significa que no hay con qué calcularlo o que hay más de una moneda.",
       "behind": "{name}, {column}: {value}. Ver qué hay detrás",
       "rows": "{shown} de {count, plural, one {# fila} many {# filas} other {# filas}}",
       "show_more": "Mostrar más",

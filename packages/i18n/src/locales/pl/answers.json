@@ -7,6 +7,8 @@
       "team": "Zespół"
     },
     "question": {
+      "profit": "Czy mamy zysk?",
+      "client_profit": "Na których klientach mamy zysk?",
       "budgets": "Które budżety mają kłopoty?",
       "ready": "Co możemy dziś zafakturować?",
       "owes": "Kto nie zapłacił i od jak dawna?",
@@ -19,6 +21,25 @@
       "own_time": "Na co idzie nasz własny czas?"
     },
     "sentence": {
+      "profit": {
+        "made": "Zarobek to {earned}, a wydatki {spent}, więc {margin} procent to zysk.",
+        "small": "Zarobek to {earned}, a wydatki {spent}, więc zostaje {profit}.",
+        "lost": "Zarobek to {earned}, a wydatki {spent}, więc strata to {lost}.",
+        "nothing_earned": "W tym okresie wydatki to {spent}, a zarobku nie ma.",
+        "nothing": "W tym okresie nic nie zarobiono ani nie wydano.",
+        "no_costs": "Zarobek to {earned}. Dodaj, ile kosztuje zespół, a zobaczysz, czy jest zysk.",
+        "currencies": "Zarobek to {earned}, a wydatki {spent}. To różne waluty, więc nie ma tu zysku."
+      },
+      "client_profit": {
+        "some": "Największy zysk daje {best}, {amount}, a najmniejszy {worst}, {least}.",
+        "loss": "Największy zysk daje {best}, {amount}. Największą stratę przynosi {worst}, {loss}.",
+        "one": "{best} daje {amount} zysku.",
+        "one_loss": "{worst} przynosi {loss} straty.",
+        "all_lost": "Żaden klient nie dał zysku. Największą stratę przynosi {worst}, {loss}.",
+        "none": "W tym okresie nic nie zarobiono ani nie wydano dla klientów.",
+        "no_costs": "Najpierw dodaj, ile kosztuje zespół, a zobaczysz, na których klientach jest zysk.",
+        "currencies": "Zarobek i wydatki są tu w różnych walutach, więc nie ma zysku do porównania."
+      },
       "budgets": {
         "over": "{count, plural, one {# budżet wymaga} few {# budżety wymagają} many {# budżetów wymaga} other {# budżetu wymaga}} uwagi. {name} przekroczono o {hours}.",
         "over_amount": "{count, plural, one {# budżet wymaga} few {# budżety wymagają} many {# budżetów wymaga} other {# budżetu wymaga}} uwagi. {name} przekroczono o {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} nadal czeka na zatwierdzenie, więc nie wlicza się do zarobionej kwoty.",
       "no_budget": "{hours} dla klientów nie ma jeszcze budżetu, więc nic tu nie zarobiło.",
       "drafts": "Kolejne {amount} czeka w {count, plural, one {# szkicu} few {# szkicach} many {# szkicach} other {# szkicu}}.",
+      "no_cost": "Bez ustawionego kosztu: {names}. Ich czas liczy się jako zero.",
+      "other_currencies": "{count, plural, one {# klient nie jest porównany} few {# klienci nie są porównani} many {# klientów nie jest porównanych} other {# klienta nie jest porównane}} z powodu innych walut.",
+      "on_its_way": "{amount} jest już w drodze, za {count, plural, one {# fakturę} few {# faktury} many {# faktur} other {# faktury}}.",
       "now": "Stan na dziś."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Zobacz ich czas",
       "see_own_time": "Zobacz swój czas",
       "make_budget": "Utwórz budżet",
-      "set_hours": "Ustaw godziny pracy"
+      "set_hours": "Ustaw godziny pracy",
+      "set_costs": "Ustaw koszty",
+      "see_budgets": "Zobacz budżety"
     },
     "column": {
       "budget": "Budżet",
@@ -117,6 +143,7 @@
       "due": "Termin",
       "days_late": "Dni po terminie",
       "left": "Do zapłaty",
+      "on_its_way": "W drodze",
       "planned": "Zaplanowano",
       "worked": "Przepracowano",
       "over": "Ponad plan",
@@ -127,7 +154,12 @@
       "free": "Wolne",
       "share": "Udział",
       "missing": "Brakuje",
-      "date": "Ukończono dnia"
+      "date": "Ukończono dnia",
+      "earned": "Zarobiono",
+      "cost": "Koszt",
+      "profit": "Zysk",
+      "margin": "Marża",
+      "price_per_hour": "Cena za godzinę"
     },
     "ages": {
       "title": "Jak długo po terminie",
@@ -141,7 +173,8 @@
       "nearly": "Prawie wykorzystany",
       "past_end": "Po terminie",
       "address": "Brak adresu",
-      "recipient": "Brak odbiorcy"
+      "recipient": "Brak odbiorcy",
+      "currencies": "Różne waluty"
     },
     "flag": {
       "over": "Za dużo",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Ustalona opłata",
         "invoice": "Już zafakturowano",
-        "rest": "Bez podziału"
+        "rest": "Bez podziału",
+        "expense": "Rozliczony wydatek",
+        "finish": "Zarobiono przy zakończeniu",
+        "spent": "Wydatek",
+        "people": "Koszt godzin"
       },
       "empty": "Za tą liczbą nic się nie kryje."
     },

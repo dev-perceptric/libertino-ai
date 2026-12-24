@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# wydatek nie jest jeszcze rozliczony} few {# wydatki nie są jeszcze rozliczone} many {# wydatków nie jest jeszcze rozliczonych} other {# wydatku nie jest jeszcze rozliczone}}",
       "money": "Praca jeszcze niezafakturowana",
       "hours_to_approve": "{count, plural, one {# wpis czasu czeka} few {# wpisy czasu czekają} many {# wpisów czasu czeka} other {# wpisu czasu czeka}} jeszcze na zatwierdzenie",
+      "bookings": "{count, plural, one {# rezerwacja jest zaplanowana} few {# rezerwacje są zaplanowane} many {# rezerwacji jest zaplanowanych} other {# rezerwacji jest zaplanowane}} po tym dniu",
       "other": "{count, plural, one {# rzecz wymaga} few {# rzeczy wymagają} many {# rzeczy wymaga} other {# rzeczy wymaga}} uwagi"
     },
     "finish_about": "Potem nikt nie doda czasu ani wydatków. Budżet można w każdej chwili otworzyć ponownie.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Co z tym zrobić?",
       "remove": "Usuń",
+      "remove_about": "Trwające rezerwacje skończą się ostatniego dnia, a późniejsze zostaną usunięte.",
       "keep": "Zostaw",
       "required": "Najpierw wybierz, co ma się stać."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "Razem z pozycją: {count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}.",
       "along_nothing": "Na tej pozycji nic jeszcze nie ma, więc przenosi się tylko ona.",
       "outside": "{count, plural, one {# wpis jest poza datami budżetu {budget}. Też się przeniesie.} few {# wpisy są poza datami budżetu {budget}. Też się przeniosą.} many {# wpisów jest poza datami budżetu {budget}. Też się przeniosą.} other {# wpisu jest poza datami budżetu {budget}. Też się przeniosą.}}",
-      "unlinked": "{count, plural, one {# element pracy straci} few {# elementy pracy stracą} many {# elementów pracy straci} other {# elementu pracy straci}} tę pozycję, bo {budget} dotyczy innego projektu."
+      "unlinked": "{count, plural, one {# element pracy straci} few {# elementy pracy stracą} many {# elementów pracy straci} other {# elementu pracy straci}} tę pozycję, bo {budget} dotyczy innego projektu.",
+      "bookings": "Razem z pozycją od dziś: {count, plural, one {# rezerwacja} few {# rezerwacje} many {# rezerwacji} other {# rezerwacji}}.",
+      "people_added": "Do projektu {project} dołączą: {names}.",
+      "others_added": "Do projektu {project} {count, plural, one {dołączy też # osoba, której} few {dołączą też # osoby, których} many {dołączy też # osób, których} other {dołączy też # osoby, których}} rezerwacji nie widzisz."
     },
     "move_entries": {
       "title": "{count, plural, one {Przenieś # wpis} few {Przenieś # wpisy} many {Przenieś # wpisów} other {Przenieś # wpisu}}",

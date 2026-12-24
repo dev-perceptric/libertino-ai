@@ -7,6 +7,8 @@
       "team": "Echipă"
     },
     "question": {
+      "profit": "Avem profit?",
+      "client_profit": "Cu ce clienți avem profit?",
       "budgets": "Ce bugete au probleme?",
       "ready": "Ce putem factura azi?",
       "owes": "Cine nu a plătit și de cât timp?",
@@ -19,6 +21,25 @@
       "own_time": "Unde se duce timpul nostru intern?"
     },
     "sentence": {
+      "profit": {
+        "made": "Ați câștigat {earned} și ați cheltuit {spent}, deci {margin} la sută este profit.",
+        "small": "Ați câștigat {earned} și ați cheltuit {spent}, deci rămân {profit}.",
+        "lost": "Ați câștigat {earned} și ați cheltuit {spent}, deci ați pierdut {lost}.",
+        "nothing_earned": "Ați cheltuit {spent} și nu ați câștigat nimic în această perioadă.",
+        "nothing": "Nu s-a câștigat și nu s-a cheltuit nimic în această perioadă.",
+        "no_costs": "Ați câștigat {earned}. Adăugați cât costă oamenii dvs. și veți vedea dacă aveți profit.",
+        "currencies": "Ați câștigat {earned} și ați cheltuit {spent}. Sunt monede diferite, deci aici nu apare profitul."
+      },
+      "client_profit": {
+        "some": "Câștigați cel mai mult cu {best}, {amount}, și cel mai puțin cu {worst}, {least}.",
+        "loss": "Câștigați cel mai mult cu {best}, {amount}. Pierdeți cel mai mult cu {worst}, {loss}.",
+        "one": "Ați câștigat {amount} cu {best}.",
+        "one_loss": "Ați pierdut {loss} cu {worst}.",
+        "all_lost": "Nu ați avut profit cu niciun client. Ați pierdut cel mai mult cu {worst}, {loss}.",
+        "none": "Nu s-a câștigat și nu s-a cheltuit nimic pentru clienți în această perioadă.",
+        "no_costs": "Adăugați mai întâi cât costă oamenii dvs. și veți vedea cu ce clienți aveți profit.",
+        "currencies": "Ce ați câștigat și ați cheltuit aici este în monede diferite, deci nu există un profit de comparat."
+      },
       "budgets": {
         "over": "{count, plural, one {# buget are} few {# bugete au} other {# de bugete au}} nevoie de atenție. {name} a depășit cu {hours}.",
         "over_amount": "{count, plural, one {# buget are} few {# bugete au} other {# de bugete au}} nevoie de atenție. {name} a depășit cu {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} așteaptă încă aprobarea, așa că nu intră în ce ați câștigat.",
       "no_budget": "{hours} pentru clienți nu sunt încă pe un buget, așa că aici nu au adus nimic.",
       "drafts": "Încă {amount} așteaptă în {count, plural, one {# ciornă} few {# ciorne} other {# de ciorne}}.",
+      "no_cost": "{names} nu {count, plural, one {are} few {au} other {au}} un cost stabilit, deci timpul lor se socotește zero.",
+      "other_currencies": "{count, plural, one {# client nu este comparat} few {# clienți nu sunt comparați} other {# de clienți nu sunt comparați}} din cauza altor monede.",
+      "on_its_way": "{amount} sunt deja pe drum, pentru {count, plural, one {# factură} few {# facturi} other {# de facturi}}.",
       "now": "Situația de azi."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Vedeți timpul lor",
       "see_own_time": "Vedeți timpul dvs.",
       "make_budget": "Creează un buget",
-      "set_hours": "Setează programul de lucru"
+      "set_hours": "Setează programul de lucru",
+      "set_costs": "Setează costurile",
+      "see_budgets": "Vezi bugetele"
     },
     "column": {
       "budget": "Buget",
@@ -117,6 +143,7 @@
       "due": "Scadență",
       "days_late": "Zile de întârziere",
       "left": "De plată",
+      "on_its_way": "Pe drum",
       "planned": "Planificat",
       "worked": "Lucrat",
       "over": "În plus",
@@ -127,7 +154,12 @@
       "free": "Liber",
       "share": "Pondere",
       "missing": "Lipsă",
-      "date": "Finalizată la"
+      "date": "Finalizată la",
+      "earned": "Câștigat",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Marjă",
+      "price_per_hour": "Preț pe oră"
     },
     "ages": {
       "title": "Cât de mare e întârzierea",
@@ -141,7 +173,8 @@
       "nearly": "Aproape consumat",
       "past_end": "Trecut de data de sfârșit",
       "address": "Lipsește adresa",
-      "recipient": "Nu are cui fi trimisă"
+      "recipient": "Nu are cui fi trimisă",
+      "currencies": "Monede diferite"
     },
     "flag": {
       "over": "Prea mult",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Tarif convenit",
         "invoice": "Deja facturat",
-        "rest": "Nedefalcat"
+        "rest": "Nedefalcat",
+        "expense": "Cheltuială facturată",
+        "finish": "Câștigat la încheiere",
+        "spent": "Cheltuială",
+        "people": "Costul orelor"
       },
       "empty": "În spatele acestei cifre nu este nimic."
     },

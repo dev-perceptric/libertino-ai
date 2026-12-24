@@ -143,6 +143,10 @@
       "projects": "專案",
       "worth": "金額",
       "earned": "收入",
+      "cost": "成本",
+      "profit": "利潤",
+      "margin": "利潤率",
+      "price_per_hour": "每小時價格",
       "invoiced": "開立發票",
       "to_invoice": "可開立發票",
       "unpaid": "仍待付款"
@@ -296,6 +300,7 @@
       "overlap_label": "帶有兩個標籤的工作會各計一次，因此各列相加可能大於合計。",
       "hidden": "您無權檢視這個數字",
       "hidden_amounts": "{count, plural, one {這份報告有 # 個您無法檢視的金額。} other {這份報告有 # 個您無法檢視的金額。}}",
+      "no_result": "短橫線表示還沒有可計算的內容，或者包含多種貨幣。",
       "behind": "{name}，{column}：{value}。檢視明細",
       "rows": "{shown} / {count, plural, other {# 列}}",
       "show_more": "顯示更多",

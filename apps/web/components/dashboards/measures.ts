@@ -21,9 +21,25 @@ type TAbout = {
   isDated?: boolean;
   /** Its numbers open the list they're made of */
   hasRecords?: boolean;
+  /** Two of them can't be added up, such as a share or a price per hour */
+  isDivided?: boolean;
+  /** It can be less than nothing, so it's no part of a whole */
+  canBeBelowZero?: boolean;
+  /** One number would leave out what it's about */
+  isAlwaysSplit?: boolean;
 };
 
 const PARTS: TChartSplit[] = ["client", "person", "project"];
+
+/** What work costs, and what's left of what it earned. Never by person: that would be what someone costs. */
+const RESULT = {
+  group: "money",
+  unit: "money",
+  splits: ["client", "project", "budget", "month"],
+  needs: ["budgets"],
+  access: "all",
+  isDated: true,
+} satisfies TAbout;
 
 /** Everything a chart can count, in the order people pick from. */
 export const MEASURES: Record<TChartMeasure, TAbout> = {
@@ -43,6 +59,7 @@ export const MEASURES: Record<TChartMeasure, TAbout> = {
   busy: {
     group: "time",
     unit: "percent",
+    isDivided: true,
     splits: ["person", "week"],
     needs: ["time"],
     isDated: true,
@@ -65,6 +82,11 @@ export const MEASURES: Record<TChartMeasure, TAbout> = {
     isDated: true,
     hasRecords: true,
   },
+  cost: { ...RESULT, hasRecords: true },
+  profit: { ...RESULT, hasRecords: true, canBeBelowZero: true },
+  margin: { ...RESULT, unit: "percent", isDivided: true, canBeBelowZero: true },
+  price_per_hour: { ...RESULT, isDivided: true },
+  earned_and_cost: { ...RESULT, splits: ["month"], isAlwaysSplit: true, hasRecords: true },
   invoiced: {
     group: "money",
     unit: "money",
@@ -119,7 +141,9 @@ export const getKinds = (measure: TChartMeasure, split: TChartSplit): TChartKind
   if (!split) return ["number"];
   // The budgets themselves, each with why someone should look at it
   if (measure === "attention") return ["list"];
+  if (measure === "earned_and_cost") return ["columns"];
   if (isOverTime(split)) return ["line", "bars"];
   // Shares of different people don't make a whole
-  return MEASURES[measure].unit === "percent" ? ["bars"] : ["bars", "donut"];
+  const { isDivided, canBeBelowZero } = MEASURES[measure];
+  return isDivided || canBeBelowZero ? ["bars"] : ["bars", "donut"];
 };

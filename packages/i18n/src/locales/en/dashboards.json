@@ -19,6 +19,11 @@
       "hours": "Hours this month",
       "worth": "Worth of billable time this month",
       "earned": "Earned this month",
+      "cost": "Cost this month",
+      "profit": "Profit this month",
+      "margin": "Margin this month",
+      "price_per_hour": "Price per hour this month",
+      "earned_and_cost": "Earned and cost",
       "invoiced": "Invoiced this month",
       "to_invoice": "Ready to invoice",
       "unpaid": "Still to be paid",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Earned by month",
+      "cost": "Cost by month",
+      "profit": "Profit by month",
+      "margin": "Margin by month",
+      "price_per_hour": "Price per hour by month",
+      "earned_and_cost": "Earned and cost by month",
       "invoiced": "Invoiced by month"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Bars",
+      "columns": "Columns",
       "donut": "Donut",
       "line": "Line"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. See what's behind it",
     "billed_time": "Billed hours",
     "nothing": "Nothing to show right now.",
+    "currencies": "There's more than one currency in this, so there's no single number.",
+    "left_out": "Not shown because of other currencies: {names}",
     "in_period": {
       "done": "Finished work items",
       "hours": "Hours",
       "worth": "Worth of billable time",
       "earned": "Earned",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Margin",
+      "price_per_hour": "Price per hour",
+      "earned_and_cost": "Earned and cost",
       "invoiced": "Invoiced",
       "busy": "Share of time billed"
     },

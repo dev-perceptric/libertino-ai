@@ -8,6 +8,8 @@ import type { TReportDays, TReportDefinition, TReportPeriodKey } from "./reports
 import type { TAmount } from "./time-tracking";
 
 export type TAnswerKey =
+  | "profit"
+  | "client_profit"
   | "budgets"
   | "ready"
   | "owes"
@@ -39,7 +41,7 @@ export type TAnswerParams = {
 };
 
 /** Numbers are minutes or counts, days are YYYY-MM-DD, and a sum has one amount for each currency. */
-export type TAnswerText = { key: string; params: Record<string, string | number | TAmount | TAmount[]> };
+export type TAnswerText = { key: string; params: Record<string, string | number | string[] | TAmount | TAmount[]> };
 
 export type TAnswerNote = TAnswerText & { url: string | null };
 
@@ -63,10 +65,11 @@ export type TAnswerRow = {
 };
 
 export type TAnswerChart = {
-  kind: "bars";
+  /** Columns are what was earned and what it cost, for each month */
+  kind: "bars" | "columns";
   unit: "minutes" | "money" | "percent";
   currency: string | null;
-  series: { key: string; points: { key: string; name: string; value: number }[] }[];
+  series: { key: string; points: { key: string; name: string | null; value: number | string }[] }[];
   /** Of amounts: the totals in other currencies, which have no bar */
   others: TAmount[];
 };
@@ -111,7 +114,7 @@ export type TAnswerRecord = {
   project?: string | null;
   person?: string | null;
   // Earned
-  source?: "time" | "fee" | "invoice" | "rest";
+  source?: "time" | "fee" | "invoice" | "rest" | "expense" | "finish" | "spent" | "people";
   /** The last day of a fee */
   last?: string;
   line?: string;
@@ -124,7 +127,8 @@ export type TAnswerRecord = {
 export type TAnswerRecords = {
   kind: "hours" | "budgets" | "invoices" | "deals" | "money";
   column: string;
-  value: number | TAmount;
+  /** Null: there's more than one currency in it */
+  value: number | TAmount | null;
   total: number;
   /** Counted, from projects this person isn't on */
   hidden: { count: number; minutes?: number; amount?: TAmount } | null;

@@ -7,6 +7,8 @@
       "team": "Equipo"
     },
     "question": {
+      "profit": "¿Tenemos beneficio?",
+      "client_profit": "¿Con qué clientes tenemos beneficio?",
       "budgets": "¿Qué presupuestos están en apuros?",
       "ready": "¿Qué podemos facturar hoy?",
       "owes": "¿Quién no ha pagado, y desde cuándo?",
@@ -19,6 +21,25 @@
       "own_time": "¿En qué se va nuestro propio tiempo?"
     },
     "sentence": {
+      "profit": {
+        "made": "Ganó {earned} y gastó {spent}, así que el {margin} por ciento es beneficio.",
+        "small": "Ganó {earned} y gastó {spent}, así que quedan {profit}.",
+        "lost": "Ganó {earned} y gastó {spent}, así que perdió {lost}.",
+        "nothing_earned": "Gastó {spent} y no ganó nada en este periodo.",
+        "nothing": "No se ganó ni se gastó nada en este periodo.",
+        "no_costs": "Ganó {earned}. Añada lo que cuesta su equipo y verá si tiene beneficio.",
+        "currencies": "Ganó {earned} y gastó {spent}. Son monedas distintas, así que no hay beneficio que mostrar."
+      },
+      "client_profit": {
+        "some": "Con quien más gana es {best}, {amount}, y con quien menos, {worst}, {least}.",
+        "loss": "Con quien más gana es {best}, {amount}. Con quien más pierde es {worst}, {loss}.",
+        "one": "Ganó {amount} con {best}.",
+        "one_loss": "Perdió {loss} con {worst}.",
+        "all_lost": "No tuvo beneficio con ningún cliente. Con quien más perdió es {worst}, {loss}.",
+        "none": "No se ganó ni se gastó nada para clientes en este periodo.",
+        "no_costs": "Añada primero lo que cuesta su equipo y verá con qué clientes tiene beneficio.",
+        "currencies": "Lo ganado y lo gastado aquí está en monedas distintas, así que no hay beneficio que comparar."
+      },
       "budgets": {
         "over": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} se pasó {hours}.",
         "over_amount": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} se pasó {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} aún esperan aprobación, así que no cuentan en lo ganado.",
       "no_budget": "{hours} para clientes aún no están en un presupuesto, así que aquí no ganaron nada.",
       "drafts": "Hay {amount} más en {count, plural, one {# borrador} other {# borradores}}.",
+      "no_cost": "{names} {count, plural, one {no tiene} many {no tienen} other {no tienen}} coste, así que su tiempo cuenta como cero.",
+      "other_currencies": "{count, plural, one {# cliente no se compara} many {# clientes no se comparan} other {# clientes no se comparan}} por tener otras monedas.",
+      "on_its_way": "{amount} ya está en camino, de {count, plural, one {# factura} many {# facturas} other {# facturas}}.",
       "now": "A día de hoy."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Ver su tiempo",
       "see_own_time": "Ver su propio tiempo",
       "make_budget": "Crear un presupuesto",
-      "set_hours": "Definir el horario laboral"
+      "set_hours": "Definir el horario laboral",
+      "set_costs": "Definir costes",
+      "see_budgets": "Ver presupuestos"
     },
     "column": {
       "budget": "Presupuesto",
@@ -117,6 +143,7 @@
       "due": "Vencimiento",
       "days_late": "Días de retraso",
       "left": "Por pagar",
+      "on_its_way": "En camino",
       "planned": "Previsto",
       "worked": "Trabajado",
       "over": "De más",
@@ -127,7 +154,12 @@
       "free": "Libre",
       "share": "Parte",
       "missing": "Falta",
-      "date": "Terminado el"
+      "date": "Terminado el",
+      "earned": "Ganado",
+      "cost": "Coste",
+      "profit": "Beneficio",
+      "margin": "Margen",
+      "price_per_hour": "Precio por hora"
     },
     "ages": {
       "title": "Cuánto retraso lleva",
@@ -141,7 +173,8 @@
       "nearly": "Casi agotado",
       "past_end": "Pasó la fecha de fin",
       "address": "Falta la dirección",
-      "recipient": "No hay a quién enviarla"
+      "recipient": "No hay a quién enviarla",
+      "currencies": "Monedas distintas"
     },
     "flag": {
       "over": "Demasiado",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Tarifa acordada",
         "invoice": "Ya facturado",
-        "rest": "Sin desglosar"
+        "rest": "Sin desglosar",
+        "expense": "Gasto facturado",
+        "finish": "Ganado al terminar",
+        "spent": "Gasto",
+        "people": "Coste de las horas"
       },
       "empty": "No hay nada detrás de este número."
     },

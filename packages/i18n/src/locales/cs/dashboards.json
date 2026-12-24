@@ -19,6 +19,11 @@
       "hours": "Hodiny tento měsíc",
       "worth": "Hodnota účtovaného času tento měsíc",
       "earned": "Vyděláno tento měsíc",
+      "cost": "Náklady tento měsíc",
+      "profit": "Zisk tento měsíc",
+      "margin": "Marže tento měsíc",
+      "price_per_hour": "Cena za hodinu tento měsíc",
+      "earned_and_cost": "Vyděláno a náklady",
       "invoiced": "Vyfakturováno tento měsíc",
       "to_invoice": "K fakturaci",
       "unpaid": "Ještě k zaplacení",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Vyděláno po měsících",
+      "cost": "Náklady podle měsíce",
+      "profit": "Zisk podle měsíce",
+      "margin": "Marže podle měsíce",
+      "price_per_hour": "Cena za hodinu podle měsíce",
+      "earned_and_cost": "Vyděláno a náklady podle měsíce",
       "invoiced": "Vyfakturováno po měsících"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Sloupce",
+      "columns": "Sloupce",
       "donut": "Prstenec",
       "line": "Čára"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Podívejte se, co je za tím",
     "billed_time": "Účtované hodiny",
     "nothing": "Teď tu není co zobrazit.",
+    "currencies": "Je tu víc než jedna měna, takže to nejde říct jedním číslem.",
+    "left_out": "Nezobrazeno kvůli jiným měnám: {names}",
     "in_period": {
       "done": "Dokončené pracovní položky",
       "hours": "Hodiny",
       "worth": "Hodnota účtovaného času",
       "earned": "Vyděláno",
+      "cost": "Náklady",
+      "profit": "Zisk",
+      "margin": "Marže",
+      "price_per_hour": "Cena za hodinu",
+      "earned_and_cost": "Vyděláno a náklady",
       "invoiced": "Vyfakturováno",
       "busy": "Podíl účtovaného času"
     },

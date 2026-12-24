@@ -7,6 +7,8 @@
       "team": "Tým"
     },
     "question": {
+      "profit": "Jsme v zisku?",
+      "client_profit": "Na kterých klientech máme zisk?",
       "budgets": "Které rozpočty mají potíže?",
       "ready": "Co můžeme dnes vyfakturovat?",
       "owes": "Kdo nezaplatil a jak dlouho?",
@@ -19,6 +21,25 @@
       "own_time": "Kam jde náš vlastní čas?"
     },
     "sentence": {
+      "profit": {
+        "made": "Vydělali jste {earned} a utratili {spent}, takže {margin} procent je zisk.",
+        "small": "Vydělali jste {earned} a utratili {spent}, takže zbývá {profit}.",
+        "lost": "Vydělali jste {earned} a utratili {spent}, takže jste prodělali {lost}.",
+        "nothing_earned": "V tomto období jste utratili {spent} a nic nevydělali.",
+        "nothing": "V tomto období se nic nevydělalo ani neutratilo.",
+        "no_costs": "Vydělali jste {earned}. Doplňte, kolik stojí vaši lidé, a uvidíte, jestli máte zisk.",
+        "currencies": "Vydělali jste {earned} a utratili {spent}. Jsou to různé měny, takže tu zisk není."
+      },
+      "client_profit": {
+        "some": "Nejvíc vyděláváte na klientovi {best}, {amount}, a nejméně na klientovi {worst}, {least}.",
+        "loss": "Nejvíc vyděláváte na klientovi {best}, {amount}. Nejvíc proděláváte na klientovi {worst}, {loss}.",
+        "one": "Na klientovi {best} jste vydělali {amount}.",
+        "one_loss": "Na klientovi {worst} jste prodělali {loss}.",
+        "all_lost": "Na žádném klientovi nemáte zisk. Nejvíc jste prodělali na klientovi {worst}, {loss}.",
+        "none": "V tomto období se pro klienty nic nevydělalo ani neutratilo.",
+        "no_costs": "Nejdřív doplňte, kolik stojí vaši lidé, a uvidíte, na kterých klientech máte zisk.",
+        "currencies": "Výdělky a náklady jsou tu v různých měnách, takže není jaký zisk porovnat."
+      },
       "budgets": {
         "over": "{count, plural, one {# rozpočet potřebuje} few {# rozpočty potřebují} many {# rozpočtu potřebuje} other {# rozpočtů potřebuje}} pozornost. {name} přesahuje o {hours}.",
         "over_amount": "{count, plural, one {# rozpočet potřebuje} few {# rozpočty potřebují} many {# rozpočtu potřebuje} other {# rozpočtů potřebuje}} pozornost. {name} přesahuje o {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} ještě čeká na schválení, takže se nepočítá do toho, co jste vydělali.",
       "no_budget": "{hours} pro klienty zatím není v žádném rozpočtu, takže tady nic nevydělalo.",
       "drafts": "Dalších {amount} čeká {count, plural, one {v # konceptu} few {ve # konceptech} many {v # konceptu} other {v # konceptech}}.",
+      "no_cost": "Bez zadaných nákladů: {names}. Jejich čas se počítá jako nula.",
+      "other_currencies": "{count, plural, one {# klient není v porovnání} few {# klienti nejsou v porovnání} many {# klienta není v porovnání} other {# klientů není v porovnání}} kvůli jiným měnám.",
+      "on_its_way": "{amount} už je na cestě, za {count, plural, one {# fakturu} few {# faktury} many {# faktury} other {# faktur}}.",
       "now": "Stav k dnešku."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Zobrazit jejich čas",
       "see_own_time": "Zobrazit svůj čas",
       "make_budget": "Vytvořit rozpočet",
-      "set_hours": "Nastavit pracovní dobu"
+      "set_hours": "Nastavit pracovní dobu",
+      "set_costs": "Nastavit náklady",
+      "see_budgets": "Zobrazit rozpočty"
     },
     "column": {
       "budget": "Rozpočet",
@@ -117,6 +143,7 @@
       "due": "Splatnost",
       "days_late": "Dny po splatnosti",
       "left": "K zaplacení",
+      "on_its_way": "Na cestě",
       "planned": "Plánováno",
       "worked": "Odpracováno",
       "over": "Navíc",
@@ -127,7 +154,12 @@
       "free": "Volno",
       "share": "Podíl",
       "missing": "Chybí",
-      "date": "Dokončeno dne"
+      "date": "Dokončeno dne",
+      "earned": "Vyděláno",
+      "cost": "Náklady",
+      "profit": "Zisk",
+      "margin": "Marže",
+      "price_per_hour": "Cena za hodinu"
     },
     "ages": {
       "title": "Jak dlouho po splatnosti",
@@ -141,7 +173,8 @@
       "nearly": "Téměř vyčerpaný",
       "past_end": "Po datu ukončení",
       "address": "Chybí adresa",
-      "recipient": "Není komu ji poslat"
+      "recipient": "Není komu ji poslat",
+      "currencies": "Různé měny"
     },
     "flag": {
       "over": "Moc práce",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Dohodnutá odměna",
         "invoice": "Už vyfakturováno",
-        "rest": "Nerozdělené"
+        "rest": "Nerozdělené",
+        "expense": "Vyúčtovaný výdaj",
+        "finish": "Vyděláno při dokončení",
+        "spent": "Výdaj",
+        "people": "Náklady na hodiny"
       },
       "empty": "Za tímto číslem nic není."
     },

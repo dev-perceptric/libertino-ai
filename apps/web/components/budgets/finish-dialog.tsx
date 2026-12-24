@@ -198,7 +198,11 @@ const FinishForm = observer(function FinishForm(props: Props) {
             label={t("budget_actions.resolve.label")}
             hint={errors.remove_bookings}
             options={[
-              { value: "remove", label: t("budget_actions.resolve.remove") },
+              {
+                value: "remove",
+                label: t("budget_actions.resolve.remove"),
+                description: t("budget_actions.resolve.remove_about"),
+              },
               { value: "keep", label: t("budget_actions.resolve.keep") },
             ]}
             value={resolve ?? ""}

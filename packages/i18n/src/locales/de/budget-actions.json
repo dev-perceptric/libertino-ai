@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# Ausgabe ist} other {# Ausgaben sind}} noch nicht abgerechnet",
       "money": "Noch nicht abgerechnete Arbeit",
       "hours_to_approve": "{count, plural, one {# Zeiteintrag wartet} other {# Zeiteinträge warten}} noch auf Freigabe",
+      "bookings": "{count, plural, one {# Buchung ist} other {# Buchungen sind}} nach diesem Tag geplant",
       "other": "{count, plural, one {# Punkt braucht} other {# Punkte brauchen}} noch einen Blick"
     },
     "finish_about": "Danach kann niemand mehr Zeit oder Ausgaben hinzufügen. Sie können es jederzeit wieder öffnen.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Was soll damit passieren?",
       "remove": "Entfernen",
+      "remove_about": "Laufende Buchungen enden am letzten Tag, spätere werden gelöscht.",
       "keep": "Behalten",
       "required": "Wählen Sie zuerst, was passieren soll."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, one {# Ausgabe zieht} other {# Ausgaben ziehen}} mit um.",
       "along_nothing": "Auf dieser Position liegt noch nichts, also zieht nur sie um.",
       "outside": "{count, plural, one {# Eintrag liegt außerhalb des Zeitraums von {budget}. Er zieht trotzdem mit um.} other {# Einträge liegen außerhalb des Zeitraums von {budget}. Sie ziehen trotzdem mit um.}}",
-      "unlinked": "{count, plural, one {# Arbeitselement verliert} other {# Arbeitselemente verlieren}} diese Position, weil {budget} zu einem anderen Projekt gehört."
+      "unlinked": "{count, plural, one {# Arbeitselement verliert} other {# Arbeitselemente verlieren}} diese Position, weil {budget} zu einem anderen Projekt gehört.",
+      "bookings": "{count, plural, one {# Buchung ab heute zieht} other {# Buchungen ab heute ziehen}} mit um.",
+      "people_added": "Zu {project} hinzugefügt: {names}.",
+      "others_added": "{count, plural, one {# Person, deren Buchungen Sie nicht sehen, kommt} other {# Personen, deren Buchungen Sie nicht sehen, kommen}} auch zu {project} hinzu."
     },
     "move_entries": {
       "title": "{count, plural, one {# Eintrag verschieben} other {# Einträge verschieben}}",

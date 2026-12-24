@@ -97,6 +97,7 @@ function CountFields(
   const access = useMoneyAccess(workspaceSlug);
   // derived values
   const kinds = getKinds(chart.measure, chart.split);
+  const splits = getSplits(chart.measure);
   // Someone else may have added a number to a dashboard they share that this person can't see
   const isOffered = (measure: TChartMeasure) =>
     measure === chart.measure || (canSeeMeasure(measure, access) && isMeasureOn(measure, isOn));
@@ -114,18 +115,20 @@ function CountFields(
         value={chart.measure}
         onValueChange={(value) => value && onChange({ measure: value as TChartMeasure })}
       />
-      <SelectField
-        // It goes back to its first value when the chosen option disappears, so start again with the new options
-        key={chart.measure}
-        size="lg"
-        label={t("dashboards.settings.split")}
-        options={getSplits(chart.measure).map((value) => ({
-          value: value || NO_SPLIT,
-          label: t(`dashboards.split.${value || NO_SPLIT}`),
-        }))}
-        value={chart.split || NO_SPLIT}
-        onValueChange={(value) => value && onChange({ split: value === NO_SPLIT ? "" : (value as TChartSplit) })}
-      />
+      {splits.length > 1 && (
+        <SelectField
+          // It goes back to its first value when the chosen option disappears, so start again with the new options
+          key={chart.measure}
+          size="lg"
+          label={t("dashboards.settings.split")}
+          options={splits.map((value) => ({
+            value: value || NO_SPLIT,
+            label: t(`dashboards.split.${value || NO_SPLIT}`),
+          }))}
+          value={chart.split || NO_SPLIT}
+          onValueChange={(value) => value && onChange({ split: value === NO_SPLIT ? "" : (value as TChartSplit) })}
+        />
+      )}
       {kinds.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <span className="text-body-xs-medium text-secondary">{t("dashboards.settings.kind")}</span>

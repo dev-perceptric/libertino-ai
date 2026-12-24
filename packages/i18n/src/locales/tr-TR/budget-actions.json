@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# gider} other {# gider}} henüz faturalanmadı",
       "money": "Henüz faturalanmamış iş",
       "hours_to_approve": "{count, plural, one {# zaman kaydı} other {# zaman kaydı}} hâlâ onay bekliyor",
+      "bookings": "Bu günden sonra {count, plural, one {# rezervasyon} other {# rezervasyon}} planlandı",
       "other": "{count, plural, one {# şeye} other {# şeye}} bakmanız gerekiyor"
     },
     "finish_about": "Bundan sonra kimse zaman veya gider ekleyemez. İstediğinizde yeniden açabilirsiniz.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Bununla ne yapılsın?",
       "remove": "Kaldır",
+      "remove_about": "Süren rezervasyonlar son günde biter, sonrakiler silinir.",
       "keep": "Kalsın",
       "required": "Önce ne olacağını seçin."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, one {# gider} other {# gider}} de taşınır.",
       "along_nothing": "Bu satırda henüz bir şey yok, yalnızca satır taşınır.",
       "outside": "{count, plural, one {# kayıt} other {# kayıt}} {budget} tarihlerinin dışında kalıyor, yine de taşınır.",
-      "unlinked": "{budget} başka bir proje için olduğundan {count, plural, one {# iş öğesi} other {# iş öğesi}} bu satırı kaybeder."
+      "unlinked": "{budget} başka bir proje için olduğundan {count, plural, one {# iş öğesi} other {# iş öğesi}} bu satırı kaybeder.",
+      "bookings": "Bugünden itibaren {count, plural, one {# rezervasyon} other {# rezervasyon}} da taşınır.",
+      "people_added": "{project} projesine eklenecekler: {names}.",
+      "others_added": "Rezervasyonlarını göremediğiniz {count, plural, one {# kişi} other {# kişi}} de {project} projesine eklenecek."
     },
     "move_entries": {
       "title": "{count, plural, one {# kaydı taşı} other {# kaydı taşı}}",

@@ -7,6 +7,8 @@
       "team": "チーム"
     },
     "question": {
+      "profit": "利益は出ていますか？",
+      "client_profit": "どのクライアントで利益が出ていますか？",
       "budgets": "問題のある予算はどれですか？",
       "ready": "今日、何を請求できますか？",
       "owes": "まだ支払っていないのは誰で、どのくらい経っていますか？",
@@ -19,6 +21,25 @@
       "own_time": "社内の仕事に使った時間は何に向けられていますか？"
     },
     "sentence": {
+      "profit": {
+        "made": "稼いだ金額は {earned}、かかった金額は {spent} で、{margin} パーセントが利益です。",
+        "small": "稼いだ金額は {earned}、かかった金額は {spent} で、{profit} が残ります。",
+        "lost": "稼いだ金額は {earned}、かかった金額は {spent} で、{lost} の損失です。",
+        "nothing_earned": "この期間は {spent} かかり、稼いだ金額はありません。",
+        "nothing": "この期間に稼いだ金額もかかった金額もありません。",
+        "no_costs": "稼いだ金額は {earned} です。メンバーのコストを追加すると、利益が出ているかわかります。",
+        "currencies": "稼いだ金額は {earned}、かかった金額は {spent} です。通貨が異なるため、利益は表示できません。"
+      },
+      "client_profit": {
+        "some": "利益がいちばん多いのは {best}（{amount}）、いちばん少ないのは {worst}（{least}）です。",
+        "loss": "利益がいちばん多いのは {best}（{amount}）です。損失がいちばん大きいのは {worst}（{loss}）です。",
+        "one": "{best} で {amount} の利益が出ました。",
+        "one_loss": "{worst} で {loss} の損失が出ました。",
+        "all_lost": "利益が出たクライアントはありません。損失がいちばん大きいのは {worst}（{loss}）です。",
+        "none": "この期間、クライアントについて稼いだ金額もかかった金額もありません。",
+        "no_costs": "先にメンバーのコストを追加すると、どのクライアントで利益が出ているかわかります。",
+        "currencies": "稼いだ金額とかかった金額の通貨が異なるため、比べられる利益がありません。"
+      },
       "budgets": {
         "over": "{count, plural, one {# 件の予算} other {# 件の予算}}に注意が必要です。{name} は {hours} 超過しています。",
         "over_amount": "{count, plural, one {# 件の予算} other {# 件の予算}}に注意が必要です。{name} は {amount} 超過しています。",
@@ -78,6 +99,9 @@
       "waiting": "{hours} はまだ承認待ちのため、稼いだ金額に含まれていません。",
       "no_budget": "クライアント向けの {hours} はまだ予算に入っていないため、ここでは金額になっていません。",
       "drafts": "さらに {amount} が {count, plural, one {# 件の下書き} other {# 件の下書き}}に入っています。",
+      "no_cost": "{names}のコストが未設定のため、その時間は0として計算されます。",
+      "other_currencies": "ほかの通貨のため、{count, plural, other {# 社のクライアント}}は比較していません。",
+      "on_its_way": "{count, plural, other {# 件の請求書}}の {amount} はすでに入金手続き中です。",
       "now": "今日の時点です。"
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "メンバーの時間を見る",
       "see_own_time": "自分の時間を見る",
       "make_budget": "予算を作成",
-      "set_hours": "勤務時間を設定"
+      "set_hours": "勤務時間を設定",
+      "set_costs": "コストを設定",
+      "see_budgets": "予算を見る"
     },
     "column": {
       "budget": "予算",
@@ -117,6 +143,7 @@
       "due": "支払い期限",
       "days_late": "遅れている日数",
       "left": "支払い額",
+      "on_its_way": "入金手続き中",
       "planned": "予定",
       "worked": "実績",
       "over": "超過",
@@ -127,7 +154,12 @@
       "free": "空き",
       "share": "割合",
       "missing": "不足",
-      "date": "完了日"
+      "date": "完了日",
+      "earned": "売上",
+      "cost": "コスト",
+      "profit": "利益",
+      "margin": "利益率",
+      "price_per_hour": "1時間あたりの単価"
     },
     "ages": {
       "title": "遅れの長さ",
@@ -141,7 +173,8 @@
       "nearly": "もうすぐ使い切る",
       "past_end": "終了日を過ぎています",
       "address": "住所がない",
-      "recipient": "送り先の人がいない"
+      "recipient": "送り先の人がいない",
+      "currencies": "通貨が異なる"
     },
     "flag": {
       "over": "多すぎる",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "合意した料金",
         "invoice": "請求済み",
-        "rest": "内訳なし"
+        "rest": "内訳なし",
+        "expense": "請求した経費",
+        "finish": "完了時に稼いだ金額",
+        "spent": "経費",
+        "people": "作業時間のコスト"
       },
       "empty": "この数字の元になる記録はありません。"
     },

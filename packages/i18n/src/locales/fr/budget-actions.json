@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# dépense n’est pas encore facturée} many {# dépenses ne sont pas encore facturées} other {# dépenses ne sont pas encore facturées}}",
       "money": "Travail pas encore facturé",
       "hours_to_approve": "{count, plural, one {# saisie de temps attend} many {# saisies de temps attendent} other {# saisies de temps attendent}} encore une approbation",
+      "bookings": "{count, plural, one {# réservation est prévue} many {# réservations sont prévues} other {# réservations sont prévues}} après ce jour",
       "other": "{count, plural, one {# point demande} many {# points demandent} other {# points demandent}} votre attention"
     },
     "finish_about": "Plus personne ne pourra ajouter de temps ni de dépenses. Vous pourrez le rouvrir quand vous voudrez.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Que faut-il en faire ?",
       "remove": "Les supprimer",
+      "remove_about": "Les réservations en cours s’arrêtent le dernier jour, et les suivantes sont supprimées.",
       "keep": "Les garder",
       "required": "Choisissez d’abord ce qu’il faut en faire."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, one {# dépense suit} many {# dépenses suivent} other {# dépenses suivent}}.",
       "along_nothing": "Il n’y a encore rien sur cette ligne, donc seule la ligne se déplace.",
       "outside": "{count, plural, one {# entrée est hors des dates de {budget}. Elle suit aussi.} many {# entrées sont hors des dates de {budget}. Elles suivent aussi.} other {# entrées sont hors des dates de {budget}. Elles suivent aussi.}}",
-      "unlinked": "{count, plural, one {# élément de travail perd} many {# éléments de travail perdent} other {# éléments de travail perdent}} cette ligne, car {budget} concerne un autre projet."
+      "unlinked": "{count, plural, one {# élément de travail perd} many {# éléments de travail perdent} other {# éléments de travail perdent}} cette ligne, car {budget} concerne un autre projet.",
+      "bookings": "{count, plural, one {# réservation à partir d’aujourd’hui suit} many {# réservations à partir d’aujourd’hui suivent} other {# réservations à partir d’aujourd’hui suivent}}.",
+      "people_added": "Seront ajoutés à {project} : {names}.",
+      "others_added": "{count, plural, one {# personne dont vous ne voyez pas les réservations sera aussi ajoutée} many {# personnes dont vous ne voyez pas les réservations seront aussi ajoutées} other {# personnes dont vous ne voyez pas les réservations seront aussi ajoutées}} à {project}."
     },
     "move_entries": {
       "title": "{count, plural, one {Déplacer # entrée} many {Déplacer # entrées} other {Déplacer # entrées}}",

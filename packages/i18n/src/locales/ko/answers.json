@@ -7,6 +7,8 @@
       "team": "팀"
     },
     "question": {
+      "profit": "이익이 나고 있나요?",
+      "client_profit": "어느 고객사에서 이익이 나나요?",
       "budgets": "어떤 예산에 문제가 있나요?",
       "ready": "오늘 무엇을 청구할 수 있나요?",
       "owes": "누가 아직 지불하지 않았고, 얼마나 지났나요?",
@@ -19,6 +21,25 @@
       "own_time": "우리 내부 시간은 어디에 쓰이나요?"
     },
     "sentence": {
+      "profit": {
+        "made": "{earned}을(를) 벌고 {spent}을(를) 써서 {margin}퍼센트가 이익입니다.",
+        "small": "{earned}을(를) 벌고 {spent}을(를) 써서 {profit}이(가) 남습니다.",
+        "lost": "{earned}을(를) 벌고 {spent}을(를) 써서 {lost} 손실이 났습니다.",
+        "nothing_earned": "이 기간에 {spent}을(를) 쓰고 번 금액은 없습니다.",
+        "nothing": "이 기간에는 번 금액도 쓴 금액도 없습니다.",
+        "no_costs": "{earned}을(를) 벌었습니다. 팀원의 원가를 추가하면 이익이 나는지 볼 수 있습니다.",
+        "currencies": "{earned}을(를) 벌고 {spent}을(를) 썼습니다. 통화가 서로 달라 이익을 표시할 수 없습니다."
+      },
+      "client_profit": {
+        "some": "이익이 가장 큰 곳은 {best}({amount}), 가장 작은 곳은 {worst}({least})입니다.",
+        "loss": "이익이 가장 큰 곳은 {best}({amount})입니다. 손실이 가장 큰 곳은 {worst}({loss})입니다.",
+        "one": "{best}에서 {amount}의 이익이 났습니다.",
+        "one_loss": "{worst}에서 {loss}의 손실이 났습니다.",
+        "all_lost": "이익이 난 고객사가 없습니다. 손실이 가장 큰 곳은 {worst}({loss})입니다.",
+        "none": "이 기간에는 고객사에 대해 번 금액도 쓴 금액도 없습니다.",
+        "no_costs": "먼저 팀원의 원가를 추가하면 어느 고객사에서 이익이 나는지 볼 수 있습니다.",
+        "currencies": "번 금액과 쓴 금액의 통화가 서로 달라 비교할 이익이 없습니다."
+      },
       "budgets": {
         "over": "{count, plural, one {예산 #개} other {예산 #개}}를 살펴봐야 합니다. {name} 예산이 {hours} 초과되었습니다.",
         "over_amount": "{count, plural, one {예산 #개} other {예산 #개}}를 살펴봐야 합니다. {name} 예산이 {amount} 초과되었습니다.",
@@ -78,6 +99,9 @@
       "waiting": "{hours}은 아직 승인을 기다리고 있어 번 금액에 포함되지 않습니다.",
       "no_budget": "고객사를 위한 {hours}은 아직 예산에 없어 여기서는 금액이 되지 않았습니다.",
       "drafts": "{count, plural, one {초안 #개} other {초안 #개}}에 {amount}이(가) 더 있습니다.",
+      "no_cost": "{names}의 원가가 설정되지 않아 그 시간은 0으로 계산됩니다.",
+      "other_currencies": "다른 통화라서 고객사 {count, plural, other {#곳}}은 비교하지 않습니다.",
+      "on_its_way": "청구서 {count, plural, other {#건}}의 {amount}이(가) 이미 입금되는 중입니다.",
       "now": "오늘 기준입니다."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "팀원 시간 보기",
       "see_own_time": "내 시간 보기",
       "make_budget": "예산 만들기",
-      "set_hours": "근무 시간 설정"
+      "set_hours": "근무 시간 설정",
+      "set_costs": "원가 설정",
+      "see_budgets": "예산 보기"
     },
     "column": {
       "budget": "예산",
@@ -117,6 +143,7 @@
       "due": "지불 기한",
       "days_late": "연체 일수",
       "left": "지불할 금액",
+      "on_its_way": "입금 중",
       "planned": "계획",
       "worked": "작업",
       "over": "초과",
@@ -127,7 +154,12 @@
       "free": "여유",
       "share": "비율",
       "missing": "부족",
-      "date": "완료일"
+      "date": "완료일",
+      "earned": "매출",
+      "cost": "원가",
+      "profit": "이익",
+      "margin": "이익률",
+      "price_per_hour": "시간당 단가"
     },
     "ages": {
       "title": "연체 기간",
@@ -141,7 +173,8 @@
       "nearly": "거의 소진됨",
       "past_end": "종료일 지남",
       "address": "주소 없음",
-      "recipient": "받을 사람 없음"
+      "recipient": "받을 사람 없음",
+      "currencies": "서로 다른 통화"
     },
     "flag": {
       "over": "너무 많음",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "합의한 금액",
         "invoice": "이미 청구함",
-        "rest": "나누지 않음"
+        "rest": "나누지 않음",
+        "expense": "청구한 비용",
+        "finish": "완료할 때 번 금액",
+        "spent": "비용",
+        "people": "작업 시간의 원가"
       },
       "empty": "이 숫자에 해당하는 기록이 없습니다."
     },

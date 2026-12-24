@@ -16,6 +16,9 @@ type Props = {
   onPick?: (amount: TAmount) => void;
 };
 
+/** A loss has a sign of its own */
+const getSign = ({ amount }: TAmount) => (Number(amount) < 0 ? "" : "+ ");
+
 /** What clients pay in other currencies. It's never added to the total, so it has its own line. */
 export function OtherCurrencies({ others = [], onPick }: Props) {
   // hooks
@@ -23,7 +26,10 @@ export function OtherCurrencies({ others = [], onPick }: Props) {
   const formatAmounts = useAmounts();
 
   if (!others.length) return null;
-  if (!onPick) return <p className="text-body-xs-regular text-tertiary tabular-nums">+ {formatAmounts(others)}</p>;
+  if (!onPick)
+    return (
+      <p className="text-body-xs-regular text-tertiary tabular-nums">{getSign(others[0]) + formatAmounts(others)}</p>
+    );
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 text-body-xs-regular text-tertiary tabular-nums">
       {others.map((amount) => {
@@ -36,7 +42,7 @@ export function OtherCurrencies({ others = [], onPick }: Props) {
             onClick={() => onPick(amount)}
             className="min-h-6 rounded-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
-            + {text}
+            {getSign(amount) + text}
           </button>
         );
       })}

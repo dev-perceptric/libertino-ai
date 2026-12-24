@@ -13,6 +13,7 @@
       "expenses": "{count, plural, other {# pengeluaran}} belum ditagih",
       "money": "Pekerjaan yang belum ditagih",
       "hours_to_approve": "{count, plural, other {# catatan waktu}} masih menunggu persetujuan",
+      "bookings": "{count, plural, other {# pemesanan}} direncanakan setelah hari ini",
       "other": "{count, plural, other {# hal}} perlu dilihat"
     },
     "finish_about": "Setelah ini, tidak ada yang bisa menambahkan waktu atau pengeluaran. Anda bisa membukanya kembali kapan saja.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Apa yang harus dilakukan dengan ini?",
       "remove": "Hapus",
+      "remove_about": "Pemesanan yang berjalan berakhir pada hari terakhir, dan yang setelahnya dihapus.",
       "keep": "Biarkan",
       "required": "Pilih dulu apa yang harus dilakukan."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, other {# pengeluaran}} ikut pindah.",
       "along_nothing": "Belum ada apa pun di baris ini, jadi hanya barisnya yang pindah.",
       "outside": "{count, plural, other {# catatan waktu}} di luar tanggal {budget}. Catatan itu juga ikut pindah.",
-      "unlinked": "{count, plural, other {# item kerja}} kehilangan baris ini, karena {budget} untuk proyek lain."
+      "unlinked": "{count, plural, other {# item kerja}} kehilangan baris ini, karena {budget} untuk proyek lain.",
+      "bookings": "{count, plural, other {# pemesanan}} mulai hari ini ikut pindah.",
+      "people_added": "{names} akan ditambahkan ke {project}.",
+      "others_added": "{count, plural, other {# orang}} yang pemesanannya tidak bisa Anda lihat juga akan ditambahkan ke {project}."
     },
     "move_entries": {
       "title": "Pindahkan {count, plural, other {# catatan waktu}}",

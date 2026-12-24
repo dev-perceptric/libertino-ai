@@ -10,7 +10,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TReportBar, TReportRest } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
-import { EarlierNote, MoreNote, REST_COLOR, SLICE_COLORS } from "@/components/dashboards/charts";
+import { EarlierNote, getPieces, getScale, MoreNote, REST_COLOR, SLICE_COLORS } from "@/components/dashboards/charts";
 
 type TProps = {
   rows: TReportBar[];
@@ -48,7 +48,7 @@ const useSeries = ({ rows, getPartLabel }: Pick<TProps, "rows" | "getPartLabel">
     })
   );
   const all = sortBy(
-    [...found.values()].filter(({ total }) => total > 0),
+    [...found.values()].filter(({ total }) => total !== 0),
     ({ total }) => -total
   );
   const named = all.length > SLICE_COLORS.length ? all.slice(0, SLICE_COLORS.length) : all;
@@ -95,7 +95,7 @@ function Legend(props: { series: TSeries[] }) {
 const describe = (row: TReportBar, series: TSeries[], formatValue: TProps["formatValue"]) =>
   series
     .map((item) => ({ item, value: getSeriesValue(row, item, series) }))
-    .filter(({ value }) => value > 0)
+    .filter(({ value }) => value !== 0)
     .map(({ item, value }) => `${item.label} ${formatValue(value)}`)
     .join(", ");
 
@@ -186,10 +186,17 @@ export function ManyLinesChart(props: TProps) {
   // Added up, the small ones would push the big ones down to the axis
   const series = all.filter(({ key }) => key !== REST);
   const others = all.find(({ key }) => key === REST);
-  const values = series.map((item) => rows.map((row) => getSeriesValue(row, item, all)));
-  const highest = Math.max(...values.flat()) || 1;
+  const values = series.map((item) =>
+    rows.map((row) => {
+      const value = getSeriesValue(row, item, all);
+      // Zero percent isn't the same as nothing to work it out from
+      return isShare && !row.parts?.some((part) => keyOf(part) === item.key && part.value !== null) ? null : value;
+    })
+  );
+  const known = values.flat().map((value) => value ?? 0);
+  const highest = Math.max(0, ...known);
+  const { zero, getPlace } = getScale(known);
   const step = Math.ceil(rows.length / MAX_DATES);
-  const getX = (index: number) => ((index + 0.5) / rows.length) * 100;
 
   return (
     <div className="flex flex-col gap-4">
@@ -205,16 +212,19 @@ export function ManyLinesChart(props: TProps) {
           className="pointer-events-none absolute inset-x-0 top-5 h-40 w-full overflow-visible fill-none"
         >
           <line x1="0" x2="100" y1="0" y2="0" vectorEffect="non-scaling-stroke" className="stroke-subtle" />
-          {series.map((item, place) => (
-            <polyline
-              key={item.key}
-              points={values[place].map((value, index) => `${getX(index)},${100 - (value / highest) * 100}`).join(" ")}
-              strokeWidth="2"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-              className={cn("stroke-current", item.color)}
-            />
-          ))}
+          {series.map((item, place) =>
+            getPieces(values[place], getPlace).map((points) => (
+              <polyline
+                key={`${item.key}_${points}`}
+                points={points}
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className={cn("stroke-current", item.color)}
+              />
+            ))
+          )}
         </svg>
         <ol className="flex">
           {rows.map((row, index) => {
@@ -230,7 +240,9 @@ export function ManyLinesChart(props: TProps) {
                 >
                   {getLabel(row, true)}
                 </span>
-                <span className="h-40 w-full border-b border-subtle" />
+                <span className="relative h-40 w-full">
+                  <span className="absolute inset-x-0 border-b border-subtle" style={{ bottom: `${zero}%` }} />
+                </span>
                 <button
                   type="button"
                   disabled={!onPick}

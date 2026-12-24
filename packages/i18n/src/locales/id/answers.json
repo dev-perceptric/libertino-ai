@@ -7,6 +7,8 @@
       "team": "Tim"
     },
     "question": {
+      "profit": "Apakah kita untung?",
+      "client_profit": "Dari klien mana kita untung?",
       "budgets": "Anggaran mana yang bermasalah?",
       "ready": "Apa yang bisa kami tagih hari ini?",
       "owes": "Siapa yang belum membayar, dan sudah berapa lama?",
@@ -19,6 +21,25 @@
       "own_time": "Ke mana waktu kami sendiri terpakai?"
     },
     "sentence": {
+      "profit": {
+        "made": "Anda mendapat {earned} dan mengeluarkan {spent}, jadi {margin} persennya adalah laba.",
+        "small": "Anda mendapat {earned} dan mengeluarkan {spent}, jadi tersisa {profit}.",
+        "lost": "Anda mendapat {earned} dan mengeluarkan {spent}, jadi Anda rugi {lost}.",
+        "nothing_earned": "Anda mengeluarkan {spent} dan tidak mendapat apa pun pada periode ini.",
+        "nothing": "Tidak ada pendapatan atau pengeluaran pada periode ini.",
+        "no_costs": "Anda mendapat {earned}. Tambahkan biaya tim Anda untuk melihat apakah Anda untung.",
+        "currencies": "Anda mendapat {earned} dan mengeluarkan {spent}. Mata uangnya berbeda, jadi tidak ada laba yang bisa ditampilkan."
+      },
+      "client_profit": {
+        "some": "Anda paling untung dari {best}, {amount}, dan paling sedikit dari {worst}, {least}.",
+        "loss": "Anda paling untung dari {best}, {amount}. Anda paling rugi dari {worst}, {loss}.",
+        "one": "Anda untung {amount} dari {best}.",
+        "one_loss": "Anda rugi {loss} dari {worst}.",
+        "all_lost": "Anda tidak untung dari klien mana pun. Anda paling rugi dari {worst}, {loss}.",
+        "none": "Tidak ada pendapatan atau pengeluaran untuk klien pada periode ini.",
+        "no_costs": "Tambahkan biaya tim Anda dulu untuk melihat dari klien mana Anda untung.",
+        "currencies": "Pendapatan dan pengeluaran di sini berbeda mata uang, jadi tidak ada laba yang bisa dibandingkan."
+      },
       "budgets": {
         "over": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} melebihi {hours}.",
         "over_amount": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} melebihi {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} masih menunggu persetujuan, jadi belum dihitung dalam pendapatan Anda.",
       "no_budget": "{hours} untuk klien belum masuk anggaran, jadi belum menghasilkan apa pun di sini.",
       "drafts": "{amount} lagi menunggu di {count, plural, one {# draf} other {# draf}}.",
+      "no_cost": "{names} belum punya biaya, jadi waktunya dihitung nol.",
+      "other_currencies": "{count, plural, other {# klien}} tidak dibandingkan karena mata uang lain.",
+      "on_its_way": "{amount} sudah dalam perjalanan, untuk {count, plural, other {# faktur}}.",
       "now": "Per hari ini."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Lihat waktu mereka",
       "see_own_time": "Lihat waktu Anda",
       "make_budget": "Buat anggaran",
-      "set_hours": "Atur jam kerja"
+      "set_hours": "Atur jam kerja",
+      "set_costs": "Atur biaya",
+      "see_budgets": "Lihat anggaran"
     },
     "column": {
       "budget": "Anggaran",
@@ -117,6 +143,7 @@
       "due": "Jatuh tempo",
       "days_late": "Hari terlambat",
       "left": "Harus dibayar",
+      "on_its_way": "Dalam perjalanan",
       "planned": "Direncanakan",
       "worked": "Dikerjakan",
       "over": "Kelebihan",
@@ -127,7 +154,12 @@
       "free": "Luang",
       "share": "Porsi",
       "missing": "Belum ada",
-      "date": "Tanggal selesai"
+      "date": "Tanggal selesai",
+      "earned": "Pendapatan",
+      "cost": "Biaya",
+      "profit": "Laba",
+      "margin": "Margin",
+      "price_per_hour": "Harga per jam"
     },
     "ages": {
       "title": "Lama keterlambatan",
@@ -141,7 +173,8 @@
       "nearly": "Hampir habis",
       "past_end": "Lewat tanggal berakhir",
       "address": "Alamat belum ada",
-      "recipient": "Tidak ada penerima"
+      "recipient": "Tidak ada penerima",
+      "currencies": "Mata uang berbeda"
     },
     "flag": {
       "over": "Terlalu banyak",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Biaya yang disepakati",
         "invoice": "Sudah ditagih",
-        "rest": "Tidak dibagi"
+        "rest": "Tidak dibagi",
+        "expense": "Pengeluaran yang ditagih",
+        "finish": "Pendapatan saat diselesaikan",
+        "spent": "Pengeluaran",
+        "people": "Biaya jam kerja"
       },
       "empty": "Tidak ada apa pun di balik angka ini."
     },

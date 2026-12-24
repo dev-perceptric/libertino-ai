@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# uitgave is} other {# uitgaven zijn}} nog niet gefactureerd",
       "money": "Werk dat nog niet gefactureerd is",
       "hours_to_approve": "{count, plural, one {# urenregel wacht} other {# urenregels wachten}} nog op goedkeuring",
+      "bookings": "{count, plural, one {# boeking staat} other {# boekingen staan}} gepland na deze dag",
       "other": "{count, plural, one {# punt vraagt} other {# punten vragen}} nog aandacht"
     },
     "finish_about": "Hierna kan niemand nog tijd of uitgaven toevoegen. Je kunt het heropenen wanneer je wilt.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Wat moet hiermee gebeuren?",
       "remove": "Verwijderen",
+      "remove_about": "Lopende boekingen eindigen op de laatste dag, en latere worden verwijderd.",
       "keep": "Laten staan",
       "required": "Kies eerst wat er gebeurt."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, one {# uitgave gaat} other {# uitgaven gaan}} mee.",
       "along_nothing": "Er staat nog niets op deze regel, dus alleen de regel verhuist.",
       "outside": "{count, plural, one {# registratie valt buiten de periode van {budget}. Die gaat ook mee.} other {# registraties vallen buiten de periode van {budget}. Die gaan ook mee.}}",
-      "unlinked": "{count, plural, one {# werkitem raakt} other {# werkitems raken}} deze regel kwijt, omdat {budget} bij een ander project hoort."
+      "unlinked": "{count, plural, one {# werkitem raakt} other {# werkitems raken}} deze regel kwijt, omdat {budget} bij een ander project hoort.",
+      "bookings": "{count, plural, one {# boeking vanaf vandaag gaat} other {# boekingen vanaf vandaag gaan}} mee.",
+      "people_added": "Aan {project} toegevoegd: {names}.",
+      "others_added": "{count, plural, one {# persoon van wie je de boekingen niet ziet, komt} other {# mensen van wie je de boekingen niet ziet, komen}} ook bij {project}."
     },
     "move_entries": {
       "title": "{count, plural, one {# registratie verplaatsen} other {# registraties verplaatsen}}",

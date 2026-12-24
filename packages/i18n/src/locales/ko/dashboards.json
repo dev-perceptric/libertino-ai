@@ -19,6 +19,11 @@
       "hours": "이번 달 시간",
       "worth": "이번 달 청구 대상 시간의 금액",
       "earned": "이번 달 번 금액",
+      "cost": "이번 달 원가",
+      "profit": "이번 달 이익",
+      "margin": "이번 달 이익률",
+      "price_per_hour": "이번 달 시간당 단가",
+      "earned_and_cost": "번 금액과 원가",
       "invoiced": "이번 달 청구한 금액",
       "to_invoice": "청구할 수 있음",
       "unpaid": "아직 지불할 금액",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "월별 번 금액",
+      "cost": "월별 원가",
+      "profit": "월별 이익",
+      "margin": "월별 이익률",
+      "price_per_hour": "월별 시간당 단가",
+      "earned_and_cost": "월별 번 금액과 원가",
       "invoiced": "월별 청구한 금액"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "막대",
+      "columns": "세로 막대",
       "donut": "도넛",
       "line": "선"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. 자세한 내역 보기",
     "billed_time": "청구 시간",
     "nothing": "지금은 표시할 내용이 없습니다.",
+    "currencies": "통화가 둘 이상이라 하나의 숫자로 나타낼 수 없습니다.",
+    "left_out": "다른 통화라서 표시하지 않음: {names}",
     "in_period": {
       "done": "완료된 작업 항목",
       "hours": "시간",
       "worth": "청구 대상 시간의 금액",
       "earned": "번 금액",
+      "cost": "원가",
+      "profit": "이익",
+      "margin": "이익률",
+      "price_per_hour": "시간당 단가",
+      "earned_and_cost": "번 금액과 원가",
       "invoiced": "청구한 금액",
       "busy": "청구된 시간 비율"
     },

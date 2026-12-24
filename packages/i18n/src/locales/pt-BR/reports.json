@@ -143,6 +143,10 @@
       "projects": "Projetos",
       "worth": "Valor",
       "earned": "Ganho",
+      "cost": "Custo",
+      "profit": "Lucro",
+      "margin": "Margem",
+      "price_per_hour": "Preço por hora",
       "invoiced": "Faturado",
       "to_invoice": "Prontas para faturar",
       "unpaid": "Ainda a pagar"
@@ -296,6 +300,7 @@
       "overlap_label": "O trabalho com duas etiquetas conta para ambas, então as linhas podem somar mais que o total.",
       "hidden": "Você não tem acesso a este número",
       "hidden_amounts": "{count, plural, one {Este relatório tem um valor que você não pode ver.} many {Este relatório tem # valores que você não pode ver.} other {Este relatório tem # valores que você não pode ver.}}",
+      "no_result": "Um traço significa que não há com o que calcular ou que há mais de uma moeda.",
       "behind": "{name}, {column}: {value}. Veja o que há por trás",
       "rows": "{shown} de {count, plural, one {# linha} many {# linhas} other {# linhas}}",
       "show_more": "Mostrar mais",

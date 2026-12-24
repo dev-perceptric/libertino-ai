@@ -15,19 +15,27 @@ import { cn } from "@plane/utils";
 // components
 import type { TOpenNumber } from "@/components/answers/number-panel";
 import { NumberPanel } from "@/components/answers/number-panel";
-import { useDuration } from "@/components/time-tracking/helper";
+import { useAmounts, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useChartData, useChartRecords } from "@/hooks/use-dashboards";
 // local imports
 import { AttentionList } from "./attention-list";
-import { BarsChart, DonutChart, LineChart, NumberChart, REST_COLOR } from "./charts";
+import { BarsChart, ColumnsChart, DonutChart, LineChart, NumberChart, REST_COLOR } from "./charts";
 import { CompareNote, IgnoredNote } from "./compare-note";
-import { getCountKey, useChartTitle, useChartValue, useRowLabel, useShortChartValue } from "./helper";
+import { getCountKey, useChartTitle, useChartValue, useNamesText, useRowLabel, useShortChartValue } from "./helper";
 import { MEASURES, isOverTime } from "./measures";
 import { OtherCurrencies } from "./other-currencies";
 
-// The budgets that need a look have a list of their own
-const CHARTS = { number: NumberChart, bars: BarsChart, donut: DonutChart, line: LineChart, list: NumberChart };
+// The budgets that need a look have a list of their own, and earned and cost their own columns
+const CHARTS = {
+  number: NumberChart,
+  bars: BarsChart,
+  columns: BarsChart,
+  donut: DonutChart,
+  line: LineChart,
+  list: NumberChart,
+};
+const NOTE = "text-body-xs-regular text-tertiary";
 
 // A quarter can touch this many weeks
 const MAX_DATES = 14;
@@ -39,6 +47,8 @@ const STATUS_COLORS: Record<string, string> = {
   waiting: "text-[color:var(--background-color-warning-primary)]",
 };
 const getStatusColor = ({ key }: Pick<TReportBar, "key">) => STATUS_COLORS[String(key)] ?? REST_COLOR;
+
+const isNothing = ({ value, parts }: TReportBar) => !value && !parts?.some((part) => part.value);
 
 /** The inside of a chart, with its numbers loaded. */
 export const ChartView = observer(function ChartView(props: {
@@ -61,19 +71,20 @@ export const ChartView = observer(function ChartView(props: {
   const getTitle = useChartTitle();
   const getRecords = useChartRecords(workspaceSlug, chart, choices);
   const formatDuration = useDuration();
+  const formatAmounts = useAmounts();
+  const getNamesText = useNamesText();
   // derived values
   const { measure, split, kind } = chart;
-  const { unit, hasRecords } = MEASURES[measure];
-  const isShare = unit === "percent";
+  const { hasRecords, isDivided: isShare = false } = MEASURES[measure];
   const isByDate = isOverTime(split);
   const Chart = CHARTS[kind];
 
-  const openNumber = (label: string, part: { key?: string | null; currency?: string }) => {
-    const title = getTitle(chart, Boolean(choices.period));
+  const openNumber = (label: string, part: Parameters<typeof getRecords>[0]) => {
+    const title = part.part ? t(`dashboards.in_period.${part.part}`) : getTitle(chart, Boolean(choices.period));
     setNumber({
       id: JSON.stringify([workspaceSlug, measure, split, part, choices]),
       title: label ? `${title}: ${label}` : title,
-      about: isShare ? t("dashboards.billed_time") : t(getCountKey(measure, true)),
+      about: measure === "busy" ? t("dashboards.billed_time") : t(getCountKey(part.part ?? measure, true)),
       load: getRecords(part),
     });
   };
@@ -81,9 +92,11 @@ export const ChartView = observer(function ChartView(props: {
   if (isHidden) return <p className="text-body-xs-regular text-tertiary">{t("answers.refused")}</p>;
   if (data) {
     // A number says something at zero too
-    const hasNoRoom = isShare && data.total === null;
-    const isEmpty = hasNoRoom || (kind !== "number" && data.rows.every(({ value }) => !value));
-    const { compare, waiting_minutes: waiting } = data;
+    const hasNoRoom = measure === "busy" && data.total === null;
+    const isEmpty = kind === "number" ? data.total === null : hasNoRoom || data.rows.every(isNothing);
+    const { compare, waiting_minutes: waiting, problem, left_out: leftOut, people_without: without } = data;
+    // Everything can be in other currencies, which have a line of their own
+    const isUnknown = Boolean(problem || leftOut?.length || (data.total === null && data.others?.length));
     const canOpen = hasRecords && !isEditing;
     if (kind === "list")
       return (
@@ -95,12 +108,41 @@ export const ChartView = observer(function ChartView(props: {
     // Weeks and months never match, so the first one goes with the first one
     const getBefore = ({ key }: TReportBar, index: number) =>
       (isByDate ? compare?.rows[index] : compare?.rows.find((row) => row.key === key))?.value;
+    const renderColumns = () => {
+      const totals = [
+        { key: "earned", sum: data.total, others: data.others },
+        { key: "cost", sum: data.cost_total ?? null, others: data.other_costs },
+      ] as const;
+      return (
+        <ColumnsChart
+          rows={data.rows}
+          series={totals.map(({ key, sum, others }) => ({
+            key,
+            label: t(`dashboards.in_period.${key}`),
+            total: [formatValue(sum), formatAmounts(others ?? [])].filter(Boolean).join(" + "),
+            onPick: canOpen && sum ? () => openNumber("", { part: key }) : undefined,
+          }))}
+          formatValue={formatValue}
+          formatShortValue={formatShortValue}
+          getLabel={getLabel}
+          onPick={
+            canOpen
+              ? (row, part) =>
+                  openNumber(getLabel(row), { key: String(row.key), part: part.key === "cost" ? "cost" : "earned" })
+              : undefined
+          }
+        />
+      );
+    };
     return (
       <>
+        {problem && <p className={NOTE}>{t("dashboards.currencies")}</p>}
         {isEmpty ? (
-          <p className="text-body-xs-regular text-tertiary">
-            {t(hasNoRoom ? "answers.sentence.billed.no_room" : "dashboards.nothing")}
-          </p>
+          !isUnknown && (
+            <p className={NOTE}>{t(hasNoRoom ? "answers.sentence.billed.no_room" : "dashboards.nothing")}</p>
+          )
+        ) : kind === "columns" ? (
+          renderColumns()
         ) : (
           <Chart
             data={data}
@@ -120,8 +162,11 @@ export const ChartView = observer(function ChartView(props: {
             }
           />
         )}
+        {leftOut?.length ? (
+          <p className={NOTE}>{t("dashboards.left_out", { names: getNamesText(leftOut.map(getLabel)) })}</p>
+        ) : null}
         <OtherCurrencies
-          others={data.others}
+          others={kind === "columns" ? [] : data.others}
           onPick={canOpen ? ({ currency }) => openNumber(currency, { currency }) : undefined}
         />
         {waiting ? (
@@ -129,12 +174,29 @@ export const ChartView = observer(function ChartView(props: {
             {t("answers.note.waiting", { hours: formatDuration(waiting) })}
           </p>
         ) : null}
+        {without?.length ? (
+          <p className={NOTE}>
+            {t("answers.note.no_cost", {
+              names: getNamesText(without.map(({ name }) => name)),
+              count: without.length,
+            })}
+          </p>
+        ) : null}
         {compare && (
           <CompareNote
+            label={kind === "columns" ? t("dashboards.in_period.earned") : undefined}
             total={data.total}
             before={compare}
             isShare={isShare}
             isDrawn={!isEmpty && (kind === "bars" || kind === "line")}
+            formatValue={formatValue}
+          />
+        )}
+        {compare && kind === "columns" && (
+          <CompareNote
+            label={t("dashboards.in_period.cost")}
+            total={data.cost_total ?? null}
+            before={{ ...compare, total: compare.cost_total ?? null }}
             formatValue={formatValue}
           />
         )}

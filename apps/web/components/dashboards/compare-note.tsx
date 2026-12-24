@@ -19,19 +19,25 @@ type Props = {
   /** The chart draws the other period lighter, so this says which one that is */
   isDrawn?: boolean;
   formatValue: (value: number | null) => string;
+  /** Which number it's about, when a chart has more than one */
+  label?: string;
 };
 
 /** How a chart compares with another period: "+12% from 40h, November 1 – 22, 2026". */
 export function CompareNote(props: Props) {
-  const { total, before, isShare = false, isDrawn = false, formatValue } = props;
+  const { total, before, isShare = false, isDrawn = false, formatValue, label } = props;
   // hooks
   const { t, currentLocale } = useTranslation();
   const getDaysText = useDaysText();
   // derived values
   const values = { before: formatValue(before.total), days: getDaysText(before) };
 
+  // Nobody could work it out, so there's nothing to compare
+  if (before.total === null || (total === null && !isShare)) return null;
+
   const getText = () => {
-    if (isShare) return t("dashboards.compare.was", values);
+    // Percentages of less than nothing only confuse
+    if (isShare || Number(before.total) < 0 || Number(total) < 0) return t("dashboards.compare.was", values);
     if (!before.total) return t(total ? "dashboards.compare.new" : "dashboards.compare.nothing", values);
     const change = ((total ?? 0) - before.total) / before.total;
     if (!change) return t("dashboards.compare.same", values);
@@ -46,6 +52,7 @@ export function CompareNote(props: Props) {
   return (
     <p className="flex items-center gap-2 text-body-xs-regular text-tertiary">
       {isDrawn && <span aria-hidden className="h-1 w-4 shrink-0 rounded-xs bg-accent-primary/40" />}
+      {label && <span className="font-medium">{label}</span>}
       {getText()}
     </p>
   );

@@ -7,6 +7,8 @@
       "team": "Team"
     },
     "question": {
+      "profit": "Do we make a profit?",
+      "client_profit": "Which clients do we make a profit on?",
       "budgets": "Which budgets are in trouble?",
       "ready": "What can we invoice today?",
       "owes": "Who hasn't paid, and for how long?",
@@ -19,6 +21,25 @@
       "own_time": "Where does our own time go?"
     },
     "sentence": {
+      "profit": {
+        "made": "You earned {earned} and spent {spent}, so {margin} percent of it is profit.",
+        "small": "You earned {earned} and spent {spent}, which leaves {profit}.",
+        "lost": "You earned {earned} and spent {spent}, so you lost {lost}.",
+        "nothing_earned": "You spent {spent} and earned nothing in this period.",
+        "nothing": "Nothing was earned or spent in this period.",
+        "no_costs": "You earned {earned}. Add what your people cost, and you'll see if you make a profit.",
+        "currencies": "You earned {earned} and spent {spent}. Those are different currencies, so there's no profit to show."
+      },
+      "client_profit": {
+        "some": "You make the most on {best}, {amount}, and the least on {worst}, {least}.",
+        "loss": "You make the most on {best}, {amount}. You lose the most on {worst}, {loss}.",
+        "one": "You made {amount} on {best}.",
+        "one_loss": "You lost {loss} on {worst}.",
+        "all_lost": "You made no profit on any client. You lost the most on {worst}, {loss}.",
+        "none": "There's nothing earned or spent for clients in this period.",
+        "no_costs": "Add what your people cost first, and you'll see which clients you make a profit on.",
+        "currencies": "What you earned and spent here is in different currencies, so there's no profit to compare."
+      },
       "budgets": {
         "over": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is {hours} over.",
         "over_amount": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is {amount} over.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} still wait for approval, so they aren't in what you earned.",
       "no_budget": "{hours} for clients aren't on a budget yet, so they earned nothing here.",
       "drafts": "{amount} more waits on {count, plural, one {# draft} other {# drafts}}.",
+      "no_cost": "{names} {count, plural, one {has} other {have}} no cost set, so their time counts as zero.",
+      "other_currencies": "{count, plural, one {# client isn't} other {# clients aren't}} compared, because of other currencies.",
+      "on_its_way": "{amount} is on its way already, for {count, plural, one {# invoice} other {# invoices}}.",
       "now": "As of today."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "See their time",
       "see_own_time": "See your time",
       "make_budget": "Make a budget",
-      "set_hours": "Set working hours"
+      "set_hours": "Set working hours",
+      "set_costs": "Set costs",
+      "see_budgets": "See budgets"
     },
     "column": {
       "budget": "Budget",
@@ -117,6 +143,7 @@
       "due": "Due",
       "days_late": "Days late",
       "left": "To pay",
+      "on_its_way": "On its way",
       "planned": "Planned",
       "worked": "Worked",
       "over": "Over",
@@ -127,7 +154,12 @@
       "free": "Free",
       "share": "Share",
       "missing": "Missing",
-      "date": "Finished on"
+      "date": "Finished on",
+      "earned": "Earned",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Margin",
+      "price_per_hour": "Price per hour"
     },
     "ages": {
       "title": "How late it is",
@@ -141,7 +173,8 @@
       "nearly": "Nearly used up",
       "past_end": "Past its end date",
       "address": "Address missing",
-      "recipient": "Nobody to send it to"
+      "recipient": "Nobody to send it to",
+      "currencies": "Different currencies"
     },
     "flag": {
       "over": "Too much",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Agreed fee",
         "invoice": "Already invoiced",
-        "rest": "Not split up"
+        "rest": "Not split up",
+        "expense": "Billed expense",
+        "finish": "Earned when it was finished",
+        "spent": "Expense",
+        "people": "Cost of the hours"
       },
       "empty": "There's nothing behind this number."
     },

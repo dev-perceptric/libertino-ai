@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# výdaj ještě není vyúčtovaný} few {# výdaje ještě nejsou vyúčtované} many {# výdaje ještě není vyúčtováno} other {# výdajů ještě není vyúčtovaných}}",
       "money": "Práce, která ještě není vyfakturovaná",
       "hours_to_approve": "{count, plural, one {# časový záznam ještě čeká} few {# časové záznamy ještě čekají} many {# časového záznamu ještě čeká} other {# časových záznamů ještě čeká}} na schválení",
+      "bookings": "Po tomto dni {count, plural, one {je naplánovaná # rezervace} few {jsou naplánované # rezervace} many {je naplánováno # rezervace} other {je naplánovaných # rezervací}}",
       "other": "{count, plural, one {# věc potřebuje} few {# věci potřebují} many {# věci potřebuje} other {# věcí potřebuje}} pozornost"
     },
     "finish_about": "Potom už nikdo nepřidá čas ani výdaje. Znovu ho můžete otevřít kdykoli.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Co s tím?",
       "remove": "Odebrat",
+      "remove_about": "Probíhající rezervace skončí posledním dnem a pozdější se smažou.",
       "keep": "Ponechat",
       "required": "Nejdřív vyberte, co se má stát."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "Přesune se i {count, plural, one {# výdaj} few {# výdaje} many {# výdaje} other {# výdajů}}.",
       "along_nothing": "Na této položce zatím nic není, přesune se tedy jen ona.",
       "outside": "{count, plural, one {# záznam je mimo období rozpočtu {budget}. Přesune se také.} few {# záznamy jsou mimo období rozpočtu {budget}. Přesunou se také.} many {# záznamu je mimo období rozpočtu {budget}. Přesune se také.} other {# záznamů je mimo období rozpočtu {budget}. Přesunou se také.}}",
-      "unlinked": "{count, plural, one {# pracovní položka přijde} few {# pracovní položky přijdou} many {# pracovní položky přijde} other {# pracovních položek přijde}} o tuto položku rozpočtu, protože {budget} patří k jinému projektu."
+      "unlinked": "{count, plural, one {# pracovní položka přijde} few {# pracovní položky přijdou} many {# pracovní položky přijde} other {# pracovních položek přijde}} o tuto položku rozpočtu, protože {budget} patří k jinému projektu.",
+      "bookings": "Přesune se i {count, plural, one {# rezervace} few {# rezervace} many {# rezervace} other {# rezervací}} ode dneška dál.",
+      "people_added": "Do projektu {project} budou přidáni: {names}.",
+      "others_added": "Do projektu {project} {count, plural, one {bude přidán i # člověk, jehož} few {budou přidáni i # lidé, jejichž} many {bude přidáno i # člověka, jejichž} other {bude přidáno i # lidí, jejichž}} rezervace nevidíte."
     },
     "move_entries": {
       "title": "{count, plural, one {Přesunout # záznam} few {Přesunout # záznamy} many {Přesunout # záznamu} other {Přesunout # záznamů}}",
