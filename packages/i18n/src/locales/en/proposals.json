@@ -39,6 +39,8 @@
       "without_tax": "Prices are without tax.",
       "open_hours": "Plus hours at {price}",
       "extra_hours": "Extra hours at {price}",
+      "plan": "What you pay when",
+      "plan_without_tax": "These amounts are without tax.",
       "starts_on": "Starts on {date}",
       "ends_on": "Ends on {date}",
       "runs": "Runs for {months}"
@@ -159,6 +161,7 @@
         "title": "Give it a title",
         "price": "Add services with a price",
         "line_price": "Add a price to {names}",
+        "plan": "Make the payments add up to the price: {names}",
         "contact": "Add someone at the client with an email address",
         "approver": "Let someone at the client approve",
         "deal_closed": "Open the deal again",

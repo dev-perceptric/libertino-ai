@@ -4,13 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TPriceUnit, TProposalLine, TProposalPrice } from "@plane/types";
+import type { TPriceUnit, TProposalLine, TProposalPlanPart, TProposalPrice } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
-import { useMoney } from "@/components/budgets/helper";
+import { useDay, useMoney } from "@/components/budgets/helper";
 import { usePercent, useQuantity } from "@/components/invoices/helper";
 // local imports
 import { useMonths } from "../helper";
@@ -138,9 +138,74 @@ function Sums({ price, taxName }: { price: TProposalPrice; taxName: string }) {
   );
 }
 
-/** What it costs: every line, a total for each section, or one total. */
+/** What's paid when: the parts of each line with a payment plan. */
+function PlanTable({ plan, price }: { plan: TProposalPlanPart[]; price: TProposalPrice }) {
+  const { currency, tax } = price;
+  // hooks
+  const { t } = useTranslation();
+  const formatMoney = useMoney();
+  const formatDay = useDay();
+
+  const getMoment = ({ on, milestone }: TProposalPlanPart): string => {
+    if (on) return t("planned_invoices.plan.on", { date: formatDay(on) });
+    return milestone ? t("planned_invoices.plan.after", { milestone }) : "";
+  };
+
+  return (
+    <div className="flex flex-col gap-2 pt-4">
+      <h3 className="text-body-md-semibold break-words text-primary">{t("proposals.page.plan")}</h3>
+      <table className="w-full border-collapse">
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">{t("invoices.document.description")}</th>
+            <th scope="col">{t("invoices.document.amount")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plan.map((part, index) => {
+            const { line, text, amount } = part;
+            const moment = getMoment(part);
+            return (
+              // oxlint-disable-next-line react/no-array-index-key -- parts have no id here, and stay in their order
+              <Fragment key={index}>
+                {line && line !== plan[index - 1]?.line && (
+                  <tr>
+                    <th
+                      scope="colgroup"
+                      colSpan={2}
+                      className="pt-3 pb-1 text-start text-body-sm-semibold break-words text-primary"
+                    >
+                      {line}
+                    </th>
+                  </tr>
+                )}
+                <tr className="border-b border-subtle">
+                  <td className={cn(CELL, "text-primary")}>
+                    <span className="wrap-anywhere">{text}</span>
+                    {moment && (
+                      <span className="block text-caption-md-regular wrap-anywhere text-tertiary">{moment}</span>
+                    )}
+                  </td>
+                  <td className={cn(CELL, AMOUNT, "whitespace-nowrap text-primary")}>
+                    {formatMoney(amount, currency)}
+                  </td>
+                </tr>
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+      {/* The total above is with tax. Without any, the prices say so already */}
+      {tax && Number(tax.amount) !== 0 && (
+        <p className="text-body-xs-regular text-tertiary">{t("proposals.page.plan_without_tax")}</p>
+      )}
+    </div>
+  );
+}
+
+/** What it costs: every line, a total for each section, or one total. And when it's paid. */
 export function PriceTable({ price }: { price: TProposalPrice }) {
-  const { sections = [], shows, tax, currency } = price;
+  const { sections = [], shows, tax, currency, plan } = price;
   // hooks
   const { t } = useTranslation();
   const formatMoney = useMoney();
@@ -213,6 +278,7 @@ export function PriceTable({ price }: { price: TProposalPrice }) {
       {notes.length > 0 && (
         <p className="text-body-xs-regular break-words whitespace-pre-line text-tertiary">{notes.join("\n")}</p>
       )}
+      {plan && plan.length > 0 && <PlanTable plan={plan} price={price} />}
     </div>
   );
 }

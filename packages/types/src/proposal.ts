@@ -55,6 +55,8 @@ export type TProposalMissingCode =
   | "title"
   | "price"
   | "line_price"
+  /** The parts of a payment plan don't add up to the price of the line */
+  | "plan"
   | "contact"
   | "approver"
   | "deal_closed"
@@ -202,6 +204,19 @@ export type TProposalLine = {
 
 export type TProposalSums = { subtotal: string; tax: string | null; total: string };
 
+/** One payment. Without a day or a milestone, `text` says it all. */
+export type TProposalPlanPart = {
+  /** Only when the client sees every line */
+  line?: string;
+  text: string;
+  /** Without tax */
+  amount: string;
+  /** A day, like 2027-01-04 */
+  on: string | null;
+  /** The name of a milestone the client can see */
+  milestone: string | null;
+};
+
 export type TProposalPrice = {
   shows: TProposalPriceShows;
   currency: string;
@@ -217,6 +232,8 @@ export type TProposalPrice = {
   total: string | null;
   /** A retainer with an end, for all its months */
   in_all: TProposalSums | null;
+  /** What's paid when. Only when there's a payment plan */
+  plan?: TProposalPlanPart[];
 };
 
 type TPagePartBase = { /** Empty: the standard heading */ title: string; html: string };

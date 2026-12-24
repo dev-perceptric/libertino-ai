@@ -39,6 +39,8 @@
       "without_tax": "Os preços não incluem impostos.",
       "open_hours": "Mais horas a {price}",
       "extra_hours": "Horas extras a {price}",
+      "plan": "O que você paga e quando",
+      "plan_without_tax": "Estes valores não incluem impostos.",
       "starts_on": "Começa em {date}",
       "ends_on": "Termina em {date}",
       "runs": "Duração: {months}"
@@ -159,6 +161,7 @@
         "title": "Dê um título a ela",
         "price": "Adicione serviços com preço",
         "line_price": "Adicione um preço a {names}",
+        "plan": "Faça os pagamentos somarem o preço de {names}",
         "contact": "Adicione alguém do cliente que tenha e-mail",
         "approver": "Permita que alguém do cliente aprove",
         "deal_closed": "Abra a negociação de novo",

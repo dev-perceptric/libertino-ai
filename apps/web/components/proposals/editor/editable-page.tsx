@@ -11,12 +11,20 @@ import { Button } from "@makeplane/propel/components/button";
 import { DateSelect } from "@plane/blocks/property-select";
 import { CalendarOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TProposalPage, TProposalPagePart, TProposalPart, TProposalPartId } from "@plane/types";
+import type {
+  TProposalLine,
+  TProposalPage,
+  TProposalPagePart,
+  TProposalPart,
+  TProposalPartId,
+  TProposalPrice,
+} from "@plane/types";
 import { cn } from "@plane/utils";
 // components
 import { parseDay, toPayloadDate } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 // local imports
 import { PriceTable } from "../page/price-table";
 import { DateLines, IncludedList, ProposalFrame } from "../page/proposal-page";
@@ -40,6 +48,8 @@ const PLACEHOLDERS: Readonly<Partial<Record<TProposalPartId, string>>> = {
   included: "proposals.editor.placeholder_included",
   terms: "proposals.editor.placeholder_terms",
 };
+
+const isFixed = ({ basis }: TProposalLine): boolean => basis === "fixed";
 
 type TDatesProps = {
   draft: TProposalDraft;
@@ -103,7 +113,7 @@ type Props = {
 };
 
 /** The page of the client, where every text can be changed in its place. */
-export function EditablePage(props: Props) {
+export const EditablePage = observer(function EditablePage(props: Props) {
   const { workspaceSlug, draft, clientId, isRetainer, onOpenServices } = props;
   const { proposal, epoch, change } = draft;
   const { parts, page } = proposal;
@@ -111,10 +121,14 @@ export function EditablePage(props: Props) {
   const [announcement, setAnnouncement] = useState("");
   // hooks
   const { t } = useTranslation();
+  const { canView: canPlan } = useInvoiceAccess(workspaceSlug);
   // derived values
   const price = findPart(page, "price")?.price;
   const included = findPart(page, "included");
   const isEmpty = !price?.sections?.length && !price?.open_hours.length && !price?.total;
+
+  // Only a fixed price can be paid in parts. Without the lines nothing here tells if there is one
+  const hasFixed = price?.shows !== "lines" || price.sections?.some(({ lines }) => lines?.some(isFixed));
 
   const getName = ({ id, title }: TProposalPart): string => title || t(`proposals.parts.${id}`);
 
@@ -146,9 +160,24 @@ export function EditablePage(props: Props) {
     </div>
   );
 
+  const renderPrice = (shown: TProposalPrice) => (
+    <>
+      <PriceTable price={shown} />
+      {canPlan && !isRetainer && hasFixed && (
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={t(shown.plan?.length ? "planned_invoices.plan.change" : "planned_invoices.plan.action")}
+          onClick={onOpenServices}
+        />
+      )}
+    </>
+  );
+
   const renderBody = (id: TProposalPartId) => {
     if (id === "included") return included && <IncludedList sections={included.sections} />;
-    if (id === "price") return price && !isEmpty ? <PriceTable price={price} /> : renderServices();
+    if (id === "price") return price && !isEmpty ? renderPrice(price) : renderServices();
     return id === "dates" && <DatesFields draft={draft} isRetainer={isRetainer} />;
   };
 
@@ -219,4 +248,4 @@ export function EditablePage(props: Props) {
       })}
     </ProposalFrame>
   );
-}
+});

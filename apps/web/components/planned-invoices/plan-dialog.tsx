@@ -26,6 +26,7 @@ import { useShowProblem } from "@/components/invoices/helper";
 import { DayField } from "@/components/payments/day-field";
 // hooks
 import useDebounce from "@/hooks/use-debounce";
+import { useReloadDeals } from "@/hooks/use-deals";
 import { useMilestones } from "@/hooks/use-milestones";
 import { plannedInvoicesService, usePaymentPlan } from "@/hooks/use-planned-invoices";
 // local imports
@@ -408,12 +409,19 @@ function PlanContent(props: Omit<TFormProps, "onSaved">) {
   const { workspaceSlug, budget, line } = props;
   // hooks
   const { data: plan, error, mutate } = usePaymentPlan(workspaceSlug, budget.id, line);
+  const reloadDeals = useReloadDeals();
+
+  const handleSaved = (saved: TPaymentPlan): void => {
+    void mutate(saved, { revalidate: false });
+    // The plan is on the proposal of the deal
+    void reloadDeals();
+  };
 
   if (!plan)
     return (
       <div className="p-6">{error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />}</div>
     );
-  return <PlanForm {...props} plan={plan} onSaved={(saved) => void mutate(saved, { revalidate: false })} />;
+  return <PlanForm {...props} plan={plan} onSaved={handleSaved} />;
 }
 
 type Props = Omit<TFormProps, "onSaved" | "line"> & { line: TFormProps["line"] | undefined };

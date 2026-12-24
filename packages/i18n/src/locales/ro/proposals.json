@@ -39,6 +39,8 @@
       "without_tax": "Prețurile nu includ taxe.",
       "open_hours": "Plus ore la {price}",
       "extra_hours": "Ore suplimentare la {price}",
+      "plan": "Ce plătiți și când",
+      "plan_without_tax": "Aceste sume nu includ taxe.",
       "starts_on": "Începe pe {date}",
       "ends_on": "Se încheie pe {date}",
       "runs": "Durează {months}"
@@ -159,6 +161,7 @@
         "title": "Dați-i un titlu",
         "price": "Adăugați servicii cu preț",
         "line_price": "Adăugați un preț la {names}",
+        "plan": "Potriviți plățile cu prețul pentru {names}",
         "contact": "Adăugați la client pe cineva cu adresă de e-mail",
         "approver": "Permiteți cuiva de la client să aprobe",
         "deal_closed": "Redeschideți oportunitatea",

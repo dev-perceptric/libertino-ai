@@ -27,10 +27,12 @@ type TMissingProps = {
   /** Where each thing can be fixed. Without a place it's only text */
   links: Partial<Record<TProposalMissingCode, string>>;
   onTitle?: () => void;
+  /** When someone goes to fix one */
+  onLeave?: () => void;
 };
 
 /** What it still needs before it can go out, with the way to each of them. */
-export function MissingList({ missing, links, onTitle }: TMissingProps) {
+export function MissingList({ missing, links, onTitle, onLeave }: TMissingProps) {
   // hooks
   const { t, currentLocale } = useTranslation();
   const list = new Intl.ListFormat(getIntlLocale(currentLocale), { type: "conjunction" });
@@ -49,7 +51,7 @@ export function MissingList({ missing, links, onTitle }: TMissingProps) {
             );
           if (href)
             return (
-              <Link href={href} className={LINK}>
+              <Link href={href} className={LINK} onClick={onLeave}>
                 {text}
               </Link>
             );
@@ -65,7 +67,7 @@ export function MissingList({ missing, links, onTitle }: TMissingProps) {
   );
 }
 
-type Props = TMissingProps & {
+type Props = Omit<TMissingProps, "onLeave"> & {
   draft: TProposalDraft;
   /** Gets the focus when someone wants to send it too early */
   missingRef?: Ref<HTMLHeadingElement>;

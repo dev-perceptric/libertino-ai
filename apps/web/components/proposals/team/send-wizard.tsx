@@ -14,7 +14,7 @@ import { DateSelect } from "@plane/blocks/property-select";
 import type { TWizardError, TWizardStep } from "@plane/blocks/wizard";
 import { Wizard, WizardTextArea } from "@plane/blocks/wizard";
 import { useTranslation } from "@plane/i18n";
-import type { TProposal, TProposalProblem } from "@plane/types";
+import type { TProposal, TProposalMissing, TProposalProblem } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { StepGroup } from "@/components/project-templates/step-fields";
@@ -23,7 +23,8 @@ import { parseDay, toPayloadDate } from "@/components/time-tracking/helper";
 import { useUserProfile } from "@/hooks/store/user";
 import { proposalService, useProposal } from "@/hooks/use-proposals";
 // local imports
-import { useCopyLink, useNames } from "../helper";
+import { MissingList } from "../editor/editor-side";
+import { getMissingLinks, useCopyLink, useNames } from "../helper";
 
 const VALID_DAYS = 30;
 /** The server takes a day up to a year from now. */
@@ -58,6 +59,8 @@ export const SendWizard = observer(function SendWizard(props: Props) {
   // states
   const [answers, setAnswers] = useState<TAnswers>({});
   const [sent, setSent] = useState<TProposal | undefined>();
+  // What someone else changed on the deal while this was open
+  const [missing, setMissing] = useState<TProposalMissing[]>([]);
   // store hooks
   const { data: profile } = useUserProfile();
   // hooks
@@ -75,6 +78,7 @@ export const SendWizard = observer(function SendWizard(props: Props) {
 
   const handleSubmit = async (): Promise<TWizardError | undefined> => {
     if (!proposal) return { message: t("client_portal.common.try_again") };
+    setMissing([]);
     try {
       const answer = await proposalService.send(workspaceSlug, proposalId, {
         revision: proposal.revision,
@@ -86,7 +90,13 @@ export const SendWizard = observer(function SendWizard(props: Props) {
       show(answer);
       return undefined;
     } catch (problem) {
-      const { error: text, field } = (problem ?? {}) as TProposalProblem;
+      const { error: text, field, missing: found } = (problem ?? {}) as TProposalProblem;
+      if (found?.length) {
+        setMissing(found);
+        // The list on the page behind this follows
+        void mutate();
+        return { message: t("proposals.editor.missing_count", { count: found.length }), stepId: "valid_until" };
+      }
       return { message: text ?? t("client_portal.common.try_again"), stepId: field };
     }
   };
@@ -155,7 +165,7 @@ export const SendWizard = observer(function SendWizard(props: Props) {
       description: t("proposals.send.until_text"),
       validate: () => (validUntil ? undefined : t("proposals.send.until_missing")),
       content: (
-        <StepGroup className="flex flex-col items-start">
+        <StepGroup className="flex flex-col items-start gap-4">
           <DateSelect
             variant="select-md"
             className="w-full max-w-80"
@@ -166,6 +176,17 @@ export const SendWizard = observer(function SendWizard(props: Props) {
             weekStartsOn={profile?.start_of_the_week}
             icon={<CalendarOutline />}
           />
+          {proposal && missing.length > 0 && (
+            <MissingList
+              missing={missing}
+              links={{
+                ...getMissingLinks(workspaceSlug, { id: proposal.deal_id, client: { id: "", can_open: false } }),
+                contact: peoplePath,
+                approver: peoplePath,
+              }}
+              onLeave={onClose}
+            />
+          )}
         </StepGroup>
       ),
     },
@@ -183,6 +204,7 @@ export const SendWizard = observer(function SendWizard(props: Props) {
       onClosed={() => {
         setAnswers({});
         setSent(undefined);
+        setMissing([]);
         onClosed?.();
       }}
       hasChanges={Object.keys(answers).length > 0}

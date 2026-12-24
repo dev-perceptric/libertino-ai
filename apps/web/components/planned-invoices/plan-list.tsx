@@ -102,8 +102,7 @@ function LinePlan({ workspaceSlug, budget, line, canEdit, canInvoice }: Props & 
   );
   if (!parts.length)
     return (
-      canEdit &&
-      canInvoice && (
+      canEdit && (
         <section className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-subtle p-4">
           <h2 className="min-w-0 text-body-sm-medium break-words text-primary">
             {t("planned_invoices.plan.title", { name: line.name })}

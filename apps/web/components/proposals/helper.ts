@@ -183,6 +183,7 @@ export const getMissingLinks = (
   return {
     price: services,
     line_price: services,
+    plan: services,
     deal_closed: services,
     ...(deal.client.can_open && {
       contact: getPeoplePath(workspaceSlug, deal.client.id),

@@ -39,6 +39,8 @@
       "without_tax": "Giá chưa bao gồm thuế.",
       "open_hours": "Cộng thêm giờ làm với giá {price}",
       "extra_hours": "Giờ vượt mức với giá {price}",
+      "plan": "Bạn trả gì và khi nào",
+      "plan_without_tax": "Các số tiền này chưa bao gồm thuế.",
       "starts_on": "Bắt đầu ngày {date}",
       "ends_on": "Kết thúc ngày {date}",
       "runs": "Kéo dài {months}"
@@ -159,6 +161,7 @@
         "title": "Đặt tiêu đề",
         "price": "Thêm dịch vụ có giá",
         "line_price": "Thêm giá cho {names}",
+        "plan": "Điều chỉnh các khoản thanh toán cho khớp với giá của {names}",
         "contact": "Thêm một người có địa chỉ email ở phía khách hàng",
         "approver": "Cho phép một người ở phía khách hàng phê duyệt",
         "deal_closed": "Mở lại cơ hội",
