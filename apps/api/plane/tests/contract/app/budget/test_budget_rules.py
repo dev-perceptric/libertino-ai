@@ -194,7 +194,7 @@ class TestWhoAndWhere:
     def test_rules_of_one_project(self, admin, ws, web, make_project, bakery, website, told, finish):
         care = make_project("CARE")
         loose = admin.make_budget([DESIGN], client_id=str(bakery.id), name="Loose")
-        assert loose["project"] is None
+        assert row_of(loose).project_id is None
         add_rule(admin.user, ws, "budget.finished", [tell("budget_owner", text="web {name}")], projects=[web])
         add_rule(admin.user, ws, "budget.finished", [tell("budget_owner", text="care {name}")], projects=[care])
         finish(admin, website)
@@ -638,12 +638,16 @@ class TestFinishingOne:
         later("2026-12-15T20:00")
         assert row_of(website).finished_on.isoformat() == "2026-12-16"
 
-    def test_a_running_timer_keeps_it_open(self, admin, rule, item, website, step, live_events):
+    def test_a_running_timer_keeps_it_open(self, admin, ws, item, website, worked, later, live_events):
+        """Before its end date, as no more time goes on it after that day."""
+        add_rule(admin.user, ws, NEARLY, [FINISH])
+        worked(line_of(website), 36, admin)
         fields = {"workspace": item.workspace, "project": item.project, "issue": item}
         timer = Timer.objects.create(user=admin.user, running_since=timezone.now(), **fields)
-        failed = step()
-        assert (failed["state"], failed["code"], failed["params"]) == ("failed", "still_open", {"count": 1})
+        later("2026-12-15T10:00")
         run = AutomationRun.objects.get()
+        failed = run.steps[0]
+        assert (failed["state"], failed["code"], failed["params"]) == ("failed", "still_open", {"count": 1})
         assert (run.state, row_of(website).state) == ("failed", "active")
         timer.delete()
         with live_events():
@@ -820,11 +824,12 @@ class TestEveryOneOfThem:
         later("2026-12-21T09:00")
         assert [text for _, text in told] == ["Over"]
 
-    def test_how_many_match_now(self, admin, person, web, make_project, bakery, three, worked):
+    def test_how_many_match_now(self, admin, person, web, make_project, make_client, three, worked):
         few = when("left_minutes", "less", 600)
         assert self.names(admin, few) == ["Nine", "Over"]
         care = make_project("CARE")
-        worked(line_of(admin.make_budget([DESIGN], client_id=str(bakery.id), project_id=str(care.id))), 39, admin)
+        make_client("Lumen", care)
+        worked(line_of(admin.make_budget([DESIGN], project_id=str(care.id))), 39, admin)
         assert self.names(admin, few) == ["Nine", "Over", "Website"]
         lead = person(projects=[web], project_role=20)
         body = self.each(few) | {"is_everywhere": False, "project_ids": [str(web.id)]}
