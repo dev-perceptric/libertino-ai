@@ -46,6 +46,10 @@ export const formatQuantity = (quantity: string | number, unit: TUnit, language:
     }).format(Number(quantity))
   );
 
+/** "12 months" or "1 month". */
+export const formatMonths = (count: number, language: string): string =>
+  clean(new Intl.NumberFormat(localeOf(language), { style: "unit", unit: "month", unitDisplay: "long" }).format(count));
+
 const countryName = (code: string, language: string): string => {
   try {
     return new Intl.DisplayNames([localeOf(language)], { type: "region" }).of(code) ?? code;

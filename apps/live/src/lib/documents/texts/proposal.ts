@@ -94,7 +94,8 @@ export const PROPOSAL_TEXTS: Record<TDocumentLanguage, TProposalTexts> = {
     ip_address: "IP address",
     browser: "Browser",
     fingerprint: "Fingerprint",
-    fingerprint_hint: "It belongs to the PDF that was sent. If anything in that file changes, the fingerprint changes too.",
+    fingerprint_hint:
+      "It belongs to the PDF that was sent. If anything in that file changes, the fingerprint changes too.",
     recorded_by: "Recorded by {name}",
   },
   fr: {
@@ -131,7 +132,8 @@ export const PROPOSAL_TEXTS: Record<TDocumentLanguage, TProposalTexts> = {
     ip_address: "Adresse IP",
     browser: "Navigateur",
     fingerprint: "Empreinte",
-    fingerprint_hint: "Elle correspond au PDF envoyé. Si quelque chose change dans ce fichier, l’empreinte change aussi.",
+    fingerprint_hint:
+      "Elle correspond au PDF envoyé. Si quelque chose change dans ce fichier, l’empreinte change aussi.",
     recorded_by: "Enregistré par {name}",
   },
   es: {
@@ -464,7 +466,8 @@ export const PROPOSAL_TEXTS: Record<TDocumentLanguage, TProposalTexts> = {
     ip_address: "IP-Adresse",
     browser: "Browser",
     fingerprint: "Fingerabdruck",
-    fingerprint_hint: "Er gehört zum verschickten PDF. Ändert sich etwas an der Datei, ändert sich auch der Fingerabdruck.",
+    fingerprint_hint:
+      "Er gehört zum verschickten PDF. Ändert sich etwas an der Datei, ändert sich auch der Fingerabdruck.",
     recorded_by: "Eingetragen von {name}",
   },
   ua: {
@@ -834,7 +837,8 @@ export const PROPOSAL_TEXTS: Record<TDocumentLanguage, TProposalTexts> = {
     ip_address: "IP-adres",
     browser: "Browser",
     fingerprint: "Vingerafdruk",
-    fingerprint_hint: "Die hoort bij de pdf die is verstuurd. Verandert er iets in dat bestand, dan verandert de vingerafdruk ook.",
+    fingerprint_hint:
+      "Die hoort bij de pdf die is verstuurd. Verandert er iets in dat bestand, dan verandert de vingerafdruk ook.",
     recorded_by: "Vastgelegd door {name}",
   },
   bg: {
