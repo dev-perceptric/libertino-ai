@@ -58,8 +58,7 @@ export type TLoadRecords = (page: { limit: number; offset: number }) => Promise<
 export const useNumberRecords = (key: string, load: TLoadRecords) => {
   const { data, error, size, setSize, mutate } = useSWRInfinite<TAnswerRecords, TReportError>(
     (index: number) => [ANSWERS_KEY, "RECORDS", key, index] as const,
-    ([, , , index]: readonly [string, string, string, number]) =>
-      load({ limit: PAGE_SIZE, offset: index * PAGE_SIZE }),
+    ([, , , index]: readonly [string, string, string, number]) => load({ limit: PAGE_SIZE, offset: index * PAGE_SIZE }),
     { ...ANSWER_ONCE, revalidateFirstPage: false }
   );
   const [first] = data ?? [];

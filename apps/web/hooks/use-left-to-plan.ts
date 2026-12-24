@@ -31,11 +31,7 @@ export const useCanSeeLeftToPlan = (workspaceSlug: string): boolean => {
 };
 
 /** Sold hours that no person has yet, the soonest end first. */
-export const useLeftToPlan = (
-  workspaceSlug: string,
-  filters: { client?: string; project?: string },
-  pages: number
-) => {
+export const useLeftToPlan = (workspaceSlug: string, filters: { client?: string; project?: string }, pages: number) => {
   const canView = useCanSeeLeftToPlan(workspaceSlug);
   const { client, project } = filters;
   const list = useSWR<TNotPlannedList>(
@@ -81,7 +77,7 @@ const MOST_PROJECTS = 200;
 /** What's worked, booked and left of the hours that were sold, by project. */
 export const useProjectBars = (workspaceSlug: string, projectIds: string[]) => {
   const canView = useCanSeeLeftToPlan(workspaceSlug);
-  const ids = projectIds.toSorted().join(",");
+  const ids = [...projectIds].sort().join(",");
   return useSWR(
     canView && ids ? `${LEFT_KEY}_PROJECTS_${workspaceSlug}_${today()}_${ids}` : null,
     async () => {

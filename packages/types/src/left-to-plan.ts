@@ -44,8 +44,8 @@ export type TBookingLines = {
 export type TBookingLinesParams = {
   project: string;
   issue?: string;
-  user?: string;
-  placeholder?: string;
+  user?: string[];
+  placeholder?: string[];
   first?: string;
   last?: string;
   divide?: string;

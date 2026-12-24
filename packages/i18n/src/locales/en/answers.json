@@ -1,0 +1,176 @@
+{
+  "answers": {
+    "title": "Quick answers",
+    "group": {
+      "money": "Money",
+      "clients": "Clients and work",
+      "team": "Team"
+    },
+    "question": {
+      "budgets": "Which budgets are in trouble?",
+      "ready": "What can we invoice today?",
+      "owes": "Who hasn't paid, and for how long?",
+      "longer": "Which projects took longer than planned?",
+      "client_hours": "Where did a client's hours go?",
+      "client_work": "What did we do for a client this month?",
+      "workload": "Who has too much or too little to do?",
+      "billed": "How much of our time is billed?",
+      "missing": "Whose hours are missing?",
+      "own_time": "Where does our own time go?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is {hours} over.",
+        "over_amount": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is {amount} over.",
+        "nearly": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is nearly used up.",
+        "past_end": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} ended on {date} and isn't finished yet.",
+        "fine": "All your budgets are fine."
+      },
+      "ready": {
+        "some": "You can invoice {amount} today, for {count, plural, one {# client} other {# clients}}.",
+        "none": "There's nothing to invoice right now."
+      },
+      "owes": {
+        "late": "{count, plural, one {# invoice is} other {# invoices are}} late, for {amount} together. The oldest is from {client}, {days, plural, one {# day} other {# days}} late.",
+        "on_time": "{amount} is still to come in, and nothing is late.",
+        "none": "Everyone has paid."
+      },
+      "longer": {
+        "some": "{count, plural, one {# project} other {# projects}} took longer than planned. {name} went over by {hours}.",
+        "no_plans": "None of your budgets has planned hours yet, so there's nothing to compare.",
+        "none": "No project took longer than planned."
+      },
+      "client_hours": {
+        "some": "{client} took {hours}. Most went to {name}: {most}.",
+        "none": "Nobody logged time for {client} in this period."
+      },
+      "client_work": {
+        "some": "You finished {count, plural, one {# work item} other {# work items}} for {client}, in {hours}.",
+        "none": "Nothing was finished for {client} in this period."
+      },
+      "workload": {
+        "both": "{over} has {over_hours} too much, and {free} has {free_hours} free.",
+        "over": "{over} has {over_hours} too much.",
+        "free": "{free} has {free_hours} free.",
+        "fine": "Everyone's hours fit."
+      },
+      "billed": {
+        "team": "You billed {billed} of {room} together, which is {percent} percent.",
+        "own": "You billed {billed} of your {room}, which is {percent} percent.",
+        "no_room": "Set working hours first, and you'll see how much of them is billed."
+      },
+      "missing": {
+        "some": "{count, plural, one {# person is} other {# people are}} missing hours for {first} to {last}, {hours} together.",
+        "none": "Everyone's hours are in."
+      },
+      "own_time": {
+        "some": "{hours} went to your own work, {percent} percent of everything you logged. Most went to {name}.",
+        "none": "All your hours went to clients."
+      }
+    },
+    "note": {
+      "waiting": "{hours} still wait for approval, so they aren't in what you earned.",
+      "no_budget": "{hours} for clients aren't on a budget yet, so they earned nothing here.",
+      "drafts": "{amount} more waits on {count, plural, one {# draft} other {# drafts}}.",
+      "now": "As of today."
+    },
+    "note_action": {
+      "waiting": "See the hours",
+      "no_budget": "See the hours",
+      "drafts": "{count, plural, one {See the draft} other {See the drafts}}"
+    },
+    "scope": "You see {seen} of {all} projects.",
+    "action": {
+      "make_invoices": "Make invoices",
+      "remind": "Remind them",
+      "make_client_report": "Make client report",
+      "open_plan": "Open the plan",
+      "see_time": "See their time"
+    },
+    "column": {
+      "budget": "Budget",
+      "client": "Client",
+      "project": "Project",
+      "person": "Person",
+      "work": "Work",
+      "people": "People",
+      "used_minutes": "Hours used",
+      "planned_minutes": "Hours planned",
+      "left_minutes": "Hours left",
+      "reason": "Why",
+      "problem": "What's missing",
+      "total": "Budget amount",
+      "used": "Amount used",
+      "minutes": "Hours",
+      "billable_minutes": "Billable",
+      "amount": "Amount",
+      "number": "Invoice",
+      "due": "Due",
+      "days_late": "Days late",
+      "left": "To pay",
+      "planned": "Planned",
+      "worked": "Worked",
+      "over": "Over",
+      "finished": "Finished on",
+      "room": "Working hours",
+      "booked": "Booked",
+      "maybe": "Maybe",
+      "free": "Free",
+      "share": "Share",
+      "missing": "Missing",
+      "date": "Finished on"
+    },
+    "ages": {
+      "title": "How late it is",
+      "not_late": "Not late",
+      "up_to_30": "1 to 30 days late",
+      "31_to_60": "31 to 60 days late",
+      "more_than_60": "More than 60 days late"
+    },
+    "reason": {
+      "over": "Over budget",
+      "nearly": "Nearly used up",
+      "past_end": "Past its end date",
+      "address": "Address missing",
+      "recipient": "Nobody to send it to"
+    },
+    "flag": {
+      "over": "Too much",
+      "free": "Free time",
+      "late": "Late"
+    },
+    "client": {
+      "label": "Client",
+      "pick": "Pick a client",
+      "pick_about": "Then you'll see the answer here.",
+      "none": "Add a client first",
+      "none_about": "This question is about one client, so there has to be one.",
+      "add": "Add a client"
+    },
+    "room_line": "The thin line shows their working hours.",
+    "reviews": "What they approved",
+    "milestones": "Milestones reached",
+    "change": "Change it",
+    "download": "Export CSV",
+    "download_failed": "We couldn't make the file",
+    "back": "Back to reports",
+    "total": "Total",
+    "currency": "Currency",
+    "records": {
+      "hidden": "{count, plural, one {# entry} other {# entries}} from projects you're not on",
+      "hidden_with": "{sum} in {count, plural, one {# entry} other {# entries}} from projects you're not on",
+      "source": {
+        "fee": "Agreed fee",
+        "invoice": "Already invoiced",
+        "rest": "Not split up"
+      },
+      "empty": "There's nothing behind this number."
+    },
+    "refused": "You don't have access to this number",
+    "refused_about": "Ask an admin if you need it.",
+    "missing": "This question isn't here",
+    "missing_about": "It may need a module that's turned off.",
+    "offline": "We couldn't load this answer",
+    "failed": "We couldn't load the quick answers"
+  }
+}

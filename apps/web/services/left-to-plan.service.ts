@@ -34,7 +34,8 @@ export class LeftToPlanService extends APIService {
 
   /** The lines a booking can take hours of, with what it would use. */
   lines(workspaceSlug: string, params: TToday & TBookingLinesParams): Promise<TBookingLines> {
-    return readApi(this.get(this.at(workspaceSlug, "lines/"), { params }));
+    // A list repeats its name: "user=a&user=b"
+    return readApi(this.get(this.at(workspaceSlug, "lines/"), { params, paramsSerializer: { indexes: null } }));
   }
 
   projects(workspaceSlug: string, params: TToday & { ids: string }): Promise<Record<string, TProjectBar>> {

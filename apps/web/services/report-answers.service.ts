@@ -6,14 +6,7 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type {
-  TAnswer,
-  TAnswerClients,
-  TAnswerKey,
-  TAnswerParams,
-  TAnswerQuestion,
-  TAnswerRecords,
-} from "@plane/types";
+import type { TAnswer, TAnswerClients, TAnswerKey, TAnswerParams, TAnswerQuestion, TAnswerRecords } from "@plane/types";
 // helpers
 import { readApi } from "@/helpers/api-answer.helper";
 // services

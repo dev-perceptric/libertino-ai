@@ -75,9 +75,7 @@ export class ClientReportsService extends APIService {
   }
 
   pdf(workspaceSlug: string, reportId: string, copy: TClientReportCopy): Promise<Blob> {
-    return readApi(
-      this.get(this.at(workspaceSlug, `${reportId}/pdf/`), { params: { copy }, responseType: "blob" })
-    );
+    return readApi(this.get(this.at(workspaceSlug, `${reportId}/pdf/`), { params: { copy }, responseType: "blob" }));
   }
 
   settings(workspaceSlug: string, clientId: string): Promise<TClientReportSettings> {
