@@ -239,7 +239,7 @@ def look_at_account(account) -> None:
 
 
 def stopped_at_stripe(account) -> None:
-    """They removed us inside Stripe, or closed their account. Told once, and not when someone stopped it here before."""
+    """They removed us inside Stripe, or closed their account. Told once, and not when it was stopped here before."""
     if disconnect(account):
         _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
 
