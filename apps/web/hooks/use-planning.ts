@@ -19,6 +19,8 @@ const planningService = new PlanningService();
 
 // Everything about the plan shares this start, so a change can refresh all of it
 const PLAN_KEY = "PLAN";
+/** Hours that are left to plan. They change with every booking. */
+export const LEFT_KEY = `${PLAN_KEY}_LEFT`;
 const MINUTE = 60 * 1000;
 
 const getPlanKey = (workspaceSlug: string, { first, days }: TPlanSpan) =>
@@ -98,6 +100,7 @@ export const usePlanWriter = (workspaceSlug: string, plan: TPlan | undefined) =>
       try {
         const answer = await request(planningService, span);
         await mutate<TPlan>(key, (current) => current && applyPlanAnswer(current, answer), { revalidate: false });
+        void mutate((other) => typeof other === "string" && other.startsWith(LEFT_KEY));
         return answer;
       } catch (error) {
         if (guess) await show(before);

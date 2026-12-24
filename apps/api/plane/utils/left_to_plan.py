@@ -128,9 +128,9 @@ class Bookings:
                 booked.placeholders.add(booking.placeholder.name)
         return booked
 
-    def asked(self, booking: Booking, first: date | None, last: date | None) -> int:
-        """What a booking that isn't saved yet would take of these days."""
-        return sum(_sum(days, first, last) for _, days in self._with_days([booking]))
+    def asked(self, bookings: list[Booking], first: date | None, last: date | None) -> int:
+        """What bookings that aren't saved yet would take of these days."""
+        return sum(_sum(days, first, last) for _, days in self._with_days(bookings))
 
 
 def _sum(days, first, last) -> int:

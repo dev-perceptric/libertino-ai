@@ -484,6 +484,13 @@ class TestWhoSeesWhat:
         assert bars(ana, shop)[str(shop.id)]["planned_minutes"] is None
         assert lines(ana, shop)["lines"] == []
 
+    def test_a_booking_for_several_people(self, admin, web, ana, website, design, person):
+        ben, days = person(projects=[web]), {"first": "2026-12-16", "last": "2026-12-18"}
+        [one] = room_of(admin, web, design, user=ana.user.id, **days)
+        [both] = room_of(admin, web, design, user=f"{ana.user.id}&user={ben.user.id}", **days)
+        assert one["asked_minutes"] == 24 * HOUR
+        assert both["asked_minutes"] == 48 * HOUR
+
     def test_a_private_project_is_left_out(self, admin, web, ana, make_project):
         secret = make_project("HUSH")
         secret.network = 0
