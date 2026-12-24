@@ -31,6 +31,11 @@
       "section": "Section",
       "section_text": "Texte de la section {name}",
       "line": "Ligne {name}",
+      "moved_time": "Temps sur la ligne {name}",
+      "finished_on": "Jour où il s’est terminé",
+      "nothing_more_on": "S’il reste quelque chose à facturer",
+      "nothing_more_note": "Pourquoi plus rien n’est facturé",
+      "client_sees_planned_hours": "Le client voit les heures prévues",
       "other": "Autre chose"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Saisie du temps sur {name}",
       "correction": "Heures de {name} reportées en {period}",
       "correction_note": "Raison de la correction de {name} en {period}"
-    }
+    },
+    "line_added": "{name} a ajouté la ligne {line}",
+    "line_removed": "{name} a retiré la ligne {line} de ce budget",
+    "moved": "{name} a déplacé {things} vers la ligne {line}",
+    "moved_entries": "{count, plural, one {# entrée} many {# entrées} other {# entrées}} ({hours})",
+    "moved_expenses": "{count, plural, one {# dépense} many {# dépenses} other {# dépenses}}",
+    "nothing_more": "plus rien à partir du {date}"
   }
 }
