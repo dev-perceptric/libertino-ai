@@ -102,8 +102,8 @@
     },
     "moment": {
       "on": "On the due date",
-      "before": "{count, plural, one {# day before} other {# days before}}",
-      "after": "{count, plural, one {# day after} other {# days after}}"
+      "before": "{count, plural, one {# day} other {# days}} before the due date",
+      "after": "{count, plural, one {# day} other {# days}} after the due date"
     }
   }
 }

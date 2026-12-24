@@ -87,7 +87,7 @@ function BankSteps({ workspaceSlug, isOpen, onClose, onRestart }: Props & { onRe
   const locale = getIntlLocale(currentLocale);
   const statement = useMemo(() => readStatement(text, separators, locale), [text, separators, locale]);
   const columns = ownColumns ?? statement?.columns;
-  const open = totals?.currencies.filter(({ open: { count } }) => count > 0) ?? [];
+  const open = totals?.currencies.filter(({ open: notDue, overdue }) => notDue.count + overdue.count > 0) ?? [];
   const known = statement?.currency ?? (open.length === 1 ? open[0].currency : undefined);
   const currency = ownCurrency ?? known ?? open[0]?.currency ?? currentWorkspace?.currency ?? "USD";
   const unclearDate = statement && getUnclearDate(statement, columns?.date);

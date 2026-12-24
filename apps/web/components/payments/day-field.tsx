@@ -36,7 +36,7 @@ export function DayField({ label, value, onChange, error, hint, minDate, maxDate
       <legend className="mb-1.5 text-body-sm-medium text-primary">{label}</legend>
       <DateSelect
         variant="select-md"
-        className="w-full max-w-none"
+        className="h-8 w-full max-w-none"
         value={value ? parseDay(value) : null}
         onChange={(day) => onChange(day ? toPayloadDate(day) : null)}
         weekStartsOn={profile?.start_of_the_week}
