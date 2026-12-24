@@ -79,6 +79,8 @@ export type TDashboardChartData = {
   rows: TChartRow[];
   /** What the work is worth in other currencies than the workspace's, which aren't in the total. */
   others?: TAmount[];
+  /** Of budgets that need a look: whether there are any budgets at all */
+  has_budgets?: boolean;
   /** The real dates, when the whole dashboard has a period */
   period?: TReportDays;
   compare?: TReportDays & { total: number | null; rows: TChartRow[] };

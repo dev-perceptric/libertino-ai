@@ -10,7 +10,7 @@ from datetime import date
 
 import pytest
 
-from plane.db.models import ApprovalSetting, Budget, ClientContact, Payment, TimeEntry
+from plane.db.models import ApprovalSetting, Budget, ClientContact, Invoice, Payment, TimeEntry
 from plane.tests.contract.app.billing.conftest import ready, with_details  # noqa: F401
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.reporting.conftest import HOUR
@@ -71,6 +71,15 @@ class TestBudgets:
         )
         Budget.objects.filter(name="Old site").update(state="finished")
         assert says(ask(admin, "budgets")) == ("budgets.fine", {})
+
+    def test_no_budgets_yet(self, admin, person, agency):
+        """That isn't good news, so it says what to do first."""
+        nothing = person("none")
+        Budget.objects.filter(pk=agency.website["id"]).update(state="finished")
+        for who, actions in ((admin, [{"key": "make_budget", "url": "/northside/budgets/"}]), (nothing, [])):
+            Budget.objects.update(state="finished")
+            answer = ask(who, "budgets")
+            assert (says(answer), answer["actions"]) == (("budgets.no_budgets", {}), actions)
 
     def test_without_money_there_are_hours_only(self, person, shop, agency):
         nothing = person("none", projects=[agency.web, agency.care])
@@ -152,6 +161,8 @@ class TestOwes:
             *(("INV-0", 61, "late"), ("INV-1", 30, "late"), ("INV-2", 1, "late"), ("INV-3", 0, None)),
         ]
         assert answer["totals"] == [{"left": usd("4850.00"), "late": usd("4250.00")}]
+        assert answer["chart"]["others"] == []
+        assert answer["actions"] == [{"key": "see_late", "url": "/northside/invoices/?state=overdue"}]
         ages = {"not_late": "600.00", "up_to_30": "3250.00", "31_to_60": "0.00", "more_than_60": "1000.00"}
         assert answer["ages"] == [{"currency": "USD", **ages}]
 
@@ -171,11 +182,17 @@ class TestOwes:
         assert answer["sentence"]["params"]["amount"] == [usd("4250.00"), {"amount": "800.00", "currency": "EUR"}]
         assert [row["left"]["currency"] for row in answer["totals"]] == ["USD", "EUR"]
         assert answer["chart"]["currency"] == "USD"
+        # Who pays in another currency has no bar, so that's said below it
+        assert answer["chart"]["others"] == [{"amount": "800.00", "currency": "EUR"}]
 
     def test_the_other_sentences(self, admin, bakery, make_invoice):
-        assert says(ask(admin, "owes")) == ("owes.none", {})
-        make_invoice(bakery, "INV-1", "2026-12-22", due_date=date(2027, 1, 21))
+        answer = ask(admin, "owes")
+        assert says(answer) == ("owes.no_invoices", {})
+        assert answer["actions"] == [{"key": "make_invoices", "url": "/northside/invoices/?tab=ready"}]
+        invoice = make_invoice(bakery, "INV-1", "2026-12-22", due_date=date(2027, 1, 21))
         assert says(ask(admin, "owes")) == ("owes.on_time", {"amount": [usd("4840.00")]})
+        Invoice.objects.filter(pk=invoice.pk).update(state="paid")
+        assert says(ask(admin, "owes")) == ("owes.none", {})
 
 
 class TestAccess:
@@ -202,7 +219,7 @@ class TestAccess:
 
     def test_two_workspaces(self, agency, make_invoice, bakery, stranger):
         make_invoice(bakery, "INV-1", "2026-12-22")
-        for key, sentence in (("budgets", "fine"), ("ready", "none"), ("owes", "none")):
+        for key, sentence in (("budgets", "no_budgets"), ("ready", "none"), ("owes", "no_invoices")):
             assert says(ask(stranger, key)) == (f"{key}.{sentence}", {})
             assert Person(stranger.user).call("get", f"{QUESTIONS}{key}/").status_code in (403, 404)
 

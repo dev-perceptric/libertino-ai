@@ -137,6 +137,14 @@ class TestHours:
         assert drawn["others"] == [{"currency": "EUR", "amount": "800.00"}]
         assert {part["name"]: part["value"] for part in drawn["rows"][0]["parts"]}["Fjord"] == 0
 
+    def test_a_bar_has_an_amount_in_that_currency(self, admin, fjord, monkeypatch):
+        """Fjord pays in euros only. It isn't a bar of nothing, and not one of the "2 more" either."""
+        definition = {**HOURS, "groups": ["client"], "chart": {"kind": "bars", "column": "worth"}}
+        drawn = run(admin, definition)["chart"]
+        assert [row["name"] for row in drawn["rows"]] == ["Lumen", "Harbor", "Bakery", None]
+        monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 2)
+        assert run(admin, definition)["chart"]["rest"] == {"count": 2, "value": 2600.0}
+
     def test_a_row_for_each_entry(self, admin, agency):
         definition = {**HOURS, "groups": [], "columns": ["client", "worth", "minutes"]}
         by_date = run(admin, definition)
@@ -196,7 +204,8 @@ class TestClientsAndProjects:
         assert answer["totals"]["earned"] == BOTH
         assert answer["chart"]["others"] == [{"currency": "EUR", "amount": "800.00"}]
         by_name = {row["name"]: row["value"] for row in answer["chart"]["rows"]}
-        assert by_name == {"Lumen": 4400.0, "Harbor": 3100.0, "Bakery": 2600.0, "Fjord": 0}
+        # Fjord pays in euros only, so it's in the others and not a bar of nothing
+        assert by_name == {"Lumen": 4400.0, "Harbor": 3100.0, "Bakery": 2600.0}
 
     def test_a_group_of_projects(self, admin, agency):
         by_lead = {**PROJECTS, "groups": ["project_lead"], "columns": ["projects", "earned"]}

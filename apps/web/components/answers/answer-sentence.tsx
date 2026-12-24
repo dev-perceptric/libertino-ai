@@ -33,7 +33,7 @@ export function AnswerSentence({ answer }: { answer: TAnswer }) {
                 {note.url && (
                   <Link
                     href={note.url}
-                    className="rounded-xs text-accent-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+                    className="rounded-xs text-accent-primary underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
                   >
                     {action}
                   </Link>

@@ -19,7 +19,13 @@ from django.db.models import Case, F, Q, Sum, When
 from plane.db.models import Billing, Invoice, StageKind
 from plane.utils.budget import ZERO, approved_time, live_time
 from plane.utils.client_portal import person_name
-from plane.utils.reporting.money_now import active_sums, budgets_to_look_at, open_invoices, ready_now
+from plane.utils.reporting.money_now import (
+    active_sums,
+    budgets_to_look_at,
+    has_active_budgets,
+    open_invoices,
+    ready_now,
+)
 from plane.utils.reporting.money_rows import EARNING, earned_rows, invoiced_rows
 
 CLIENT, PERSON, PROJECT, BUDGET = "client", "person", "project", "budget"
@@ -230,6 +236,8 @@ class Attention(NowMeasure):
         rows = self.rows(data)
         return {
             "total": len(rows),
+            # Nothing to look at is only good news when there's something
+            "has_budgets": bool(rows) or has_active_budgets(data.reader),
             "rows": [
                 {
                     "key": str(row.budget.id),
@@ -319,13 +327,15 @@ MEASURES = {
 }
 
 
-def money_charts(with_billing: bool) -> list[dict]:
-    """The dashboard about money that comes with a workspace."""
+def money_charts() -> list[dict]:
+    """The dashboard about money that comes with a workspace. The page leaves out charts of modules that are off, so
+    they're there when someone turns one on later."""
     charts = [
         ("earned", MONTH, "bars", 4),
         ("attention", BUDGET, "list", 2),
         ("earned", CLIENT, "bars", 2),
-        *([("to_invoice", CLIENT, "bars", 2), ("overdue", CLIENT, "bars", 2)] if with_billing else []),
+        ("to_invoice", CLIENT, "bars", 2),
+        ("overdue", CLIENT, "bars", 2),
     ]
     return [
         {"id": str(number), "name": "", "measure": measure, "split": split, "kind": kind, "width": width}

@@ -245,12 +245,17 @@ class TestWhatWeDid:
         work(ana, 3, issue=in_time)
         work(ana, 2, dec(1) - timedelta(days=9), issue=in_time)
         answer = ask(admin, "client_work", f"{MONTH}&client={bakery.id}")
-        params = {"count": 1, "client": "Bakery", "hours": 5 * HOUR}
+        # The hours of these days, also when the work began before
+        params = {"count": 1, "client": "Bakery", "hours": 3 * HOUR}
         assert answer["sentence"] == {"key": "client_work.some", "params": params}
         [row] = answer["rows"]
         assert row["cells"]["date"] == "2026-12-31"
-        assert (row["cells"]["project"], row["cells"]["minutes"]) == (web.name, 5 * HOUR)
+        assert (row["cells"]["project"], row["cells"]["minutes"]) == (web.name, 3 * HOUR)
         assert row["url"].startswith("/northside/browse/WEB-")
+        asked = f"{QUESTIONS}client_work/records/?column=minutes&{MONTH}&client={bakery.id}"
+        for only in ("", f"&row={row['key']}"):
+            behind = admin.ok("get", f"{asked}{only}")
+            assert (behind["value"], len(behind["results"])) == (3 * HOUR, 1)
 
     def test_reviews_and_milestones(self, ws, admin, web, bakery, make_item):
         item = make_item(web, bakery)
@@ -306,7 +311,10 @@ class TestWorkload:
         answer = ask(ben, "workload", self.WEEK)
         assert answer["sentence"] == {
             "key": "workload.both",
-            "params": {"over": "Ana Diaz", "over_hours": 6 * HOUR, "free": "Ben Diaz", "free_hours": 30 * HOUR},
+            "params": {
+                **{"over_count": 1, "over": "Ana Diaz", "over_hours": 6 * HOUR},
+                **{"free_count": 1, "free": "Ben Diaz", "free_hours": 30 * HOUR},
+            },
         }
         assert cells(answer, "person", "room", "booked", "maybe", "free") == [
             ("Ana Diaz", 24 * HOUR, 30 * HOUR, 0, -6 * HOUR),
@@ -316,6 +324,25 @@ class TestWorkload:
         ]
         assert [row.get("flag") for row in answer["rows"]] == ["over", "free", None, None]
         assert answer["actions"] == [{"key": "open_plan", "url": "/northside/planning/"}]
+
+    def test_everyone_with_free_time(self, ben, plan, person, joined):
+        """They're all counted, and the chart has the ones who aren't booked at all."""
+        joined(person(name="Zoe"), person(name="Noor"))
+        answer = ask(ben, "workload", self.WEEK)
+        assert answer["sentence"]["params"] == {
+            **{"over_count": 1, "over": "Ana Diaz", "over_hours": 6 * HOUR},
+            **{"free_count": 3, "free": "Noor Diaz", "free_hours": 40 * HOUR},
+        }
+        booked, room = answer["chart"]["series"]
+        assert [(point["name"], point["value"]) for point in booked["points"]] == [
+            *(("Ana Diaz", 30 * HOUR), ("Noor Diaz", 0), ("Zoe Diaz", 0), ("Ben Diaz", 10 * HOUR)),
+            *(("Omar Diaz", 30 * HOUR), ("Tess Hill", 40 * HOUR)),
+        ]
+        assert [point["value"] for point in room["points"]] == [24 * HOUR, *[40 * HOUR] * 5]
+
+    def test_nobody_is_booked(self, ben):
+        answer = ask(ben, "workload", self.WEEK)
+        assert (answer["sentence"]["key"], answer["chart"]) == ("workload.free", None)
 
     def test_hidden_maybe_bookings(self, ws, admin, ben, plan):
         PlanSettings.objects.create(workspace=ws, shows_maybe=False)
@@ -359,7 +386,16 @@ class TestBilled:
 
     def test_no_room(self, ws, ana):
         WorkingHours.objects.all().delete()
-        assert ask(ana, "billed")["sentence"] == {"key": "billed.no_room", "params": {}}
+        answer = ask(ana, "billed")
+        assert answer["sentence"] == {"key": "billed.no_room", "params": {}}
+        assert answer["actions"] == [{"key": "set_hours", "url": "/northside/settings/working-hours/"}]
+
+    def test_no_working_days_yet(self, admin, ana):
+        """On a weekend that starts the period, the hours are set and nobody had to work."""
+        weekend = "period=custom&start=2026-12-26&end=2026-12-27"
+        for who in (admin, ana):
+            assert ask(who, "billed", weekend)["sentence"] == {"key": "billed.no_days", "params": {}}
+        assert "set_hours" not in str(ask(admin, "billed", weekend)["actions"])
 
     def test_only_up_to_today(self, ana, work):
         # Thursday, December 31. December 28 to 31 are four days
@@ -377,7 +413,7 @@ class TestMissingHours:
             work(ana, 8, dec(day))
             work(ben, 8 if day < 17 else 7 + 59 / 60, dec(day))
 
-    def test_less_than_most_of_it(self, admin, joined, week):
+    def test_less_than_most_of_it(self, admin, ben, joined, week):
         joined(admin, on=datetime(2026, 12, 28, tzinfo=timezone.utc))
         answer = ask(admin, "missing", self.LAST)
         # The owner joined later, so there's nothing to miss
@@ -386,10 +422,29 @@ class TestMissingHours:
         ]
         params = {"count": 1, "first": "2026-12-14", "last": "2026-12-20", "hours": 8 * HOUR + 1}
         assert answer["sentence"] == {"key": "missing.some", "params": params}
+        assert answer["actions"] == [{"key": "see_time", "url": "/northside/time/?tab=everyone"}]
+        assert answer["rows"][0]["url"] == f"/northside/time/?week=2026-12-14&person={ben.user.id}"
+        [own] = ask(ben, "missing", self.LAST)["rows"]
+        assert own["url"] == "/northside/time/?week=2026-12-14"
+        assert ask(ben, "missing", self.LAST)["actions"] == [
+            {"key": "see_own_time", "url": "/northside/time/?week=2026-12-14"}
+        ]
+
+    def test_everything_is_in(self, admin, ana, joined, week):
+        joined(admin, on=datetime(2026, 12, 28, tzinfo=timezone.utc))
+        answer = ask(ana, "missing", self.LAST)
+        assert (answer["sentence"], answer["actions"]) == ({"key": "missing.none", "params": {}}, [])
 
     def test_without_working_hours(self, admin, week):
         WorkingHours.objects.all().delete()
-        assert ask(admin, "missing", self.LAST)["sentence"]["key"] == "missing.none"
+        answer = ask(admin, "missing", self.LAST)
+        assert answer["sentence"] == {"key": "missing.no_room", "params": {}}
+        assert answer["actions"] == [{"key": "set_hours", "url": "/northside/settings/working-hours/"}]
+
+    def test_without_working_days(self, admin, joined):
+        """Nobody was on the team yet, so nobody's hours are in either."""
+        joined(admin, on=datetime(2026, 12, 28, tzinfo=timezone.utc))
+        assert ask(admin, "missing", self.LAST)["sentence"] == {"key": "missing.no_days", "params": {}}
 
     def test_it_is_about_last_week(self, admin):
         assert ask(admin, "missing", "")["period"] == {"start": "2026-12-21", "end": "2026-12-27"}
@@ -434,6 +489,9 @@ class TestOwnWork:
     def test_all_for_clients(self, admin, ana, bakery, work):
         work(ana, 1)
         assert ask(admin, "own_time")["sentence"] == {"key": "own_time.none", "params": {}}
+
+    def test_no_hours_at_all(self, admin):
+        assert ask(admin, "own_time")["sentence"] == {"key": "own_time.no_time", "params": {}}
 
 
 class TestWhoSeesWhat:

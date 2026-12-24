@@ -67,6 +67,8 @@ export type TAnswerChart = {
   unit: "minutes" | "money" | "percent";
   currency: string | null;
   series: { key: string; points: { key: string; name: string; value: number }[] }[];
+  /** Of amounts: the totals in other currencies, which have no bar */
+  others: TAmount[];
 };
 
 type TAnswerThing = { id: string; name: string; project: string | null; url: string | null };

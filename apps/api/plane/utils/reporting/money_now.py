@@ -50,6 +50,12 @@ def open_invoices(reader) -> list[OpenInvoice]:
     ]
 
 
+def has_sent_invoices(reader) -> bool:
+    """Whether any went out, so "nothing is open" says that they were paid."""
+    invoices = Invoice.readable_by(reader.user, reader.workspace.slug)
+    return invoices.filter(kind=InvoiceKind.INVOICE, sent_at__isnull=False).exists()
+
+
 def _days_late(invoice, today: date) -> int:
     return max(0, (today - invoice.due_date).days) if invoice.due_date else 0
 
@@ -72,10 +78,18 @@ def waiting_drafts(reader) -> list[tuple[Invoice, Decimal]]:
 # Budgets
 
 
+def active_budgets(reader):
+    """The ones this person can open that are going on."""
+    return reader.money.budgets().filter(state=BudgetState.ACTIVE)
+
+
+def has_active_budgets(reader) -> bool:
+    return active_budgets(reader).exists()
+
+
 def active_sums(reader) -> list[BudgetSums]:
-    """The budgets this person can open that are going on. Of a retainer, the period that's shown."""
-    budgets = reader.money.budgets().filter(state=BudgetState.ACTIVE)
-    budgets = budgets.select_related("client__workspace", "workspace", "project")
+    """The sums of those. Of a retainer, the period that's shown."""
+    budgets = active_budgets(reader).select_related("client__workspace", "workspace", "project")
     return list(budget_sums(budgets, reader.today).values())
 
 

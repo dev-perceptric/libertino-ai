@@ -16,7 +16,15 @@ from zoneinfo import ZoneInfo
 from django.db.models import Case, CharField, Count, Max, Q, Sum, Value, When
 
 # Module imports
-from plane.db.models import Billing, BudgetKind, BudgetState, MilestoneState, TimeEntry
+from plane.db.models import (
+    Billing,
+    BudgetKind,
+    BudgetState,
+    MilestoneState,
+    TimeEntry,
+    WorkingHours,
+    WorkingHoursState,
+)
 from plane.utils.approvals import Approvers
 from plane.utils.budget import budget_sums, live_time
 from plane.utils.client_portal import client_items, person_name
@@ -297,7 +305,12 @@ class ClientWork(Question):
                 raise not_there()
         else:
             issues = issues.values("id")
-        return entries_behind(reader, TimeEntry.objects.filter(issue_id__in=issues))
+        return entries_behind(reader, self.logged(issues, Period(first, last)))
+
+    @staticmethod
+    def logged(issues, period):
+        """The time on these in the period. Work that began earlier has hours from before it, and those count there."""
+        return TimeEntry.objects.filter(issue_id__in=issues, date__range=(period.start, period.end))
 
     @staticmethod
     def finished(reader, period, client):
@@ -313,7 +326,7 @@ class ClientWork(Question):
         )
         minutes = {}
         if "time" in reader.modules:
-            logged = TimeEntry.objects.filter(issue_id__in=[row["id"] for row in found]).order_by()
+            logged = self.logged([row["id"] for row in found], period).order_by()
             minutes = dict(logged.values_list("issue_id").annotate(total=Sum("minutes")))
         rows = []
         for row in found:
@@ -377,28 +390,23 @@ class Workload(Question):
         rows.sort(key=lambda row: (row.cells["free"] >= 0, abs(row.cells["free"]) * -1, row.cells["person"].casefold()))
         columns = [Column("person", "text"), Column("room"), Column("booked")]
         columns += [*([Column("maybe")] if sees_maybe else []), Column("free")]
-        chart = bars(rows, "person", "booked")
+        # Also who isn't booked at all: they have the most time
+        chart = bars(rows, "person", "booked", keeps_zero=True)
         if chart:
-            room = [
-                {**point, "value": row.cells["room"]} for point, row in zip(chart.series[0]["points"], self.shown(rows))
-            ]
+            room = [{**point, "value": row.cells["room"]} for point, row in zip(chart.series[0]["points"], rows)]
             chart.series.append({"key": "room", "points": room})
         plan = Action("open_plan", f"/{workspace.slug}/planning/")
         return Answer(self.sentence(rows), columns, rows, chart=chart, actions=[plan])
 
     @staticmethod
-    def shown(rows):
-        return [row for row in rows if row.cells["booked"]]
-
-    @staticmethod
     def sentence(rows):
-        over = next((row.cells for row in rows if row.flag == "over"), None)
-        free = next((row.cells for row in rows if row.flag == "free"), None)
+        """How many there are, and the one with the most of it."""
+        over, free = ([row.cells for row in rows if row.flag == flag] for flag in ("over", "free"))
         params = {}
         if over:
-            params.update(over=over["person"], over_hours=-over["free"])
+            params.update(over_count=len(over), over=over[0]["person"], over_hours=-over[0]["free"])
         if free:
-            params.update(free=free["person"], free_hours=free["free"])
+            params.update(free_count=len(free), free=free[0]["person"], free_hours=free[0]["free"])
         return Sentence("both" if over and free else "over" if over else "free" if free else "fine", params)
 
 
@@ -410,6 +418,14 @@ def joined_days(members, workspace) -> dict:
 
 def each_day(first: date, last: date) -> list[date]:
     return [first + timedelta(days=number) for number in range((last - first).days + 1)]
+
+
+def no_room(workspace, people) -> tuple[Sentence, list[Action]]:
+    """Why these people had no hours to fill: nobody said how much they work, or none of these were working days."""
+    hours = WorkingHours.objects.filter(workspace=workspace, state=WorkingHoursState.CONFIRMED)
+    if hours.filter(Q(user=None) | Q(user__in=people)).exists():
+        return Sentence("no_days"), []
+    return Sentence("no_room"), [Action("set_hours", f"/{workspace.slug}/settings/working-hours/")]
 
 
 class Billed(Question):
@@ -430,15 +446,20 @@ class Billed(Question):
             "minutes": sum(row.cells["minutes"] for row in rows),
             "billable_minutes": sum(row.cells["billable_minutes"] for row in rows),
         }
+        actions = [Action("see_time", f"/{reader.workspace.slug}/time/?tab=everyone")] if reader.is_admin else []
+        sentence = Sentence(key, params)
         if room:
             totals["share"] = percent_text(billed, room)
+        else:
+            sentence, first_step = no_room(reader.workspace, self.people(reader))
+            actions = first_step or actions
         return Answer(
-            Sentence(key, params) if room else Sentence("no_room"),
+            sentence,
             columns,
             rows,
             totals=[totals],
             chart=bars(rows, "person", "share", "percent"),
-            actions=[Action("see_time", f"/{reader.workspace.slug}/time/?tab=everyone")] if reader.is_admin else [],
+            actions=actions,
         )
 
     def behind(self, reader, first, last, client, row, column, currency):
@@ -530,17 +551,29 @@ class MissingHours(Question):
 
     def answer(self, reader, first, last, client=None):
         # Today has only just begun
-        rows = self.rows(reader, first, min(last, reader.today - timedelta(days=1)))
+        rows, room, people = self.rows(reader, first, min(last, reader.today - timedelta(days=1)))
         columns = [Column("person", "text"), Column("room"), Column("minutes"), Column("missing")]
         missing = sum(row.cells["missing"] for row in rows)
         params = {"count": len(rows), "first": first.isoformat(), "last": last.isoformat(), "hours": missing}
-        sentence = Sentence("some", params) if rows else Sentence("none")
-        return Answer(sentence, columns, rows, chart=bars(rows, "person", "missing"))
+        sentence, actions = Sentence("some", params), self.actions(reader, first, rows)
+        if not room:
+            sentence, actions = no_room(reader.workspace, people)
+        elif not rows:
+            sentence = Sentence("none")
+        return Answer(sentence, columns, rows, chart=bars(rows, "person", "missing"), actions=actions)
+
+    @staticmethod
+    def actions(reader, first, rows):
+        time = f"/{reader.workspace.slug}/time/"
+        if any(row.key != str(reader.user.id) for row in rows):
+            return [Action("see_time", f"{time}?tab=everyone")]
+        return [Action("see_own_time", f"{time}?week={first.isoformat()}")] if rows else []
 
     @staticmethod
     def rows(reader, first, last):
+        """The rows, the working time of everyone together, and everyone."""
         if last < first:
-            return []
+            return [], 0, []
         workspace, team = reader.workspace, Approvers(reader.workspace)
         members = [
             row
@@ -550,17 +583,20 @@ class MissingHours(Question):
         joined, names = joined_days(members, workspace), {row.member_id: person_name(row.member) for row in members}
         calendar = WorkCalendar(workspace, joined, first, last)
         logged = logged_minutes(workspace, joined, first, last)
-        rows = []
+        rows, all_room = [], 0
         for user_id, since in joined.items():
             days = [day for day in each_day(first, last) if day >= since and calendar.row(user_id, day)]
             room = sum(calendar.room(user_id, day) for day in days)
+            all_room += room
             if not is_missing(logged[user_id], room):
                 continue
             cells = {"person": names[user_id], "room": room, "minutes": logged[user_id]}
             cells["missing"] = room - logged[user_id]
-            own = f"/{workspace.slug}/time/?week={first.isoformat()}" if user_id == reader.user.id else None
-            rows.append(Row(str(user_id), cells, own))
-        return sorted(rows, key=lambda row: (-row.cells["missing"], row.cells["person"].casefold()))
+            # An admin and their manager can open that week, and those are the ones who get here
+            whose = "" if user_id == reader.user.id else f"&person={user_id}"
+            rows.append(Row(str(user_id), cells, f"/{workspace.slug}/time/?week={first.isoformat()}{whose}"))
+        rows.sort(key=lambda row: (-row.cells["missing"], row.cells["person"].casefold()))
+        return rows, all_room, list(joined)
 
 
 class OwnTime(Question):
@@ -592,7 +628,7 @@ class OwnTime(Question):
             rows.append(Row(work_key(row["project_id"], None, row["item"]), cells))
         rows.sort(key=lambda row: (-row.cells["minutes"], row.cells["work"].casefold(), row.key))
         own, slug = sum(projects.values()), reader.workspace.slug
-        sentence = Sentence("none")
+        sentence = Sentence("none" if everything else "no_time")
         if own:
             name = min(projects, key=lambda name: (-projects[name], name.casefold()))
             sentence = Sentence("some", {"hours": own, "percent": whole_percent(own, everything), "name": name})
