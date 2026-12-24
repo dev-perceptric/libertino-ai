@@ -1,0 +1,174 @@
+{
+  "answers": {
+    "title": "Jawaban cepat",
+    "group": {
+      "money": "Uang",
+      "clients": "Klien dan pekerjaan",
+      "team": "Tim"
+    },
+    "question": {
+      "budgets": "Anggaran mana yang bermasalah?",
+      "ready": "Apa yang bisa kami tagih hari ini?",
+      "owes": "Siapa yang belum membayar, dan sudah berapa lama?",
+      "longer": "Proyek mana yang lebih lama dari rencana?",
+      "client_hours": "Ke mana jam seorang klien terpakai?",
+      "client_work": "Apa yang kami kerjakan untuk klien bulan ini?",
+      "workload": "Siapa yang pekerjaannya terlalu banyak atau terlalu sedikit?",
+      "billed": "Berapa banyak waktu kami yang ditagih?",
+      "missing": "Jam siapa yang belum lengkap?",
+      "own_time": "Ke mana waktu kami sendiri terpakai?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} melebihi {hours}.",
+        "over_amount": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} melebihi {amount}.",
+        "nearly": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} hampir habis.",
+        "past_end": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} berakhir pada {date} dan belum ditutup.",
+        "fine": "Semua anggaran Anda baik-baik saja."
+      },
+      "ready": {
+        "some": "Anda bisa menagih {amount} hari ini, ke {count, plural, one {# klien} other {# klien}}.",
+        "none": "Saat ini tidak ada yang perlu ditagih."
+      },
+      "owes": {
+        "late": "{count, plural, one {# faktur} other {# faktur}} terlambat, totalnya {amount}. Yang terlama dari {client}, terlambat {days, plural, one {# hari} other {# hari}}.",
+        "on_time": "Masih ada {amount} yang akan masuk, dan tidak ada yang terlambat.",
+        "none": "Semua sudah membayar."
+      },
+      "longer": {
+        "some": "{count, plural, one {# proyek} other {# proyek}} lebih lama dari rencana. {name} melebihi {hours}.",
+        "no_plans": "Belum ada anggaran Anda yang punya jam terencana, jadi belum ada yang bisa dibandingkan.",
+        "none": "Tidak ada proyek yang lebih lama dari rencana."
+      },
+      "client_hours": {
+        "some": "{client} memakan {hours}. Paling banyak untuk {name}: {most}.",
+        "none": "Tidak ada yang mencatat waktu untuk {client} dalam periode ini."
+      },
+      "client_work": {
+        "some": "Anda menyelesaikan {count, plural, one {# item kerja} other {# item kerja}} untuk {client}, dalam {hours}.",
+        "none": "Tidak ada yang selesai untuk {client} dalam periode ini."
+      },
+      "workload": {
+        "both": "{over} kelebihan {over_hours}, dan {free} punya {free_hours} luang.",
+        "over": "{over} kelebihan {over_hours}.",
+        "free": "{free} punya {free_hours} luang.",
+        "fine": "Jam semua orang pas."
+      },
+      "billed": {
+        "team": "Bersama-sama Anda menagih {billed} dari {room}, yaitu {percent} persen.",
+        "own": "Anda menagih {billed} dari {room} milik Anda, yaitu {percent} persen.",
+        "no_room": "Atur jam kerja dulu, lalu Anda akan melihat berapa banyak yang ditagih."
+      },
+      "missing": {
+        "some": "Jam {count, plural, one {# orang} other {# orang}} belum lengkap untuk {first} sampai {last}, totalnya {hours}.",
+        "none": "Jam semua orang sudah tercatat."
+      },
+      "own_time": {
+        "some": "{hours} dipakai untuk pekerjaan Anda sendiri, {percent} persen dari semua yang tercatat. Paling banyak untuk {name}.",
+        "none": "Semua jam Anda dipakai untuk klien."
+      }
+    },
+    "note": {
+      "waiting": "{hours} masih menunggu persetujuan, jadi belum dihitung dalam pendapatan Anda.",
+      "no_budget": "{hours} untuk klien belum masuk anggaran, jadi belum menghasilkan apa pun di sini.",
+      "drafts": "{amount} lagi menunggu di {count, plural, one {# draf} other {# draf}}.",
+      "now": "Per hari ini."
+    },
+    "note_action": {
+      "waiting": "Lihat jamnya",
+      "no_budget": "Lihat jamnya",
+      "drafts": "{count, plural, one {Lihat draf} other {Lihat draf}}"
+    },
+    "scope": "Anda melihat {seen} dari {all} proyek.",
+    "action": {
+      "make_invoices": "Buat faktur",
+      "remind": "Kirim pengingat",
+      "make_client_report": "Buat laporan klien",
+      "open_plan": "Buka perencanaan",
+      "see_time": "Lihat waktu mereka"
+    },
+    "column": {
+      "budget": "Anggaran",
+      "client": "Klien",
+      "project": "Proyek",
+      "person": "Orang",
+      "work": "Pekerjaan",
+      "people": "Orang",
+      "used_minutes": "Jam terpakai",
+      "planned_minutes": "Jam terencana",
+      "left_minutes": "Sisa jam",
+      "reason": "Alasan",
+      "problem": "Yang belum ada",
+      "total": "Nilai anggaran",
+      "used": "Nilai terpakai",
+      "minutes": "Jam",
+      "billable_minutes": "Ditagihkan",
+      "amount": "Jumlah",
+      "number": "Faktur",
+      "due": "Jatuh tempo",
+      "days_late": "Hari terlambat",
+      "left": "Harus dibayar",
+      "planned": "Direncanakan",
+      "worked": "Dikerjakan",
+      "over": "Kelebihan",
+      "finished": "Tanggal selesai",
+      "room": "Jam kerja",
+      "booked": "Terjadwal",
+      "maybe": "Mungkin",
+      "free": "Luang",
+      "share": "Porsi",
+      "missing": "Belum ada",
+      "date": "Tanggal selesai"
+    },
+    "ages": {
+      "title": "Lama keterlambatan",
+      "not_late": "Tidak terlambat",
+      "up_to_30": "Terlambat 1 sampai 30 hari",
+      "31_to_60": "Terlambat 31 sampai 60 hari",
+      "more_than_60": "Terlambat lebih dari 60 hari"
+    },
+    "reason": {
+      "over": "Melebihi anggaran",
+      "nearly": "Hampir habis",
+      "past_end": "Lewat tanggal berakhir",
+      "address": "Alamat belum ada",
+      "recipient": "Tidak ada penerima"
+    },
+    "flag": {
+      "over": "Terlalu banyak",
+      "free": "Punya waktu luang"
+    },
+    "client": {
+      "label": "Klien",
+      "pick": "Pilih klien",
+      "pick_about": "Setelah itu jawabannya muncul di sini.",
+      "none": "Tambahkan klien dulu",
+      "none_about": "Pertanyaan ini tentang satu klien, jadi harus ada satu.",
+      "add": "Tambah klien"
+    },
+    "room_line": "Garis tipis menunjukkan jam kerja mereka.",
+    "reviews": "Yang mereka setujui",
+    "milestones": "Tonggak yang tercapai",
+    "change": "Ubah",
+    "download": "Ekspor CSV",
+    "download_failed": "Kami tidak bisa membuat filenya",
+    "back": "Kembali ke laporan",
+    "total": "Total",
+    "currency": "Mata uang",
+    "records": {
+      "hidden": "{count, plural, one {# entri} other {# entri}} dari proyek yang tidak Anda ikuti",
+      "hidden_with": "{sum} dalam {count, plural, one {# entri} other {# entri}} dari proyek yang tidak Anda ikuti",
+      "source": {
+        "fee": "Biaya yang disepakati",
+        "invoice": "Sudah ditagih",
+        "rest": "Tidak dibagi"
+      },
+      "empty": "Tidak ada apa pun di balik angka ini."
+    },
+    "refused": "Anda tidak punya akses ke angka ini",
+    "refused_about": "Tanyakan kepada admin kalau Anda membutuhkannya.",
+    "missing": "Pertanyaan ini tidak ada di sini",
+    "missing_about": "Mungkin perlu modul yang sedang dimatikan.",
+    "failed": "Kami tidak bisa memuat jawaban cepat"
+  }
+}

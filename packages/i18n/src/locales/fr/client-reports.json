@@ -56,7 +56,7 @@
     },
     "editor": {
       "text": "Quelques mots pour {client}",
-      "text_placeholder": "Bonjour ! Voici ce que nous avons fait ce mois-ci.",
+      "text_placeholder": "Bonjour ! Voici ce que nous avons fait ce mois-ci.",
       "text_about": "Tout le monde chez {client} lit ceci, même les personnes qui ne s’occupent pas des factures.",
       "parts": "Ce qu’il contient",
       "part_empty": "Rien pour cette période",
@@ -86,7 +86,7 @@
       "parts_about": "Désactivez ce qui ne convient pas. L’œil à côté d’un élément ne masque que celui-ci.",
       "page": "La page que reçoit {client}",
       "nothing": "Il n’y a rien à montrer pour ces jours. Écrivez quelques mots et publiez-les, ou choisissez d’autres jours.",
-      "text_changed": "Quelqu’un d’autre a aussi modifié ce texte. Voici ce qui a été écrit :",
+      "text_changed": "Quelqu’un d’autre a aussi modifié ce texte. Voici ce qui a été écrit :",
       "text_emptied": "Tout le texte a été retiré.",
       "keep_mine": "Garder la mienne",
       "take_theirs": "Prendre l’autre",
@@ -94,7 +94,7 @@
     },
     "publish": {
       "action": "Publier",
-      "title": "Publier ce rapport ?",
+      "title": "Publier ce rapport ?",
       "about": "{client} peut l’ouvrir tout de suite.",
       "gets_email": "Reçoit un e-mail",
       "sees_amounts": "Voit les montants",

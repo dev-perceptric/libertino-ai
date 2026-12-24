@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "預算項目",
+      "none": "無預算項目",
+      "other": "其他預算項目",
+      "left": "還有 {hours} 待安排",
+      "all_planned": "已全部安排",
+      "over": "超出 {hours}",
+      "uses": "使用 {uses}。之後剩餘 {left}。",
+      "uses_in": "{period}：使用 {uses}。之後剩餘 {left}。",
+      "uses_only": "使用 {uses}。",
+      "uses_only_in": "{period}：使用 {uses}。",
+      "uses_each": "每次重複使用 {uses}。",
+      "too_much": "比售出的多 {hours}。您仍然可以安排。",
+      "too_much_in": "{period}：比售出的多 {hours}。您仍然可以安排。",
+      "runs_until": "這個預算到 {date} 為止。您仍然可以安排。",
+      "not_started": "這個預算稍後才開始。您仍然可以安排。"
+    },
+    "bar": {
+      "left": "{planned} 中剩餘 {left}",
+      "all_planned": "{planned} 已全部安排",
+      "over": "超出 {hours}",
+      "sold": "售出 {hours}",
+      "worked": "已完成 {hours}",
+      "booked": "已安排 {hours}",
+      "maybe": "待定 {hours}",
+      "to_plan": "還有 {hours} 待安排",
+      "without_line": "無預算項目的安排 {hours}",
+      "hidden": "其中一部分屬於您未參與的專案。"
+    },
+    "list": {
+      "title": "尚未安排",
+      "about": "已售出但還沒有安排人員的工作。最早結束的排在最前面。",
+      "count": "{count, plural, one {# 個預算項目} other {# 個預算項目}}尚未安排",
+      "total": "{count, plural, one {# 個預算項目} other {# 個預算項目}}共 {hours}",
+      "until": "到 {date}",
+      "on_placeholders": "{names}：{hours}",
+      "book": "安排",
+      "book_line": "為 {name} 安排人員",
+      "all_clients": "所有客戶",
+      "all_projects": "所有專案",
+      "empty": "您售出的所有工作都有人負責。",
+      "empty_filter": "這裡沒有需要安排的內容了。",
+      "show_more": "顯示更多",
+      "failed": "我們無法載入待安排的工作"
+    }
+  }
+}

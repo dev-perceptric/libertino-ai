@@ -1,0 +1,174 @@
+{
+  "answers": {
+    "title": "Câu trả lời nhanh",
+    "group": {
+      "money": "Tiền",
+      "clients": "Khách hàng và công việc",
+      "team": "Nhóm"
+    },
+    "question": {
+      "budgets": "Ngân sách nào đang gặp vấn đề?",
+      "ready": "Hôm nay chúng ta có thể xuất hóa đơn gì?",
+      "owes": "Ai chưa thanh toán, và đã bao lâu?",
+      "longer": "Dự án nào lâu hơn kế hoạch?",
+      "client_hours": "Giờ của một khách hàng đã dùng vào đâu?",
+      "client_work": "Tháng này chúng ta đã làm gì cho một khách hàng?",
+      "workload": "Ai có quá nhiều hoặc quá ít việc?",
+      "billed": "Bao nhiêu thời gian của chúng ta được tính tiền?",
+      "missing": "Ai còn thiếu giờ?",
+      "own_time": "Thời gian nội bộ của chúng ta dùng vào đâu?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} vượt {hours}.",
+        "over_amount": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} vượt {amount}.",
+        "nearly": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} gần hết.",
+        "past_end": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} đã kết thúc ngày {date} và vẫn chưa đóng.",
+        "fine": "Mọi ngân sách của bạn đều ổn."
+      },
+      "ready": {
+        "some": "Hôm nay bạn có thể xuất hóa đơn {amount}, cho {count, plural, one {# khách hàng} other {# khách hàng}}.",
+        "none": "Hiện không có gì để xuất hóa đơn."
+      },
+      "owes": {
+        "late": "{count, plural, one {# hóa đơn} other {# hóa đơn}} quá hạn, tổng cộng {amount}. Hóa đơn cũ nhất là của {client}, quá hạn {days, plural, one {# ngày} other {# ngày}}.",
+        "on_time": "Vẫn còn {amount} sẽ về, và không có gì quá hạn.",
+        "none": "Mọi người đều đã thanh toán."
+      },
+      "longer": {
+        "some": "{count, plural, one {# dự án} other {# dự án}} lâu hơn kế hoạch. {name} vượt {hours}.",
+        "no_plans": "Chưa ngân sách nào của bạn có giờ dự kiến, nên chưa có gì để so sánh.",
+        "none": "Không dự án nào lâu hơn kế hoạch."
+      },
+      "client_hours": {
+        "some": "{client} đã dùng {hours}. Nhiều nhất là cho {name}: {most}.",
+        "none": "Không ai ghi giờ cho {client} trong khoảng thời gian này."
+      },
+      "client_work": {
+        "some": "Các bạn đã hoàn thành {count, plural, one {# mục công việc} other {# mục công việc}} cho {client}, trong {hours}.",
+        "none": "Chưa có gì hoàn thành cho {client} trong khoảng thời gian này."
+      },
+      "workload": {
+        "both": "{over} thừa {over_hours}, còn {free} trống {free_hours}.",
+        "over": "{over} thừa {over_hours}.",
+        "free": "{free} trống {free_hours}.",
+        "fine": "Giờ của mọi người đều vừa."
+      },
+      "billed": {
+        "team": "Cùng nhau, các bạn đã tính tiền {billed} trong {room}, tức {percent} phần trăm.",
+        "own": "Bạn đã tính tiền {billed} trong {room} của mình, tức {percent} phần trăm.",
+        "no_room": "Hãy đặt giờ làm việc trước, rồi bạn sẽ thấy bao nhiêu trong đó được tính tiền."
+      },
+      "missing": {
+        "some": "{count, plural, one {# người} other {# người}} còn thiếu giờ từ {first} đến {last}, tổng cộng {hours}.",
+        "none": "Giờ của mọi người đã được ghi đủ."
+      },
+      "own_time": {
+        "some": "{hours} dành cho việc nội bộ, bằng {percent} phần trăm mọi thứ đã ghi. Nhiều nhất là cho {name}.",
+        "none": "Toàn bộ giờ của bạn dành cho khách hàng."
+      }
+    },
+    "note": {
+      "waiting": "{hours} vẫn đang chờ duyệt, nên chưa tính vào số tiền bạn kiếm được.",
+      "no_budget": "{hours} cho khách hàng chưa thuộc ngân sách nào, nên chưa mang lại gì ở đây.",
+      "drafts": "Còn {amount} nữa đang chờ trong {count, plural, one {# bản nháp} other {# bản nháp}}.",
+      "now": "Tính đến hôm nay."
+    },
+    "note_action": {
+      "waiting": "Xem giờ",
+      "no_budget": "Xem giờ",
+      "drafts": "{count, plural, one {Xem bản nháp} other {Xem các bản nháp}}"
+    },
+    "scope": "Bạn thấy {seen} trong {all} dự án.",
+    "action": {
+      "make_invoices": "Tạo hóa đơn",
+      "remind": "Gửi lời nhắc",
+      "make_client_report": "Tạo báo cáo cho khách hàng",
+      "open_plan": "Mở kế hoạch",
+      "see_time": "Xem giờ của họ"
+    },
+    "column": {
+      "budget": "Ngân sách",
+      "client": "Khách hàng",
+      "project": "Dự án",
+      "person": "Thành viên",
+      "work": "Công việc",
+      "people": "Mọi người",
+      "used_minutes": "Giờ đã dùng",
+      "planned_minutes": "Giờ dự kiến",
+      "left_minutes": "Số giờ còn lại",
+      "reason": "Lý do",
+      "problem": "Còn thiếu gì",
+      "total": "Số tiền ngân sách",
+      "used": "Số tiền đã dùng",
+      "minutes": "Giờ",
+      "billable_minutes": "Tính phí",
+      "amount": "Số tiền",
+      "number": "Hóa đơn",
+      "due": "Hạn thanh toán",
+      "days_late": "Số ngày quá hạn",
+      "left": "Cần thanh toán",
+      "planned": "Dự kiến",
+      "worked": "Đã làm",
+      "over": "Vượt",
+      "finished": "Hoàn thành ngày",
+      "room": "Giờ làm việc",
+      "booked": "Đã xếp lịch",
+      "maybe": "Có thể",
+      "free": "Trống",
+      "share": "Tỷ lệ",
+      "missing": "Còn thiếu",
+      "date": "Hoàn thành ngày"
+    },
+    "ages": {
+      "title": "Quá hạn bao lâu",
+      "not_late": "Chưa quá hạn",
+      "up_to_30": "Quá hạn 1 đến 30 ngày",
+      "31_to_60": "Quá hạn 31 đến 60 ngày",
+      "more_than_60": "Quá hạn hơn 60 ngày"
+    },
+    "reason": {
+      "over": "Vượt ngân sách",
+      "nearly": "Gần hết",
+      "past_end": "Đã qua ngày kết thúc",
+      "address": "Thiếu địa chỉ",
+      "recipient": "Chưa có người nhận"
+    },
+    "flag": {
+      "over": "Quá nhiều",
+      "free": "Còn trống"
+    },
+    "client": {
+      "label": "Khách hàng",
+      "pick": "Chọn một khách hàng",
+      "pick_about": "Sau đó bạn sẽ thấy câu trả lời ở đây.",
+      "none": "Hãy thêm khách hàng trước",
+      "none_about": "Câu hỏi này về một khách hàng, nên cần có một khách hàng.",
+      "add": "Thêm khách hàng"
+    },
+    "room_line": "Đường mảnh cho thấy giờ làm việc của họ.",
+    "reviews": "Những gì họ đã duyệt",
+    "milestones": "Các mốc đã đạt",
+    "change": "Thay đổi",
+    "download": "Xuất CSV",
+    "download_failed": "Chúng tôi không tạo được tệp",
+    "back": "Quay lại báo cáo",
+    "total": "Tổng",
+    "currency": "Đơn vị tiền tệ",
+    "records": {
+      "hidden": "{count, plural, one {# bản ghi} other {# bản ghi}} từ các dự án bạn không tham gia",
+      "hidden_with": "{sum} trong {count, plural, one {# bản ghi} other {# bản ghi}} từ các dự án bạn không tham gia",
+      "source": {
+        "fee": "Phí đã thỏa thuận",
+        "invoice": "Đã xuất hóa đơn",
+        "rest": "Không chia nhỏ"
+      },
+      "empty": "Không có gì đằng sau con số này."
+    },
+    "refused": "Bạn không có quyền xem số này",
+    "refused_about": "Hãy hỏi quản trị viên nếu bạn cần.",
+    "missing": "Câu hỏi này không có ở đây",
+    "missing_about": "Có thể nó cần một mô-đun đang tắt.",
+    "failed": "Chúng tôi không tải được các câu trả lời nhanh"
+  }
+}

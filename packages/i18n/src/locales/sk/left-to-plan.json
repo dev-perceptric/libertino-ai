@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Položka rozpočtu",
+      "none": "Bez položky rozpočtu",
+      "other": "Iná položka rozpočtu",
+      "left": "{hours} zostáva naplánovať",
+      "all_planned": "Všetko naplánované",
+      "over": "{hours} navyše",
+      "uses": "Využije {uses}. Potom zostane {left}.",
+      "uses_in": "{period}: využije {uses}. Potom zostane {left}.",
+      "uses_only": "Využije {uses}.",
+      "uses_only_in": "{period}: využije {uses}.",
+      "uses_each": "Využije {uses} pri každom opakovaní.",
+      "too_much": "O {hours} viac, než sa predalo. Aj tak to môžete naplánovať.",
+      "too_much_in": "{period}: o {hours} viac, než sa predalo. Aj tak to môžete naplánovať.",
+      "runs_until": "Tento rozpočet beží do {date}. Aj tak to môžete naplánovať.",
+      "not_started": "Tento rozpočet sa začína neskôr. Aj tak to môžete naplánovať."
+    },
+    "bar": {
+      "left": "Zostáva {left} z {planned}",
+      "all_planned": "Naplánovaných všetkých {planned}",
+      "over": "{hours} navyše",
+      "sold": "{hours} predané",
+      "worked": "{hours} odpracované",
+      "booked": "{hours} obsadené",
+      "maybe": "{hours} možno",
+      "to_plan": "{hours} zostáva naplánovať",
+      "without_line": "{hours} obsadené bez položky rozpočtu",
+      "hidden": "Časť je v projektoch, v ktorých nie ste."
+    },
+    "list": {
+      "title": "Zatiaľ nenaplánované",
+      "about": "Predaná práca, na ktorú zatiaľ nie je nikto naplánovaný. Hore je to, čo sa končí najskôr.",
+      "count": "{count, plural, one {# položka rozpočtu ešte nie je naplánovaná} few {# položky rozpočtu ešte nie sú naplánované} many {# položky rozpočtu ešte nie je naplánovanej} other {# položiek rozpočtu ešte nie je naplánovaných}}",
+      "total": "{hours} v {count, plural, one {# položke rozpočtu} few {# položkách rozpočtu} many {# položky rozpočtu} other {# položkách rozpočtu}}",
+      "until": "do {date}",
+      "on_placeholders": "{hours} – {names}",
+      "book": "Naplánovať",
+      "book_line": "Naplánovať niekoho: {name}",
+      "all_clients": "Všetci klienti",
+      "all_projects": "Všetky projekty",
+      "empty": "Na všetkom, čo ste predali, niekto pracuje.",
+      "empty_filter": "Tu už nie je čo plánovať.",
+      "show_more": "Zobraziť ďalšie",
+      "failed": "Nepodarilo sa načítať, čo zostáva naplánovať"
+    }
+  }
+}

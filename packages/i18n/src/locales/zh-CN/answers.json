@@ -1,0 +1,174 @@
+{
+  "answers": {
+    "title": "快速解答",
+    "group": {
+      "money": "金额",
+      "clients": "客户与工作",
+      "team": "团队"
+    },
+    "question": {
+      "budgets": "哪些预算有问题？",
+      "ready": "今天可以开哪些发票？",
+      "owes": "谁还没付款，拖了多久？",
+      "longer": "哪些项目用时超出计划？",
+      "client_hours": "某个客户的工时用在了哪里？",
+      "client_work": "这个月我们为某个客户做了什么？",
+      "workload": "谁的工作太多或太少？",
+      "billed": "我们有多少时间是计费的？",
+      "missing": "谁的工时还没填齐？",
+      "own_time": "我们自己的时间花在了哪里？"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# 个预算} other {# 个预算}}需要关注。{name} 超出 {hours}。",
+        "over_amount": "{count, plural, one {# 个预算} other {# 个预算}}需要关注。{name} 超出 {amount}。",
+        "nearly": "{count, plural, one {# 个预算} other {# 个预算}}需要关注。{name} 快用完了。",
+        "past_end": "{count, plural, one {# 个预算} other {# 个预算}}需要关注。{name} 已于 {date} 结束，但还没有关闭。",
+        "fine": "您的所有预算都没问题。"
+      },
+      "ready": {
+        "some": "您今天可以向 {count, plural, one {# 位客户} other {# 位客户}}开票 {amount}。",
+        "none": "目前没有可以开票的内容。"
+      },
+      "owes": {
+        "late": "{count, plural, one {# 张发票} other {# 张发票}}已逾期，共 {amount}。最早的一张来自 {client}，已逾期 {days, plural, one {# 天} other {# 天}}。",
+        "on_time": "还有 {amount} 待收，没有逾期。",
+        "none": "所有人都已付款。"
+      },
+      "longer": {
+        "some": "{count, plural, one {# 个项目} other {# 个项目}}用时超出计划。{name} 超出 {hours}。",
+        "no_plans": "您的预算都还没有计划工时，所以暂时没有可比较的内容。",
+        "none": "没有项目用时超出计划。"
+      },
+      "client_hours": {
+        "some": "{client} 用了 {hours}。用得最多的是 {name}：{most}。",
+        "none": "这段时间没有人为 {client} 记录工时。"
+      },
+      "client_work": {
+        "some": "你们为 {client} 完成了 {count, plural, one {# 个工作项} other {# 个工作项}}，用时 {hours}。",
+        "none": "这段时间没有为 {client} 完成任何工作。"
+      },
+      "workload": {
+        "both": "{over} 多出 {over_hours}，{free} 有 {free_hours} 空闲。",
+        "over": "{over} 多出 {over_hours}。",
+        "free": "{free} 有 {free_hours} 空闲。",
+        "fine": "每个人的工时都排得下。"
+      },
+      "billed": {
+        "team": "你们一共 {room}，其中计费 {billed}，占百分之 {percent}。",
+        "own": "您一共 {room}，其中计费 {billed}，占百分之 {percent}。",
+        "no_room": "请先设置工作时间，然后您就能看到其中有多少是计费的。"
+      },
+      "missing": {
+        "some": "{first} 至 {last}，{count, plural, one {# 人} other {# 人}}的工时还没填齐，共 {hours}。",
+        "none": "所有人的工时都填齐了。"
+      },
+      "own_time": {
+        "some": "{hours} 用在了你们自己的工作上，占全部记录的百分之 {percent}。用得最多的是 {name}。",
+        "none": "您的所有工时都用在了客户身上。"
+      }
+    },
+    "note": {
+      "waiting": "{hours} 仍在等待审批，所以没有算进您的收入。",
+      "no_budget": "{hours} 的客户工时还没有归入预算，所以在这里没有产生收入。",
+      "drafts": "还有 {amount} 在 {count, plural, one {# 份草稿} other {# 份草稿}}中。",
+      "now": "截至今天。"
+    },
+    "note_action": {
+      "waiting": "查看工时",
+      "no_budget": "查看工时",
+      "drafts": "{count, plural, one {查看草稿} other {查看草稿}}"
+    },
+    "scope": "您能看到 {all} 个项目中的 {seen} 个。",
+    "action": {
+      "make_invoices": "创建发票",
+      "remind": "发送提醒",
+      "make_client_report": "创建客户报告",
+      "open_plan": "打开排期",
+      "see_time": "查看他们的工时"
+    },
+    "column": {
+      "budget": "预算",
+      "client": "客户",
+      "project": "项目",
+      "person": "成员",
+      "work": "工作",
+      "people": "人员",
+      "used_minutes": "已用工时",
+      "planned_minutes": "计划工时",
+      "left_minutes": "剩余工时",
+      "reason": "原因",
+      "problem": "缺少什么",
+      "total": "预算金额",
+      "used": "已用金额",
+      "minutes": "工时",
+      "billable_minutes": "计费",
+      "amount": "金额",
+      "number": "发票",
+      "due": "到期日",
+      "days_late": "逾期天数",
+      "left": "待付",
+      "planned": "计划",
+      "worked": "已完成",
+      "over": "超出",
+      "finished": "完成日期",
+      "room": "工作时间",
+      "booked": "已安排",
+      "maybe": "可能",
+      "free": "空闲",
+      "share": "占比",
+      "missing": "缺少",
+      "date": "完成日期"
+    },
+    "ages": {
+      "title": "逾期多久",
+      "not_late": "未逾期",
+      "up_to_30": "逾期 1 至 30 天",
+      "31_to_60": "逾期 31 至 60 天",
+      "more_than_60": "逾期超过 60 天"
+    },
+    "reason": {
+      "over": "超出预算",
+      "nearly": "快用完了",
+      "past_end": "已过结束日期",
+      "address": "缺少地址",
+      "recipient": "没有收件人"
+    },
+    "flag": {
+      "over": "太多",
+      "free": "有空闲"
+    },
+    "client": {
+      "label": "客户",
+      "pick": "请选择客户",
+      "pick_about": "然后您会在这里看到答案。",
+      "none": "请先添加客户",
+      "none_about": "这个问题是关于某个客户的，所以需要先有客户。",
+      "add": "添加客户"
+    },
+    "room_line": "细线表示他们的工作时间。",
+    "reviews": "客户批准的内容",
+    "milestones": "达成的里程碑",
+    "change": "更改",
+    "download": "导出 CSV",
+    "download_failed": "我们无法创建文件",
+    "back": "返回报告",
+    "total": "合计",
+    "currency": "货币",
+    "records": {
+      "hidden": "来自您未参与的项目的 {count, plural, one {# 条记录} other {# 条记录}}",
+      "hidden_with": "来自您未参与的项目的 {count, plural, one {# 条记录} other {# 条记录}}，共 {sum}",
+      "source": {
+        "fee": "约定费用",
+        "invoice": "已开票",
+        "rest": "未细分"
+      },
+      "empty": "这个数字背后没有记录。"
+    },
+    "refused": "您无权查看这个数字",
+    "refused_about": "如果您需要，请联系管理员。",
+    "missing": "这里没有这个问题",
+    "missing_about": "它可能需要一个已关闭的模块。",
+    "failed": "我们无法加载快速解答"
+  }
+}

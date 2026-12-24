@@ -140,7 +140,12 @@
       "done_share": "Biten pay",
       "late_count": "Gecikmiş",
       "waiting_count": "Müşteri bekleniyor",
-      "projects": "Projeler"
+      "projects": "Projeler",
+      "worth": "Tutar",
+      "earned": "Kazanılan",
+      "invoiced": "Faturalanan",
+      "to_invoice": "Faturalanmaya hazır",
+      "unpaid": "Hâlâ ödenecek"
     },
     "values": {
       "none": "Yok",
@@ -200,6 +205,7 @@
       "add_split": "Bir tane daha ekle",
       "remove_split": "Ayırmayı kaldır: {name}",
       "columns": "Sütunlar",
+      "money": "Para",
       "move_up": "{name} yukarı taşı",
       "move_down": "{name} aşağı taşı",
       "remove_column": "Kaldır: {name}",
@@ -289,6 +295,7 @@
       "overlap": "İki kişinin paylaştığı iş ikisi için de sayılır; bu yüzden satırların toplamı genel toplamı aşabilir.",
       "overlap_label": "İki etiketi olan iş ikisi için de sayılır; bu yüzden satırların toplamı genel toplamı aşabilir.",
       "hidden": "Bu sayıya erişiminiz yok",
+      "hidden_amounts": "{count, plural, one {Bu raporda göremediğiniz bir tutar var.} other {Bu raporda göremediğiniz # tutar var.}}",
       "behind": "{name}, {column}: {value}. Arkasında ne olduğunu görün",
       "rows": "{shown} / {count, plural, one {# satır} other {# satır}}",
       "show_more": "Daha fazla göster",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "İndir",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Dosya oluşturulamadı",
@@ -409,6 +417,7 @@
       "stop_failed": "Hâlâ gönderiliyor",
       "outside_title": "Bu, ekibinizin dışına gönderilsin mi?",
       "outside_description": "Sizin görebildiğiniz sayılar {emails} adresine gider; bu rapordaki tüm müşterilerin işleri de dahil. Gönderilen e-posta geri alınamaz.",
+      "outside_amounts": "Bu raporda tutarlar var. Gönderdiğiniz herkes bunları görür.",
       "outside_action": "Onlara gönder",
       "outside_back": "Geri dön",
       "needs_confirming": "Bu onaydan sonra biri raporu değiştirdi. Sayıları kontrol edin, sonra gönderilebileceğini onaylayın.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Son değişiklikleriniz kaydedilmedi; bu yüzden henüz e-postada yoklar.",
       "waits": "Bu rapor şu anda ekibinizin dışına gönderilmiyor",
       "check": "Kontrol et ve onayla",
-      "admin_confirms": "Yeniden ekibinizin dışına gitmeden önce bir yöneticinin sayıları kontrol edip onaylaması gerekiyor.",
-      "also_to": "Şu adreslere de gidiyor: {emails}. Bu adresleri yalnızca yöneticiler değiştirebilir.",
+      "admin_confirms": "Rapor yeniden ekibinizin dışına gitmeden önce, yönetici gibi bütün tutarları gören birinin sayıları kontrol edip onaylaması gerekir.",
+      "also_to": "{emails} adreslerine de gidiyor. Bu adresleri yalnızca bütün tutarları gören kişiler değiştirebilir.",
       "stop_title": "Bu raporun gönderimi durdurulsun mu?",
       "stop_description": "Ne sıklıkla gönderildiği ve kimlerin aldığı silinir. Daha sonra devam etmek isterseniz gönderimi duraklatın."
     },

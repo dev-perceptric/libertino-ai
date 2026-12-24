@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Назва",
+      "text": "Для чого він",
+      "source": "Про що він",
+      "date": "Яка дата враховується",
+      "period": "Період",
+      "filters": "Фільтри",
+      "groups": "Розбивка",
+      "columns": "Стовпці",
+      "sort": "Порядок",
+      "chart": "Вигляд",
+      "project_id": "Проєкт",
+      "sharing": "Хто може відкрити",
+      "people_count": "Кому відкрито доступ",
+      "other": "Щось інше"
+    },
+    "schedule": {
+      "every": "Як часто надсилається",
+      "weekday": "День надсилання",
+      "day": "День місяця для надсилання",
+      "time": "Час надсилання",
+      "people_count": "Хто отримує лист",
+      "emails_count": "Інші адреси",
+      "format": "Тип файлу",
+      "skips_empty": "Пропуск порожніх",
+      "state": "Надсилання",
+      "owner_name": "Чиї цифри надсилаються"
+    },
+    "filters": "{count, plural, =0 {без фільтрів} one {# фільтр} few {# фільтри} many {# фільтрів} other {# фільтра}}",
+    "people": "{count, plural, =0 {ніхто} one {# людина} few {# людини} many {# людей} other {# людини}}",
+    "addresses": "{count, plural, =0 {немає} one {# адреса} few {# адреси} many {# адрес} other {# адреси}}",
+    "not_split": "без розбивки",
+    "no_order": "звичайний порядок",
+    "highest_first": "{column}, за спаданням",
+    "lowest_first": "{column}, за зростанням",
+    "hidden_column": "стовпець, якого ви не бачите",
+    "state": {
+      "on": "увімкнено",
+      "off": "призупинено",
+      "stopped": "зупинено"
+    }
+  }
+}

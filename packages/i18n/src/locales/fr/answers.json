@@ -7,16 +7,16 @@
       "team": "Équipe"
     },
     "question": {
-      "budgets": "Quels budgets posent problème ?",
-      "ready": "Que pouvons-nous facturer aujourd’hui ?",
-      "owes": "Qui n’a pas payé, et depuis combien de temps ?",
-      "longer": "Quels projets ont duré plus longtemps que prévu ?",
-      "client_hours": "Où sont passées les heures d’un client ?",
-      "client_work": "Qu’avons-nous fait pour un client ce mois-ci ?",
-      "workload": "Qui a trop ou trop peu à faire ?",
-      "billed": "Quelle part de notre temps est facturée ?",
-      "missing": "À qui manque-t-il des heures ?",
-      "own_time": "Où passe notre propre temps ?"
+      "budgets": "Quels budgets posent problème ?",
+      "ready": "Que pouvons-nous facturer aujourd’hui ?",
+      "owes": "Qui n’a pas payé, et depuis combien de temps ?",
+      "longer": "Quels projets ont duré plus longtemps que prévu ?",
+      "client_hours": "Où sont passées les heures d’un client ?",
+      "client_work": "Qu’avons-nous fait pour un client ce mois-ci ?",
+      "workload": "Qui a trop ou trop peu à faire ?",
+      "billed": "Quelle part de notre temps est facturée ?",
+      "missing": "À qui manque-t-il des heures ?",
+      "own_time": "Où passe notre propre temps ?"
     },
     "sentence": {
       "budgets": {
@@ -41,7 +41,7 @@
         "none": "Aucun projet n’a duré plus longtemps que prévu."
       },
       "client_hours": {
-        "some": "{client} a pris {hours}. La plus grande part est allée à {name} : {most}.",
+        "some": "{client} a pris {hours}. La plus grande part est allée à {name} : {most}.",
         "none": "Personne n’a saisi de temps pour {client} sur cette période."
       },
       "client_work": {

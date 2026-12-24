@@ -140,7 +140,12 @@
       "done_share": "완료 비율",
       "late_count": "늦음",
       "waiting_count": "고객사 대기 중",
-      "projects": "프로젝트"
+      "projects": "프로젝트",
+      "worth": "금액",
+      "earned": "번 금액",
+      "invoiced": "청구한 금액",
+      "to_invoice": "청구할 수 있음",
+      "unpaid": "아직 지불할 금액"
     },
     "values": {
       "none": "없음",
@@ -200,6 +205,7 @@
       "add_split": "하나 더 추가",
       "remove_split": "{name} 나누기 제거",
       "columns": "열",
+      "money": "금액",
       "move_up": "{name} 위로 이동",
       "move_down": "{name} 아래로 이동",
       "remove_column": "{name} 제거",
@@ -289,6 +295,7 @@
       "overlap": "두 사람이 함께하는 작업은 양쪽에 모두 집계되므로, 행의 합이 전체 합계보다 클 수 있습니다.",
       "overlap_label": "레이블이 두 개인 작업은 양쪽에 모두 집계되므로, 행의 합이 전체 합계보다 클 수 있습니다.",
       "hidden": "이 숫자를 볼 권한이 없습니다",
+      "hidden_amounts": "{count, plural, one {이 보고서에는 볼 수 없는 금액이 #개 있습니다.} other {이 보고서에는 볼 수 없는 금액이 #개 있습니다.}}",
       "behind": "{name}, {column}: {value}. 자세한 내역 보기",
       "rows": "{count, plural, other {#개 행}} 중 {shown}개",
       "show_more": "더 보기",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "다운로드",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "파일을 만들지 못했습니다",
@@ -409,6 +417,7 @@
       "stop_failed": "아직 전송되고 있습니다",
       "outside_title": "팀 밖으로 보낼까요?",
       "outside_description": "회원님이 볼 수 있는 숫자가 {emails} 주소로 전송됩니다. 이 보고서에 있는 모든 고객사의 작업도 포함됩니다. 보낸 이메일은 되돌릴 수 없습니다.",
+      "outside_amounts": "이 보고서에는 금액이 있습니다. 받는 사람 모두가 금액을 보게 됩니다.",
       "outside_action": "이 주소로 보내기",
       "outside_back": "돌아가기",
       "needs_confirming": "지난번 확인 이후 누군가 보고서를 바꿨습니다. 숫자를 확인한 다음 보내도 된다고 확정해 주세요.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "최근 변경 사항이 저장되지 않아 아직 이메일에 들어 있지 않습니다.",
       "waits": "이 보고서는 지금 팀 밖으로 전송되지 않습니다",
       "check": "확인하고 확정",
-      "admin_confirms": "팀 외부로 다시 전송하려면 관리자가 숫자를 확인하고 확정해야 합니다.",
-      "also_to": "{emails}에도 전송됩니다. 이 주소는 관리자만 바꿀 수 있습니다.",
+      "admin_confirms": "팀 밖으로 다시 나가기 전에 관리자처럼 모든 금액을 볼 수 있는 사람이 숫자를 확인하고 승인해야 합니다.",
+      "also_to": "{emails}(으)로도 보냅니다. 모든 금액을 볼 수 있는 사람만 이 주소를 변경할 수 있습니다.",
       "stop_title": "이 보고서 전송을 그만둘까요?",
       "stop_description": "전송 주기와 받는 사람이 삭제됩니다. 나중에 다시 시작하려면 일시 중지하세요."
     },
