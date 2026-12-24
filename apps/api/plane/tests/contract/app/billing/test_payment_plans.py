@@ -12,7 +12,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from plane.bgtasks.planned_invoices_task import make_planned_invoices
-from plane.db.models import Budget, DealMember, Invoice, Milestone, PaymentPlanPart, Service
+from plane.db.models import Budget, DealMember, Invoice, Milestone, Notification, PaymentPlanPart, Service
 from plane.tests.contract.app.billing.conftest import send_draft
 from plane.tests.contract.app.billing.test_budget_invoiced import Books
 from plane.tests.contract.app.billing.test_credit_notes import fix
@@ -333,6 +333,10 @@ class TestBilling:
         [message] = messages
         assert message["subject"] == "Website's part 'Design' doesn't fit"
         assert "is $1,500.00, but only $1,000.00 is left to invoice" in message["body"]
+        # The app writes these in the reader's language
+        amounts = {"amount": "1500.00", "left": "1000.00", "currency": "USD"}
+        told = Notification.objects.get(title="payments.notify.part_does_not_fit").data["params"]
+        assert told == {"budget": "Website", "part": "Design", **amounts}
         answer = site.click()
         text = "There's $1,000.00 left to invoice on this line, and this part is $1,500.00. Change the plan first."
         assert (answer.status_code, answer.data["error"], answer.data["left"]) == (409, text, "1000.00")
@@ -440,6 +444,8 @@ class TestByItself:
         [message] = messages
         assert message["subject"] == "A draft of $3,000.00 for Website is ready"
         assert message["url"] == f"/northside/invoices/{draft.id}/"
+        told = Notification.objects.get(title="payments.notify.part_ready").data["params"]
+        assert told == {"budget": "Website", "amount": "3000.00", "currency": "USD"}
 
     def test_a_done_milestone_makes_one_draft(self, site, milestone, messages, commit):
         design = milestone()

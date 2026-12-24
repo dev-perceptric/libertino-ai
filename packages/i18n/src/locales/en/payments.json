@@ -40,7 +40,6 @@
     },
     "server": {
       "title": "Payments",
-      "menu": "Stripe keys, so clients can pay invoices online.",
       "description": "With your Stripe keys, clients can pay invoices by card or bank.",
       "who": "Who uses this server?",
       "own": "One agency",
@@ -75,7 +74,6 @@
       "remove_title": "Remove this?",
       "remove_description": "The invoice goes back to what's left without it. Reminders that were skipped don't come back.",
       "use_credit": "Use their credit of {amount}",
-      "use_credit_action": "Use it here",
       "page_open": "They have the payment page open right now.",
       "kinds": {
         "card": "Paid by card",
@@ -264,8 +262,8 @@
       "part_ready": "A draft of {amount} for {budget} is ready",
       "part_does_not_fit": "{part} of {budget} is {amount}, but only {left} is left to invoice. Change the plan.",
       "part_waits": "The milestone of {part} in {budget} is gone. Pick another moment in the plan.",
-      "retainer_draft": "The invoice of {budget} for {month} is a draft",
-      "not_extra": "{amount} of extra hours on {budget} for {month} isn't extra anymore. It's on {number}.",
+      "retainer_draft": "The invoice of {budget} for {period} is a draft",
+      "not_extra": "{amount} of extra hours on {budget} for {period} isn't extra anymore. It's on {number}.",
       "reminder_waits": "A reminder for {number} waits for you",
       "reminder_no_address": "We couldn't remind {client} about {number}. Nobody there gets invoices yet."
     }

@@ -40,7 +40,7 @@ const isPeriod = (params: Record<string, unknown>): params is TPeriod =>
   ["starts_on", "ends_on", "every"].every((name) => typeof params[name] === "string" && params[name]);
 
 /** An amount with its currency, such as what a client paid. */
-const AMOUNTS = ["amount", "over"];
+const AMOUNTS = ["amount", "over", "left"];
 
 const isParams = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 

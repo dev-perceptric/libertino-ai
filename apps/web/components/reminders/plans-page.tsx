@@ -22,6 +22,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { useShowProblem } from "@/components/invoices/helper";
 import { WorkspaceSettingsPageFrame } from "@/components/settings/workspace/page-frame";
 // hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { remindersService, useReminderPlans } from "@/hooks/use-reminders";
 // local imports
@@ -38,7 +39,8 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
   const [deleting, setDeleting] = useState<TReminderPlan | undefined>();
   const [isDeleting, setIsDeleting] = useState(false);
   // hooks
-  const { seesAll } = useInvoiceAccess(workspaceSlug);
+  const { seesAll, canView } = useInvoiceAccess(workspaceSlug);
+  const { workspaceUserInfo } = useUserPermissions();
   const { data, error, mutate } = useReminderPlans(workspaceSlug);
   const { t } = useTranslation();
   const getMoment = useReminderMoment();
@@ -135,6 +137,8 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
   );
 
   const renderContent = () => {
+    if (workspaceUserInfo[workspaceSlug] && !canView)
+      return <p className="text-body-sm-regular text-secondary">{t("invoice_reminders.ask_admin")}</p>;
     if (!data) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     return (
       <>

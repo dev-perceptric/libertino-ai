@@ -384,7 +384,11 @@ class TestSending:
 
         care.start().bills(**ALL)
         care.morning("2026-07-01")
-        assert messages == [] and Notification.objects.get().title == "payments.notify.retainer_draft"
+        note = Notification.objects.get()
+        assert messages == [] and note.title == "payments.notify.retainer_draft"
+        # The app writes the month in the reader's language
+        days = {"starts_on": "2026-06-01", "ends_on": "2026-06-30", "every": "month"}
+        assert note.data["params"] == {"budget": "Care plan", "why": "", **days}
 
 
 class TestTooMuch:
