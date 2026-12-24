@@ -137,7 +137,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       key: "name",
       content: t("budgets.list.name"),
       tdRender: (budget) => (
-        <span className="flex max-w-64 min-w-44 flex-col">
+        <span className="flex max-w-[min(16rem,56vw)] min-w-44 flex-col">
           <Link
             href={`/${workspaceSlug}/budgets/${budget.id}/`}
             className="truncate text-body-xs-medium text-primary hover:underline"
