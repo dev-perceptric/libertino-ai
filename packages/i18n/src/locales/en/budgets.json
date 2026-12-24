@@ -202,13 +202,6 @@
       "po_number": "Order number",
       "note": "Note for the team"
     },
-    "finish": {
-      "action": "Finish",
-      "title": "Finish this budget?",
-      "description": "Its hours stay as they are and nobody can add more. You can reopen it whenever you need to.",
-      "confirm": "Finish budget",
-      "reopen": "Reopen"
-    },
     "remove": {
       "action": "Delete",
       "title": "Delete this budget?",

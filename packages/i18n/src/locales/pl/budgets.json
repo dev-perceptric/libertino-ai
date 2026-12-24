@@ -202,13 +202,6 @@
       "po_number": "Numer zamówienia",
       "note": "Notatka dla zespołu"
     },
-    "finish": {
-      "action": "Zakończ",
-      "title": "Zakończyć ten budżet?",
-      "description": "Godziny zostaną bez zmian i nikt nie doda nowych. W każdej chwili można go otworzyć ponownie.",
-      "confirm": "Zakończ budżet",
-      "reopen": "Otwórz ponownie"
-    },
     "remove": {
       "action": "Usuń",
       "title": "Usunąć ten budżet?",

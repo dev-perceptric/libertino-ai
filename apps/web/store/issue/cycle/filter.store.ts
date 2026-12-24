@@ -119,7 +119,8 @@ export class CycleIssuesFilter extends IssueFilterHelperStore implements ICycleI
     const filteredRouteParams: Partial<Record<TIssueParams, string | boolean>> = this.computedFilteredParams(
       userFilters?.richFilters,
       userFilters?.displayFilters,
-      filteredParams
+      filteredParams,
+      userFilters?.displayProperties
     );
 
     return filteredRouteParams;
@@ -280,6 +281,14 @@ export class CycleIssuesFilter extends IssueFilterHelperStore implements ICycleI
               );
             });
           });
+
+          if (this.getShouldLoadHours(updatedDisplayProperties))
+            void this.rootIssueStore.cycleIssues.fetchIssuesWithExistingPagination(
+              workspaceSlug,
+              projectId,
+              "mutation",
+              cycleId
+            );
 
           await this.issueFilterService.patchCycleIssueFilters(workspaceSlug, projectId, cycleId, {
             display_properties: _filters.displayProperties,

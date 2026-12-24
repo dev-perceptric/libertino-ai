@@ -5,6 +5,7 @@
  */
 
 import type { TIssuePriorities } from "../issues";
+import type { TListHours } from "../planned-hours";
 import type { TStateGroups } from "../state";
 import type { TIssuePublicComment } from "./activity/issue_comment";
 import type { TIssueAttachment } from "./issue_attachment";
@@ -135,6 +136,8 @@ export type TIssuesResponse = {
   extra_stats: null;
   results: TIssueResponseResults;
   total_results: number;
+  /** Only when it was asked for, for people who may see it */
+  hours?: TListHours;
 };
 
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";

@@ -1,0 +1,81 @@
+{
+  "budget_actions": {
+    "finish": "Finish budget",
+    "reopen": "Reopen",
+    "check_again": "Check again",
+    "still_open": "Still open",
+    "blocks": "Has to be closed first",
+    "nothing_open": "Nothing is left open.",
+    "open_more": "and {count, number} more",
+    "open_all": "See all of them",
+    "open": {
+      "timers": "{count, plural, one {# timer is} other {# timers are}} running",
+      "expenses": "{count, plural, one {# expense isn't} other {# expenses aren't}} billed yet",
+      "other": "{count, plural, one {# thing needs} other {# things need}} a look"
+    },
+    "finish_about": "Nobody can add time or expenses after this. You can reopen it whenever you need to.",
+    "day": "Last day",
+    "rest": "{amount} of the fixed price is earned on this day.",
+    "resolve": {
+      "label": "What should happen with this?",
+      "remove": "Remove them",
+      "keep": "Keep them",
+      "required": "Choose what happens first."
+    },
+    "nothing_more": "Nothing more to invoice",
+    "nothing_more_about": "For work that stopped early, or a small rest you let go.",
+    "nothing_more_total": "The total goes down to {amount}, which is what you invoiced.",
+    "why": "Why?",
+    "why_hint": "For your team. The client doesn't see it.",
+    "why_required": "Add a note, so people know why.",
+    "finished_on": "Finished on {date}",
+    "reopen_title": "Reopen {name}?",
+    "reopen_about": "Time and expenses can be added again.",
+    "many": {
+      "title": "{count, plural, one {Finish # budget?} other {Finish # budgets?}}",
+      "action": "Finish",
+      "done": "{count, number} finished",
+      "select_all": "Select all budgets",
+      "none": "None of them could be finished."
+    },
+    "refused": {
+      "gone": "It's gone, or you can't open it anymore.",
+      "denied": "Only its owner and admins can finish it.",
+      "finished": "It's finished already.",
+      "day": "There's work after this day.",
+      "open": "Something has to be closed first.",
+      "bookings": "There are bookings after this day. Finish it on its own page to choose what happens to them.",
+      "note": "It needs a note that says why.",
+      "invoices": "There are no invoices here.",
+      "other": "Open it to see why."
+    },
+    "move": "Move to another budget",
+    "moved": "Moved to {name}",
+    "move_action": "Move",
+    "move_failed": "That didn't move",
+    "move_line": {
+      "title": "Move {name}",
+      "about": "The line goes to the other budget with everything on it.",
+      "pick": "Pick a budget",
+      "none": "There's no other open budget for {client} in {currency}.",
+      "along": "{entries, plural, one {# entry} other {# entries}} ({hours}) and {expenses, plural, one {# expense} other {# expenses}} move along.",
+      "along_nothing": "There's nothing on this line yet, so only the line moves.",
+      "outside": "{count, plural, one {# entry is outside the dates of {budget}. It moves too.} other {# entries are outside the dates of {budget}. They move too.}}",
+      "unlinked": "{count, plural, one {# work item loses this line} other {# work items lose this line}}, because {budget} is for another project."
+    },
+    "move_entries": {
+      "title": "{count, plural, one {Move # entry} other {Move # entries}}",
+      "title_expenses": "{count, plural, one {Move # expense} other {Move # expenses}}",
+      "this_budget": "{name} (this one)",
+      "no_lines": "This budget has no open line for these. Pick another budget."
+    },
+    "planned_hours": "Show planned hours of work items",
+    "never_but_planned": "They never see limits, costs, or hours you gave away.",
+    "client": {
+      "receipts": "Receipts",
+      "open": "Open",
+      "open_receipt": "Open the receipt of {name}",
+      "planned": "Planned hours"
+    }
+  }
+}

@@ -31,9 +31,11 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserProfile } from "@/hooks/store/user";
 import { useClients } from "@/hooks/use-clients";
+import { useCanSeeHours } from "@/hooks/use-planned-hours";
 // local imports
 import type { TBulkDialogFrameProps, TBulkDialogProps } from "./dialog";
 import { BulkDialog, BulkDialogForm, useBulkSubmit } from "./dialog";
+import { LineSelect, useSharedLines } from "./line-select";
 
 const MODES = ["add", "replace"] as const satisfies readonly TBulkPicks["mode"][];
 
@@ -109,6 +111,8 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
   const { isSubmitting, error, clearError, submit } = useBulkSubmit(props);
   // derived values
   const project = projectIds.length === 1 ? getProjectById(projectIds[0]) : undefined;
+  const canSeeHours = useCanSeeHours(workspaceSlug, project?.id);
+  const lines = useSharedLines(workspaceSlug, canSeeHours ? project?.id : undefined, issueIds);
   const projectClients =
     clients?.filter((client) => !client.archived_at && client.project_ids.some((id) => projectIds.includes(id))) ?? [];
 
@@ -303,6 +307,11 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
               onChange={(cycle_id) => change({ cycle_id })}
               placeholder={values.cycle_id === null ? t("cycle.no_cycle") : t("bulk_changes.change.no_change")}
             />
+          </Field>
+        )}
+        {lines.length > 0 && (
+          <Field label={t("planned_hours.line")} isPicked={"service_id" in values} onLeave={() => leave("service_id")}>
+            <LineSelect lines={lines} value={values.service_id} onChange={(service_id) => change({ service_id })} />
           </Field>
         )}
         {projectClients.length > 0 && (

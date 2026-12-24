@@ -141,6 +141,8 @@ export type TPortalItemDetail = TPortalItem & {
   comments: TPortalComment[];
   /** The names of the people who can answer reviews. */
   approvers: string[];
+  /** Only when a budget shares them */
+  planned_minutes?: number | null;
 };
 
 export type TPortalFileRow = TClientFile & {
@@ -213,6 +215,8 @@ export type TPortalBudget = {
   money?: { agreed: string | null; extra: string | null; total: string | null };
   /** Up to twelve months, the oldest first */
   periods?: Pick<TRetainerMonth, "id" | "starts_on" | "ends_on" | "used_minutes" | "available_minutes">[];
+  /** Receipts the team shares. Only for people who handle invoices */
+  receipts?: { id: string; date: string; text: string }[];
 };
 
 export type TPortalBudgets = { results: TPortalBudget[]; total: number };

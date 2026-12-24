@@ -22,6 +22,7 @@ import {
   DeleteOutline,
   EditOutline,
   MoreHorizontalOutline,
+  ReceiptOutline,
   RestoreOutline,
   ShowOutline,
 } from "@makeplane/propel/icons";
@@ -41,6 +42,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { ClientExpenses } from "@/components/expenses/client-expenses";
 import { getRefusalText } from "@/components/project-closing/refusal";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -48,6 +50,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
+import { useIsModuleOn } from "@/hooks/use-modules";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -62,7 +65,8 @@ import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
-type TClientTab = "requests" | "files" | "people";
+const LINKED_TABS = ["people", "expenses"] as const;
+type TClientTab = "requests" | "files" | (typeof LINKED_TABS)[number];
 
 const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
@@ -103,8 +107,9 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isPeopleAsked = useSearchParams().get("tab") === "people";
-  const [tab, setTab] = useState<TClientTab>(isPeopleAsked ? "people" : "requests");
+  const [isAddingExpense, setIsAddingExpense] = useState(false);
+  const askedTab = useSearchParams().get("tab");
+  const [pickedTab, setTab] = useState<TClientTab>(LINKED_TABS.find((value) => value === askedTab) ?? "requests");
   // router
   const router = useAppRouter();
   // store hooks
@@ -116,6 +121,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
   // derived values
+  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
+  const tab = pickedTab === "expenses" && !isBudgetsOn ? "requests" : pickedTab;
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
 
@@ -319,6 +326,16 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                         label={t("client_portal.clients.edit")}
                         onClick={() => setOpenModal("edit")}
                       />
+                      {isBudgetsOn && !isArchived && (
+                        <MenuItem
+                          icon={<Icon icon={ReceiptOutline} />}
+                          label={t("expenses.add")}
+                          onClick={() => {
+                            setTab("expenses");
+                            setIsAddingExpense(true);
+                          }}
+                        />
+                      )}
                       {isArchived ? (
                         <MenuItem
                           icon={<Icon icon={RestoreOutline} />}
@@ -382,6 +399,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                 <TabsList aria-label={client.name}>
                   <Tab value="requests" label={t("client_portal.requests.title")} />
                   <Tab value="files" label={t("client_portal.files.title")} />
+                  {isBudgetsOn && <Tab value="expenses" label={t("expenses.title")} />}
                   <Tab value="people" label={t("client_portal.people.title")} />
                 </TabsList>
                 <TabsPanel value="requests">
@@ -394,6 +412,20 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     <ClientFiles workspaceSlug={workspaceSlug} clientId={clientId} />
                   </div>
                 </TabsPanel>
+                {isBudgetsOn && (
+                  <TabsPanel value="expenses">
+                    <div className="pt-5">
+                      <ClientExpenses
+                        workspaceSlug={workspaceSlug}
+                        clientId={clientId}
+                        canAdd={!isArchived}
+                        isAdding={isAddingExpense}
+                        onAdd={() => setIsAddingExpense(true)}
+                        onClose={() => setIsAddingExpense(false)}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 <TabsPanel value="people">
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">

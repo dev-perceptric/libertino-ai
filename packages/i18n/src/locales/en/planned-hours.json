@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Planned hours",
+    "of": "{worked} of {planned}",
+    "worked": "{worked} worked",
+    "over": "{hours} over",
+    "split": "{own} here, {rest} in sub-items",
+    "over_sold": "Work items plan {hours} more than was sold",
+    "add": "Add",
+    "invalid": "Type hours, such as 8, 7.5 or 7h 30m.",
+    "too_many": "Type up to 10,000 hours.",
+    "label": "{worked} worked of {planned} planned",
+    "order": {
+      "planned": "Planned hours",
+      "worked": "Worked hours",
+      "line": "Budget line"
+    },
+    "line": "Budget line",
+    "totals": "All work items"
+  }
+}

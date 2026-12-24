@@ -27,6 +27,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useIssuesStore } from "@/hooks/use-issue-layout-store";
 import { useProject } from "@/hooks/store/use-project";
 import { useListRowPropertiesBudget } from "@/hooks/use-list-row-properties-budget";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
@@ -90,6 +91,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     setPeekIssue,
     subIssues: subIssuesStore,
   } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
+  const { issues: listIssues } = useIssuesStore();
 
   const handleIssuePeekOverview = (issue: TIssue) =>
     workspaceSlug &&
@@ -147,7 +149,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     if (requestedSubIssues.has(issue.id)) return;
     requestedSubIssues.add(issue.id);
     subIssuesStore
-      .fetchSubIssues(workspaceSlug, issue.project_id, issue.id)
+      .fetchSubIssues(workspaceSlug, issue.project_id, issue.id, listIssues.hours)
       .catch(() => requestedSubIssues.delete(issue.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -171,7 +173,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
       const nextState = !isExpanded;
       if (nextState && workspaceSlug && issue && issue.project_id) {
         requestedSubIssues.add(issue.id);
-        subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issue.project_id, issue.id);
+        subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issue.project_id, issue.id, listIssues.hours);
       }
       persistIssueBlockExpandedState(getExpandedBlockKey(issue.id, groupId, nestingLevel), nextState);
       setExpanded(nextState);

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TListHours } from "../planned-hours";
 import type { TIssue } from "./issue";
 
 export type TSubIssuesStateDistribution = {
@@ -17,6 +18,7 @@ export type TSubIssuesStateDistribution = {
 export type TIssueSubIssues = {
   state_distribution: TSubIssuesStateDistribution;
   sub_issues: TSubIssueResponse;
+  hours?: TListHours;
 };
 
 export type TSubIssueResponse = TIssue[] | { [key: string]: TIssue[] };

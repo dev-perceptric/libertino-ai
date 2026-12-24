@@ -31,6 +31,11 @@
       "section": "a section",
       "section_text": "the text of the section {name}",
       "line": "the line {name}",
+      "moved_time": "time on the line {name}",
+      "finished_on": "the day it finished",
+      "nothing_more_on": "whether more gets invoiced",
+      "nothing_more_note": "why nothing more gets invoiced",
+      "client_sees_planned_hours": "whether the client sees planned hours",
       "other": "something else"
     },
     "line": {
@@ -53,6 +58,8 @@
       "is_closed": "whether {name} takes time",
       "correction": "the hours carried into {period} for {name}",
       "correction_note": "why the hours of {name} for {period} were corrected"
-    }
+    },
+    "moved": "{entries, plural, one {# entry} other {# entries}} ({hours}), {expenses, plural, one {# expense} other {# expenses}}",
+    "nothing_more": "nothing more from {date}"
   }
 }

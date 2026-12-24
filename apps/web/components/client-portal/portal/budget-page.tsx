@@ -15,7 +15,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import type { TPortalBudget, TPortalBudgetLine } from "@plane/types";
-import { cn } from "@plane/utils";
+import { cn, renderFormattedDate } from "@plane/utils";
 // components
 import { Answer } from "@/components/budgets/answer";
 import { BudgetBar } from "@/components/budgets/budget-bar";
@@ -180,6 +180,38 @@ function AgreedLines(props: { budget: TPortalBudget }) {
   );
 }
 
+/** Receipts the team shares, for people who handle invoices. */
+function Receipts(props: { budget: TPortalBudget }) {
+  const { id, receipts } = props.budget;
+  // hooks
+  const { slug, getFileUrl } = usePortal();
+  const { t } = useTranslation();
+  if (!receipts?.length) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-body-md-semibold text-primary">{t("budget_actions.client.receipts")}</h2>
+      <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
+        {receipts.map((receipt) => (
+          <li key={receipt.id} className="flex items-center justify-between gap-4 px-4 py-3">
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-body-sm-medium break-words text-primary">{receipt.text}</span>
+              <span className="text-caption-md-regular text-tertiary">{renderFormattedDate(receipt.date)}</span>
+            </span>
+            <AnchorButton
+              variant="secondary"
+              size="sm"
+              label={t("budget_actions.client.open")}
+              aria-label={t("budget_actions.client.open_receipt", { name: receipt.text })}
+              external
+              href={getFileUrl(portalService.receiptPath(slug, id, receipt.id), true)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** One budget as the client reads it: what's left, what was agreed, and what the hours went to. */
 export function PortalBudgetPage(props: { budgetId: string; isOnly?: boolean }) {
   const { budgetId, isOnly } = props;
@@ -264,6 +296,7 @@ export function PortalBudgetPage(props: { budgetId: string; isOnly?: boolean }) 
               />
             )}
             <AgreedLines budget={budget} />
+            <Receipts budget={budget} />
             {budget.hours && <PortalBudgetHours key={period?.id ?? ""} budget={budget} />}
           </div>
           <p className="text-caption-md-regular text-tertiary">{t("portal_budget.updated", { date: updated })}</p>

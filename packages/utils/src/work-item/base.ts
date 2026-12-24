@@ -323,6 +323,8 @@ export const getComputedDisplayProperties = (
   updated_on: displayProperties?.updated_on ?? true,
   modules: displayProperties?.modules ?? true,
   cycle: displayProperties?.cycle ?? true,
+  hours: displayProperties?.hours ?? false,
+  budget_line: displayProperties?.budget_line ?? false,
   issue_type: displayProperties?.issue_type ?? true,
 });
 

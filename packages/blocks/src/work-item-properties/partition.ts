@@ -19,6 +19,8 @@ export const WORK_ITEM_PROPERTY_HIDE_ORDER = [
   "cycle",
   "modules",
   "estimate",
+  "hours",
+  "budget_line",
   "sub_issue_count",
   "attachment_count",
   "link",

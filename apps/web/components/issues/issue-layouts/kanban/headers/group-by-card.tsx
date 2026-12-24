@@ -22,6 +22,7 @@ import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 // constants
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { CreateUpdateEpicModal } from "@/components/epic-modal";
+import { GroupHours } from "@/components/planned-hours/hours-text";
 
 interface IHeaderGroupByCard {
   sub_group_by: TIssueGroupByOptions | undefined;
@@ -139,6 +140,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
             {title}
           </div>
           <div className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{count || 0}</div>
+          <GroupHours groupId={column_id} className="ms-auto pl-2" />
         </div>
 
         <IconButton

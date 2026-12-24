@@ -14,6 +14,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import {
   BuildingOutline,
   CalendarOutline,
+  ClockOutline,
   CreatedAtOutline,
   EditOutline,
   RequestOutline,
@@ -29,6 +30,7 @@ import { renderFormattedDate } from "@plane/utils";
 // components
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { PageHead } from "@/components/core/page-title";
+import { useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { ClientFilePicker } from "../common/file-picker";
 import { ClientFileRow } from "../common/file-row";
@@ -47,6 +49,7 @@ function PortalItemProperties(props: { item: TPortalItemDetail }) {
   // hooks
   const { portal, isTheirsToAnswer } = usePortal();
   const { t } = useTranslation();
+  const formatDuration = useDuration();
   // derived values
   const rows = [
     { key: "type", icon: RequestOutline, label: t("client_portal.item.type"), value: item.request_type },
@@ -68,6 +71,12 @@ function PortalItemProperties(props: { item: TPortalItemDetail }) {
       icon: CalendarOutline,
       label: t("client_portal.item.due_date"),
       value: item.due_date ? renderFormattedDate(item.due_date) : null,
+    },
+    {
+      key: "planned",
+      icon: ClockOutline,
+      label: t("budget_actions.client.planned"),
+      value: item.planned_minutes ? formatDuration(item.planned_minutes) : null,
     },
   ];
 

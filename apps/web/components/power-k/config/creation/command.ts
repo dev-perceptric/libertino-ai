@@ -12,6 +12,7 @@ import {
   DocumentationOutline,
   ModuleOutline,
   PlusSquareOutline,
+  ReceiptOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -34,7 +35,8 @@ export type TPowerKCreationCommandKeys =
   | "create_module"
   | "create_project"
   | "create_workspace"
-  | "request_time_off";
+  | "request_time_off"
+  | "add_expense";
 
 /**
  * Creation commands - Create any entity in the app
@@ -44,6 +46,7 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
   const { workspaceSlug } = useParams();
   // Never on for guests
   const isTimeOffOn = useIsModuleOn(workspaceSlug?.toString() ?? "", "time_off");
+  const isBudgetsOn = useIsModuleOn(workspaceSlug?.toString() ?? "", "budgets");
   // store
   const { config } = useInstance();
   const {
@@ -177,6 +180,18 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       action: (ctx) => ctx.router.push(`/${ctx.params.workspaceSlug?.toString()}/time-off/?ask=1`),
       isEnabled: () => isTimeOffOn,
       isVisible: () => isTimeOffOn,
+      closeOnSelect: true,
+    },
+    add_expense: {
+      id: "add_expense",
+      type: "action",
+      group: "create",
+      i18n_title: "expenses.add",
+      icon: ReceiptOutline,
+      keySequence: "ne",
+      action: (ctx) => ctx.router.push(`/${ctx.params.workspaceSlug?.toString()}/expenses/?ask=1`),
+      isEnabled: () => isBudgetsOn,
+      isVisible: () => isBudgetsOn,
       closeOnSelect: true,
     },
   };

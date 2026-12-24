@@ -6,8 +6,9 @@
 
 import React, { useRef } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane constants
-import { SPREADSHEET_SELECT_GROUP, SPREADSHEET_PROPERTY_LIST } from "@plane/constants";
+import { HOURS_DISPLAY_PROPERTIES, SPREADSHEET_SELECT_GROUP, SPREADSHEET_PROPERTY_LIST } from "@plane/constants";
 // types
 import type { TIssue, IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssueLayoutTypes } from "@plane/types";
@@ -17,6 +18,7 @@ import { MultipleSelectGroup } from "@/components/core/multiple-select";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
+import { useCanSeeHours } from "@/hooks/use-planned-hours";
 // local imports
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { QuickAddIssueRoot, SpreadsheetAddIssueButton } from "../quick-add";
@@ -62,17 +64,27 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
   // refs
   const containerRef = useRef<HTMLTableElement | null>(null);
   const portalRef = useRef<HTMLDivElement | null>(null);
+  // router
+  const { workspaceSlug } = useParams();
   // store hooks
   const { currentProjectDetails } = useProject();
   const { issueMap } = useIssues();
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
 
+  const canSeeHours = useCanSeeHours(
+    workspaceSlug?.toString() ?? "",
+    isWorkspaceLevel ? undefined : currentProjectDetails?.id
+  );
+
   const isEstimateEnabled: boolean = currentProjectDetails?.estimate !== null;
 
+  const columns = SPREADSHEET_PROPERTY_LIST.filter(
+    (property) => canSeeHours || !HOURS_DISPLAY_PROPERTIES.includes(property)
+  );
   const spreadsheetColumnsList = isWorkspaceLevel
-    ? SPREADSHEET_PROPERTY_LIST
-    : SPREADSHEET_PROPERTY_LIST.filter((property) => {
+    ? columns
+    : columns.filter((property) => {
         if (property === "cycle" && !currentProjectDetails?.cycle_view) return false;
         if (property === "modules" && !currentProjectDetails?.module_view) return false;
         return true;

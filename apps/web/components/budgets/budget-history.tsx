@@ -15,7 +15,7 @@ import { useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useReloadHistory } from "@/hooks/use-record-activity";
 // local imports
-import { useMoney, useNumbers } from "./helper";
+import { useDay, useMoney, useNumbers } from "./helper";
 import { usePeriodName } from "./retainer/helper";
 import { getPeriodOf } from "./retainer/period-name";
 
@@ -46,6 +46,11 @@ const BUDGET_FIELDS = [
   "section",
   "section_text",
   "line",
+  "moved_time",
+  "finished_on",
+  "nothing_more_on",
+  "nothing_more_note",
+  "client_sees_planned_hours",
 ] as const;
 
 const LINE_FIELDS = [
@@ -73,6 +78,9 @@ const LINE_FIELDS = [
 const getSubject = (value: TActivityValue): TActivityObject | undefined =>
   value && typeof value === "object" && !Array.isArray(value) && "name" in value ? value : undefined;
 
+/** What went along to another line. */
+type TMoved = { entries: number; minutes: number; expenses: number };
+
 type TWrite = (value: TActivityValue) => string;
 
 /** Who changed what on this budget and its lines, the newest first. */
@@ -86,6 +94,7 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   const { t } = useTranslation();
   const showValue = useActivityValue();
   const formatDuration = useDuration();
+  const formatDay = useDay();
   const formatMoney = useMoney();
   const { write } = useNumbers();
   const getPeriodName = usePeriodName();
@@ -121,6 +130,11 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   const asPercent: TWrite = (value) => t("budget_history.percent", { number: write(String(value)) || "0" });
   /** Values that are more than the text or number they're saved as. The rest reads fine by itself. */
   const budgetValues: Record<string, TWrite> = {
+    moved_time: (value) => {
+      const moved = getSubject(value)?.value as unknown as TMoved | undefined;
+      return moved ? t("budget_history.moved", { ...moved, hours: formatDuration(moved.minutes) }) : "";
+    },
+    nothing_more_on: (value) => t("budget_history.nothing_more", { date: formatDay(String(value)) }),
     state: (value) => t(`budgets.list.${value === "finished" ? "finished" : "active"}`),
     closes_after_days: (value) => t("budget_history.days", { count: Number(value) }),
     warn_first: asPercent,

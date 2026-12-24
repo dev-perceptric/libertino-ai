@@ -48,13 +48,15 @@ type Props = {
   onClose: () => void;
   /** The client someone starts from. Their monthly hours become this budget. */
   initial?: { client_id: string; hours: number };
+  /** The client to begin with. Everything else is still open. */
+  clientId?: string;
   onCreated?: () => void;
 };
 
 const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onRestart: () => void }) {
   const { workspaceSlug, isOpen, onClose, onRestart, initial, onCreated } = props;
   // states
-  const [clientId, setClientId] = useState(initial?.client_id);
+  const [clientId, setClientId] = useState(initial?.client_id ?? props.clientId);
   const [projectId, setProjectId] = useState<string | undefined>();
   const [start, setStart] = useState<TStart>(initial ? "retainer" : "fixed");
   const [every, setEvery] = useState<TEvery>("month");
@@ -389,7 +391,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
       onSubmit={handleSubmit}
       onClose={onClose}
       onClosed={onRestart}
-      hasChanges={Boolean((!initial && clientId) || price || hours || ownHours || rate || ownName)}
+      hasChanges={Boolean((!initial && clientId !== props.clientId) || price || hours || ownHours || rate || ownName)}
       done={{
         title: t("budgets.wizard.done_title"),
         description:
