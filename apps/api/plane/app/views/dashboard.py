@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Dashboard, ReadyMade, Report, ReportingSettings, Workspace
-from plane.utils.dashboard import ChartData, Measure, Split, can_split, ready_made_charts
+from plane.utils.dashboard import ChartData, Measure, Split, can_split, fitting_kinds, ready_made_charts
 from plane.utils.modules import module_is_off, module_on, modules_on
 from plane.utils.money import Money
 from plane.utils.reporting.measure_records import ALL, measure_records
@@ -62,17 +62,13 @@ class ChartSerializer(CountSerializer):
     id = serializers.CharField(max_length=40)
     # Empty: the app names it after what it counts
     name = serializers.CharField(max_length=100, allow_blank=True, default="")
-    kind = serializers.ChoiceField(choices=["number", "bars", "donut", "line", "list"])
+    kind = serializers.ChoiceField(choices=["number", "bars", "columns", "donut", "line", "list"])
     # Out of four columns
     width = serializers.IntegerField(min_value=1, max_value=4)
 
     def validate(self, data):
         data = super().validate(data)
-        by_time = ["line", "bars"]
-        fitting = {"": ["number"], Split.WEEK: by_time, Split.MONTH: by_time}.get(data["split"], ["bars", "donut"])
-        if data["measure"] == Measure.ATTENTION and data["split"]:
-            fitting = ["list"]
-        if data["kind"] not in fitting:
+        if data["kind"] not in fitting_kinds(data["measure"], data["split"]):
             raise serializers.ValidationError("This can't be shown that way.")
         return data
 
@@ -131,6 +127,8 @@ class ChartDataSerializer(CountSerializer, FiltersSerializer):
 class ChartRecordsSerializer(ChartDataSerializer):
     # The key of the bar that was clicked, where null is the one without a client. Left out: the whole number
     key = serializers.CharField(max_length=100, allow_null=True, required=False)
+    # Which column of a chart that has two for each month
+    part = serializers.ChoiceField(choices=["earned", "cost"], required=False)
     # Without one, the workspace's own
     currency = serializers.CharField(max_length=3, required=False)
     limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE, default=50)
@@ -309,5 +307,8 @@ class ChartRecordsEndpoint(ChartBaseView):
     def post(self, request, slug):
         query, data = self.asked(request, slug, ChartRecordsSerializer(data=request.data))
         currency = query.get("currency") or data.reader.workspace.currency
-        column, behind = measure_records(data, query["measure"], query["split"], query.get("key", ALL), currency)
+        measure = query["measure"]
+        if measure == Measure.EARNED_AND_COST:
+            measure = query.get("part", Measure.EARNED)
+        column, behind = measure_records(data, measure, query["split"], query.get("key", ALL), currency)
         return Response(behind.data(column, query["limit"], query["offset"]))

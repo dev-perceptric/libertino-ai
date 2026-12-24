@@ -28,16 +28,33 @@ def clean_definition(data, reader, kept=None):
     day, period = _date(data, source, reader)
     groups = _groups(data, source, reader, day)
     columns = _columns(data, source, groups)
+    filters = _filters(data, source, reader, kept or {})
+    if has_costs(source, columns):
+        _refuse_people(source, groups, filters)
     return {
         "source": source.key,
         "date": day,
         "period": period,
-        "filters": _filters(data, source, reader, kept or {}),
+        "filters": filters,
         "groups": groups,
         "columns": columns,
         "sort": _sort(data, source, reader, columns, kept or {}),
         "chart": _chart(data, source, reader, groups, columns, kept or {}),
     }
+
+
+def has_costs(source, columns) -> bool:
+    """Whether these columns say what your work costs, or what you make on it."""
+    return any(number and number.who == "cost" for number in map(source.number, columns))
+
+
+def _refuse_people(source, groups, filters):
+    """Someone can be the only one on a project, and then its cost is theirs."""
+    for field, keys in (("groups", groups), ("filters", [row["field"] for row in filters])):
+        if any(source.fact(key) and source.fact(key).kind == "person" for key in keys):
+            raise ReportError(
+                "Costs can't be split or filtered by person. Take that out, or take out the costs.", field
+            )
 
 
 def _is_text(value):
@@ -228,7 +245,7 @@ def with_page(definition, page):
     definition = {**definition}
     chart_number = source.number(definition["chart"].get("column") or "")
     shown = [chart_number] if chart_number else [source.number(key) for key in definition["columns"]]
-    amounts = [number for number in shown if number and number.kind == "money"]
+    amounts = [number for number in shown if number and number.who in ("money", "cost")]
     follows = bool(definition["date"]) and not (chart_number and is_about_now(source, chart_number))
     if page.get("period"):
         if definition["date"]:

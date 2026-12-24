@@ -24,6 +24,7 @@ from plane.utils.money import Money
 from plane.utils.notify import notify
 from plane.utils.reporting.answers import is_on_team
 from plane.utils.reporting.catalog import SOURCES
+from plane.utils.reporting.definition import has_costs
 from plane.utils.reporting.mail import send_note, send_report
 from plane.utils.reporting.query import Reader
 
@@ -75,6 +76,11 @@ def outside_problem(emails, definition, workspace):
             if roles[email] == ROLE.GUEST.value:
                 return f"{email} is a guest here, and guests can't get reports. Take this address out."
             return f"{email} is on your team. Pick them from the list, so they get their own numbers."
+        if has_costs(SOURCES[definition["source"]], definition["columns"]):
+            return (
+                "This report has what your work costs or what you make on it, and that stays in your team. "
+                "Take those columns out first."
+            )
         if email not in companies:
             continue
         names = " and ".join(companies[email].values())

@@ -95,6 +95,8 @@ class TestALine:
         assert admin.ok("post", _move(website), data) == {
             **{"entries": 2, "minutes": 11 * HOUR, "expenses": 1},
             **{"outside_dates": 1, "unlinked_work_items": 1},
+            # Planning is off here
+            **{"bookings": 0, "people_added": [], "others_added": 0},
         }
         assert str(Service.objects.get(pk=_line(website)).budget_id) == website["id"]
 

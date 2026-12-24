@@ -76,7 +76,10 @@ class TestTheNumbers:
         assert answer["rows"][-2:] == [
             {
                 **{"key": key, "name": None, "value": earned},
-                "parts": [{"key": "earned", "name": None, "value": earned}, {"key": "cost", "name": None, "value": cost}],
+                "parts": [
+                    {"key": "earned", "name": None, "value": earned},
+                    {"key": "cost", "name": None, "value": cost},
+                ],
             }
             for key, earned, cost in (("2026-11-01", 1400.0, 630.0), ("2026-12-01", 10700.0, 6800.0))
         ]

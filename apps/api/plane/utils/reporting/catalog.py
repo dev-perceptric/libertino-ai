@@ -16,6 +16,8 @@ from plane.db.models import Issue, ProjectHealth, StateGroup
 
 TIME_GROUPS = ("day", "week", "month", "quarter", "year")
 CHARTS = ("table", "number", "bars", "line", "stacked", "donut")
+# What's left of what work earned, divided by something else
+DIVIDED = ("margin", "price_per_hour")
 
 # Kinds with a fixed list of values, in the order people expect them
 CHOICES = {
@@ -77,6 +79,13 @@ class Number:
     # Of an amount: the modules it takes, and the filters of a dashboard it can follow
     needs: tuple = ()
     follows: tuple = ()
+    # Below zero there's no part of a whole to draw
+    can_be_below_zero: bool = False
+
+    @property
+    def adds_up(self) -> bool:
+        """Whether two rows can be added up. A share and a price per hour are divided again for each total."""
+        return self.share_of is None and self.key not in DIVIDED
 
 
 @dataclass(frozen=True)
@@ -144,6 +153,21 @@ def _of_work(key, by, date=None):
 def _money(key, needs=("budgets",), follows=(), is_now=False):
     """See ``plane.utils.reporting.money_columns``."""
     return Number(key, "money", who="money", needs=needs, follows=follows, is_now=is_now)
+
+
+def _result(key, follows, kind="money", **kwargs):
+    """What work cost, and what's left of what it earned. Only for people who see all money, and never for someone
+    outside the team."""
+    return Number(key, kind, who="cost", needs=("budgets",), follows=follows, **kwargs)
+
+
+def _results(*follows):
+    return (
+        _result("cost", follows),
+        _result("profit", follows, can_be_below_zero=True),
+        _result("margin", follows, "share"),
+        _result("price_per_hour", follows),
+    )
 
 
 HOURS = Source(
@@ -273,6 +297,7 @@ PROJECTS = Source(
         _of_work("open_count", "project"),
         _of_work("late_count", "project"),
         _money("earned", follows=("client",)),
+        *_results("client"),
         _money("to_invoice", ("budgets", "billing"), ("client",), is_now=True),
     ),
     starts=(
@@ -326,6 +351,7 @@ CLIENTS = Source(
         _of_work("late_count", "client"),
         _of_work("waiting_count", "client"),
         _money("earned", follows=("project",)),
+        *_results("project"),
         _money("invoiced", ("billing",)),
         _money("to_invoice", ("budgets", "billing"), ("project",), is_now=True),
         _money("unpaid", ("billing",), is_now=True),
@@ -355,14 +381,15 @@ def is_about_now(source, number):
 def charts_for(source, groups, column):
     """The ways to show a report that make sense for what's in it."""
     facts = [source.fact(key) for key in groups]
-    adds_up = source.number(column).share_of is None
+    number = source.number(column)
+    has_parts = number.adds_up and not number.can_be_below_zero
     fits = {
         "table": True,
         "number": True,
         "bars": bool(facts) or source.names_rows,
         "line": bool(facts) and facts[0].kind == "time",
-        "stacked": len(facts) > 1 and adds_up and not facts[1].has_many,
-        "donut": bool(facts) and adds_up and facts[0].kind != "time" and not facts[0].has_many,
+        "stacked": len(facts) > 1 and has_parts and not facts[1].has_many,
+        "donut": bool(facts) and has_parts and facts[0].kind != "time" and not facts[0].has_many,
     }
     return [kind for kind in CHARTS if fits[kind]]
 
@@ -404,7 +431,8 @@ def _source_data(source, reader):
                 "key": number.key,
                 "kind": number.kind,
                 "is_number": True,
-                "is_share": number.share_of is not None,
+                # Whether rows can't be added up
+                "is_share": not number.adds_up,
                 "is_now": is_about_now(source, number),
                 "can_sort": True,
             }

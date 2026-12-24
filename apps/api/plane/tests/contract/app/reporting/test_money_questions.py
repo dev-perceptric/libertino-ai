@@ -201,10 +201,10 @@ class TestAccess:
 
     def test_the_list_follows_access_and_modules(self, ws, admin, person):
         own, nothing = person("own"), person("none")
-        assert self.keys(admin)[:3] == ["budgets", "ready", "owes"]
-        assert [len(self.keys(who)) for who in (admin, own, nothing)] == [10, 10, 8]
+        assert self.keys(admin)[:4] == ["profit", "budgets", "ready", "owes"]
+        assert [len(self.keys(who)) for who in (admin, own, nothing)] == [12, 10, 8]
         turn_off(ws, "billing")
-        assert len(self.keys(admin)) == 8
+        assert len(self.keys(admin)) == 10
 
     @pytest.mark.parametrize("key", ["ready", "owes"])
     def test_a_question_they_cannot_open(self, person, agency, key):
@@ -212,10 +212,6 @@ class TestAccess:
         assert (refused.status_code, refused.data["error"]) == (403, "You don't have access to this number.")
         guest = person("all", role=5)
         assert guest.call("get", f"{QUESTIONS}{key}/").status_code == 403
-
-    def test_those_that_need_costs_are_not_there_yet(self, admin):
-        for key in ("profit", "client_profit"):
-            assert admin.call("get", f"{QUESTIONS}{key}/").status_code == 404
 
     def test_two_workspaces(self, agency, make_invoice, bakery, stranger):
         make_invoice(bakery, "INV-1", "2026-12-22")

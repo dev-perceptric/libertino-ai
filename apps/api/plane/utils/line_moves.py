@@ -30,6 +30,7 @@ from plane.utils.budget_periods import at_the_start, day_name, period_name, row_
 from plane.utils.expenses import NEEDS_COST_LINE, ON_AN_INVOICE, on_a_draft
 from plane.utils.invoiced import draft_with, drafts_with_expenses, invoiced_expenses, was_invoiced
 from plane.utils.payment_plans import plan_moved
+from plane.utils.planning.budgets import CantFollow, follow_line, follow_preview
 from plane.utils.portal_budget import time_taken_off
 from plane.utils.time_locks import locks_for
 
@@ -88,9 +89,18 @@ def _work_items_left_behind(line, target):
     return rows.exclude(issue__project=target.project_id) if target.project_id else rows.none()
 
 
-def preview_move(line, target) -> dict:
-    """What goes along. Nothing changes."""
+def _with_bookings(work, line, target, actor):
+    """The bookings of a line go along, or the line stays too."""
+    try:
+        return work(line, target, actor=actor)
+    except CantFollow as refusal:
+        raise CantMove(refusal.text, "budget_id")
+
+
+def preview_move(line, target, *, actor) -> dict:
+    """What goes along. Nothing changes. Call it inside a transaction, like the move itself."""
     check_line(line, target)
+    bookings = _with_bookings(follow_preview, line, target, actor)
     time = live_time().filter(service=line)
     outside = Q()
     if target.starts_on:
@@ -104,12 +114,14 @@ def preview_move(line, target) -> dict:
         # They stay on the line, though the other budget starts later or ends earlier
         "outside_dates": time.filter(outside).count() if outside else 0,
         "unlinked_work_items": _work_items_left_behind(line, target).count(),
+        **bookings,
     }
 
 
 def move_line(line, target, *, actor) -> None:
     """Call it inside a transaction, with both budgets held and the line locked."""
     check_line(line, target)
+    _with_bookings(follow_line, line, target, actor)
     source = line.budget
     record_deleted_line(line, actor=actor)
     forget_line(_work_items_left_behind(line, target))
