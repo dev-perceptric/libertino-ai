@@ -42,6 +42,7 @@ from plane.db.models import (
     ProjectPage,
     WorkspaceMember,
 )
+from plane.utils.record_search import search_records
 
 
 class GlobalSearchEndpoint(BaseAPIView):
@@ -313,8 +314,10 @@ class GlobalSearchEndpoint(BaseAPIView):
         # Determine which entities to search
         if entities_param:
             requested_entities = [e.strip() for e in entities_param.split(",") if e.strip()]
+            requested_records = requested_entities
             requested_entities = [e for e in requested_entities if e in MODELS_MAPPER]
         else:
+            requested_records = None
             requested_entities = list(MODELS_MAPPER.keys())
 
         results = {}
@@ -323,6 +326,10 @@ class GlobalSearchEndpoint(BaseAPIView):
             func = MODELS_MAPPER.get(entity)
             if func:
                 results[entity] = func(query or None, slug, project_id, workspace_search)
+
+        # Clients, deals, invoices and the like don't belong to one project
+        if workspace_search == "true":
+            results.update(search_records(request.user, slug, query, requested_records))
 
         return Response({"results": results}, status=status.HTTP_200_OK)
 

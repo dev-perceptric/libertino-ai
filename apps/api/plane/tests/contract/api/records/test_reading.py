@@ -11,7 +11,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from plane.bgtasks.logger_task import process_logs
-from plane.db.models import Booking, ClientCompany, ClientStage, Expense, Invoice, PlanSettings, WorkspaceMember
+from plane.db.models import Booking, Budget, ClientCompany, ClientStage, Expense, Invoice, PlanSettings, WorkspaceMember
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -133,9 +133,9 @@ def test_lines_of_an_invoice(key, everything):
     assert (invoice["total"], invoice["still_to_pay"], invoice["reference"]) == ("4000.00", "4000.00", "Bakery winter")
 
 
-def test_an_invoice_that_is_partly_of_someone_else(admin, key_for, mia, everything):
-    other = admin.make_budget(client_id=str(everything.client.id))
-    line = {"invoice": everything.invoice, "budget_id": other["id"], "amount": 1}
+def test_an_invoice_that_is_partly_of_someone_else(ws, key_for, mia, everything):
+    other = Budget.objects.create(workspace=ws, client=everything.client, owner=ws.owner, name="Ads", number="BUD-0901")
+    line = {"invoice": everything.invoice, "budget": other, "amount": 1}
     lines = Invoice._meta.get_field("lines").related_model
     lines.all_objects.bulk_create([lines(**line)])
     assert key_for(mia).rows("invoices/") == []

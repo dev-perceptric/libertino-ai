@@ -29,6 +29,9 @@ SOURCES = ("app", "api", "bulk", "import", "template", "rule")
 # These tell about a change to the work item itself. Reactions, votes, drafts and the like don't
 UPDATES = ("issue.activity.updated", "cycle.", "module.", "link.", "attachment.", "issue_relation.")
 
+# These fields hold the name of a project or of work in it, which can be private
+NAMELESS = ("project", "work_item")
+
 
 def as_json(value):
     """The value as it's stored and sent: dates and ids as text, amounts as text with their cents."""
@@ -147,6 +150,17 @@ def _webhook_data(event) -> dict:
     return {"id": event["record_id"], **data}
 
 
+def without_names(change: dict) -> dict:
+    """A webhook gets the id of a project or a work item. Who may know its name isn't up to the webhook."""
+    if change["field"] not in NAMELESS:
+        return change
+
+    def side(value):
+        return {"id": value["id"]} if isinstance(value, dict) and "id" in value else None
+
+    return {**change, "old": side(change["old"]), "new": side(change["new"])}
+
+
 def send_to_webhooks(event: dict) -> None:
     """Send a change to the webhooks that asked for this kind of record.
 
@@ -161,7 +175,11 @@ def send_to_webhooks(event: dict) -> None:
     if verb == "updated" and not changes:
         return
     public = getattr(record_model(record_type), "WEBHOOK_FIELDS", ())
-    changes = [{key: change[key] for key in ("field", "old", "new")} for change in changes if change["field"] in public]
+    changes = [
+        without_names({key: change[key] for key in ("field", "old", "new")})
+        for change in changes
+        if change["field"] in public
+    ]
     wanted = (
         Q(project=True) if record_type == "project" else Q(records__contains=[record_type]) | Q(records__contains=["*"])
     )

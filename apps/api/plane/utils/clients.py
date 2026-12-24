@@ -214,9 +214,12 @@ def _save_contact(contact):
         raise PortalError(f"{contact.email} is already a contact{place}.", field="email")
 
 
-def change_client(company, *, by, data) -> None:
-    """The details of a client that aren't about their portal. Call it in a transaction."""
-    before = _details(company)
+def change_client(company, *, by, data, before=None) -> None:
+    """The details of a client that aren't about their portal. Call it in a transaction.
+
+    ``before`` are the ``client_facts`` from before anything else was changed, to have it all in one event.
+    """
+    before = before or client_facts(company)
     if "owner_id" in data:
         company.owner = None
         if data["owner_id"]:
@@ -227,18 +230,32 @@ def change_client(company, *, by, data) -> None:
     for field in ("stage", "website", "phone", "note"):
         setattr(company, field, data.get(field, getattr(company, field)))
     company.save()
-    changes = changes_between(before, _details(company))
+    after = client_facts(company)
+    changes = changes_between(before, after)
     record_activity(
-        # The note is for people who may see money, so the history only says that it changed
         company,
         "updated",
         actor=by,
-        changes=[Change("note", None, None, is_money=True) if row.field == "note" else row for row in changes],
+        changes=[_without_value(row) for row in changes],
     )
 
 
-def _details(company):
+def _without_value(change):
+    """Everyone who sees the client reads its history. So a note, which is for people who may see money, and the names
+    of its projects stay out."""
+    if change.field in ("note", "projects"):
+        return Change(change.field, None, None, is_money=change.field == "note")
+    return change
+
+
+def client_facts(company) -> dict:
+    """The values its history is about."""
+    projects = ClientCompanyProject.objects.filter(company=company).values_list("project_id", flat=True)
     return {
+        "name": company.name,
+        "projects": sorted(map(str, projects)),
+        "shares_new_work": company.shares_new_work,
+        "monthly_hours": company.monthly_hours,
         "stage": str(company.stage),
         "website": company.website,
         "phone": company.phone,

@@ -143,6 +143,9 @@ class APITokenLogMiddleware:
         if not api_key or not getattr(request, "api_key_authenticated", False):
             return
 
+        # Views with amounts and people in their answers say so. What was called, when and by whom is still kept
+        keeps_bodies = not getattr(request, "keeps_no_bodies", False)
+
         try:
             log_data = {
                 # Tokenize the (high-entropy) API key into a stable, non-reversible
@@ -154,10 +157,12 @@ class APITokenLogMiddleware:
                 ).hexdigest(),
                 "path": request.path,
                 "method": request.method,
-                "query_params": request.META.get("QUERY_STRING", ""),
+                "query_params": request.META.get("QUERY_STRING", "") if keeps_bodies else "",
                 "headers": self._redacted_headers(request),
-                "body": self._safe_decode_body(request_body) if request_body else None,
-                "response_body": self._safe_decode_body(response.content) if response.content else None,
+                "body": self._safe_decode_body(request_body) if request_body and keeps_bodies else None,
+                "response_body": self._safe_decode_body(response.content)
+                if keeps_bodies and response.content
+                else None,
                 "response_code": response.status_code,
                 "ip_address": get_client_ip(request=request),
                 "user_agent": request.META.get("HTTP_USER_AGENT", None),

@@ -49,7 +49,7 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
-from plane.utils.activity import record_activity
+from plane.utils.activity import Change, record_activity
 from plane.utils.ai.gate import keep_left_out
 from plane.utils.api import person_data
 from plane.utils.client_portal import (
@@ -78,7 +78,9 @@ from plane.utils.clients import (
     cant_invite,
     change_client,
     clean_contact_email,
+    client_facts,
     clients_for,
+    delete_contact,
     left_this_month,
     make_lead,
     send_invitation,
@@ -403,6 +405,7 @@ class ClientsEndpoint(ClientsBaseView):
                 contact = ClientContact.objects.create(company=company, email=email)
                 invite_contact(contact)
                 record_activity(company, "created", actor=request.user)
+                record_activity(contact, "created", actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
         if new_project:
@@ -447,11 +450,12 @@ class ClientEndpoint(ClientsBaseView):
         try:
             with transaction.atomic():
                 company = ClientCompany.objects.select_for_update().get(pk=company_id, workspace__slug=slug)
+                before = client_facts(company)
                 repricing = reprice_client(company, lambda: set_rate(company, data))
                 if repricing.rows and not data.get("is_confirmed"):
                     return Response(repricing.question, status=status.HTTP_409_CONFLICT)
                 self.save_company(slug, company, data)
-                change_client(company, by=request.user, data=details)
+                change_client(company, by=request.user, data=details, before=before)
                 repricing.record(actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
@@ -491,6 +495,7 @@ class ClientContactsEndpoint(ClientsBaseView):
                 contact = ClientContact.objects.create(company=company, email=email, name=name)
                 if invite:
                     invite_contact(contact)
+                record_activity(contact, "created", actor=request.user)
         except IntegrityError:
             if ClientContact.objects.filter(company=company, email=email, invited_at__isnull=True).exists():
                 return bad_request("This person is already on the list. Invite them from there.", field="email")
@@ -518,18 +523,23 @@ class ClientContactEndpoint(ClientsBaseView):
     def patch(self, request, slug, company_id, contact_id):
         """Choose what this person may do. It works for saved people too, who may only get invoices by email."""
         contact = self.get_contact(slug, company_id, contact_id)
+        before = {field: getattr(contact, field) for field in CONTACT_SWITCHES}
         changes = {field: request.data[field] for field in CONTACT_SWITCHES if field in request.data}
         for field, value in changes.items():
             if not isinstance(value, bool):
                 return bad_request("Turn this on or off.", field=field)
             setattr(contact, field, value)
         if changes:
-            contact.save(update_fields=[*changes, "updated_at", "updated_by"])
+            with transaction.atomic():
+                contact.save(update_fields=[*changes, "updated_at", "updated_by"])
+                # Without values, as everywhere for people outside the team
+                changed = [Change(field, None, None) for field, value in changes.items() if value != before[field]]
+                record_activity(contact, "updated", actor=request.user, changes=changed)
         return self.company_response(slug, company_id)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def delete(self, request, slug, company_id, contact_id):
-        self.get_contact(slug, company_id, contact_id).delete()
+        delete_contact(self.get_contact(slug, company_id, contact_id), by=request.user)
         return self.company_response(slug, company_id)
 
 

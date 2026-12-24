@@ -119,6 +119,7 @@ class ClientCompany(BaseModel):
 
     RECORD_TYPE = "client"
     RECORD_MODULE = "clients"
+    WEBHOOK_FIELDS = ("name", "stage")
 
     @classmethod
     def readable_by(cls, user, slug):

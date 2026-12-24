@@ -23,7 +23,7 @@ TYPES = ["client", "client_contact", "deal", "proposal", "budget", "expense", "b
 def gone(admin, ws, mia, everything, make_client, make_contact, version_of, web):
     """One of each that was deleted, all of them Mia's. By type, the id in the list."""
     lumen = make_client("Lumen", note=NOTE, hourly_rate=RATE)
-    ann = make_contact(everything.client, "Ann Late", note=NOTE)
+    ann = make_contact(everything.client, "Zoe Late", note=NOTE)
     pitch = offer(HOURS, name="Pitch", client=everything.client, owner=mia.user)
     draft = version_of(everything.deal, version=2)
     plan = mia.make_budget([{"name": "Design", "price": "100"}], name="Plan", project_id=str(web.id))

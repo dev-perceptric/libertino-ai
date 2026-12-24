@@ -127,12 +127,13 @@ def test_a_module_that_is_off_is_not_there(ws, key_for, everything, module):
 def test_no_key_and_a_session_open_nothing(ws, admin, key_for, everything):
     signed_in = APIClient()
     signed_in.force_login(ws.owner)
-    # The status every address of the API answers without a key
-    refused = APIClient().get("/api/v1/users/me/").status_code
     wrong = APIClient(HTTP_X_API_KEY="plane_api_nothing")
-    for path in addresses(everything):
-        for client in (APIClient(), signed_in, wrong):
-            assert client.get(f"/api/v1/workspaces/northside/{path}").status_code == refused in (401, 403)
+    for client in (APIClient(), signed_in, wrong):
+        # What the rest of the API answers
+        refused = client.get("/api/v1/users/me/").status_code
+        assert refused in (401, 403)
+        for path in addresses(everything):
+            assert client.get(f"/api/v1/workspaces/northside/{path}").status_code == refused, path
 
 
 def test_a_view_without_a_shape_cant_exist():
