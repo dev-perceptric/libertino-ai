@@ -111,6 +111,21 @@ const footerSpace = (footer: string): number => {
   return 56 + Math.min(lines, MOST_FOOTER_LINES) * FOOTER_LINE;
 };
 
+const PAGE_SIZES = { A4: [595, 842], LETTER: [612, 792] } as const;
+
+/** Between the margins of a page, in points. */
+export const pageRoom = (
+  { page_size: size, footer }: TDocumentStyle,
+  isWide = false
+): { width: number; height: number } => {
+  const [short, long] = PAGE_SIZES[size];
+  const [width, height] = isWide ? [long, short] : [short, long];
+  return {
+    width: width - 2 * styles.page.paddingHorizontal,
+    height: height - styles.page.paddingTop - footerSpace(footer),
+  };
+};
+
 /** Pages with the logo or name on the first one, and the footer and page number on each. */
 export const DocumentPage = ({ style, language, hasHeader = true, isWide, children }: TDocumentPageProps) => (
   <Page

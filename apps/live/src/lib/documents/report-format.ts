@@ -53,7 +53,14 @@ export const formatNumber = (value: number | null, kind: TNumberKind, language: 
   return kind === "money" && currency ? format.money(value.toFixed(2), currency) : format.number(String(value));
 };
 
-export const formatCell = (value: TCell, { kind, unit }: TReportColumn, language: string): string => {
+const MINUTES_IN_HOUR = 60;
+
+/** "27:05", for a table without room for "27 hr 5 min". */
+const shortHours = (minutes: number): string =>
+  `${Math.floor(minutes / MINUTES_IN_HOUR)}:${String(minutes % MINUTES_IN_HOUR).padStart(2, "0")}`;
+
+export const formatCell = (value: TCell, { kind, unit }: TReportColumn, language: string, isNarrow = false): string => {
+  if (isNarrow && kind === "minutes" && typeof value === "number") return shortHours(value);
   if (value === null) return "";
   // A word can stand anywhere, such as the one for none
   if (typeof value === "string") return kind === "date" || kind === "time" ? formatTime(value, unit, language) : value;

@@ -30,7 +30,12 @@ const REPORT = {
   first: "2026-12-01",
   last: "2026-12-31",
   today: "2026-12-31",
-  filters: ["Client: Bakery, Lumen"],
+  filters: [
+    { label: "Client", op: "is", value: "Bakery, Lumen" },
+    { label: "Date", op: "after", value: "2026-12-05" },
+    { label: "Hours", op: "more", value: 90 },
+    { label: "Person", op: "is_not", value: "Ben Diaz" },
+  ] as { label: string; op: string; value: string | number }[],
   chart: { kind: "bars", label: "Hours", unit: "minutes", total: 900, bars: BARS } as Record<string, unknown> | null,
   columns: [
     { label: "Client", kind: "text" },
@@ -70,7 +75,10 @@ describe("a report", () => {
     for (const part of [
       "Hours by client",
       "December 1, 2026 – December 31, 2026",
-      "Filters: Client: Bakery, Lumen",
+      "Client: Bakery, Lumen",
+      "Date: after Dec 5, 2026",
+      "Hours: more than 1 hr 30 min",
+      "Person: not Ben Diaz",
       "December 2026",
       "10 hr",
       "50%",
@@ -97,7 +105,11 @@ describe("a report", () => {
         { label: "Building", value: index * 40 },
       ],
     }));
-    const many = Array.from({ length: 30 }, (_, index) => ({ label: `Client ${index}`, value: 100 - index, parts: [] }));
+    const many = Array.from({ length: 30 }, (_, index) => ({
+      label: `Client ${index}`,
+      value: 100 - index,
+      parts: [],
+    }));
     const charts = [
       { kind: "number", bars: [] },
       { kind: "bars", bars: many, rest: { count: 5, value: 50 } },
@@ -105,7 +117,7 @@ describe("a report", () => {
       { kind: "line", time: "month", bars: time },
       { kind: "line", time: "month", bars: time.slice(0, 1) },
       { kind: "stacked", time: "month", bars: time },
-      { kind: "stacked", bars: time.map((bar, index) => ({ ...bar, label: `Client ${index}` })) },
+      { kind: "stacked", bars: time.map(({ value, parts }, index) => ({ label: `Client ${index}`, value, parts })) },
       { kind: "donut", bars: many },
       { kind: "donut", bars: BARS.slice(0, 1) },
     ];
@@ -146,7 +158,7 @@ describe("a report", () => {
     console.info(`1,000 rows of 15 columns: ${(Date.now() - started) / 1000} s, ${pdf.length} bytes`);
     expect(pdf.length).toBeLessThan(2 * 1024 * 1024);
     const pages = await read(pdf);
-    for (const page of pages) expect(page.replaceAll(/\s/g, "")).toContain("Abrechnungszeitraum");
+    for (const page of pages) expect(page.replaceAll(/[\s-]/g, "")).toContain("Abrechnungszeitraum");
     expect(pages.join("\n")).toContain("Zeile 999");
   }, 120_000);
 
@@ -160,7 +172,8 @@ describe("a report", () => {
       expect(texts.as_of).toContain("{date}");
       expect(texts.scope).toMatch(/\{seen\}.*\{all\}|\{all\}.*\{seen\}/);
       expect(texts.more).toContain("{count}");
-      expect(Object.values(texts).every(Boolean)).toBe(true);
+      expect(Object.values({ ...texts, ...texts.filter }).every(Boolean)).toBe(true);
+      expect(Object.values(texts.filter).every((words) => words.includes("{field}"))).toBe(true);
     }
   });
 });

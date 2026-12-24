@@ -1,0 +1,20 @@
+import { writeFileSync } from "node:fs";
+import { it } from "vitest";
+import { renderDocument } from "@/lib/documents/render";
+const style = { name: "Northside", logo: "", accent_color: "#0f766e", font: "inter", page_size: "A4", footer: "Northside, Main Street 1" };
+const names = ["Bakery", "Lumen", "Harbor", "Mill", "Fjord", "Dock", "North Star Holding and Partners", "Quay"];
+const months = ["2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
+const columns = [{ label: "Client", kind: "text" }, { label: "Hours", kind: "minutes" }, { label: "Billable share", kind: "share" }, { label: "Worth", kind: "money" }];
+const rows = names.map((name, i) => [name, 3000 - i * 310, 0.9 - i / 20, [{ currency: "USD", amount: `${5000 - i * 500}.00` }, ...(i % 3 ? [] : [{ currency: "EUR", amount: "800.00" }])]]);
+const base = { name: "Hours by client", first: "2026-12-01", last: "2026-12-31", today: "2026-12-31", filters: ["Client: Bakery, Lumen", "Billable: Yes"], columns, rows, totals: ["Total", 15320, 0.72, [{ currency: "USD", amount: "26000.00" }]], scope: { seen: 4, all: 9 } };
+const parts = (i: number) => ["Design", "Building", "Support", "Copy", "Photos"].map((label, k) => ({ label, value: (k + 1) * 60 * ((i % 3) + 1) }));
+const bars = names.map((label, i) => ({ label, value: 3000 - i * 310, parts: parts(i) }));
+const time = months.map((label, i) => ({ label, value: parts(i).reduce((s, p) => s + p.value, 0), parts: parts(i) }));
+const c = { label: "Hours", unit: "minutes", total: 15320 };
+const charts: Record<string, unknown> = { bars: { ...c, kind: "bars", bars }, columns: { ...c, kind: "bars", time: "month", bars: time }, line: { ...c, kind: "line", time: "month", bars: time }, stacked: { ...c, kind: "stacked", bars }, donut: { ...c, kind: "donut", bars }, number: { ...c, kind: "number", bars: [] } };
+it("draws", async () => {
+  for (const [name, chart] of Object.entries(charts)) writeFileSync(`${process.env.OUT}/${name}.pdf`, await renderDocument({ template: "report", language: "en", style, data: { ...base, chart } }));
+  const wide = Array.from({ length: 15 }, (_, i) => ({ label: i < 3 ? "Abteilungsverantwortliche" : "Abrechenbare Stunden", kind: i < 3 ? "text" : "minutes" }));
+  const many = Array.from({ length: 80 }, (_, r) => wide.map((_w, i) => (i < 3 ? `Zeile ${r} mit etwas Text` : r * i * 7)));
+  writeFileSync(`${process.env.OUT}/wide.pdf`, await renderDocument({ template: "report", language: "de", style, data: { ...base, chart: null, columns: wide, rows: many, totals: ["Gesamt"] } }));
+}, 100000);

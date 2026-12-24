@@ -68,7 +68,12 @@ const barLabel = (label: string, { chart, language }: Pick<TChartProps, "chart" 
   chart.time ? formatTime(label, chart.time, language) : label;
 
 /** The first ones, with the others as one at the end. Null when they can't be added up. */
-const fold = (parts: TPart[], most: number, rest: TChart["rest"], text: TReportTexts): (TPart & { isRest?: true })[] => {
+const fold = (
+  parts: TPart[],
+  most: number,
+  rest: TChart["rest"],
+  text: TReportTexts
+): (TPart & { isRest?: true })[] => {
   const left = parts.slice(most);
   const count = left.length + (rest?.count ?? 0);
   if (!count) return parts;
@@ -89,9 +94,7 @@ const Bars = ({ chart, accent, language, text }: TChartProps) => {
           </Text>
           <View style={isRest ? styles.track : [styles.track, { backgroundColor: TRACK }]}>
             {!isRest && most > 0 && (value ?? 0) > 0 ? (
-              <View
-                style={{ width: `${((value ?? 0) / most) * 100}%`, height: BAR_HEIGHT, backgroundColor: accent }}
-              />
+              <View style={{ width: `${((value ?? 0) / most) * 100}%`, height: BAR_HEIGHT, backgroundColor: accent }} />
             ) : null}
           </View>
           <Text style={styles.barValue}>
@@ -151,7 +154,11 @@ const Stacked = (props: TChartProps) => {
   const most = Math.max(...bars.map(({ value }) => value ?? 0), 0);
   const inOrder = (parts: TPart[]) =>
     parts
-      .map(({ label, value }) => ({ color: colorOf(series.indexOf(label)), at: series.indexOf(label), value: value ?? 0 }))
+      .map(({ label, value }) => ({
+        color: colorOf(series.indexOf(label)),
+        at: series.indexOf(label),
+        value: value ?? 0,
+      }))
       .filter(({ value }) => value > 0)
       .toSorted((a, b) => a.at - b.at);
   if (chart.time) return <Columns {...props} series={series} most={most} inOrder={inOrder} />;
@@ -240,7 +247,9 @@ const Lines = (props: TChartProps) => {
         {lines.map(({ color, values }, index) => (
           <Polyline
             key={index}
-            points={values.map((value, at) => `${at * step},${HEIGHT - 2 - (most ? (value / most) * (HEIGHT - 6) : 0)}`).join(" ")}
+            points={values
+              .map((value, at) => `${at * step},${HEIGHT - 2 - (most ? (value / most) * (HEIGHT - 6) : 0)}`)
+              .join(" ")}
             stroke={color}
             strokeWidth={1.75}
             fill="none"
@@ -271,13 +280,14 @@ const slicePath = (from: number, to: number): string => {
 };
 
 const Donut = ({ chart, language, text }: TChartProps) => {
-  const slices = fold(chart.bars, chart.bars.length > MOST_SLICES || chart.rest ? COLORS.length : MOST_SLICES, chart.rest, text);
+  const most = chart.bars.length > MOST_SLICES || chart.rest ? COLORS.length : MOST_SLICES;
+  const slices = fold(chart.bars, most, chart.rest, text);
   const all = sum(slices);
   let from = 0;
-  const drawn = slices.map((slice, index) => {
+  const drawn = slices.map(({ label, value }, index) => {
     const start = from;
-    from += all > 0 ? (slice.value ?? 0) / all : 0;
-    return { ...slice, start, end: from, color: colorOf(index) };
+    from += all > 0 ? (value ?? 0) / all : 0;
+    return { label, value, start, end: from, color: colorOf(index) };
   });
   return (
     <View style={styles.donut} wrap={false}>
