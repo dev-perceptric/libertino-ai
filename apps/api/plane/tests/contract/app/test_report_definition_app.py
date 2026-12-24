@@ -81,7 +81,7 @@ def test_every_starting_point_can_be_made(reader):
         ({"columns": []}, "columns"),
         ({"columns": ["note"]}, "columns"),
         ({"columns": ["minutes", "minutes"]}, "columns"),
-        ({"columns": ["worth"]}, "columns"),
+        ({"columns": ["profit"]}, "columns"),
         ({"columns": None}, "columns"),
         ({"sort": {"column": "entries"}}, "sort"),
         ({"sort": {"column": "minutes", "descending": "yes"}}, "sort"),

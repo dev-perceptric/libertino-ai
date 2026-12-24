@@ -72,6 +72,11 @@ class Number:
     # (part, whole). Divided after adding up, so a group's share is its total by its total
     share_of: tuple[str, str] | None = None
     borrowed: Borrowed | None = None
+    # Whether it's about today, whatever the period
+    is_now: bool = False
+    # Of an amount: the modules it takes, and the filters of a dashboard it can follow
+    needs: tuple = ()
+    follows: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -136,6 +141,11 @@ def _of_work(key, by, date=None):
     return Number(key, "count", borrowed=Borrowed("work_items", key, by, date))
 
 
+def _money(key, needs=("budgets",), follows=(), is_now=False):
+    """See ``plane.utils.reporting.money_columns``."""
+    return Number(key, "money", who="money", needs=needs, follows=follows, is_now=is_now)
+
+
 HOURS = Source(
     key="hours",
     dates=("date",),
@@ -159,6 +169,7 @@ HOURS = Source(
         Number("billable_minutes", "minutes"),
         Number("billable_share", "share", share_of=("billable_minutes", "minutes")),
         Number("entries", "count"),
+        _money("worth"),
     ),
     starts=(
         ("by_client", _start("hours", HOURS_COLUMNS, ["client"], chart=("bars", "minutes"))),
@@ -261,6 +272,8 @@ PROJECTS = Source(
         _of_work("done_count", "project", "completed_at"),
         _of_work("open_count", "project"),
         _of_work("late_count", "project"),
+        _money("earned", follows=("client",)),
+        _money("to_invoice", ("budgets", "billing"), ("client",), is_now=True),
     ),
     starts=(
         (
@@ -312,6 +325,10 @@ CLIENTS = Source(
         _of_work("open_count", "client"),
         _of_work("late_count", "client"),
         _of_work("waiting_count", "client"),
+        _money("earned", follows=("project",)),
+        _money("invoiced", ("billing",)),
+        _money("to_invoice", ("budgets", "billing"), ("project",), is_now=True),
+        _money("unpaid", ("billing",), is_now=True),
     ),
     starts=(
         (
@@ -332,7 +349,7 @@ def is_about_now(source, number):
     """Whether a period leaves this number as it is."""
     if number.share_of:
         return any(is_about_now(source, source.number(key)) for key in number.share_of)
-    return number.borrowed is not None and number.borrowed.date is None
+    return number.is_now or number.borrowed is not None and number.borrowed.date is None
 
 
 def charts_for(source, groups, column):

@@ -8,6 +8,7 @@
 import csv
 import io
 from datetime import date
+from decimal import Decimal
 from functools import partial
 
 # Third party imports
@@ -30,7 +31,7 @@ CONTENT_TYPES = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "pdf": "application/pdf",
 }
-EXCEL_FORMATS = {"minutes": "0.00", "share": "0.00%", "date": "yyyy-mm-dd", "time": "yyyy-mm-dd"}
+EXCEL_FORMATS = {"minutes": "0.00", "money": "#,##0.00", "share": "0.00%", "date": "yyyy-mm-dd", "time": "yyyy-mm-dd"}
 DATES = ("date", "time")
 
 
@@ -44,7 +45,7 @@ def make_file(definition, reader, *, format, name, labels, language="en"):
         content = partial(draw_report, reader.workspace, report_data(run, name, words), language)
     else:
         write = _csv if format == "csv" else _excel
-        written = write(Table(run, words), all_rows(definition, reader, MAX_ROWS))
+        written = write(Table(run, words), all_rows(run, MAX_ROWS))
         content = lambda: written  # noqa: E731
     return lambda: (file_name(name, format), content(), CONTENT_TYPES[format])
 
@@ -75,17 +76,36 @@ def _text(kind, value):
         return ""
     if kind == "minutes":
         return f"{_hours(value):.2f}"
+    if kind == "money":
+        return ", ".join(f"{row['amount']} {row['currency']}" for row in value)
     return f"{value * 100:.2f}%" if kind == "share" else value
 
 
 def _excel(table, rows):
     book = Workbook(write_only=True)
     sheet = book.create_sheet("Report")
-    sheet.append([_clean(word) for word in table.header()])
+    # Amounts have a column for each currency, so people can add them up
+    currencies = [table.run.currencies(key) if kind == "money" else None for key, kind in table.shown]
+
+    def cells(values):
+        found = []
+        for (_, kind), own, value in zip(table.shown, currencies, values):
+            if own is None or isinstance(value, str):
+                found.append(_cell(sheet, kind, value))
+                found += [None] * (len(own or [0]) - 1)
+                continue
+            amounts = {row["currency"]: Decimal(row["amount"]) for row in value or ()}
+            found += [_cell(sheet, kind, amounts.get(currency)) for currency in own]
+        return found
+
+    head = []
+    for word, own in zip(table.header(), currencies):
+        head += [_clean(f"{word} ({currency})") for currency in own] if own else [_clean(word)]
+    sheet.append(head)
     for row in rows:
-        sheet.append([_cell(sheet, kind, value) for kind, value in zip(table.kinds, table.row(row))])
+        sheet.append(cells(table.row(row)))
     # The first cell may hold the word for the total, whatever its column is about
-    sheet.append([_cell(sheet, kind, value) for kind, value in zip(table.kinds, table.total())])
+    sheet.append(cells(table.total()))
     file = io.BytesIO()
     book.save(file)
     return file.getvalue()
