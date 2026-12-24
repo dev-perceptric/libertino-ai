@@ -12,7 +12,7 @@ import { ArrowDownOutline, CloseOutline, TopArrowOutline } from "@makeplane/prop
 import { useTranslation } from "@plane/i18n";
 import type { TReportSource } from "@plane/types";
 // local imports
-import { MAX_COLUMNS, useFieldLabel } from "../helper";
+import { getColumn, MAX_COLUMNS, useFieldLabel } from "../helper";
 import { useNextFocus } from "./use-next-focus";
 
 type Props = {
@@ -70,6 +70,11 @@ export function ColumnsField(props: Props) {
         label={t("reports.settings.columns")}
         items={items}
         itemToStringLabel={getFieldLabel}
+        getItemProps={(key) =>
+          getColumn(source, key)?.kind === "money"
+            ? { trailing: <span className="text-caption-md-regular text-tertiary">{t("reports.settings.money")}</span> }
+            : {}
+        }
         value={columns}
         onValueChange={handlePick}
         maxVisible={0}

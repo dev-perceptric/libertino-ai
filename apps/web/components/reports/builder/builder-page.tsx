@@ -10,7 +10,6 @@ import { useSearchParams } from "next/navigation";
 import { useLocation } from "react-router";
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TReportDefinition } from "@plane/types";
 // components
@@ -44,12 +43,11 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
   const router = useAppRouter();
   const params = useSearchParams();
   const handed = (useLocation().state as { report?: THandedReport } | null)?.report;
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { workspaceUserInfo } = useUserPermissions();
   const canView = useCanSeeReports(workspaceSlug);
   const { data: report, error: reportError, mutate: setReport } = useReport(workspaceSlug, reportId);
   const { data: catalog, error: catalogError, mutate: reloadCatalog } = useReportSources(workspaceSlug);
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   // A link to a start that's gone still opens a report
   const sourceKey = handed?.definition.source ?? params.get("source");
   const source = catalog?.sources.find(({ key }) => key === sourceKey) ?? catalog?.sources[0];
@@ -103,7 +101,6 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
         <ReportBuilder
           workspaceSlug={workspaceSlug}
           catalog={catalog}
-          isAdmin={isAdmin}
           report={report}
           startName={handed?.name ?? (start ? t(`reports.start.${start.key}`) : t("reports.new"))}
           saved={saved}

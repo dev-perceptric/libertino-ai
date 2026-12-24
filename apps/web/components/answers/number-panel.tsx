@@ -7,11 +7,11 @@
 // plane imports
 import { DrawerBody, DrawerFooter } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
-import type { TAmount, TAnswerRecord, TAnswerRecords } from "@plane/types";
+import type { TAmount, TAnswerRecords } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { useMoney } from "@/components/budgets/helper";
-import { NOTHING, useDayText, useNumberText } from "@/components/reports/helper";
+import { useNumberText } from "@/components/reports/helper";
 import { RecordsList, RecordsPanel } from "@/components/reports/records-list";
 import { useDuration } from "@/components/time-tracking/helper";
 // hooks
@@ -19,6 +19,7 @@ import type { TLoadRecords } from "@/hooks/use-answers";
 import { useNumberRecords } from "@/hooks/use-answers";
 // local imports
 import { isAmount } from "./helper";
+import { useRecordLines } from "./record-lines";
 
 /** A number someone clicked, and how to get what it's made of. */
 export type TOpenNumber = {
@@ -28,27 +29,6 @@ export type TOpenNumber = {
   /** What's counted, such as "Hours" */
   about: string;
   load: TLoadRecords;
-};
-
-/** The first line of a record is what it is, and the second one the rest of it. */
-const useLines = () => {
-  const { t } = useTranslation();
-  const getDayText = useDayText();
-  return (record: TAnswerRecord): { name: string; rest: string } => {
-    const { name, work_item: item, line, budget, project, client, person, source } = record;
-    const main = [name, item, line, budget, project, client].find(Boolean) ?? NOTHING;
-    const day = record.date ?? record.due ?? record.last;
-    const parts = [
-      day && getDayText(day),
-      source && source !== "time" && t(`answers.records.source.${source}`),
-      person,
-      line,
-      budget,
-      project,
-      client,
-    ];
-    return { name: main, rest: [...new Set(parts)].filter((part) => part && part !== main).join(" · ") };
-  };
 };
 
 const useValueText = () => {
@@ -64,7 +44,7 @@ const useValueText = () => {
 function NumberRecords({ id, about, load }: TOpenNumber) {
   // hooks
   const { t } = useTranslation();
-  const getLines = useLines();
+  const getLines = useRecordLines();
   const getValueText = useValueText();
   const formatMoney = useMoney();
   const formatDuration = useDuration();

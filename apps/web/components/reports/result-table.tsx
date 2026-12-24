@@ -21,7 +21,7 @@ import type {
 } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
-import { getColumn, NOTHING, useCellText, useFieldLabel, useRowNames } from "./helper";
+import { getColumn, isAmounts, NOTHING, useAmountTexts, useCellText, useFieldLabel, useRowNames } from "./helper";
 
 // How far a row moves in for each split above it
 const INDENTS: Record<number, string> = { 1: "", 2: "ps-4", 3: "ps-8" };
@@ -46,18 +46,28 @@ type Props = {
   onPick: (keys: TReportKey[], names: string[], column: string) => void;
 };
 
+function AmountLines({ texts }: { texts: string[] }) {
+  return texts.map((text) => (
+    <span key={text} className="block">
+      {text}
+    </span>
+  ));
+}
+
 /** The numbers of a report. The first column stays in place when the rest scrolls sideways. */
 export function ResultTable(props: Props) {
   const { source, sort, result, onSort, onPick } = props;
   // hooks
   const { t } = useTranslation();
   const getCellText = useCellText();
+  const getAmountTexts = useAmountTexts();
   const getFieldLabel = useFieldLabel();
   const getRowNames = useRowNames(source, result.groups);
   // derived values
   const { groups, columns, rows, totals } = result;
   const isSplit = groups.length > 0;
-  const numbers = columns.filter(({ key }) => getColumn(source, key)?.is_number);
+  // An amount this person can't see isn't in the source, and still keeps its place
+  const numbers = columns.filter(({ key, kind }) => kind === "money" || getColumn(source, key)?.is_number);
   // The column that says which record a row is, and opens it
   const nameColumn = columns.find(({ kind }) => kind === NAME_KINDS[source.key]) ?? columns[0];
   // A record of hours or work is its own number, so there's nothing behind it
@@ -85,7 +95,9 @@ export function ResultTable(props: Props) {
         </span>
       );
     const text = getCellText(column.kind, value);
-    if (!value || (row && !canPickRows)) return <span className="tabular-nums">{text}</span>;
+    // One line for each currency
+    const shown = isAmounts(value) && value.length > 1 ? <AmountLines texts={getAmountTexts(value)} /> : text;
+    if (!value || text === NOTHING || (row && !canPickRows)) return <span className="tabular-nums">{shown}</span>;
     const names = getNames(row);
     return (
       <button
@@ -98,7 +110,7 @@ export function ResultTable(props: Props) {
         onClick={() => onPick(row?.keys ?? [], names, column.key)}
         className={NUMBER_CLASS_NAME}
       >
-        {text}
+        {shown}
       </button>
     );
   };

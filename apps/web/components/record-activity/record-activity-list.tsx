@@ -25,13 +25,15 @@ type Props = {
   fieldLabel: (field: string, change: TRecordActivity) => string;
   /** For values that need a unit, such as minutes or money. Return nothing for the rest. */
   formatValue?: (field: string, value: TActivityValue) => string | undefined;
+  /** Leaves out rows of one change that say nothing here. At least one has to stay. */
+  tidyEvent?: (event: TRecordActivity[]) => TRecordActivity[];
   /** How many changed fields to start with. */
   limit?: number;
 };
 
 /** Who changed what on a record, newest first. Works for every record with a history. */
 export function RecordActivityList(props: Props) {
-  const { workspaceSlug, recordType, recordId, fieldLabel, formatValue, limit = 20 } = props;
+  const { workspaceSlug, recordType, recordId, fieldLabel, formatValue, tidyEvent, limit = 20 } = props;
   // states
   const [pages, setPages] = useState(1);
   // hooks
@@ -67,7 +69,12 @@ export function RecordActivityList(props: Props) {
     <div className="flex flex-col items-start gap-2">
       <ul className="flex w-full flex-col divide-y divide-subtle">
         {groupByEvent(data.results).map((event) => (
-          <ActivityRow key={event[0]?.event_id} event={event} fieldLabel={fieldLabel} formatValue={formatValue} />
+          <ActivityRow
+            key={event[0]?.event_id}
+            event={tidyEvent?.(event) ?? event}
+            fieldLabel={fieldLabel}
+            formatValue={formatValue}
+          />
         ))}
       </ul>
       {data.total > data.results.length && (

@@ -32,12 +32,14 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import useDebounce from "@/hooks/use-debounce";
 import { useBackConfirmation } from "@/hooks/use-back-confirmation";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 import { useReloadReports, useReportResult } from "@/hooks/use-reports";
 // services
 import { ReportsService } from "@/services/reports.service";
 // local imports
 import { changeDefinition, getFinished, getReportUrl, isSameDefinition, useStartedName } from "../helper";
 import { DeleteReportDialog, useCopyReport } from "../report-actions";
+import { ReportHistory } from "../report-history";
 import { SaveDialog } from "../save-dialog";
 import { ScheduleDialog } from "../schedule-dialog";
 import { BuilderHeader } from "./builder-header";
@@ -55,13 +57,11 @@ const PAGE = 50;
 const ASK_AFTER = 300;
 const SEND = "send";
 
-type TDialog = "details" | "sharing" | "delete" | "send" | "save" | "save_to_send";
+type TDialog = "details" | "history" | "sharing" | "delete" | "send" | "save" | "save_to_send";
 
 type Props = {
   workspaceSlug: string;
   catalog: TReportSources;
-  /** Only admins say yes to sending it outside the team */
-  isAdmin: boolean;
   /** Not there until it's saved */
   report?: TReport;
   /** What it's called before it has a name, as long as it's still about the same */
@@ -73,11 +73,13 @@ type Props = {
 
 /** A report and everything you can change about it. Each change shows its numbers right away. */
 export function ReportBuilder(props: Props) {
-  const { workspaceSlug, catalog, isAdmin, report, startName, saved, onSaved } = props;
+  const { workspaceSlug, catalog, report, startName, saved, onSaved } = props;
   // hooks
   const { t } = useTranslation();
   const router = useAppRouter();
   const getStartedName = useStartedName();
+  // Only someone who sees every amount says yes to sending it outside the team
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const opens = useSearchParams().get("open");
   // states
   const [draft, setDraft] = useState(saved);
@@ -158,6 +160,7 @@ export function ReportBuilder(props: Props) {
     copy: () => void handleCopy(),
     details: () => setDialog("details"),
     share: () => setDialog("sharing"),
+    history: () => setDialog("history"),
     delete: () => setDialog("delete"),
     send: () => setDialog(report ? SEND : "save_to_send"),
   };
@@ -213,9 +216,9 @@ export function ReportBuilder(props: Props) {
                 variant="warning"
                 placement="inline"
                 title={t("reports.send.waits")}
-                description={t(isAdmin ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
+                description={t(seesAll ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
                 actions={
-                  isAdmin && (
+                  seesAll && (
                     <Button
                       variant="secondary"
                       size="md"
@@ -322,6 +325,13 @@ export function ReportBuilder(props: Props) {
             isOpen={dialog === SEND}
             onClose={() => setDialog(undefined)}
             onSaved={() => undefined}
+          />
+          <ReportHistory
+            workspaceSlug={workspaceSlug}
+            reportId={report.id}
+            catalog={catalog}
+            isOpen={dialog === "history"}
+            onClose={() => setDialog(undefined)}
           />
           <DeleteReportDialog
             workspaceSlug={workspaceSlug}

@@ -8,13 +8,21 @@ import { useState } from "react";
 // plane imports
 import { DrawerBody, DrawerFooter } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
-import type { TReportKey, TReportQuestion, TReportRecord, TReportRecords, TReportSource } from "@plane/types";
+import type {
+  TReportAmountRecord,
+  TReportKey,
+  TReportQuestion,
+  TReportRecord,
+  TReportRecords,
+  TReportSource,
+} from "@plane/types";
 // components
+import { useRecordLines } from "@/components/answers/record-lines";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 // hooks
 import { useReportRecords } from "@/hooks/use-reports";
 // local imports
-import { getColumn, NOTHING, useCellText, useFieldLabel, useNumberText } from "./helper";
+import { getColumn, isAmounts, NOTHING, useCellText, useFieldLabel, useNumberText } from "./helper";
 import { RecordsList, RecordsPanel } from "./records-list";
 
 const PAGE = 50;
@@ -30,6 +38,9 @@ type Props = {
   onClose: () => void;
 };
 
+const isAmountRecord = (record: TReportRecord | TReportAmountRecord): record is TReportAmountRecord =>
+  isAmounts(record.value);
+
 /** The first line of a record is what it is, and the second one the rest of it. */
 const getLines = ({ date, work_item, project, client, person }: TReportRecord, dateText: string) => {
   const name = work_item ?? project;
@@ -44,6 +55,7 @@ function RecordList(props: Omit<Props, "onClose">) {
   // hooks
   const { t } = useTranslation();
   const getCellText = useCellText();
+  const getAmountLines = useRecordLines();
   const getNumberText = useNumberText();
   const getFieldLabel = useFieldLabel();
   const { data, error, mutate, isLoading } = useReportRecords(
@@ -54,6 +66,13 @@ function RecordList(props: Omit<Props, "onClose">) {
   );
   // derived values
   const kind = getColumn(source, picked.column)?.kind ?? "count";
+  const hidden = data?.hidden;
+
+  /** An hour, a work item, a project or a client, or what an amount is made of */
+  const getRecord = (record: TReportRecord | TReportAmountRecord, records: TReportRecords) =>
+    isAmountRecord(record)
+      ? { ...getAmountLines(record), value: getCellText("money", record.value) }
+      : { ...getLines(record, getCellText("date", record.date)), value: getValue(record, records) };
 
   /** One entry has hours. One work item counts as one, which only says something for a part of a share. */
   const getValue = ({ value }: TReportRecord, { kind: recordKind, parts }: TReportRecords) => {
@@ -69,7 +88,7 @@ function RecordList(props: Omit<Props, "onClose">) {
     return t(`reports.records.part_${column}`, {
       part: getNumberText(partKind, part[1]),
       whole: getNumberText(partKind, whole[1]),
-      share: getNumberText("share", value),
+      share: getCellText("share", value),
     });
   };
 
@@ -85,14 +104,13 @@ function RecordList(props: Omit<Props, "onClose">) {
         <PortalListLoader />
       );
     if (data.results.length === 0)
-      return <p className="text-body-sm-regular text-tertiary">{t("reports.records.empty")}</p>;
+      return hidden ? null : <p className="text-body-sm-regular text-tertiary">{t("reports.records.empty")}</p>;
     return (
       <RecordsList
         records={data.results.map((record) => ({
-          ...getLines(record, getCellText("date", record.date)),
+          ...getRecord(record, data),
           id: record.id,
           url: record.url,
-          value: getValue(record, data),
         }))}
         total={data.total}
         isLoading={isLoading}
@@ -103,13 +121,22 @@ function RecordList(props: Omit<Props, "onClose">) {
 
   return (
     <>
-      <DrawerBody tabIndex={0}>{renderList()}</DrawerBody>
+      <DrawerBody tabIndex={0}>
+        <div className="flex flex-col gap-4">
+          {renderList()}
+          {hidden && (
+            <p className="text-body-xs-regular text-tertiary">
+              {t("answers.records.hidden_with", { count: hidden.count, sum: getCellText("money", hidden.amount) })}
+            </p>
+          )}
+        </div>
+      </DrawerBody>
       {data && (
         <DrawerFooter>
           <div className="flex w-full flex-col gap-0.5">
             <p className="flex items-baseline justify-between gap-4 text-body-md-semibold text-primary">
               <span>{getFieldLabel(picked.column)}</span>
-              <span className="tabular-nums">{getNumberText(kind, data.value)}</span>
+              <span className="tabular-nums">{getCellText(kind, data.value)}</span>
             </p>
             {data.parts && <p className="text-body-xs-regular text-tertiary">{getShareText(data)}</p>}
           </div>
