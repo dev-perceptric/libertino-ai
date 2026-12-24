@@ -31,7 +31,17 @@
       "cancelled": "{name} a anulat acest element",
       "opened": "{name} a deschis acest element",
       "credited": "{name} a creditat acest element",
-      "scheduled": "{name} a programat trimiterea"
+      "scheduled": "{name} a programat trimiterea",
+      "payment_recorded": "{name} a înregistrat o plată",
+      "payment_changed": "{name} a modificat o plată",
+      "payment_removed": "{name} a eliminat o plată",
+      "refund_answered": "{name} a spus pentru ce a fost rambursarea",
+      "refunded": "Banii s-au întors la client",
+      "credit_used": "S-a folosit un credit pentru a plăti",
+      "written_off": "{name} a trecut restul la pierderi",
+      "paid": "Plata este completă",
+      "failed": "O plată nu a reușit",
+      "late": "Termenul a trecut"
     },
     "types": {
       "work_item": "Activități",
@@ -63,6 +73,7 @@
       "client_contact": "Intrare în portal",
       "invoice": "Creată, trimisă sau deschisă de un client",
       "time_week": "Trimise, aprobate sau trimise înapoi"
-    }
+    },
+    "by_schedule": "automat"
   }
 }

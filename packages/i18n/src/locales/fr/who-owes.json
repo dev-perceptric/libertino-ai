@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Brouillons",
+    "open": "Ouvertes",
+    "overdue": "En retard",
+    "paid": "Payées",
+    "paid_period": "Payées sur cette période",
+    "all": "Toutes",
+    "totals": "Ce qui est ouvert et payé",
+    "totals_in": "Factures en {currency}",
+    "count": "{count, plural, one {# facture} many {# factures} other {# factures}}",
+    "totals_failed": "Les totaux ne se sont pas chargés.",
+    "ages": "Depuis combien de temps c’est ouvert",
+    "age": {
+      "not_due": "Pas encore à échéance",
+      "up_to_30": "1 à 30 jours de retard",
+      "up_to_60": "31 à 60 jours de retard",
+      "older": "Plus de 60 jours de retard"
+    },
+    "show_age": "Afficher les factures : {name}, {amount}",
+    "period": "Période",
+    "periods": {
+      "all": "Toutes les dates",
+      "this_month": "Ce mois-ci",
+      "last_month": "Le mois dernier",
+      "this_quarter": "Ce trimestre",
+      "last_quarter": "Le trimestre dernier",
+      "this_year": "Cette année",
+      "last_year": "L’année dernière",
+      "own": "Dates au choix"
+    },
+    "from": "Du",
+    "to": "Au",
+    "pick_day": "Choisissez un jour",
+    "clear": "Effacer les filtres",
+    "nothing": "Rien ici pour cette période.",
+    "nothing_filtered": "Aucune facture ne correspond à ces filtres.",
+    "empty_title": "Aucune facture pour l’instant",
+    "empty_description": "Les budgets avec quelque chose à facturer apparaissent sous À facturer.",
+    "left": "Reste",
+    "left_of": "restants sur {total}",
+    "amount": "Montant",
+    "on_its_way": "En route",
+    "on_its_way_amount": "{amount} en route",
+    "question": "À quoi correspondait ce remboursement ?",
+    "export": {
+      "action": "Exporter pour la comptabilité",
+      "title": "Exporter pour la comptabilité",
+      "description": "Un fichier avec vos factures, paiements et PDF de la période choisie.",
+      "make": "Créer le fichier",
+      "dates_required": "Choisissez les deux jours.",
+      "making": "Création de votre fichier",
+      "making_hint": "Vous pouvez quitter cette page. Revenez ici pour le télécharger.",
+      "ready": "Votre fichier est prêt",
+      "ready_count": "{count, plural, =0 {Aucune facture du {from} au {to}} one {# facture du {from} au {to}} many {# factures du {from} au {to}} other {# factures du {from} au {to}}}",
+      "kept": "Nous le gardons une semaine.",
+      "download": "Télécharger",
+      "again": "En créer un autre",
+      "failed": "Nous n’avons pas pu créer votre fichier. Réessayez.",
+      "gone": "Ce fichier n’existe plus. Créez-en un nouveau."
+    },
+    "none": {
+      "all": "Aucune facture pour l’instant.",
+      "drafts": "Aucun brouillon.",
+      "open": "Aucune facture n’est ouverte.",
+      "overdue": "Rien n’est en retard.",
+      "paid": "Aucune facture payée pour l’instant."
+    }
+  }
+}

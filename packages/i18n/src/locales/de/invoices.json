@@ -317,7 +317,7 @@
       "refund": "Zurückzahlen",
       "refund_hint": "Sie überweisen es selbst.",
       "credit": "Für die nächste Rechnung behalten",
-      "credit_hint": "Wir merken uns den Betrag. Vorerst ziehen Sie ihn selbst von der nächsten Rechnung ab."
+      "credit_hint": "Wir ziehen ihn von der nächsten Rechnung ab."
     },
     "sent": {
       "sent": "Gesendet",

@@ -317,7 +317,7 @@
       "refund": "Zwróć",
       "refund_hint": "Przelew robisz samodzielnie.",
       "credit": "Zostaw na następną fakturę",
-      "credit_hint": "Zapamiętamy tę kwotę. Na razie samodzielnie odejmujesz ją od następnej faktury."
+      "credit_hint": "Odejmiemy ją od następnej faktury."
     },
     "sent": {
       "sent": "Wysłana",

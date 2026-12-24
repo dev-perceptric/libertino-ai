@@ -179,7 +179,7 @@
       "nobody": "Personne pour l’instant. Activez « Gère les factures » pour quelqu’un.",
       "go_to_people": "Aller à Personnes",
       "credit_title": "Trop-perçu",
-      "credit": "Vous gardez {amount} pour leur prochaine facture. Pour l’instant, vous le déduisez vous-même.",
+      "credit": "Vous gardez {amount}. Nous les déduisons de sa prochaine facture.",
       "missing": {
         "address": "Ajoutez leur adresse.",
         "recipient": "Choisissez une personne qui reçoit leurs factures.",

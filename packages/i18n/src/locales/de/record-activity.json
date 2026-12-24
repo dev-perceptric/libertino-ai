@@ -31,7 +31,17 @@
       "cancelled": "{name} hat das storniert",
       "opened": "{name} hat das geöffnet",
       "credited": "{name} hat das gutgeschrieben",
-      "scheduled": "{name} hat den Versand geplant"
+      "scheduled": "{name} hat den Versand geplant",
+      "payment_recorded": "{name} hat eine Zahlung erfasst",
+      "payment_changed": "{name} hat eine Zahlung geändert",
+      "payment_removed": "{name} hat eine Zahlung entfernt",
+      "refund_answered": "{name} hat angegeben, wofür die Rückzahlung war",
+      "refunded": "Geld ging an den Kunden zurück",
+      "credit_used": "Guthaben wurde zum Bezahlen verwendet",
+      "written_off": "{name} hat den Rest abgeschrieben",
+      "paid": "Das ist bezahlt",
+      "failed": "Eine Zahlung ist nicht durchgegangen",
+      "late": "Das ist jetzt überfällig"
     },
     "types": {
       "work_item": "Arbeitselemente",
@@ -63,6 +73,7 @@
       "client_contact": "Dem Portal beigetreten",
       "invoice": "Erstellt, gesendet oder von einem Kunden geöffnet",
       "time_week": "Gesendet, genehmigt oder zurückgegeben"
-    }
+    },
+    "by_schedule": "von selbst"
   }
 }

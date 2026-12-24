@@ -1,0 +1,110 @@
+{
+  "invoice_reminders": {
+    "title": "Promemoria",
+    "description": "E-mail ai clienti con fatture ancora aperte. Si fermano appena la fattura è pagata.",
+    "ask_admin": "Chieda a un amministratore se deve modificare i promemoria.",
+    "changes_count": "Le modifiche valgono per le fatture che invia da ora in poi.",
+    "plan": {
+      "add": "Aggiungi un piano",
+      "title_new": "Nuovo piano",
+      "title_change": "Modifica {name}",
+      "change": "Modifica",
+      "delete": "Elimina",
+      "delete_title": "Eliminare {name}?",
+      "delete_description": "I clienti che lo usano ricevono il piano abituale dalla prossima fattura.",
+      "usual": "Piano abituale",
+      "make_usual": "Rendilo il piano abituale",
+      "make_usual_hint": "Lo riceve ogni cliente senza un proprio piano.",
+      "clients": "{count, plural, =0 {Nessun cliente} one {# cliente} many {# clienti} other {# clienti}}",
+      "name": "Nome",
+      "name_required": "Gli dia un nome.",
+      "asks_first": "Mostrami ogni promemoria prima che parta",
+      "asks_first_hint": "Aspettano nella pagina Fatture finché non li invia.",
+      "asks_first_on": "Li vede uno per uno prima che partano",
+      "step": "Promemoria {number}",
+      "days": "Giorni",
+      "side": "Prima o dopo",
+      "before": "giorni prima della scadenza",
+      "after": "giorni dopo la scadenza",
+      "days_wrong": "Inserisca un numero intero, fino a 30 prima o 120 dopo.",
+      "subject": "Oggetto",
+      "text": "Testo",
+      "text_required": "Inserisca un oggetto e un testo.",
+      "words": "Può usare {words}. Noi inseriamo i dati reali.",
+      "add_step": "Aggiungi un promemoria",
+      "remove_step": "Rimuovi il promemoria {number}",
+      "preview": "Come appare",
+      "sample_client": "Il Suo cliente",
+      "saved": "Il Suo piano è salvato",
+      "failed": "Non è stato salvato",
+      "weekend": "Nel fine settimana o in un giorno festivo parte il giorno lavorativo successivo, alle 9:00 ora del cliente."
+    },
+    "client": {
+      "title": "Promemoria",
+      "description": "Che cosa riceve il cliente quando una fattura resta aperta.",
+      "plan": "Piano dei promemoria",
+      "usual": "Come al solito ({name})",
+      "none": "Nessun promemoria",
+      "timezone": "Fuso orario",
+      "timezone_ours": "Come il Suo ({timezone})",
+      "timezone_hint": "Così i promemoria arrivano al mattino, ora del cliente.",
+      "timezone_other": "Un altro fuso orario"
+    },
+    "invoice": {
+      "title": "Promemoria",
+      "next": "Prossimo promemoria: {date}",
+      "waiting": "Un promemoria aspetta Lei dal {date}",
+      "none": "Nessun promemoria previsto.",
+      "off": "Nessun promemoria per {client}",
+      "skip": "Salta",
+      "skip_title": "Saltare il promemoria del {date}?",
+      "skip_description": "Quelli successivi partono comunque.",
+      "send": "Invia",
+      "send_now": "Inviane uno ora",
+      "pause": "Metti in pausa",
+      "resume": "Riprendi",
+      "paused": {
+        "person": "In pausa. Non parte niente finché non riprende.",
+        "refund": "In pausa finché non indica per che cosa era il rimborso.",
+        "dispute": "In pausa mentre la banca del cliente esamina il pagamento."
+      },
+      "all": "Tutti i promemoria",
+      "sent_on": "Inviato il {date}",
+      "sent_amount": "Inviato il {date}, per {amount}",
+      "skipped": {
+        "person": "Saltato a mano",
+        "paid": "Saltato, era già pagata",
+        "on_its_way": "Saltato, un pagamento era in arrivo",
+        "credited": "Saltato, la fattura era stornata",
+        "paused": "Saltato, i promemoria erano in pausa",
+        "passed": "Saltato, il suo giorno era passato",
+        "no_address": "Saltato, lì nessuno riceve le fatture"
+      },
+      "failed": "Non ha funzionato",
+      "sent": "Il promemoria è inviato"
+    },
+    "now": {
+      "title": "Invia un promemoria ora",
+      "to": "Va a {addresses}",
+      "nobody": "Da {client} nessuno riceve ancora le fatture.",
+      "send": "Invia"
+    },
+    "send": {
+      "planned": "Promemoria: {dates}",
+      "none": "Nessun promemoria per {client}",
+      "all_passed": "Nessun promemoria. I loro giorni sono già passati."
+    },
+    "waiting": {
+      "read": "Leggi",
+      "title": "{count, plural, one {# promemoria aspetta Lei} many {# promemoria aspettano Lei} other {# promemoria aspettano Lei}}",
+      "row": "{client}, {amount} aperti",
+      "send": "Invia il promemoria per {number}",
+      "skip": "Salta il promemoria per {number}"
+    },
+    "moment": {
+      "on": "Il giorno della scadenza",
+      "before": "{count, plural, one {# giorno} many {# giorni} other {# giorni}} prima della scadenza",
+      "after": "{count, plural, one {# giorno} many {# giorni} other {# giorni}} dopo la scadenza"
+    }
+  }
+}

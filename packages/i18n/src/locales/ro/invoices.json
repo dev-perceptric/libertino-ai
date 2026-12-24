@@ -317,7 +317,7 @@
       "refund": "O returnez",
       "refund_hint": "Faceți transferul personal.",
       "credit": "O păstrez pentru factura următoare",
-      "credit_hint": "Ținem minte suma. Deocamdată o scădeți dvs. din următoarea factură."
+      "credit_hint": "O scădem din următoarea factură."
     },
     "sent": {
       "sent": "Trimisă",
