@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Lên kế hoạch thanh toán",
+      "action_for": "Lên kế hoạch thanh toán cho {name}",
       "change": "Thay đổi kế hoạch",
       "title": "Thanh toán cho {name}",
       "description": "Chia {amount} thành nhiều phần. Mỗi phần có hóa đơn riêng.",

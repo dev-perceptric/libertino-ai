@@ -28,8 +28,10 @@
       "after": "ngày sau hạn",
       "days_wrong": "Nhập số nguyên, tối đa 30 ngày trước hoặc 120 ngày sau.",
       "subject": "Tiêu đề",
+      "subject_required": "Nhập tiêu đề.",
       "text": "Nội dung",
       "text_required": "Nhập tiêu đề và nội dung.",
+      "body_required": "Nhập nội dung.",
       "words": "Bạn có thể dùng {words}. Chúng tôi điền thông tin thật vào.",
       "add_step": "Thêm lời nhắc",
       "remove_step": "Xóa lời nhắc {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# lời nhắc đang chờ bạn} other {# lời nhắc đang chờ bạn}}",
       "row": "{client}, còn mở {amount}",
       "send": "Gửi lời nhắc cho {number}",
-      "skip": "Bỏ qua lời nhắc cho {number}"
+      "skip": "Bỏ qua lời nhắc cho {number}",
+      "skip_title": "Bỏ qua lời nhắc cho {number}?",
+      "skipped": "Đã bỏ qua lời nhắc",
+      "none": "Không có lời nhắc nào đang chờ bạn."
     },
     "moment": {
       "on": "Vào ngày đến hạn",

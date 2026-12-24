@@ -5,13 +5,22 @@
  */
 
 // local imports
-import { useReminderExample } from "./helper";
+import type { TReminderAbout } from "./helper";
+import { useReminderText } from "./helper";
 
-/** The email as a client could get it, with a made-up invoice in it. */
-export function ReminderPreview(props: { days: number; subject: string; text: string }) {
-  const { days, subject, text } = props;
+type Props = {
+  days: number;
+  subject: string;
+  text: string;
+  /** The one it's about. Without it, a made-up one */
+  invoice?: TReminderAbout;
+};
+
+/** The email as a client gets it. */
+export function ReminderPreview(props: Props) {
+  const { days, subject, text, invoice } = props;
   // hooks
-  const fillIn = useReminderExample();
+  const fillIn = useReminderText(invoice);
 
   return (
     <div className="flex flex-col gap-1 rounded-md bg-layer-2 p-3">

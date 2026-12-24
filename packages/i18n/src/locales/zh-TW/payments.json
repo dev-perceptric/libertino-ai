@@ -73,6 +73,7 @@
       "remove": "移除",
       "remove_title": "要移除這筆記錄嗎？",
       "remove_description": "發票會恢復到沒有這筆記錄時的待付金額。已略過的提醒不會恢復。",
+      "remove_promised": "您將不再退回 {amount}。這筆錢會作為 {client} 的餘額，用於下一張發票。",
       "use_credit": "使用客戶的餘額 {amount}",
       "page_open": "客戶此刻正開著付款頁面。",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "從客戶的餘額中扣除",
-      "credit_hint": "{client} 在您這裡有餘額 {amount}。"
+      "credit_hint": "{client} 在您這裡有餘額 {amount}。",
+      "credit_unseen": "傳送時可能會扣除 {client} 的餘額。"
     },
     "document": {
       "total_before": "總計",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "付款計畫",
       "paid": "已付",
+      "invoiced": "已開立發票",
       "on": "{date}",
       "milestone": "{milestone} 完成時",
-      "later": "稍後"
+      "later": "您會收到相應的發票"
     },
     "bank": {
       "action": "從銀行記錄匯入",
@@ -226,6 +229,7 @@
       "to_invoices": "前往發票",
       "all_text": "完整說明",
       "other_invoice": "選擇其他發票",
+      "back_to_matches": "返回建議",
       "no_text": "無說明",
       "other_file": "選擇其他檔案",
       "paste_instead": "改為貼上",
@@ -261,6 +265,7 @@
       "dispute_lost": "客戶的銀行收走了 {number} 的 {amount}。這筆還需要支付嗎？",
       "part_ready": "{budget} 的 {amount} 草稿已準備好",
       "part_does_not_fit": "{budget} 中的「{part}」為 {amount}，但可開立金額只剩 {left}。請變更計畫。",
+      "plan_does_not_add_up": "{budget} 中「{line}」的各部分合計為 {parts}，而價格是 {price}。請變更計畫。",
       "part_waits": "{budget} 中「{part}」對應的里程碑已不存在。請在計畫中選擇其他時間。",
       "retainer_draft": "{budget} 的 {period} 發票目前是草稿",
       "not_extra": "{budget} 在 {period} 的額外工時 {amount} 已不再算作額外。該金額在 {number} 中。",

@@ -246,10 +246,14 @@ class TestCredit:
         draft = draft_with(bakery, "800.00", by=by, budget=Budget.objects.get(pk=made["id"]))
         path = f"invoices/{draft.id}/"
         rendered = []
-        monkeypatch.setattr(
-            "plane.app.views.billing.send.render_pdf", lambda ws, name, content, **_: rendered.append(content) or b"%PDF"
-        )
-        mia = person(money="own", projects=[web], role=15, project_role=20)
+
+        def draw(workspace, name, content, **options):
+            rendered.append(content)
+            return b"%PDF"
+
+        monkeypatch.setattr("plane.app.views.billing.send.render_pdf", draw)
+        mia = person(money="own", projects=[web])
+        Budget.objects.filter(pk=made["id"]).update(owner=mia.user)
         for reader, shows in ((admin, True), (mia, False)):
             found = reader.ok("get", path)
             assert found["may_use_credit"] is True

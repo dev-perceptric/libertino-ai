@@ -73,6 +73,7 @@
       "remove": "移除",
       "remove_title": "要移除这条记录吗？",
       "remove_description": "发票会恢复到没有这条记录时的待付金额。已跳过的提醒不会恢复。",
+      "remove_promised": "您将不再退回 {amount}。这笔钱会作为 {client} 的余额，用于下一张发票。",
       "use_credit": "使用客户的余额 {amount}",
       "page_open": "客户此刻正打开着付款页面。",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "从客户的余额中扣除",
-      "credit_hint": "{client} 在您这里有余额 {amount}。"
+      "credit_hint": "{client} 在您这里有余额 {amount}。",
+      "credit_unseen": "发送时可能会扣除 {client} 的余额。"
     },
     "document": {
       "total_before": "合计",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "付款计划",
       "paid": "已付",
+      "invoiced": "已开票",
       "on": "{date}",
       "milestone": "{milestone} 完成时",
-      "later": "以后"
+      "later": "您会收到相应的发票"
     },
     "bank": {
       "action": "从银行记录导入",
@@ -226,6 +229,7 @@
       "to_invoices": "前往发票",
       "all_text": "完整说明",
       "other_invoice": "选择其他发票",
+      "back_to_matches": "返回建议",
       "no_text": "无说明",
       "other_file": "选择其他文件",
       "paste_instead": "改为粘贴",
@@ -261,6 +265,7 @@
       "dispute_lost": "客户的银行收走了 {number} 的 {amount}。这笔还需要支付吗？",
       "part_ready": "{budget} 的 {amount} 草稿已准备好",
       "part_does_not_fit": "{budget} 中的“{part}”为 {amount}，但可开票金额只剩 {left}。请更改计划。",
+      "plan_does_not_add_up": "{budget} 中“{line}”的各部分合计为 {parts}，而价格是 {price}。请更改计划。",
       "part_waits": "{budget} 中“{part}”对应的里程碑已不存在。请在计划中选择其他时间。",
       "retainer_draft": "{budget} 的 {period} 发票目前是草稿",
       "not_extra": "{budget} 在 {period} 的额外工时 {amount} 已不再算作额外。该金额在 {number} 中。",

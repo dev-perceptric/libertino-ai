@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Plan the payments",
+      "action_for": "Plan the payments for {name}",
       "change": "Change the plan",
       "title": "Payments for {name}",
       "description": "Split {amount} in parts. Each part gets its own invoice.",

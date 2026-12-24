@@ -185,7 +185,10 @@ export type TInvoice = TInvoiceRow & {
   shows_hours: boolean | null;
   /** Take off what the client has with us */
   uses_credit: boolean;
+  /** Empty for who doesn't see all money */
   client_credit: string | null;
+  /** Whether credit comes off a draft when it's sent. Also for who can't read how much */
+  may_use_credit: boolean;
   paid_on: string | null;
   content: TInvoiceContent;
   /** The look of our documents, or the one of the day it was sent */

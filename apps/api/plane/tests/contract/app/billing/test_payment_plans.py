@@ -322,7 +322,7 @@ class TestBilling:
             commit(make_planned_invoices)
         # Once for the whole plan
         [message] = messages
-        assert message["subject"] == "The payment plan of Website doesn't add up"
+        assert message["subject"] == f"Website's plan for '{site.plan_line()}' doesn't add up"
         assert message["body"] == (
             "The parts add up to $6,000.00, and the price is $7,000.00. $1,000.00 is missing. "
             "Change the plan, so we can make the next draft."

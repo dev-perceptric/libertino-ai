@@ -28,8 +28,10 @@
       "after": "Tage nach der Fälligkeit",
       "days_wrong": "Geben Sie eine ganze Zahl ein, höchstens 30 vorher oder 120 nachher.",
       "subject": "Betreff",
+      "subject_required": "Geben Sie einen Betreff ein.",
       "text": "Text",
       "text_required": "Geben Sie einen Betreff und einen Text ein.",
+      "body_required": "Geben Sie einen Text ein.",
       "words": "Sie können {words} verwenden. Wir setzen die echten Angaben ein.",
       "add_step": "Erinnerung hinzufügen",
       "remove_step": "Erinnerung {number} entfernen",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# Erinnerung wartet auf Sie} other {# Erinnerungen warten auf Sie}}",
       "row": "{client}, {amount} offen",
       "send": "Erinnerung für {number} senden",
-      "skip": "Erinnerung für {number} überspringen"
+      "skip": "Erinnerung für {number} überspringen",
+      "skip_title": "Erinnerung für {number} überspringen?",
+      "skipped": "Die Erinnerung ist übersprungen",
+      "none": "Es warten keine Erinnerungen auf Sie."
     },
     "moment": {
       "on": "Am Tag der Fälligkeit",

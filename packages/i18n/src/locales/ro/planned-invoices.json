@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Planificați plățile",
+      "action_for": "Planificați plățile pentru {name}",
       "change": "Modificați planul",
       "title": "Plăți pentru {name}",
       "description": "Împărțiți {amount} în părți. Fiecare parte are propria factură.",

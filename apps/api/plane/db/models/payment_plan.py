@@ -22,7 +22,10 @@ class PartWhen(models.TextChoices):
 class PartTold(models.TextChoices):
     # It was on an invoice. If that one goes, the next is up to someone
     BILLED = "billed"
+    # Less is left to invoice than this part
     DOES_NOT_FIT = "does_not_fit"
+    # The price changed, and the parts didn't
+    DOES_NOT_ADD_UP = "does_not_add_up"
     NO_MILESTONE = "no_milestone"
 
 

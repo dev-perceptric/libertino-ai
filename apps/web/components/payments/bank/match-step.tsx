@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
@@ -41,6 +41,11 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
     // Coming back to this question shows what they picked by themselves
     picks.some(({ invoice_id }) => !matches.some((match) => match.invoice_id === invoice_id))
   );
+  // refs
+  const answerRef = useRef<HTMLDivElement>(null);
+  const hasSwitched = useRef(false);
+  // What was picked of the matches, for who comes back to them
+  const suggested = useRef(isSearching ? matches.filter(({ why }) => why === "number") : picks);
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -49,6 +54,21 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
   const amount = formatMoney(line.amount, currency);
   const describe = (number: string, client: string, left: string) =>
     t("payments.bank.invoice", { number, client, amount: formatMoney(left, currency) });
+
+  // The button they pressed is gone, so the keyboard goes on in what took its place
+  useEffect(() => {
+    if (!hasSwitched.current) return;
+    hasSwitched.current = false;
+    answerRef.current?.querySelector<HTMLElement>("button, input, [role='checkbox'], [role='combobox']")?.focus();
+  }, [isSearching]);
+
+  const showSearch = (isOn: boolean) => {
+    hasSwitched.current = true;
+    // What was picked stays until they pick another one
+    if (isOn) suggested.current = picks;
+    else onChange(suggested.current);
+    setIsSearching(isOn);
+  };
 
   const toggle = (match: TBankMatch, checked: boolean) => {
     const others = picks.filter(({ invoice_id }) => invoice_id !== match.invoice_id);
@@ -63,7 +83,7 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
     if (isRecorded) return <p className="text-body-xs-regular text-tertiary">{t("payments.bank.before")}</p>;
     if (!matches.length || isSearching)
       return (
-        <div className="w-full max-w-md">
+        <div ref={answerRef} className="flex w-full max-w-md flex-col items-start gap-2">
           <ComboboxField<string, TOption>
             size="lg"
             label={t("payments.bank.pick_invoice", { amount, date: formatDay(line.date) })}
@@ -75,7 +95,9 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
                 name: describe(number, client_name, still_to_pay ?? "0"),
               })),
             ]}
-            value={picks[0]?.invoice_id ?? LEAVE_OUT}
+            // Two invoices on one line don't fit in here. Both stay until they pick another one
+            value={picks.length > 1 ? null : (picks[0]?.invoice_id ?? LEAVE_OUT)}
+            placeholder={picks.map(({ number }) => number).join(", ")}
             onValueChange={(id) => {
               const invoice = invoices.find((row) => row.id === id);
               onChange(invoice ? [{ invoice_id: invoice.id, number: invoice.number, amount: line.amount }] : []);
@@ -85,10 +107,19 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
             empty={t("common.search.no_matches_found")}
             searchLabel={t("common.search.label")}
           />
+          {matches.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              stretch="auto"
+              label={t("payments.bank.back_to_matches")}
+              onClick={() => showSearch(false)}
+            />
+          )}
         </div>
       );
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div ref={answerRef} className="flex flex-col items-start gap-2">
         {matches.map((match) => (
           <CheckboxField
             key={match.invoice_id}
@@ -108,10 +139,7 @@ function MatchLine({ line, currency, isRecorded, matches, invoices, picks, onCha
           size="sm"
           stretch="auto"
           label={t("payments.bank.other_invoice")}
-          onClick={() => {
-            onChange([]);
-            setIsSearching(true);
-          }}
+          onClick={() => showSearch(true)}
         />
       </div>
     );

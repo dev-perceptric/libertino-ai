@@ -28,8 +28,10 @@
       "after": "日後（支払期限の）",
       "days_wrong": "整数を入力してください。期限の30日前から120日後までです。",
       "subject": "件名",
+      "subject_required": "件名を入力してください。",
       "text": "本文",
       "text_required": "件名と本文を入力してください。",
+      "body_required": "本文を入力してください。",
       "words": "{words}を使えます。実際の内容はこちらで入れます。",
       "add_step": "リマインダーを追加",
       "remove_step": "リマインダー{number}を削除",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {#件のリマインダーがあなたの確認を待っています} other {#件のリマインダーがあなたの確認を待っています}}",
       "row": "{client}、未払い{amount}",
       "send": "{number}のリマインダーを送信",
-      "skip": "{number}のリマインダーをスキップ"
+      "skip": "{number}のリマインダーをスキップ",
+      "skip_title": "{number}のリマインダーをスキップしますか？",
+      "skipped": "リマインダーをスキップしました",
+      "none": "待っているリマインダーはありません。"
     },
     "moment": {
       "on": "支払期限の当日",

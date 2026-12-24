@@ -73,6 +73,7 @@
       "remove": "Remover",
       "remove_title": "Remover isto?",
       "remove_description": "A fatura volta ao que falta pagar sem este registro. Os lembretes pulados não voltam.",
+      "remove_promised": "Você não vai mais devolver {amount}. O valor fica como crédito de {client} para uma próxima fatura.",
       "use_credit": "Usar o crédito de {amount} do cliente",
       "page_open": "O cliente está com a página de pagamento aberta agora.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Descontar do crédito do cliente",
-      "credit_hint": "{client} tem {amount} de crédito com você."
+      "credit_hint": "{client} tem {amount} de crédito com você.",
+      "credit_unseen": "O crédito de {client} pode ser descontado no envio."
     },
     "document": {
       "total_before": "Total",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Plano de pagamento",
       "paid": "Pago",
+      "invoiced": "Faturado",
       "on": "Em {date}",
       "milestone": "Quando {milestone} for concluído",
-      "later": "Mais tarde"
+      "later": "Você vai receber uma fatura"
     },
     "bank": {
       "action": "Registrar pelo banco",
@@ -226,6 +229,7 @@
       "to_invoices": "Ir para Faturas",
       "all_text": "O texto todo",
       "other_invoice": "Escolher outra fatura",
+      "back_to_matches": "Voltar à sugestão",
       "no_text": "Sem descrição",
       "other_file": "Escolher outro arquivo",
       "paste_instead": "Colar linhas em vez disso",
@@ -261,6 +265,7 @@
       "dispute_lost": "O banco do cliente ficou com {amount} de {number}. Ainda precisa ser pago?",
       "part_ready": "Um rascunho de {amount} para {budget} está pronto",
       "part_does_not_fit": "{part} de {budget} é de {amount}, mas só faltam {left} para faturar. Altere o plano.",
+      "plan_does_not_add_up": "As partes de {line} em {budget} somam {parts}, e o preço é {price}. Altere o plano.",
       "part_waits": "O marco de {part} em {budget} não existe mais. Escolha outro momento no plano.",
       "retainer_draft": "A fatura de {budget} para {period} é um rascunho",
       "not_extra": "{amount} de horas extras em {budget} para {period} não são mais extras. Estão em {number}.",

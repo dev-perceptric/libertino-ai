@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, zahlbar bis {date}",
     "to_pay": "{amount} zu bezahlen",
     "late_by": "{amount}, war am {date} fällig",
+    "on_its_way": "{amount} ist unterwegs",
+    "on_hold": "Ein Teil Ihrer Zahlung wurde zurückgezahlt",
     "states": {
       "to_pay": "Zu bezahlen",
       "partly_paid": "Teilweise bezahlt",
       "paid": "Bezahlt",
       "credited": "Gutgeschrieben",
-      "late": "Überfällig"
+      "late": "Überfällig",
+      "on_its_way": "Unterwegs",
+      "refund": "Rückzahlung"
     },
     "paid": "Bezahlt. Vielen Dank.",
     "credited": "Gutgeschrieben, es ist also nichts zu bezahlen.",

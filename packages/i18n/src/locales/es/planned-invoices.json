@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Planificar los pagos",
+      "action_for": "Planificar los pagos de {name}",
       "change": "Cambiar el plan",
       "title": "Pagos de {name}",
       "description": "Divida {amount} en partes. Cada parte tiene su propia factura.",

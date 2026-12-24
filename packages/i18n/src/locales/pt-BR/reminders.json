@@ -28,8 +28,10 @@
       "after": "dias depois do vencimento",
       "days_wrong": "Informe um número inteiro, até 30 antes ou 120 depois.",
       "subject": "Assunto",
+      "subject_required": "Informe um assunto.",
       "text": "Texto",
       "text_required": "Informe um assunto e um texto.",
+      "body_required": "Informe um texto.",
       "words": "Você pode usar {words}. Nós colocamos os dados reais.",
       "add_step": "Adicionar um lembrete",
       "remove_step": "Remover o lembrete {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# lembrete espera por você} many {# lembretes esperam por você} other {# lembretes esperam por você}}",
       "row": "{client}, {amount} em aberto",
       "send": "Enviar o lembrete de {number}",
-      "skip": "Pular o lembrete de {number}"
+      "skip": "Pular o lembrete de {number}",
+      "skip_title": "Pular o lembrete de {number}?",
+      "skipped": "O lembrete foi pulado",
+      "none": "Nenhum lembrete esperando por você."
     },
     "moment": {
       "on": "No dia do vencimento",

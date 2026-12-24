@@ -73,6 +73,7 @@
       "remove": "Retirer",
       "remove_title": "Retirer ceci ?",
       "remove_description": "La facture revient à ce qui reste à payer sans cet élément. Les rappels ignorés ne reviennent pas.",
+      "remove_promised": "Vous ne rendez plus {amount}. {client} garde ce montant en avoir pour une prochaine facture.",
       "use_credit": "Utiliser son avoir de {amount}",
       "page_open": "Le client a la page de paiement ouverte en ce moment.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Déduire son avoir",
-      "credit_hint": "{client} a {amount} d’avoir chez vous."
+      "credit_hint": "{client} a {amount} d’avoir chez vous.",
+      "credit_unseen": "L’avoir de {client} peut être déduit lors de l’envoi."
     },
     "document": {
       "total_before": "Total",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Échéancier de paiement",
       "paid": "Payé",
+      "invoiced": "Facturé",
       "on": "Le {date}",
       "milestone": "Quand {milestone} est terminé",
-      "later": "Plus tard"
+      "later": "Vous recevrez une facture"
     },
     "bank": {
       "action": "Enregistrer depuis la banque",
@@ -226,6 +229,7 @@
       "to_invoices": "Aller aux factures",
       "all_text": "Tout le texte",
       "other_invoice": "Choisir une autre facture",
+      "back_to_matches": "Revenir à la suggestion",
       "no_text": "Aucune description",
       "other_file": "Choisir un autre fichier",
       "paste_instead": "Coller des lignes à la place",
@@ -261,6 +265,7 @@
       "dispute_lost": "La banque du client a gardé {amount} pour {number}. Est-ce encore à payer ?",
       "part_ready": "Un brouillon de {amount} pour {budget} est prêt",
       "part_does_not_fit": "{part} de {budget} est de {amount}, mais il ne reste que {left} à facturer. Modifiez l’échéancier.",
+      "plan_does_not_add_up": "Les parties de {line} dans {budget} font {parts}, et le prix est de {price}. Modifiez l’échéancier.",
       "part_waits": "Le jalon de {part} dans {budget} n’existe plus. Choisissez un autre moment dans l’échéancier.",
       "retainer_draft": "La facture de {budget} pour {period} est un brouillon",
       "not_extra": "{amount} d’heures supplémentaires sur {budget} pour {period} ne sont plus en supplément. Ils figurent sur {number}.",

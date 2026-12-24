@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "安排付款",
+      "action_for": "为 {name} 安排付款",
       "change": "更改计划",
       "title": "{name} 的付款",
       "description": "把 {amount} 分成几部分，每部分各有一张发票。",

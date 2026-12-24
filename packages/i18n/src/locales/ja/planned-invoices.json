@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "支払いを計画する",
+      "action_for": "{name}の支払いを計画する",
       "change": "プランを変更",
       "title": "{name}の支払い",
       "description": "{amount}を分割します。それぞれに請求書が作成されます。",

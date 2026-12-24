@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "De betalingen plannen",
+      "action_for": "De betalingen plannen voor {name}",
       "change": "Het plan wijzigen",
       "title": "Betalingen voor {name}",
       "description": "Verdeel {amount} in delen. Elk deel krijgt een eigen factuur.",

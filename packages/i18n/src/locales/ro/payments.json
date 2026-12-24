@@ -73,6 +73,7 @@
       "remove": "Eliminați",
       "remove_title": "Eliminați acest rând?",
       "remove_description": "Factura revine la ce rămâne de plată fără acest rând. Mementourile sărite nu revin.",
+      "remove_promised": "Nu mai returnați {amount}. Suma rămâne creditul clientului {client} pentru o factură viitoare.",
       "use_credit": "Folosiți creditul clientului de {amount}",
       "page_open": "Clientul are pagina de plată deschisă chiar acum.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Scădeți din creditul clientului",
-      "credit_hint": "{client} are la dvs. un credit de {amount}."
+      "credit_hint": "{client} are la dvs. un credit de {amount}.",
+      "credit_unseen": "Creditul clientului {client} poate fi scăzut la trimitere."
     },
     "document": {
       "total_before": "Total",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Plan de plată",
       "paid": "Plătit",
+      "invoiced": "Facturat",
       "on": "Pe {date}",
       "milestone": "Când {milestone} este gata",
-      "later": "Mai târziu"
+      "later": "Veți primi o factură"
     },
     "bank": {
       "action": "Înregistrați din bancă",
@@ -226,6 +229,7 @@
       "to_invoices": "Mergeți la Facturi",
       "all_text": "Tot textul",
       "other_invoice": "Alegeți altă factură",
+      "back_to_matches": "Înapoi la sugestie",
       "no_text": "Fără descriere",
       "other_file": "Alegeți alt fișier",
       "paste_instead": "Lipiți rânduri în schimb",
@@ -261,6 +265,7 @@
       "dispute_lost": "Banca clientului a păstrat {amount} pentru {number}. Mai sunt de plată?",
       "part_ready": "O ciornă de {amount} pentru {budget} este gata",
       "part_does_not_fit": "{part} din {budget} este de {amount}, dar au rămas doar {left} de facturat. Modificați planul.",
+      "plan_does_not_add_up": "Părțile pentru {line} din {budget} însumează {parts}, iar prețul este {price}. Modificați planul.",
       "part_waits": "Jalonul pentru {part} din {budget} nu mai există. Alegeți alt moment în plan.",
       "retainer_draft": "Factura pentru {budget} pe {period} este o ciornă",
       "not_extra": "{amount} pentru ore în plus la {budget} pe {period} nu mai sunt în plus. Se află pe {number}.",

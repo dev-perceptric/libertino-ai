@@ -73,6 +73,7 @@
       "remove": "Entfernen",
       "remove_title": "Das entfernen?",
       "remove_description": "Auf der Rechnung bleibt dann offen, was ohne diesen Eintrag offen ist. Übersprungene Erinnerungen kommen nicht zurück.",
+      "remove_promised": "Sie zahlen {amount} nicht mehr zurück. {client} behält den Betrag als Guthaben für eine nächste Rechnung.",
       "use_credit": "Guthaben von {amount} verwenden",
       "page_open": "Der Kunde hat die Zahlungsseite gerade offen.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Guthaben abziehen",
-      "credit_hint": "{client} hat {amount} Guthaben bei Ihnen."
+      "credit_hint": "{client} hat {amount} Guthaben bei Ihnen.",
+      "credit_unseen": "Beim Senden kann das Guthaben von {client} abgezogen werden."
     },
     "document": {
       "total_before": "Gesamt",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Zahlungsplan",
       "paid": "Bezahlt",
+      "invoiced": "Abgerechnet",
       "on": "Am {date}",
       "milestone": "Wenn {milestone} erledigt ist",
-      "later": "Später"
+      "later": "Sie bekommen dafür eine Rechnung"
     },
     "bank": {
       "action": "Zahlungen von der Bank erfassen",
@@ -226,6 +229,7 @@
       "to_invoices": "Zu den Rechnungen",
       "all_text": "Ganzer Text",
       "other_invoice": "Andere Rechnung wählen",
+      "back_to_matches": "Zurück zum Vorschlag",
       "no_text": "Keine Beschreibung",
       "other_file": "Andere Datei wählen",
       "paste_instead": "Stattdessen Zeilen einfügen",
@@ -261,6 +265,7 @@
       "dispute_lost": "Die Bank hat {amount} für {number} einbehalten. Ist das noch zu zahlen?",
       "part_ready": "Ein Entwurf über {amount} für {budget} ist fertig",
       "part_does_not_fit": "{part} von {budget} beträgt {amount}, aber es sind nur noch {left} abzurechnen. Ändern Sie den Plan.",
+      "plan_does_not_add_up": "Die Teile von {line} in {budget} ergeben {parts}, und der Preis ist {price}. Ändern Sie den Plan.",
       "part_waits": "Der Meilenstein für {part} in {budget} ist weg. Wählen Sie im Plan einen anderen Zeitpunkt.",
       "retainer_draft": "Die Rechnung von {budget} für {period} ist ein Entwurf",
       "not_extra": "{amount} für zusätzliche Stunden bei {budget} für {period} sind nicht mehr zusätzlich. Sie stehen auf {number}.",

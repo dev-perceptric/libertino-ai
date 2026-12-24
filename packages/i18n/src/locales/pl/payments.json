@@ -73,6 +73,7 @@
       "remove": "Usuń",
       "remove_title": "Usunąć tę pozycję?",
       "remove_description": "Faktura wróci do kwoty pozostałej bez tej pozycji. Pominięte przypomnienia nie wracają.",
+      "remove_promised": "Kwota {amount} nie zostanie już zwrócona. {client} zachowuje ją jako środki na następną fakturę.",
       "use_credit": "Użyj środków klienta: {amount}",
       "page_open": "Klient ma teraz otwartą stronę płatności.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Odejmij od środków klienta",
-      "credit_hint": "{client} ma u Państwa {amount}."
+      "credit_hint": "{client} ma u Państwa {amount}.",
+      "credit_unseen": "Przy wysyłce mogą zostać odjęte środki klienta {client}."
     },
     "document": {
       "total_before": "Razem",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Plan płatności",
       "paid": "Zapłacono",
+      "invoiced": "Zafakturowano",
       "on": "{date}",
       "milestone": "Po ukończeniu: {milestone}",
-      "later": "Później"
+      "later": "Otrzymają Państwo fakturę"
     },
     "bank": {
       "action": "Zapisz z banku",
@@ -226,6 +229,7 @@
       "to_invoices": "Przejdź do faktur",
       "all_text": "Cały opis",
       "other_invoice": "Wybierz inną fakturę",
+      "back_to_matches": "Wróć do propozycji",
       "no_text": "Brak opisu",
       "other_file": "Wybierz inny plik",
       "paste_instead": "Zamiast tego wklej wiersze",
@@ -261,6 +265,7 @@
       "dispute_lost": "Bank klienta zatrzymał {amount} za {number}. Czy nadal jest to do zapłaty?",
       "part_ready": "Szkic na {amount} dla {budget} jest gotowy",
       "part_does_not_fit": "{part} w {budget} to {amount}, ale do zafakturowania pozostało tylko {left}. Proszę zmienić plan.",
+      "plan_does_not_add_up": "Suma części {line} w {budget} to {parts}, a cena to {price}. Proszę zmienić plan.",
       "part_waits": "Kamień milowy części {part} w {budget} już nie istnieje. Proszę wybrać w planie inny moment.",
       "retainer_draft": "Faktura {budget} za okres {period} jest szkicem",
       "not_extra": "{amount} za dodatkowe godziny w {budget} za okres {period} nie jest już dodatkowe. Ta kwota jest na {number}.",

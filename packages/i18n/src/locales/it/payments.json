@@ -73,6 +73,7 @@
       "remove": "Rimuovi",
       "remove_title": "Rimuovere questa voce?",
       "remove_description": "La fattura torna a quanto resta da pagare senza questa voce. I promemoria saltati non tornano.",
+      "remove_promised": "Non restituirà più {amount}. Resta a {client} come credito per una prossima fattura.",
       "use_credit": "Usa il suo credito di {amount}",
       "page_open": "Il cliente ha la pagina di pagamento aperta in questo momento.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Scala il suo credito",
-      "credit_hint": "{client} ha {amount} di credito da Lei."
+      "credit_hint": "{client} ha {amount} di credito da Lei.",
+      "credit_unseen": "Il credito di {client} può essere scalato all’invio."
     },
     "document": {
       "total_before": "Totale",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Piano dei pagamenti",
       "paid": "Pagato",
+      "invoiced": "Fatturato",
       "on": "Il {date}",
       "milestone": "Quando {milestone} è completato",
-      "later": "Più avanti"
+      "later": "Riceverà una fattura"
     },
     "bank": {
       "action": "Registra dalla banca",
@@ -226,6 +229,7 @@
       "to_invoices": "Vai alle fatture",
       "all_text": "Tutto il testo",
       "other_invoice": "Scegli un’altra fattura",
+      "back_to_matches": "Torna al suggerimento",
       "no_text": "Nessuna descrizione",
       "other_file": "Scegli un altro file",
       "paste_instead": "Incolla invece le righe",
@@ -261,6 +265,7 @@
       "dispute_lost": "La banca del cliente ha trattenuto {amount} per {number}. È ancora da pagare?",
       "part_ready": "Una bozza di {amount} per {budget} è pronta",
       "part_does_not_fit": "{part} di {budget} è di {amount}, ma restano solo {left} da fatturare. Modifichi il piano.",
+      "plan_does_not_add_up": "Le parti di {line} in {budget} sommano a {parts}, e il prezzo è {price}. Modifichi il piano.",
       "part_waits": "Il traguardo di {part} in {budget} non c’è più. Scelga un altro momento nel piano.",
       "retainer_draft": "La fattura di {budget} per {period} è una bozza",
       "not_extra": "{amount} di ore extra su {budget} per {period} non sono più extra. Si trovano su {number}.",

@@ -28,8 +28,10 @@
       "after": "gün sonra (son ödeme tarihinden)",
       "days_wrong": "Bir tam sayı girin, en çok 30 gün önce veya 120 gün sonra.",
       "subject": "Konu",
+      "subject_required": "Bir konu girin.",
       "text": "Metin",
       "text_required": "Bir konu ve bir metin girin.",
+      "body_required": "Bir metin girin.",
       "words": "{words} kullanabilirsiniz. Gerçek bilgileri biz yerleştiririz.",
       "add_step": "Hatırlatma ekle",
       "remove_step": "Hatırlatma {number} kaldır",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# hatırlatma sizi bekliyor} other {# hatırlatma sizi bekliyor}}",
       "row": "{client}, {amount} açık",
       "send": "{number} için hatırlatmayı gönder",
-      "skip": "{number} için hatırlatmayı atla"
+      "skip": "{number} için hatırlatmayı atla",
+      "skip_title": "{number} için hatırlatma atlansın mı?",
+      "skipped": "Hatırlatma atlandı",
+      "none": "Sizi bekleyen hatırlatma yok."
     },
     "moment": {
       "on": "Son ödeme gününde",

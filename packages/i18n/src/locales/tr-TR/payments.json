@@ -73,6 +73,7 @@
       "remove": "Kaldır",
       "remove_title": "Bu kaldırılsın mı?",
       "remove_description": "Fatura, bu kayıt olmadan kalan tutara döner. Atlanan hatırlatmalar geri gelmez.",
+      "remove_promised": "{amount} artık geri verilmeyecek. Bu tutar {client} için sonraki faturada kullanılacak alacak olarak kalır.",
       "use_credit": "Müşterinin {amount} alacağını kullan",
       "page_open": "Müşterinin ödeme sayfası şu anda açık.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Müşterinin alacağından düş",
-      "credit_hint": "{client} müşterisinin sizde {amount} alacağı var."
+      "credit_hint": "{client} müşterisinin sizde {amount} alacağı var.",
+      "credit_unseen": "Gönderildiğinde {client} alacağı düşülebilir."
     },
     "document": {
       "total_before": "Toplam",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Ödeme planı",
       "paid": "Ödendi",
+      "invoiced": "Faturalandı",
       "on": "{date} tarihinde",
       "milestone": "{milestone} tamamlandığında",
-      "later": "Daha sonra"
+      "later": "Bunun için bir fatura alacaksınız"
     },
     "bank": {
       "action": "Bankadan kaydet",
@@ -226,6 +229,7 @@
       "to_invoices": "Faturalara git",
       "all_text": "Metnin tamamı",
       "other_invoice": "Başka bir fatura seç",
+      "back_to_matches": "Öneriye dön",
       "no_text": "Açıklama yok",
       "other_file": "Başka bir dosya seç",
       "paste_instead": "Bunun yerine satır yapıştır",
@@ -261,6 +265,7 @@
       "dispute_lost": "Müşterinin bankası {number} için {amount} tutarını geri vermedi. Hâlâ ödenmesi gerekiyor mu?",
       "part_ready": "{budget} için {amount} tutarında bir taslak hazır",
       "part_does_not_fit": "{budget} içindeki {part} {amount}, ama faturalanacak yalnızca {left} kaldı. Planı değiştirin.",
+      "plan_does_not_add_up": "{budget} içindeki {line} parçalarının toplamı {parts}, fiyat ise {price}. Planı değiştirin.",
       "part_waits": "{budget} içindeki {part} için kilometre taşı artık yok. Planda başka bir zaman seçin.",
       "retainer_draft": "{budget} için {period} faturası bir taslak",
       "not_extra": "{budget} için {period} dönemindeki {amount} tutarında fazladan saat artık fazladan değil. {number} üzerinde yer alıyor.",

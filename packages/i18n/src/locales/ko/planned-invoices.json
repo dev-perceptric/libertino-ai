@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "결제 계획하기",
+      "action_for": "{name} 결제 계획하기",
       "change": "계획 변경",
       "title": "{name} 결제",
       "description": "{amount}을(를) 여러 부분으로 나눕니다. 부분마다 청구서가 따로 있습니다.",

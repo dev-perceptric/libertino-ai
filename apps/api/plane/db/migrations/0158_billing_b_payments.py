@@ -65,6 +65,7 @@ class Migration(migrations.Migration):
                         choices=[
                             ("billed", "Billed"),
                             ("does_not_fit", "Does Not Fit"),
+                            ("does_not_add_up", "Does Not Add Up"),
                             ("no_milestone", "No Milestone"),
                         ],
                         max_length=60,

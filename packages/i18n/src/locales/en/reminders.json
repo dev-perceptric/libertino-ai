@@ -28,8 +28,10 @@
       "after": "days after the due date",
       "days_wrong": "Fill in a whole number, up to 30 before or 120 after.",
       "subject": "Subject",
+      "subject_required": "Fill in a subject.",
       "text": "Text",
       "text_required": "Fill in a subject and a text.",
+      "body_required": "Fill in a text.",
       "words": "You can use {words}. We fill in the real ones.",
       "add_step": "Add a reminder",
       "remove_step": "Remove reminder {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# reminder waits for you} other {# reminders wait for you}}",
       "row": "{client}, {amount} open",
       "send": "Send the reminder for {number}",
-      "skip": "Skip the reminder for {number}"
+      "skip": "Skip the reminder for {number}",
+      "skip_title": "Skip the reminder for {number}?",
+      "skipped": "The reminder is skipped",
+      "none": "No reminders are waiting for you."
     },
     "moment": {
       "on": "On the due date",

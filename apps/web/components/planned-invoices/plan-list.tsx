@@ -49,7 +49,6 @@ function LinePlan({ workspaceSlug, budget, line, canEdit, canInvoice }: Props & 
   const formatDay = useDay();
   const formatMoney = useMoney();
   if (!plan) return error ? <PortalLoadError onRetry={() => void mutate()} /> : null;
-  if (!plan.parts.length) return null;
   const { currency, price, adds_up, parts } = plan;
 
   const getMoment = ({ when, on, milestone }: TPlanPart): string => {
@@ -93,6 +92,35 @@ function LinePlan({ workspaceSlug, budget, line, canEdit, canInvoice }: Props & 
     );
   };
 
+  const dialog = (
+    <PlanDialog
+      workspaceSlug={workspaceSlug}
+      budget={budget}
+      line={isOpen ? line : undefined}
+      onClose={() => setIsOpen(false)}
+    />
+  );
+  if (!parts.length)
+    return (
+      canEdit &&
+      canInvoice && (
+        <section className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-subtle p-4">
+          <h2 className="min-w-0 text-body-sm-medium break-words text-primary">
+            {t("planned_invoices.plan.title", { name: line.name })}
+          </h2>
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label={t("planned_invoices.plan.action")}
+            aria-label={t("planned_invoices.plan.action_for", { name: line.name })}
+            onClick={() => setIsOpen(true)}
+          />
+          {dialog}
+        </section>
+      )
+    );
+
   const sum = parts.reduce((total, { amount }) => total + Number(amount), 0);
   return (
     <section className="flex w-full flex-col gap-3">
@@ -132,17 +160,12 @@ function LinePlan({ workspaceSlug, budget, line, canEdit, canInvoice }: Props & 
         />
       )}
       <ol className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">{parts.map(renderPart)}</ol>
-      <PlanDialog
-        workspaceSlug={workspaceSlug}
-        budget={budget}
-        line={isOpen ? line : undefined}
-        onClose={() => setIsOpen(false)}
-      />
+      {dialog}
     </section>
   );
 }
 
-/** The payment plans of a budget: what gets invoiced when. Nothing without one. */
+/** The payment plans of a budget: what gets invoiced when. Without one there's a button to make it, for who may. */
 export function PlanList(props: Props) {
   const lines = props.budget.lines.filter(canHavePlan);
 

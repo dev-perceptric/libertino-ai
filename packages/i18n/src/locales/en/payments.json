@@ -73,6 +73,7 @@
       "remove": "Remove",
       "remove_title": "Remove this?",
       "remove_description": "The invoice goes back to what's left without it. Reminders that were skipped don't come back.",
+      "remove_promised": "You won't give back {amount} anymore. {client} keeps it as credit for a next invoice.",
       "use_credit": "Use their credit of {amount}",
       "page_open": "They have the payment page open right now.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Take off their credit",
-      "credit_hint": "{client} has {amount} with you."
+      "credit_hint": "{client} has {amount} with you.",
+      "credit_unseen": "{client}'s credit may come off when this is sent."
     },
     "document": {
       "total_before": "Total",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Payment plan",
       "paid": "Paid",
+      "invoiced": "Invoiced",
       "on": "On {date}",
       "milestone": "When {milestone} is done",
-      "later": "Later"
+      "later": "You'll get an invoice for it"
     },
     "bank": {
       "action": "Record from the bank",
@@ -226,6 +229,7 @@
       "to_invoices": "Go to Invoices",
       "all_text": "All the text",
       "other_invoice": "Pick another invoice",
+      "back_to_matches": "Back to the suggestion",
       "no_text": "No description",
       "other_file": "Pick another file",
       "paste_instead": "Paste rows instead",
@@ -261,6 +265,7 @@
       "dispute_lost": "Their bank kept {amount} for {number}. Is it still to pay?",
       "part_ready": "A draft of {amount} for {budget} is ready",
       "part_does_not_fit": "{part} of {budget} is {amount}, but only {left} is left to invoice. Change the plan.",
+      "plan_does_not_add_up": "The parts of {line} in {budget} add up to {parts}, and the price is {price}. Change the plan.",
       "part_waits": "The milestone of {part} in {budget} is gone. Pick another moment in the plan.",
       "retainer_draft": "The invoice of {budget} for {period} is a draft",
       "not_extra": "{amount} of extra hours on {budget} for {period} isn't extra anymore. It's on {number}.",
