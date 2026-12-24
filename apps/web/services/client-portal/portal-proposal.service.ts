@@ -37,7 +37,7 @@ export class PortalProposalService extends APIService {
 
   proposals(
     slug: string,
-    params: { offset: number; limit: number; preview?: string }
+    params: { offset: number; limit: number; state?: "sent" | "accepted"; preview?: string }
   ): Promise<{ results: TPortalProposalRow[]; total: number }> {
     return readApi(this.get(`/api/portal/${slug}/proposals/`, { params }));
   }

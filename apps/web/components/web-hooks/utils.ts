@@ -16,6 +16,7 @@ export const WEBHOOK_RECORDS = [
   "project_update",
   "client_contact",
   "deal",
+  "proposal",
   "booking",
   "placeholder",
   "time_off",

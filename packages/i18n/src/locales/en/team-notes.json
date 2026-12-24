@@ -12,6 +12,7 @@
     "empty": "Nothing here yet. Write down what you agreed on.",
     "empty_reading": "Nothing has happened here yet.",
     "former": "Former teammate",
+    "the_client": "The client",
     "cant_see": {
       "title": "{names} can't open this deal",
       "can_add": "Add them so they can read your note. They'll see the whole deal, amounts included.",
@@ -34,7 +35,17 @@
       "changed": "{name} changed {field} of {title}",
       "line_added": "{name} added {line} to {title}",
       "line_removed": "{name} removed {line} from {title}",
-      "line_changed": "{name} changed {line} in {title}"
+      "line_changed": "{name} changed {line} in {title}",
+      "opened": "{name} opened {title}",
+      "reminded": "{name} sent a reminder about {title}",
+      "accepted": "{name} accepted {title}",
+      "declined": "{name} declined {title}",
+      "changes_asked": "{name} asked for changes to {title}",
+      "closed": "{name} closed {title}",
+      "link_off": "{name} switched off the link to {title}",
+      "link_on": "{name} switched the link to {title} on again",
+      "link_new": "{name} made a new link to {title}",
+      "sent_to_another": "{name} sent {title} to one more person"
     },
     "fields": {
       "name": "the name",
@@ -61,7 +72,8 @@
       "job_title": "the job title",
       "phone": "the phone number",
       "website": "the website",
-      "monthly_hours": "the hours a month"
+      "monthly_hours": "the hours a month",
+      "total": "the amount"
     },
     "notify": {
       "mention": "{actor} mentioned you in a note about {record}"

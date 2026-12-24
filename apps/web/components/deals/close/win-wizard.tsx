@@ -19,6 +19,7 @@ import type { TDealStart, TDealStartAnswer, TProjectBuild } from "@plane/types";
 import { useDay } from "@/components/budgets/helper";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
+import { useOpenProposal } from "@/components/proposals/team/use-open-proposal";
 import { BuildProgress } from "@/components/project-templates/build-progress";
 import {
   ProjectNameField,
@@ -82,6 +83,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
   const checkName = useProjectNameCheck();
   const team = useTeam();
   const reload = useReloadDeals();
+  const { ask, dialog } = useOpenProposal();
   const formatMoney = useDealMoney();
   const formatDay = useDay();
   const { t } = useTranslation();
@@ -104,7 +106,11 @@ const WinSteps = observer(function WinSteps(props: Props) {
   const handleMark = async (): Promise<void> => {
     setIsMarking(true);
     try {
-      await dealService.win(workspaceSlug, deal.id, null);
+      const isWon = await ask(clientName, (closes) => dealService.win(workspaceSlug, deal.id, null, closes));
+      if (!isWon) {
+        setIsMarking(false);
+        return;
+      }
       setToast({
         type: "success",
         title: t("deals.win.done", { deal: deal.name }),
@@ -136,11 +142,11 @@ const WinSteps = observer(function WinSteps(props: Props) {
       start: async () => {
         const start = getStart();
         try {
-          return toBuild(
-            await (deal.isWon
-              ? dealService.start(workspaceSlug, deal.id, start)
-              : dealService.win(workspaceSlug, deal.id, start))
-          );
+          const answer = await (deal.isWon
+            ? dealService.start(workspaceSlug, deal.id, start)
+            : ask(clientName, (closes) => dealService.win(workspaceSlug, deal.id, start, closes)));
+          if (!answer) throw { error: t("proposals.win.open_title") } satisfies TAnswerError;
+          return toBuild(answer);
         } catch (startError) {
           refusal = (startError as TAnswerError).error ?? t(deal.isWon ? "deals.win.not_started" : "deals.win.failed");
           throw startError;
@@ -335,6 +341,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
   };
 
   return (
+    <>
     <Wizard
       isOpen={isOpen}
       title={t(deal.isWon ? "deals.win.start_title" : "deals.win.title", { deal: deal.name })}
@@ -357,6 +364,8 @@ const WinSteps = observer(function WinSteps(props: Props) {
         secondaryAction: { label: t("close"), onClick: winWizard.close },
       }}
     />
+      {dialog}
+    </>
   );
 });
 

@@ -126,6 +126,18 @@ class TestWhat:
         client = portal(cleo)
         assert rows(client) == [str(proposal.id) for proposal in reversed(found)]
 
+    def test_only_the_open_or_the_accepted_ones(self, portal, mia, riverside, sent, cleo):
+        first, second = (sent(offer({"price": "100"}, client=riverside, owner=mia.user), [cleo]) for _ in range(2))
+        client = portal(cleo)
+        client.ok("post", f"proposals/{first.id}/answer/", said())
+        found = {}
+        for state in ("sent", "accepted", "other"):
+            answer = client.ok("get", f"proposals/?state={state}")
+            found[state] = (answer["total"], [row["id"] for row in answer["results"]])
+        assert found["sent"] == (1, [str(second.id)])
+        assert found["accepted"] == (1, [str(first.id)])
+        assert found["other"][0] == 2
+
     def test_the_list_takes_the_same_queries(self, portal, mia, riverside, sent, cleo):
         def count():
             with CaptureQueriesContext(

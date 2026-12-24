@@ -82,6 +82,8 @@ export type TProposalAnswer = {
   recorded_by: string | null;
   file: { id: string; name: string; size: number } | null;
   has_signed_copy: boolean;
+  /** The deal had changed since it was sent, and the yes put it back */
+  prices_back: boolean;
 };
 
 /** One version of a proposal, as the team sees it. */

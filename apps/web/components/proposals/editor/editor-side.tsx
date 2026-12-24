@@ -130,7 +130,7 @@ export function EditorSide({ draft, missing, links, onTitle, missingRef }: Props
         label={t("proposals.editor.language")}
         description={t("proposals.editor.language_hint")}
         options={SUPPORTED_LANGUAGES.map(({ value, label }) => ({ value, label }))}
-        value={proposal.language}
+        value={SUPPORTED_LANGUAGES.find(({ value }) => value === proposal.language)?.value ?? null}
         onValueChange={(language) => language && change({ language })}
       />
     </div>

@@ -124,6 +124,8 @@ def _answer_data(answer) -> dict:
         "recorded_by": person_name(answer.recorded_by) if answer.recorded_by else None,
         "file": file and {"id": str(file.id), "name": file.attributes.get("name", ""), "size": int(file.size)},
         "has_signed_copy": answer.signed_document_id is not None,
+        # The deal had moved on, and the yes brought back what the client read
+        "prices_back": answer.replaced_snapshot is not None,
     }
 
 

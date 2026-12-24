@@ -360,14 +360,16 @@ class TestAccepting:
             *(("Design", 4000.0), ("Build", 8000.0))
         ]
         assert Budget.objects.get().state == "active"
+        assert mia.ok("get", url(proposal))["answer"]["prices_back"] is True
         kept = ProposalAnswer.objects.get().replaced_snapshot["lines"]
         assert [line["price"] for line in kept] == ["112.50", "9000.00"]
         rows = RecordActivity.objects.filter(verb="accepted")
         money = rows.get(field="total")
         assert (money.old_value, money.new_value, money.is_money) == ("13500.00", "12000.00", True)
 
-    def test_the_fingerprint_matches(self, signed_in, proposal):
+    def test_the_fingerprint_matches(self, mia, signed_in, proposal):
         signed_in(proposal)
+        assert mia.ok("get", url(proposal))["answer"]["prices_back"] is False
         first = document_of(Proposal.objects.get())
         printed = hashlib.sha256(document_bytes(first)).hexdigest()
         assert ProposalAnswer.objects.get().fingerprint == printed == first.sha256
