@@ -20,11 +20,13 @@ from plane.db.models import (
     InvoiceEmail,
     InvoiceExport,
     InvoiceLine,
+    InvoiceReminder,
     InvoiceTime,
     Payment,
     PaymentAccount,
     PaymentPlanPart,
     RecordActivity,
+    ReminderPlan,
     TaxRate,
 )
 from plane.tests.contract.app.billing.conftest import HOUR, IBAN, sent
@@ -70,6 +72,8 @@ def scene(admin, item, bakery, ready, ws, account):
     plan = f"budgets/{site['id']}/lines/{site['lines'][0]['id']}/payment-plan/"
     part = admin.ok("put", plan, {"equal": 2})["parts"][0]["id"]
     planned = {"plan": plan, "click": f"budgets/{site['id']}/payment-plan-parts/{part}/draft/"}
+    planned["firm"] = ReminderPlan.objects.create(workspace=ws, name="Firm", steps=[])
+    planned["reminder"] = InvoiceReminder.objects.filter(invoice=first["id"]).latest("on")
     care = admin.make_retainer([{**HOURS, "price": "43.21"}], project_id=web, starts_on="2026-12-01")
     planned |= {"invoicing": f"budgets/{care['id']}/invoicing/", "period": care["period"]["id"]}
     return {**found, "paid": paid, "export": export, **planned}
@@ -86,6 +90,7 @@ def calls(scene):
     upload = {"name": "Terms.pdf", "type": "application/pdf", "size": 10}
     typed = {"kind": "payment", "amount": "1.00", "date": "2026-12-22", "how": "cash"}
     payment = f"{out}payments/{scene['paid'].id}/"
+    step = {"days": 2, "subject": "Mine", "text": "Mine"}
     bank_line = {"date": "2026-12-22", "amount": "4321.00", "text": scene["sent"]["number"]}
     return [
         ("get", "billing-settings/", None),
@@ -136,6 +141,16 @@ def calls(scene):
         ("get", f"invoice-exports/{scene['export'].id}/file/", None),
         ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
         ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", "reminder-plans/", None),
+        ("post", "reminder-plans/", {"name": "Mine", "steps": [step]}),
+        ("patch", f"reminder-plans/{scene['firm'].id}/", {"name": "Mine"}),
+        ("delete", f"reminder-plans/{scene['firm'].id}/", None),
+        ("get", "reminders/waiting/", None),
+        ("get", f"clients/{client}/reminders/", None),
+        ("patch", f"clients/{client}/reminders/", {"gets_reminders": False}),
+        ("get", f"{out}reminders/", None),
+        ("post", f"{out}reminders/", {"action": "pause"}),
+        ("post", f"{out}reminders/{scene['reminder'].id}/", {"action": "skip"}),
         ("get", scene["invoicing"], None),
         ("patch", scene["invoicing"], {"bills_at": "end", "bills_from": "2026-12-01"}),
         ("post", f"{scene['invoicing']}draft/", {"period_id": scene["period"]}),
@@ -156,6 +171,8 @@ TABLES = (
     PaymentAccount,
     InvoiceExport,
     PaymentPlanPart,
+    ReminderPlan,
+    InvoiceReminder,
 )
 
 
@@ -219,6 +236,9 @@ def test_someone_with_budgets_of_their_own(scene, person, web, admin):
         "billing-settings/",
         "tax-rates/",
         f"clients/{scene['client'].id}/billing/",
+        f"clients/{scene['client'].id}/reminders/",
+        "reminder-plans/",
+        "reminders/waiting/",
         "invoices/",
         "invoices/ready/",
         "invoices/totals/",
@@ -250,13 +270,14 @@ def elsewhere(scene):
 def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
     before = everything()
     lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "invoices/totals/", "payment-account/"}
+    lists |= {"reminder-plans/", "reminders/waiting/"}
     for method, path, data in calls(scene):
         ours = Person(elsewhere.user).call(method, path, data)
         assert ours.status_code == 403, (method, path, ours.status_code)
         if path in lists and method != "post":
             continue
         theirs = elsewhere.call(method, path, data)
-        if path in ("tax-rates/", "payment-account/", "payment-account/check/", "invoice-exports/"):
+        if path in ("tax-rates/", "reminder-plans/", "invoice-exports/") or path.startswith("payment-account/"):
             continue
         if path in ("payments/match/", "payments/bulk/"):
             # A line of theirs that fits nothing
@@ -290,6 +311,7 @@ def test_ids_in_a_body_from_another_workspace(scene, elsewhere, admin, person):
         ("post", "invoices/", {**theirs, "client_id": our_client}),
         ("post", "invoices/", {**theirs, "budgets": [{"budget_id": our_budget, "choices": hours}]}),
         ("patch", f"clients/{client.id}/billing/", {"tax_rate_id": our_rate}),
+        ("patch", f"clients/{client.id}/reminders/", {"plan_id": str(scene["firm"].id)}),
         ("patch", base, {**version, "owner_id": member}),
         ("post", f"{base}lines/", {**version, **typed, "tax_rate_id": our_rate}),
         ("patch", line, {**version, "tax_rate_id": our_rate}),

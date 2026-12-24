@@ -444,6 +444,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.stripe_task",
     "plane.bgtasks.invoice_export_task",
     "plane.bgtasks.planned_invoices_task",
+    "plane.bgtasks.reminders_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

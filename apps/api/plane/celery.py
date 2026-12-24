@@ -170,6 +170,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.planned_invoices_task.make_planned_invoices",
         "schedule": crontab(minute="*/15"),  # Every workspace has its own six o'clock
     },
+    "check-every-fifteen-minutes-to-remind-clients-of-invoices": {
+        "task": "plane.bgtasks.reminders_task.send_reminders",
+        "schedule": crontab(minute="*/15"),  # Every client has their own nine o'clock
+    },
 }
 
 
