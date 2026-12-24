@@ -34,6 +34,7 @@ import { getCopy, getHideKey } from "./helper";
 import { ReportBody } from "./report-body";
 import { ReportParts } from "./report-parts";
 import type { TReportText } from "./use-report-text";
+import { CONFLICT_ID } from "./use-report-text";
 
 // The page needs this much next to the parts
 const SIDE_MIN_WIDTH = 900;
@@ -77,7 +78,11 @@ function TextField({ client, text }: { client: string; text: TReportText }) {
         onBlur={() => void text.leave()}
       />
       {text.theirs !== undefined && (
-        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-4">
+        <div
+          id={CONFLICT_ID}
+          role="alert"
+          className="flex flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-4"
+        >
           <p className="text-body-sm-medium text-primary">{t("client_reports.editor.text_changed")}</p>
           <p className="text-body-sm-regular wrap-anywhere whitespace-pre-wrap text-secondary">
             {text.theirs || t("client_reports.editor.text_emptied")}

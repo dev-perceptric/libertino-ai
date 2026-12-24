@@ -1,0 +1,174 @@
+{
+  "answers": {
+    "title": "Respuestas rápidas",
+    "group": {
+      "money": "Dinero",
+      "clients": "Clientes y trabajo",
+      "team": "Equipo"
+    },
+    "question": {
+      "budgets": "¿Qué presupuestos están en apuros?",
+      "ready": "¿Qué podemos facturar hoy?",
+      "owes": "¿Quién no ha pagado, y desde cuándo?",
+      "longer": "¿Qué proyectos llevaron más tiempo de lo previsto?",
+      "client_hours": "¿En qué se fueron las horas de un cliente?",
+      "client_work": "¿Qué hicimos este mes para un cliente?",
+      "workload": "¿Quién tiene demasiado o muy poco que hacer?",
+      "billed": "¿Qué parte de nuestro tiempo se factura?",
+      "missing": "¿A quién le faltan horas?",
+      "own_time": "¿En qué se va nuestro propio tiempo?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} se pasó {hours}.",
+        "over_amount": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} se pasó {amount}.",
+        "nearly": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} está casi agotado.",
+        "past_end": "{count, plural, one {# presupuesto necesita} other {# presupuestos necesitan}} un vistazo. {name} terminó el {date} y aún no está cerrado.",
+        "fine": "Todos sus presupuestos van bien."
+      },
+      "ready": {
+        "some": "Hoy puede facturar {amount}, a {count, plural, one {# cliente} other {# clientes}}.",
+        "none": "Ahora mismo no hay nada que facturar."
+      },
+      "owes": {
+        "late": "{count, plural, one {# factura está vencida} other {# facturas están vencidas}}, por {amount} en total. La más antigua es de {client}, con {days, plural, one {# día} other {# días}} de retraso.",
+        "on_time": "Faltan por cobrar {amount}, y nada está vencido.",
+        "none": "Todos han pagado."
+      },
+      "longer": {
+        "some": "{count, plural, one {# proyecto llevó} other {# proyectos llevaron}} más tiempo de lo previsto. {name} se pasó {hours}.",
+        "no_plans": "Ninguno de sus presupuestos tiene horas previstas todavía, así que no hay nada que comparar.",
+        "none": "Ningún proyecto llevó más tiempo de lo previsto."
+      },
+      "client_hours": {
+        "some": "{client} llevó {hours}. La mayor parte fue a {name}: {most}.",
+        "none": "Nadie registró tiempo para {client} en este período."
+      },
+      "client_work": {
+        "some": "Terminaron {count, plural, one {# elemento de trabajo} other {# elementos de trabajo}} para {client}, en {hours}.",
+        "none": "No se terminó nada para {client} en este período."
+      },
+      "workload": {
+        "both": "{over} tiene {over_hours} de más, y {free} tiene {free_hours} libres.",
+        "over": "{over} tiene {over_hours} de más.",
+        "free": "{free} tiene {free_hours} libres.",
+        "fine": "Las horas de todos encajan."
+      },
+      "billed": {
+        "team": "Entre todos facturaron {billed} de {room}, el {percent} por ciento.",
+        "own": "Facturó {billed} de sus {room}, el {percent} por ciento.",
+        "no_room": "Defina primero el horario laboral y verá qué parte se factura."
+      },
+      "missing": {
+        "some": "A {count, plural, one {# persona le faltan} other {# personas les faltan}} horas del {first} al {last}, {hours} en total.",
+        "none": "Todas las horas están registradas."
+      },
+      "own_time": {
+        "some": "{hours} se fueron en su propio trabajo, el {percent} por ciento de todo lo registrado. La mayor parte fue a {name}.",
+        "none": "Todas sus horas fueron para clientes."
+      }
+    },
+    "note": {
+      "waiting": "{hours} aún esperan aprobación, así que no cuentan en lo ganado.",
+      "no_budget": "{hours} para clientes aún no están en un presupuesto, así que aquí no ganaron nada.",
+      "drafts": "Hay {amount} más en {count, plural, one {# borrador} other {# borradores}}.",
+      "now": "A día de hoy."
+    },
+    "note_action": {
+      "waiting": "Ver las horas",
+      "no_budget": "Ver las horas",
+      "drafts": "{count, plural, one {Ver el borrador} other {Ver los borradores}}"
+    },
+    "scope": "Ve {seen} de {all} proyectos.",
+    "action": {
+      "make_invoices": "Crear facturas",
+      "remind": "Enviar recordatorio",
+      "make_client_report": "Crear informe para el cliente",
+      "open_plan": "Abrir la planificación",
+      "see_time": "Ver su tiempo"
+    },
+    "column": {
+      "budget": "Presupuesto",
+      "client": "Cliente",
+      "project": "Proyecto",
+      "person": "Persona",
+      "work": "Trabajo",
+      "people": "Personas",
+      "used_minutes": "Horas usadas",
+      "planned_minutes": "Horas previstas",
+      "left_minutes": "Horas restantes",
+      "reason": "Por qué",
+      "problem": "Qué falta",
+      "total": "Importe del presupuesto",
+      "used": "Importe usado",
+      "minutes": "Horas",
+      "billable_minutes": "Facturable",
+      "amount": "Importe",
+      "number": "Factura",
+      "due": "Vencimiento",
+      "days_late": "Días de retraso",
+      "left": "Por pagar",
+      "planned": "Previsto",
+      "worked": "Trabajado",
+      "over": "De más",
+      "finished": "Terminado el",
+      "room": "Horario laboral",
+      "booked": "Reservado",
+      "maybe": "Quizá",
+      "free": "Libre",
+      "share": "Parte",
+      "missing": "Falta",
+      "date": "Terminado el"
+    },
+    "ages": {
+      "title": "Cuánto retraso lleva",
+      "not_late": "Sin retraso",
+      "up_to_30": "De 1 a 30 días de retraso",
+      "31_to_60": "De 31 a 60 días de retraso",
+      "more_than_60": "Más de 60 días de retraso"
+    },
+    "reason": {
+      "over": "Presupuesto superado",
+      "nearly": "Casi agotado",
+      "past_end": "Pasó la fecha de fin",
+      "address": "Falta la dirección",
+      "recipient": "No hay a quién enviarla"
+    },
+    "flag": {
+      "over": "Demasiado",
+      "free": "Tiempo libre"
+    },
+    "client": {
+      "label": "Cliente",
+      "pick": "Elija un cliente",
+      "pick_about": "Entonces verá aquí la respuesta.",
+      "none": "Añada primero un cliente",
+      "none_about": "Esta pregunta trata de un cliente, así que tiene que haber uno.",
+      "add": "Añadir un cliente"
+    },
+    "room_line": "La línea fina muestra su horario laboral.",
+    "reviews": "Lo que aprobaron",
+    "milestones": "Hitos alcanzados",
+    "change": "Cambiar",
+    "download": "Exportar CSV",
+    "download_failed": "No pudimos crear el archivo",
+    "back": "Volver a los informes",
+    "total": "Total",
+    "currency": "Moneda",
+    "records": {
+      "hidden": "{count, plural, one {# registro} other {# registros}} de proyectos en los que no participa",
+      "hidden_with": "{sum} en {count, plural, one {# registro} other {# registros}} de proyectos en los que no participa",
+      "source": {
+        "fee": "Tarifa acordada",
+        "invoice": "Ya facturado",
+        "rest": "Sin desglosar"
+      },
+      "empty": "No hay nada detrás de este número."
+    },
+    "refused": "No tiene acceso a este número",
+    "refused_about": "Pídaselo a un administrador si lo necesita.",
+    "missing": "Esta pregunta no está aquí",
+    "missing_about": "Puede que necesite un módulo que está desactivado.",
+    "failed": "No pudimos cargar las respuestas rápidas"
+  }
+}

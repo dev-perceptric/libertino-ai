@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboards",
     "ready_made": "Visão geral da agência",
+    "ready_made_money": "Dinheiro",
     "new": "Novo dashboard",
     "edit": "Editar",
     "done": "Concluir",
@@ -16,18 +17,38 @@
       "late": "Itens de trabalho atrasados",
       "done": "Concluídos neste mês",
       "hours": "Horas neste mês",
-      "worth": "Valor do tempo faturável neste mês"
+      "worth": "Valor do tempo faturável neste mês",
+      "earned": "Ganho neste mês",
+      "invoiced": "Faturado neste mês",
+      "to_invoice": "Prontas para faturar",
+      "unpaid": "Ainda a pagar",
+      "overdue": "Pagamentos atrasados",
+      "busy": "Parcela do tempo faturada neste mês",
+      "hours_left": "Horas planejadas restantes",
+      "attention": "Orçamentos que precisam de atenção",
+      "open_deals": "Negócios em aberto"
+    },
+    "group": {
+      "work": "Trabalho",
+      "time": "Tempo",
+      "money": "Dinheiro"
     },
     "by": {
       "client": "por cliente",
       "person": "por pessoa",
       "project": "por projeto",
-      "status": "por status"
+      "status": "por status",
+      "budget": "por orçamento"
     },
     "by_week": {
       "done": "Itens de trabalho concluídos por semana",
       "hours": "Horas por semana",
-      "worth": "Valor do tempo faturável por semana"
+      "worth": "Valor do tempo faturável por semana",
+      "busy": "Parcela do tempo faturada por semana"
+    },
+    "by_month": {
+      "earned": "Ganho por mês",
+      "invoiced": "Faturado por mês"
     },
     "split": {
       "none": "Um número só",
@@ -35,7 +56,9 @@
       "person": "Pessoa",
       "project": "Projeto",
       "status": "Status",
-      "week": "Semana"
+      "week": "Semana",
+      "budget": "Orçamento",
+      "month": "Mês"
     },
     "kind": {
       "bars": "Barras",
@@ -80,7 +103,8 @@
       "title": "Excluir {name}?",
       "description": "Ele some para toda a sua equipe. Não é possível desfazer.",
       "last": "Ele some para toda a sua equipe. Como é seu último dashboard, o que já vem pronto volta.",
-      "failed": "O dashboard não foi excluído"
+      "failed": "O dashboard não foi excluído",
+      "money": "Ele vai sumir para toda a sua equipe e não volta sozinho."
     },
     "nobody": "Sem responsável",
     "others": "{count, plural, one {Mais #} many {Mais #} other {Mais #}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# data anterior não aparece.} many {# datas anteriores não aparecem.} other {# datas anteriores não aparecem.}} Em um gráfico de linhas cabem todas.",
     "too_long": "São datas demais para um só gráfico. Escolha semana ou mês, ou um período mais curto.",
     "behind": "{name}: {value}. Veja o que há por trás",
+    "billed_time": "Horas cobradas",
     "nothing": "Nada para mostrar no momento.",
     "in_period": {
       "done": "Itens de trabalho concluídos",
       "hours": "Horas",
-      "worth": "Valor do tempo faturável"
+      "worth": "Valor do tempo faturável",
+      "earned": "Ganho",
+      "invoiced": "Faturado",
+      "busy": "Parcela do tempo faturada"
     },
     "bar": {
       "title": "Período e filtros",
@@ -117,11 +145,16 @@
       "was": "Antes: {before}, {days}"
     },
     "ignored": {
-      "period": "Situação atual",
+      "period": "Situação de hoje",
       "compare": "Isto não pode ser comparado com outro período.",
       "client": "Este relatório não pode ser filtrado por cliente.",
       "project": "Este relatório não pode ser filtrado por projeto.",
       "person": "Este relatório não pode ser filtrado por pessoa."
+    },
+    "ignored_number": {
+      "client": "Este número não pode ser filtrado por cliente.",
+      "project": "Este número não pode ser filtrado por projeto.",
+      "person": "Este número não pode ser filtrado por pessoa."
     },
     "report": {
       "title": "Relatório",

@@ -140,7 +140,12 @@
       "done_share": "Podíl hotových",
       "late_count": "Zpožděné",
       "waiting_count": "Čeká na klienta",
-      "projects": "Projekty"
+      "projects": "Projekty",
+      "worth": "Hodnota",
+      "earned": "Vyděláno",
+      "invoiced": "Vyfakturováno",
+      "to_invoice": "K fakturaci",
+      "unpaid": "Ještě k zaplacení"
     },
     "values": {
       "none": "Žádné",
@@ -200,6 +205,7 @@
       "add_split": "Přidat další",
       "remove_split": "Odebrat rozdělení: {name}",
       "columns": "Sloupce",
+      "money": "Peníze",
       "move_up": "Posunout nahoru: {name}",
       "move_down": "Posunout dolů: {name}",
       "remove_column": "Odebrat {name}",
@@ -289,6 +295,7 @@
       "overlap": "Práce, kterou sdílí dva lidé, se počítá oběma, takže řádky mohou dohromady dát víc než celkem.",
       "overlap_label": "Práce se dvěma štítky se počítá u obou, takže řádky mohou dohromady dát víc než celkem.",
       "hidden": "K tomuto číslu nemáte přístup",
+      "hidden_amounts": "{count, plural, one {V tomto reportu je částka, kterou nevidíte.} few {V tomto reportu jsou # částky, které nevidíte.} many {V tomto reportu je # částky, kterou nevidíte.} other {V tomto reportu je # částek, které nevidíte.}}",
       "behind": "{name}, {column}: {value}. Podívejte se, co je za tím",
       "rows": "{shown} z {count, plural, one {# řádku} few {# řádků} many {# řádku} other {# řádků}}",
       "show_more": "Zobrazit další",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Stáhnout",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Soubor se nepodařilo vytvořit",
@@ -409,6 +417,7 @@
       "stop_failed": "Report se stále posílá",
       "outside_title": "Poslat to mimo váš tým?",
       "outside_description": "Čísla, která vidíte, dostane {emails}, včetně práce pro všechny klienty v tomto reportu. E-mail nejde vzít zpět.",
+      "outside_amounts": "V tomto reportu jsou částky. Uvidí je každý, komu ho pošlete.",
       "outside_action": "Poslat jim to",
       "outside_back": "Zpět",
       "needs_confirming": "Od posledního souhlasu ho někdo změnil. Zkontrolujte čísla a potvrďte, že se mohou odeslat.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Poslední změny nejsou uložené, takže v e-mailu ještě nejsou.",
       "waits": "Tento report se teď mimo váš tým neposílá",
       "check": "Zkontrolovat a potvrdit",
-      "admin_confirms": "Než report znovu odejde mimo váš tým, musí čísla zkontrolovat a potvrdit správce.",
-      "also_to": "Chodí také na {emails}. Tyto adresy můžou měnit jen správci.",
+      "admin_confirms": "Než report znovu odejde mimo váš tým, musí čísla zkontrolovat a potvrdit někdo, kdo vidí všechny částky, například správce.",
+      "also_to": "Posílá se také na {emails}. Tyto adresy mohou měnit jen lidé, kteří vidí všechny částky.",
       "stop_title": "Ukončit odesílání tohoto reportu?",
       "stop_description": "Nastavení, jak často se posílá a komu, se smaže. Pokud se k němu chcete později vrátit, odesílání jen pozastavte."
     },

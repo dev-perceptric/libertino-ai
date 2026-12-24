@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Nume",
+      "text": "La ce folosește",
+      "source": "Despre ce este",
+      "date": "Ce dată contează",
+      "period": "Perioadă",
+      "filters": "Filtre",
+      "groups": "Defalcare",
+      "columns": "Coloane",
+      "sort": "Ordine",
+      "chart": "Mod de afișare",
+      "project_id": "Proiect",
+      "sharing": "Cine îl poate deschide",
+      "people_count": "Persoanele cu care este partajat",
+      "other": "Altceva"
+    },
+    "schedule": {
+      "every": "Cât de des se trimite",
+      "weekday": "Ziua trimiterii",
+      "day": "Ziua din lună a trimiterii",
+      "time": "Ora trimiterii",
+      "people_count": "Cine primește e-mailul",
+      "emails_count": "Alte adrese de e-mail",
+      "format": "Tipul fișierului",
+      "skips_empty": "Omiterea celor goale",
+      "state": "Trimitere",
+      "owner_name": "Ale cui cifre se trimit"
+    },
+    "filters": "{count, plural, =0 {niciun filtru} one {# filtru} few {# filtre} other {# de filtre}}",
+    "people": "{count, plural, =0 {nimeni} one {# persoană} few {# persoane} other {# de persoane}}",
+    "addresses": "{count, plural, =0 {niciuna} one {# adresă} few {# adrese} other {# de adrese}}",
+    "not_split": "nedefalcat",
+    "no_order": "ordinea obișnuită",
+    "highest_first": "{column}, de la cel mai mare",
+    "lowest_first": "{column}, de la cel mai mic",
+    "hidden_column": "o coloană pe care nu o puteți vedea",
+    "state": {
+      "on": "activat",
+      "off": "în pauză",
+      "stopped": "oprit"
+    }
+  }
+}

@@ -140,7 +140,12 @@
       "done_share": "完成占比",
       "late_count": "已逾期",
       "waiting_count": "等待客户",
-      "projects": "项目"
+      "projects": "项目",
+      "worth": "金额",
+      "earned": "收入",
+      "invoiced": "开票",
+      "to_invoice": "可开票",
+      "unpaid": "仍待付款"
     },
     "values": {
       "none": "无",
@@ -200,6 +205,7 @@
       "add_split": "再添加一层",
       "remove_split": "移除按{name}拆分",
       "columns": "列",
+      "money": "金额",
       "move_up": "上移 {name}",
       "move_down": "下移 {name}",
       "remove_column": "移除{name}",
@@ -289,6 +295,7 @@
       "overlap": "两个人共同负责的工作会各计一次，因此各行相加可能大于合计。",
       "overlap_label": "带有两个标签的工作会各计一次，因此各行相加可能大于合计。",
       "hidden": "您无权查看这个数字",
+      "hidden_amounts": "{count, plural, one {这份报告有 # 个您无法查看的金额。} other {这份报告有 # 个您无法查看的金额。}}",
       "behind": "{name}，{column}：{value}。查看明细",
       "rows": "{shown} / {count, plural, other {# 行}}",
       "show_more": "显示更多",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "下载",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "文件未能生成",
@@ -409,6 +417,7 @@
       "stop_failed": "仍在发送",
       "outside_title": "要发送到团队之外吗？",
       "outside_description": "{emails} 将收到您能看到的数字，包括这份报告中所有客户的工作。邮件发出后无法撤回。",
+      "outside_amounts": "这份报告包含金额。收到它的每个人都会看到。",
       "outside_action": "发送给他们",
       "outside_back": "返回",
       "needs_confirming": "上次同意之后有人更改了报告。请检查数字，然后确认可以发送。",
@@ -416,8 +425,8 @@
       "unsaved_changes": "您最近的更改尚未保存，因此还不在邮件中。",
       "waits": "目前这份报告不会发送到团队之外",
       "check": "检查并确认",
-      "admin_confirms": "需要管理员检查数字并确认后，报告才会再次发送到团队外部。",
-      "also_to": "报告也会发送给 {emails}。只有管理员可以更改这些地址。",
+      "admin_confirms": "在报告再次发送到团队之外前，需要由能看到所有金额的人（例如管理员）核对数字并确认。",
+      "also_to": "它也会发送到 {emails}。只有能看到所有金额的人才能更改这些地址。",
       "stop_title": "停止发送此报告？",
       "stop_description": "发送频率和收件人将被清除。如果以后还想继续，请改为暂停。"
     },

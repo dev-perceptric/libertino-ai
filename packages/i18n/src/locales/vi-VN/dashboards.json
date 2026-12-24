@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Bảng điều khiển",
     "ready_made": "Tổng quan agency",
+    "ready_made_money": "Tiền",
     "new": "Bảng điều khiển mới",
     "edit": "Chỉnh sửa",
     "done": "Xong",
@@ -16,18 +17,38 @@
       "late": "Mục công việc trễ hạn",
       "done": "Hoàn thành tháng này",
       "hours": "Số giờ tháng này",
-      "worth": "Giá trị thời gian tính phí tháng này"
+      "worth": "Giá trị thời gian tính phí tháng này",
+      "earned": "Kiếm được tháng này",
+      "invoiced": "Đã xuất hóa đơn tháng này",
+      "to_invoice": "Sẵn sàng xuất hóa đơn",
+      "unpaid": "Còn phải thanh toán",
+      "overdue": "Thanh toán quá hạn",
+      "busy": "Tỷ lệ thời gian được tính tiền tháng này",
+      "hours_left": "Giờ dự kiến còn lại",
+      "attention": "Ngân sách cần xem lại",
+      "open_deals": "Cơ hội đang mở"
+    },
+    "group": {
+      "work": "Công việc",
+      "time": "Thời gian",
+      "money": "Tiền"
     },
     "by": {
       "client": "theo khách hàng",
       "person": "theo thành viên",
       "project": "theo dự án",
-      "status": "theo trạng thái"
+      "status": "theo trạng thái",
+      "budget": "theo ngân sách"
     },
     "by_week": {
       "done": "Mục công việc hoàn thành theo tuần",
       "hours": "Số giờ theo tuần",
-      "worth": "Giá trị thời gian tính phí theo tuần"
+      "worth": "Giá trị thời gian tính phí theo tuần",
+      "busy": "Tỷ lệ thời gian được tính tiền theo tuần"
+    },
+    "by_month": {
+      "earned": "Kiếm được theo tháng",
+      "invoiced": "Đã xuất hóa đơn theo tháng"
     },
     "split": {
       "none": "Một con số",
@@ -35,7 +56,9 @@
       "person": "Thành viên",
       "project": "Dự án",
       "status": "Trạng thái",
-      "week": "Tuần"
+      "week": "Tuần",
+      "budget": "Ngân sách",
+      "month": "Tháng"
     },
     "kind": {
       "bars": "Thanh",
@@ -80,7 +103,8 @@
       "title": "Xóa {name}?",
       "description": "Cả nhóm của bạn sẽ không còn thấy bảng này. Bạn không thể hoàn tác thao tác này.",
       "last": "Cả nhóm của bạn sẽ không còn thấy bảng này. Đây là bảng cuối cùng, nên bảng có sẵn sẽ trở lại.",
-      "failed": "Chưa xóa được bảng điều khiển"
+      "failed": "Chưa xóa được bảng điều khiển",
+      "money": "Nó sẽ biến mất với cả nhóm của bạn và không tự quay lại."
     },
     "nobody": "Chưa giao",
     "others": "{count, plural, other {# mục khác}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, other {# ngày trước đó không được hiển thị.}} Biểu đồ đường có đủ chỗ cho tất cả.",
     "too_long": "Quá nhiều ngày cho một biểu đồ. Hãy chọn theo tuần hoặc tháng, hoặc một khoảng thời gian ngắn hơn.",
     "behind": "{name}: {value}. Xem chi tiết phía sau",
+    "billed_time": "Số giờ tính phí",
     "nothing": "Hiện chưa có gì để hiển thị.",
     "in_period": {
       "done": "Mục công việc đã hoàn thành",
       "hours": "Giờ",
-      "worth": "Giá trị thời gian tính phí"
+      "worth": "Giá trị thời gian tính phí",
+      "earned": "Kiếm được",
+      "invoiced": "Đã xuất hóa đơn",
+      "busy": "Tỷ lệ thời gian được tính tiền"
     },
     "bar": {
       "title": "Thời gian và bộ lọc",
@@ -117,11 +145,16 @@
       "was": "Trước đó {before}, {days}"
     },
     "ignored": {
-      "period": "Tình hình hiện tại",
+      "period": "Tính đến hôm nay",
       "compare": "Mục này không so sánh được với khoảng thời gian khác.",
       "client": "Không thể lọc báo cáo này theo khách hàng.",
       "project": "Không thể lọc báo cáo này theo dự án.",
       "person": "Không thể lọc báo cáo này theo người."
+    },
+    "ignored_number": {
+      "client": "Không thể lọc con số này theo khách hàng.",
+      "project": "Không thể lọc con số này theo dự án.",
+      "person": "Không thể lọc con số này theo người."
     },
     "report": {
       "title": "Báo cáo",

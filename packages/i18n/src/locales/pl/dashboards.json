@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Daszbord",
     "ready_made": "Przegląd agencji",
+    "ready_made_money": "Pieniądze",
     "new": "Nowy daszbord",
     "edit": "Edytuj",
     "done": "Gotowe",
@@ -16,18 +17,38 @@
       "late": "Spóźnione elementy pracy",
       "done": "Ukończone w tym miesiącu",
       "hours": "Godziny w tym miesiącu",
-      "worth": "Wartość płatnego czasu w tym miesiącu"
+      "worth": "Wartość płatnego czasu w tym miesiącu",
+      "earned": "Zarobiono w tym miesiącu",
+      "invoiced": "Zafakturowano w tym miesiącu",
+      "to_invoice": "Do zafakturowania",
+      "unpaid": "Jeszcze do zapłaty",
+      "overdue": "Zaległe płatności",
+      "busy": "Udział naliczonego czasu w tym miesiącu",
+      "hours_left": "Pozostałe zaplanowane godziny",
+      "attention": "Budżety wymagające uwagi",
+      "open_deals": "Otwarte szanse sprzedaży"
+    },
+    "group": {
+      "work": "Praca",
+      "time": "Czas",
+      "money": "Pieniądze"
     },
     "by": {
       "client": "według klienta",
       "person": "według osoby",
       "project": "według projektu",
-      "status": "według statusu"
+      "status": "według statusu",
+      "budget": "według budżetu"
     },
     "by_week": {
       "done": "Ukończone elementy pracy według tygodnia",
       "hours": "Godziny według tygodnia",
-      "worth": "Wartość płatnego czasu według tygodnia"
+      "worth": "Wartość płatnego czasu według tygodnia",
+      "busy": "Udział naliczonego czasu według tygodni"
+    },
+    "by_month": {
+      "earned": "Zarobiono według miesięcy",
+      "invoiced": "Zafakturowano według miesięcy"
     },
     "split": {
       "none": "Jedna liczba",
@@ -35,7 +56,9 @@
       "person": "Osoba",
       "project": "Projekt",
       "status": "Status",
-      "week": "Tydzień"
+      "week": "Tydzień",
+      "budget": "Budżet",
+      "month": "Miesiąc"
     },
     "kind": {
       "bars": "Słupki",
@@ -80,7 +103,8 @@
       "title": "Usunąć {name}?",
       "description": "Zniknie u całego zespołu. Tego nie można cofnąć.",
       "last": "Zniknie u całego zespołu. To Twój ostatni daszbord, więc wróci ten gotowy.",
-      "failed": "Daszbord nie został usunięty"
+      "failed": "Daszbord nie został usunięty",
+      "money": "Zniknie dla całego zespołu i sam nie wróci."
     },
     "nobody": "Nieprzypisane",
     "others": "{count, plural, one {# inny} few {# inne} many {# innych} other {# innego}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {Nie widać # wcześniejszej daty.} few {Nie widać # wcześniejszych dat.} many {Nie widać # wcześniejszych dat.} other {Nie widać # wcześniejszej daty.}} Na wykresie liniowym zmieszczą się wszystkie.",
     "too_long": "To za dużo dat na jeden wykres. Wybierz tydzień lub miesiąc albo krótszy okres.",
     "behind": "{name}: {value}. Zobacz, co się za tym kryje",
+    "billed_time": "Naliczone godziny",
     "nothing": "Na razie nie ma tu nic do pokazania.",
     "in_period": {
       "done": "Ukończone elementy pracy",
       "hours": "Godziny",
-      "worth": "Wartość płatnego czasu"
+      "worth": "Wartość płatnego czasu",
+      "earned": "Zarobiono",
+      "invoiced": "Zafakturowano",
+      "busy": "Udział naliczonego czasu"
     },
     "bar": {
       "title": "Okres i filtry",
@@ -117,11 +145,16 @@
       "was": "Wcześniej {before}, {days}"
     },
     "ignored": {
-      "period": "Stan na teraz",
+      "period": "Stan na dziś",
       "compare": "Tego nie można porównać z innym okresem.",
       "client": "Tego raportu nie można filtrować według klienta.",
       "project": "Tego raportu nie można filtrować według projektu.",
       "person": "Tego raportu nie można filtrować według osoby."
+    },
+    "ignored_number": {
+      "client": "Tej liczby nie można filtrować według klienta.",
+      "project": "Tej liczby nie można filtrować według projektu.",
+      "person": "Tej liczby nie można filtrować według osoby."
     },
     "report": {
       "title": "Raport",

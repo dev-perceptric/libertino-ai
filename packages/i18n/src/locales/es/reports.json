@@ -140,7 +140,12 @@
       "done_share": "Parte terminada",
       "late_count": "Atrasados",
       "waiting_count": "En espera del cliente",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "worth": "Valor",
+      "earned": "Ganado",
+      "invoiced": "Facturado",
+      "to_invoice": "Por facturar",
+      "unpaid": "Pendiente de pago"
     },
     "values": {
       "none": "Ninguno",
@@ -200,6 +205,7 @@
       "add_split": "Añadir otra",
       "remove_split": "Quitar la división por {name}",
       "columns": "Columnas",
+      "money": "Dinero",
       "move_up": "Subir {name}",
       "move_down": "Bajar {name}",
       "remove_column": "Quitar {name}",
@@ -289,6 +295,7 @@
       "overlap": "El trabajo que comparten dos personas cuenta para ambas, así que las filas pueden sumar más que el total.",
       "overlap_label": "El trabajo con dos etiquetas cuenta para ambas, así que las filas pueden sumar más que el total.",
       "hidden": "No tiene acceso a este número",
+      "hidden_amounts": "{count, plural, one {Este informe tiene un importe que no puede ver.} other {Este informe tiene # importes que no puede ver.}}",
       "behind": "{name}, {column}: {value}. Ver qué hay detrás",
       "rows": "{shown} de {count, plural, one {# fila} many {# filas} other {# filas}}",
       "show_more": "Mostrar más",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Descargar",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "El archivo no se creó",
@@ -409,6 +417,7 @@
       "stop_failed": "Se sigue enviando",
       "outside_title": "¿Enviar esto fuera de su equipo?",
       "outside_description": "Los números que usted puede ver llegarán a {emails}, incluido el trabajo de todos los clientes de este informe. Un correo enviado no se puede recuperar.",
+      "outside_amounts": "Este informe tiene importes. Los verán todos a quienes se lo envíe.",
       "outside_action": "Enviárselo",
       "outside_back": "Volver",
       "needs_confirming": "Alguien lo cambió desde que se acordó. Revise los números y confirme que pueden salir.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Sus últimos cambios no están guardados, así que aún no están en el correo.",
       "waits": "Este informe no se envía ahora fuera de su equipo",
       "check": "Revisar y confirmar",
-      "admin_confirms": "Un administrador tiene que revisar los números y confirmar antes de que vuelva a salir de su equipo.",
-      "also_to": "También se envía a {emails}. Solo los administradores pueden cambiar estas direcciones.",
+      "admin_confirms": "Alguien que vea todos los importes, como un administrador, tiene que revisar los números y confirmar antes de que vuelva a salir de su equipo.",
+      "also_to": "También se envía a {emails}. Solo quienes ven todos los importes pueden cambiar estas direcciones.",
       "stop_title": "¿Dejar de enviar este informe?",
       "stop_description": "Se borrará cada cuánto se envía y quién lo recibe. Páuselo si quiere retomarlo más adelante."
     },

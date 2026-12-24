@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Pozycja budżetu",
+      "none": "Bez pozycji budżetu",
+      "other": "Inna pozycja budżetu",
+      "left": "{hours} do zaplanowania",
+      "all_planned": "Wszystko zaplanowane",
+      "over": "{hours} ponad budżet",
+      "uses": "Zużyje {uses}. Potem zostanie {left}.",
+      "uses_in": "{period}: zużyje {uses}. Potem zostanie {left}.",
+      "uses_only": "Zużyje {uses}.",
+      "uses_only_in": "{period}: zużyje {uses}.",
+      "uses_each": "Zużyje {uses} przy każdym powtórzeniu.",
+      "too_much": "O {hours} więcej, niż sprzedano. Mimo to możesz zaplanować.",
+      "too_much_in": "{period}: o {hours} więcej, niż sprzedano. Mimo to możesz zaplanować.",
+      "runs_until": "Ten budżet trwa do {date}. Mimo to możesz zaplanować.",
+      "not_started": "Ten budżet zaczyna się później. Mimo to możesz zaplanować."
+    },
+    "bar": {
+      "left": "Pozostało {left} z {planned}",
+      "all_planned": "Zaplanowano całe {planned}",
+      "over": "{hours} ponad budżet",
+      "sold": "{hours} sprzedane",
+      "worked": "{hours} przepracowane",
+      "booked": "{hours} zajęte",
+      "maybe": "{hours} niepewne",
+      "to_plan": "{hours} do zaplanowania",
+      "without_line": "{hours} zajęte bez pozycji budżetu",
+      "hidden": "Część jest w projektach, w których nie uczestniczysz."
+    },
+    "list": {
+      "title": "Jeszcze niezaplanowane",
+      "about": "Sprzedana praca, do której nikogo jeszcze nie zaplanowano. Na górze jest to, co kończy się najwcześniej.",
+      "count": "{count, plural, one {# pozycja budżetu nie jest jeszcze zaplanowana} few {# pozycje budżetu nie są jeszcze zaplanowane} many {# pozycji budżetu nie jest jeszcze zaplanowanych} other {# pozycji budżetu nie jest jeszcze zaplanowane}}",
+      "total": "{hours} w {count, plural, one {# pozycji budżetu} few {# pozycjach budżetu} many {# pozycjach budżetu} other {# pozycji budżetu}}",
+      "until": "do {date}",
+      "on_placeholders": "{hours} – {names}",
+      "book": "Zaplanuj",
+      "book_line": "Zaplanuj kogoś: {name}",
+      "all_clients": "Wszyscy klienci",
+      "all_projects": "Wszystkie projekty",
+      "empty": "Do wszystkiego, co sprzedano, są przypisani ludzie.",
+      "empty_filter": "Nie ma tu nic więcej do zaplanowania.",
+      "show_more": "Pokaż więcej",
+      "failed": "Nie udało się wczytać tego, co zostało do zaplanowania"
+    }
+  }
+}

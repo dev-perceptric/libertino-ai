@@ -140,7 +140,12 @@
       "done_share": "Udział gotowych",
       "late_count": "Spóźnione",
       "waiting_count": "Czeka na klienta",
-      "projects": "Projekty"
+      "projects": "Projekty",
+      "worth": "Wartość",
+      "earned": "Zarobiono",
+      "invoiced": "Zafakturowano",
+      "to_invoice": "Do zafakturowania",
+      "unpaid": "Jeszcze do zapłaty"
     },
     "values": {
       "none": "Brak",
@@ -200,6 +205,7 @@
       "add_split": "Dodaj kolejny",
       "remove_split": "Usuń podział: {name}",
       "columns": "Kolumny",
+      "money": "Pieniądze",
       "move_up": "Przesuń w górę: {name}",
       "move_down": "Przesuń w dół: {name}",
       "remove_column": "Usuń {name}",
@@ -289,6 +295,7 @@
       "overlap": "Praca wspólna dwóch osób liczy się u obu, więc suma wierszy może być większa niż razem.",
       "overlap_label": "Praca z dwiema etykietami liczy się w obu, więc suma wierszy może być większa niż razem.",
       "hidden": "Nie masz dostępu do tej liczby",
+      "hidden_amounts": "{count, plural, one {W tym raporcie jest kwota, której nie możesz zobaczyć.} few {W tym raporcie są # kwoty, których nie możesz zobaczyć.} many {W tym raporcie jest # kwot, których nie możesz zobaczyć.} other {W tym raporcie jest # kwoty, których nie możesz zobaczyć.}}",
       "behind": "{name}, {column}: {value}. Zobacz, co się za tym kryje",
       "rows": "{shown} z {count, plural, one {# wiersza} few {# wierszy} many {# wierszy} other {# wiersza}}",
       "show_more": "Pokaż więcej",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Pobierz",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Nie udało się utworzyć pliku",
@@ -409,6 +417,7 @@
       "stop_failed": "Raport jest nadal wysyłany",
       "outside_title": "Wysłać to poza zespół?",
       "outside_description": "{emails}: tam trafią liczby, które widzisz, w tym praca dla wszystkich klientów z tego raportu. Wysłanego e-maila nie da się cofnąć.",
+      "outside_amounts": "W tym raporcie są kwoty. Zobaczą je wszyscy, do których go wyślesz.",
       "outside_action": "Wyślij do nich",
       "outside_back": "Wróć",
       "needs_confirming": "Od tamtej zgody ktoś zmienił raport. Sprawdź liczby i potwierdź, że można je wysłać.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Ostatnie zmiany nie są zapisane, więc nie ma ich jeszcze w e-mailu.",
       "waits": "Ten raport nie jest teraz wysyłany poza zespół",
       "check": "Sprawdź i potwierdź",
-      "admin_confirms": "Administrator musi sprawdzić liczby i potwierdzić, zanim raport znów wyjdzie poza Twój zespół.",
-      "also_to": "Trafia też do: {emails}. Te adresy mogą zmieniać tylko administratorzy.",
+      "admin_confirms": "Osoba, która widzi wszystkie kwoty, na przykład administrator, musi sprawdzić liczby i potwierdzić, zanim raport znów wyjdzie poza Twój zespół.",
+      "also_to": "Raport trafia też do {emails}. Te adresy mogą zmieniać tylko osoby, które widzą wszystkie kwoty.",
       "stop_title": "Zakończyć wysyłkę tego raportu?",
       "stop_description": "Znikną ustawienia, jak często jest wysyłany i kto go dostaje. Wstrzymaj wysyłkę, jeśli chcesz do niej później wrócić."
     },

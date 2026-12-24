@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboards",
     "ready_made": "Agentur-Überblick",
+    "ready_made_money": "Geld",
     "new": "Neues Dashboard",
     "edit": "Bearbeiten",
     "done": "Fertig",
@@ -16,18 +17,38 @@
       "late": "Verspätete Arbeitselemente",
       "done": "In diesem Monat erledigt",
       "hours": "Stunden in diesem Monat",
-      "worth": "Wert der abrechenbaren Zeit in diesem Monat"
+      "worth": "Wert der abrechenbaren Zeit in diesem Monat",
+      "earned": "Diesen Monat verdient",
+      "invoiced": "Diesen Monat abgerechnet",
+      "to_invoice": "Bereit zur Abrechnung",
+      "unpaid": "Noch zu bezahlen",
+      "overdue": "Überfällige Zahlungen",
+      "busy": "Berechneter Anteil der Zeit diesen Monat",
+      "hours_left": "Übrige geplante Stunden",
+      "attention": "Budgets, die einen Blick brauchen",
+      "open_deals": "Offene Deals"
+    },
+    "group": {
+      "work": "Arbeit",
+      "time": "Zeit",
+      "money": "Geld"
     },
     "by": {
       "client": "nach Kunde",
       "person": "nach Person",
       "project": "nach Projekt",
-      "status": "nach Status"
+      "status": "nach Status",
+      "budget": "nach Budget"
     },
     "by_week": {
       "done": "Erledigte Arbeitselemente nach Woche",
       "hours": "Stunden nach Woche",
-      "worth": "Wert der abrechenbaren Zeit nach Woche"
+      "worth": "Wert der abrechenbaren Zeit nach Woche",
+      "busy": "Berechneter Anteil der Zeit pro Woche"
+    },
+    "by_month": {
+      "earned": "Verdient pro Monat",
+      "invoiced": "Abgerechnet pro Monat"
     },
     "split": {
       "none": "Eine Zahl",
@@ -35,7 +56,9 @@
       "person": "Person",
       "project": "Projekt",
       "status": "Status",
-      "week": "Woche"
+      "week": "Woche",
+      "budget": "Budget",
+      "month": "Monat"
     },
     "kind": {
       "bars": "Balken",
@@ -80,7 +103,8 @@
       "title": "{name} löschen?",
       "description": "Es verschwindet für Ihr ganzes Team. Das lässt sich nicht rückgängig machen.",
       "last": "Es verschwindet für Ihr ganzes Team. Da es Ihr letztes Dashboard ist, bekommen Sie das vorgefertigte zurück.",
-      "failed": "Das Dashboard wurde nicht gelöscht"
+      "failed": "Das Dashboard wurde nicht gelöscht",
+      "money": "Es verschwindet für Ihr ganzes Team und kommt nicht von selbst zurück."
     },
     "nobody": "Nicht zugewiesen",
     "others": "{count, plural, one {# weiteres} other {# weitere}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# früheres Datum wird nicht gezeigt.} other {# frühere Daten werden nicht gezeigt.}} In einem Liniendiagramm haben alle Platz.",
     "too_long": "Das sind zu viele Daten für ein Diagramm. Wählen Sie Woche oder Monat oder einen kürzeren Zeitraum.",
     "behind": "{name}: {value}. Ansehen, was dahintersteckt",
+    "billed_time": "Berechnete Stunden",
     "nothing": "Im Moment gibt es hier nichts zu sehen.",
     "in_period": {
       "done": "Erledigte Arbeitselemente",
       "hours": "Stunden",
-      "worth": "Wert der abrechenbaren Zeit"
+      "worth": "Wert der abrechenbaren Zeit",
+      "earned": "Verdient",
+      "invoiced": "Abgerechnet",
+      "busy": "Berechneter Anteil der Zeit"
     },
     "bar": {
       "title": "Zeitraum und Filter",
@@ -117,11 +145,16 @@
       "was": "Vorher {before}, {days}"
     },
     "ignored": {
-      "period": "Stand jetzt",
+      "period": "Stand heute",
       "compare": "Das lässt sich nicht mit einem anderen Zeitraum vergleichen.",
       "client": "Dieser Bericht lässt sich nicht nach Kunde filtern.",
       "project": "Dieser Bericht lässt sich nicht nach Projekt filtern.",
       "person": "Dieser Bericht lässt sich nicht nach Person filtern."
+    },
+    "ignored_number": {
+      "client": "Diese Zahl lässt sich nicht nach Kunde filtern.",
+      "project": "Diese Zahl lässt sich nicht nach Projekt filtern.",
+      "person": "Diese Zahl lässt sich nicht nach Person filtern."
     },
     "report": {
       "title": "Bericht",

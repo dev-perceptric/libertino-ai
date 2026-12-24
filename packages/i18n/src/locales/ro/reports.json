@@ -140,7 +140,12 @@
       "done_share": "Parte finalizată",
       "late_count": "Întârziate",
       "waiting_count": "Așteaptă clientul",
-      "projects": "Proiecte"
+      "projects": "Proiecte",
+      "worth": "Valoare",
+      "earned": "Câștigat",
+      "invoiced": "Facturat",
+      "to_invoice": "De facturat",
+      "unpaid": "Încă de plătit"
     },
     "values": {
       "none": "Niciunul",
@@ -200,6 +205,7 @@
       "add_split": "Adăugați încă una",
       "remove_split": "Eliminați împărțirea: {name}",
       "columns": "Coloane",
+      "money": "Bani",
       "move_up": "Mutați în sus {name}",
       "move_down": "Mutați în jos {name}",
       "remove_column": "Eliminați {name}",
@@ -289,6 +295,7 @@
       "overlap": "Munca împărțită de două persoane contează pentru amândouă, deci rândurile pot însuma mai mult decât totalul.",
       "overlap_label": "Munca cu două etichete contează pentru amândouă, deci rândurile pot însuma mai mult decât totalul.",
       "hidden": "Nu aveți acces la acest număr",
+      "hidden_amounts": "{count, plural, one {Raportul conține o sumă pe care nu o puteți vedea.} few {Raportul conține # sume pe care nu le puteți vedea.} other {Raportul conține # de sume pe care nu le puteți vedea.}}",
       "behind": "{name}, {column}: {value}. Vedeți ce se află în spate",
       "rows": "{shown} din {count, plural, one {# rând} few {# rânduri} other {# de rânduri}}",
       "show_more": "Arată mai multe",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Descărcați",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Fișierul nu a fost creat",
@@ -409,6 +417,7 @@
       "stop_failed": "Este trimis în continuare",
       "outside_title": "Trimiteți în afara echipei?",
       "outside_description": "Cifrele pe care le puteți vedea ajung la {emails}, inclusiv munca pentru toți clienții din acest raport. Un e-mail trimis nu poate fi retras.",
+      "outside_amounts": "Raportul conține sume. Le vor vedea toți cei cărora li-l trimiteți.",
       "outside_action": "Trimiteți-le",
       "outside_back": "Înapoi",
       "needs_confirming": "Cineva l-a modificat de la ultima aprobare. Verificați cifrele, apoi confirmați că pot fi trimise.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Ultimele modificări nu sunt salvate, deci nu sunt încă în e-mail.",
       "waits": "Acest raport nu este trimis acum în afara echipei",
       "check": "Verificați și confirmați",
-      "admin_confirms": "Un administrator trebuie să verifice cifrele și să confirme înainte ca raportul să iasă din nou din echipa dvs.",
-      "also_to": "Ajunge și la {emails}. Doar administratorii pot modifica aceste adrese.",
+      "admin_confirms": "Cineva care vede toate sumele, de exemplu un administrator, trebuie să verifice cifrele și să confirme înainte ca raportul să iasă din nou din echipa dvs.",
+      "also_to": "Se trimite și la {emails}. Doar cei care văd toate sumele pot modifica aceste adrese.",
       "stop_title": "Opriți trimiterea acestui raport?",
       "stop_description": "Cât de des este trimis și cine îl primește se vor șterge. Puneți trimiterea pe pauză dacă vreți să o reluați mai târziu."
     },

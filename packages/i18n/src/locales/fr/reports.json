@@ -140,7 +140,12 @@
       "done_share": "Part terminée",
       "late_count": "En retard",
       "waiting_count": "En attente du client",
-      "projects": "Projets"
+      "projects": "Projets",
+      "worth": "Valeur",
+      "earned": "Gagné",
+      "invoiced": "Facturé",
+      "to_invoice": "À facturer",
+      "unpaid": "Reste à payer"
     },
     "values": {
       "none": "Aucun",
@@ -200,6 +205,7 @@
       "add_split": "Ajouter une répartition",
       "remove_split": "Supprimer la répartition par {name}",
       "columns": "Colonnes",
+      "money": "Argent",
       "move_up": "Monter {name}",
       "move_down": "Descendre {name}",
       "remove_column": "Retirer {name}",
@@ -289,6 +295,7 @@
       "overlap": "Le travail partagé par deux personnes compte pour les deux, donc la somme des lignes peut dépasser le total.",
       "overlap_label": "Le travail avec deux étiquettes compte pour les deux, donc la somme des lignes peut dépasser le total.",
       "hidden": "Vous n’avez pas accès à ce chiffre",
+      "hidden_amounts": "{count, plural, one {Ce rapport contient un montant que vous ne pouvez pas voir.} many {Ce rapport contient # montants que vous ne pouvez pas voir.} other {Ce rapport contient # montants que vous ne pouvez pas voir.}}",
       "behind": "{name}, {column} : {value}. Voir le détail",
       "rows": "{shown} sur {count, plural, one {# ligne} many {# lignes} other {# lignes}}",
       "show_more": "Afficher plus",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Télécharger",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Le fichier n’a pas été créé",
@@ -409,6 +417,7 @@
       "stop_failed": "Il est toujours envoyé",
       "outside_title": "Envoyer ce rapport hors de votre équipe ?",
       "outside_description": "Les chiffres que vous pouvez voir seront envoyés à {emails}, y compris le travail pour tous les clients de ce rapport. Un e-mail envoyé ne peut pas être repris.",
+      "outside_amounts": "Ce rapport contient des montants. Toutes les personnes à qui vous l’envoyez les verront.",
       "outside_action": "Leur envoyer",
       "outside_back": "Retour",
       "needs_confirming": "Quelqu’un l’a modifié depuis cet accord. Vérifiez les chiffres, puis confirmez qu’ils peuvent partir.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Vos dernières modifications ne sont pas enregistrées, elles ne sont donc pas encore dans l’e-mail.",
       "waits": "Ce rapport n’est pas envoyé hors de votre équipe pour le moment",
       "check": "Vérifier et confirmer",
-      "admin_confirms": "Un administrateur doit vérifier les chiffres et confirmer avant que le rapport reparte hors de votre équipe.",
-      "also_to": "Il est aussi envoyé à {emails}. Seuls les administrateurs peuvent modifier ces adresses.",
+      "admin_confirms": "Une personne qui voit tous les montants, comme un administrateur, doit vérifier les chiffres et confirmer avant que le rapport reparte hors de votre équipe.",
+      "also_to": "Il est aussi envoyé à {emails}. Seules les personnes qui voient tous les montants peuvent modifier ces adresses.",
       "stop_title": "Arrêter l’envoi de ce rapport ?",
       "stop_description": "La fréquence d’envoi et les destinataires seront effacés. Mettez plutôt l’envoi en pause si vous voulez le reprendre plus tard."
     },

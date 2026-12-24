@@ -140,7 +140,12 @@
       "done_share": "Tỷ lệ đã xong",
       "late_count": "Trễ hạn",
       "waiting_count": "Đang chờ khách hàng",
-      "projects": "Dự án"
+      "projects": "Dự án",
+      "worth": "Giá trị",
+      "earned": "Kiếm được",
+      "invoiced": "Đã xuất hóa đơn",
+      "to_invoice": "Sẵn sàng xuất hóa đơn",
+      "unpaid": "Còn phải thanh toán"
     },
     "values": {
       "none": "Không có",
@@ -200,6 +205,7 @@
       "add_split": "Thêm cách chia",
       "remove_split": "Bỏ cách chia theo {name}",
       "columns": "Cột",
+      "money": "Tiền",
       "move_up": "Chuyển {name} lên",
       "move_down": "Chuyển {name} xuống",
       "remove_column": "Gỡ {name}",
@@ -289,6 +295,7 @@
       "overlap": "Việc do hai người cùng làm được tính cho cả hai, nên tổng các hàng có thể lớn hơn tổng chung.",
       "overlap_label": "Việc có hai nhãn được tính cho cả hai, nên tổng các hàng có thể lớn hơn tổng chung.",
       "hidden": "Bạn không có quyền xem số này",
+      "hidden_amounts": "{count, plural, one {Báo cáo này có một số tiền bạn không thể xem.} other {Báo cáo này có # số tiền bạn không thể xem.}}",
       "behind": "{name}, {column}: {value}. Xem chi tiết phía sau",
       "rows": "{shown} trên {count, plural, other {# hàng}}",
       "show_more": "Xem thêm",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Tải xuống",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Chưa tạo được tệp",
@@ -409,6 +417,7 @@
       "stop_failed": "Báo cáo vẫn đang được gửi",
       "outside_title": "Gửi ra ngoài nhóm của bạn?",
       "outside_description": "Số liệu bạn xem được sẽ đến {emails}, gồm cả công việc cho mọi khách hàng trong báo cáo này. Email đã gửi không thể thu hồi.",
+      "outside_amounts": "Báo cáo này có số tiền. Mọi người bạn gửi đến đều sẽ thấy.",
       "outside_action": "Gửi cho họ",
       "outside_back": "Quay lại",
       "needs_confirming": "Có người đã thay đổi báo cáo sau lần đồng ý đó. Hãy kiểm tra số liệu rồi xác nhận có thể gửi.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Các thay đổi mới nhất chưa được lưu nên chưa có trong email.",
       "waits": "Hiện báo cáo này không được gửi ra ngoài nhóm của bạn",
       "check": "Kiểm tra và xác nhận",
-      "admin_confirms": "Quản trị viên phải kiểm tra số liệu và xác nhận trước khi báo cáo lại được gửi ra ngoài nhóm của bạn.",
-      "also_to": "Báo cáo cũng được gửi đến {emails}. Chỉ quản trị viên mới có thể thay đổi các địa chỉ này.",
+      "admin_confirms": "Người thấy mọi số tiền, chẳng hạn quản trị viên, cần kiểm tra các con số và xác nhận trước khi báo cáo lại được gửi ra ngoài nhóm của bạn.",
+      "also_to": "Báo cáo cũng được gửi đến {emails}. Chỉ những người thấy mọi số tiền mới thay đổi được các địa chỉ này.",
       "stop_title": "Ngừng gửi báo cáo này?",
       "stop_description": "Tần suất gửi và danh sách người nhận sẽ bị xóa. Hãy tạm dừng nếu bạn muốn tiếp tục sau."
     },

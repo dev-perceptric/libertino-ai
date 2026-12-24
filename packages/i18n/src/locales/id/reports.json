@@ -140,7 +140,12 @@
       "done_share": "Porsi selesai",
       "late_count": "Terlambat",
       "waiting_count": "Menunggu klien",
-      "projects": "Proyek"
+      "projects": "Proyek",
+      "worth": "Nilai",
+      "earned": "Pendapatan",
+      "invoiced": "Ditagih",
+      "to_invoice": "Siap ditagih",
+      "unpaid": "Masih harus dibayar"
     },
     "values": {
       "none": "Tidak ada",
@@ -200,6 +205,7 @@
       "add_split": "Tambah lagi",
       "remove_split": "Hapus pembagian menurut {name}",
       "columns": "Kolom",
+      "money": "Uang",
       "move_up": "Naikkan {name}",
       "move_down": "Turunkan {name}",
       "remove_column": "Hapus {name}",
@@ -289,6 +295,7 @@
       "overlap": "Pekerjaan yang dibagi dua orang dihitung untuk keduanya, jadi jumlah baris bisa melebihi total.",
       "overlap_label": "Pekerjaan dengan dua label dihitung untuk keduanya, jadi jumlah baris bisa melebihi total.",
       "hidden": "Anda tidak punya akses ke angka ini",
+      "hidden_amounts": "{count, plural, one {Laporan ini berisi jumlah uang yang tidak bisa Anda lihat.} other {Laporan ini berisi # jumlah uang yang tidak bisa Anda lihat.}}",
       "behind": "{name}, {column}: {value}. Lihat rinciannya",
       "rows": "{shown} dari {count, plural, other {# baris}}",
       "show_more": "Tampilkan lebih banyak",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Unduh",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "File belum dibuat",
@@ -409,6 +417,7 @@
       "stop_failed": "Laporan masih dikirim",
       "outside_title": "Kirim ini ke luar tim Anda?",
       "outside_description": "Angka yang bisa Anda lihat akan dikirim ke {emails}, termasuk pekerjaan untuk semua klien di laporan ini. Email tidak bisa ditarik kembali.",
+      "outside_amounts": "Laporan ini berisi jumlah uang. Semua orang yang Anda kirimi akan melihatnya.",
       "outside_action": "Kirim ke mereka",
       "outside_back": "Kembali",
       "needs_confirming": "Ada yang mengubahnya sejak persetujuan itu. Periksa angkanya, lalu konfirmasi bahwa boleh dikirim.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Perubahan terakhir Anda belum disimpan, jadi belum ada di email.",
       "waits": "Saat ini laporan ini tidak dikirim ke luar tim Anda",
       "check": "Periksa dan konfirmasi",
-      "admin_confirms": "Admin harus memeriksa angkanya dan mengonfirmasi sebelum laporan ini keluar dari tim Anda lagi.",
-      "also_to": "Laporan ini juga dikirim ke {emails}. Hanya admin yang bisa mengubah alamat ini.",
+      "admin_confirms": "Orang yang melihat semua jumlah uang, seperti admin, perlu memeriksa angkanya dan mengonfirmasi sebelum laporan ini keluar lagi dari tim Anda.",
+      "also_to": "Laporan ini juga dikirim ke {emails}. Hanya orang yang melihat semua jumlah uang yang bisa mengubah alamat ini.",
       "stop_title": "Berhenti mengirim laporan ini?",
       "stop_description": "Seberapa sering dikirim dan siapa penerimanya akan hilang. Jeda saja jika Anda ingin melanjutkannya nanti."
     },

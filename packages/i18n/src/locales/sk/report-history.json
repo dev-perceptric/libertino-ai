@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Názov",
+      "text": "Na čo slúži",
+      "source": "Čoho sa týka",
+      "date": "Ktorý dátum sa počíta",
+      "period": "Obdobie",
+      "filters": "Filtre",
+      "groups": "Rozdelenie",
+      "columns": "Stĺpce",
+      "sort": "Poradie",
+      "chart": "Zobrazenie",
+      "project_id": "Projekt",
+      "sharing": "Kto ho môže otvoriť",
+      "people_count": "Ľudia, s ktorými je zdieľaný",
+      "other": "Niečo iné"
+    },
+    "schedule": {
+      "every": "Ako často sa posiela",
+      "weekday": "Deň odoslania",
+      "day": "Deň v mesiaci, keď sa posiela",
+      "time": "Čas odoslania",
+      "people_count": "Kto dostane e-mail",
+      "emails_count": "Ďalšie e-mailové adresy",
+      "format": "Typ súboru",
+      "skips_empty": "Preskakovanie prázdnych",
+      "state": "Odosielanie",
+      "owner_name": "Čie čísla sa posielajú"
+    },
+    "filters": "{count, plural, =0 {bez filtrov} one {# filter} few {# filtre} many {# filtra} other {# filtrov}}",
+    "people": "{count, plural, =0 {nikto} one {# človek} few {# ľudia} many {# človeka} other {# ľudí}}",
+    "addresses": "{count, plural, =0 {žiadne} one {# adresa} few {# adresy} many {# adresy} other {# adries}}",
+    "not_split": "bez rozdelenia",
+    "no_order": "obvyklé poradie",
+    "highest_first": "{column}, od najvyšších",
+    "lowest_first": "{column}, od najnižších",
+    "hidden_column": "stĺpec, ktorý nevidíte",
+    "state": {
+      "on": "zapnuté",
+      "off": "pozastavené",
+      "stopped": "zastavené"
+    }
+  }
+}
