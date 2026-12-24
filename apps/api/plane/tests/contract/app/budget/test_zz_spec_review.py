@@ -162,8 +162,10 @@ def test_real_move_to_the_project_of_another_client(admin, make_project, make_cl
     b = admin.make_budget([DESIGN], client_id=str(bakery.id))
     item = make_item(web)
     admin.ok("put", f"projects/{web.id}/issues/{item.id}/line/", {"service_id": b["lines"][0]["id"]})
-    answer = admin.call("post", "bulk-changes/", {"kind": "move", "issue_ids": [str(item.id)], "project_id": str(shop.id)})
-    print("REAL MOVE", answer.status_code, getattr(answer, "data", None), WorkItemService.objects.filter(issue=item).values("service_id", "project_id"))
+    from plane.db.models import State
+    state = State.objects.filter(project=shop).first() or State.objects.create(name="Todo", group="unstarted", project=shop, workspace=shop.workspace)
+    answer = admin.call("post", "bulk-changes/", {"kind": "move", "issue_ids": [str(item.id)], "project_id": str(shop.id), "state_id": str(state.id)})
+    print("REAL MOVE", answer.status_code, getattr(answer, "data", None), WorkItemService.objects.filter(issue=item).values("service_id", "project_id"), admin.call("get", f"projects/{shop.id}/issues/{item.id}/line/").data)
 
 
 def test_the_list_says_nothing_about_people_without_cost(admin, web, bakery, worked):
