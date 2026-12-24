@@ -61,7 +61,10 @@ def _billing_on(ws):
 @pytest.fixture
 def shop(riverside, mia, cleo):
     """Mia's deal with Riverside: 40 hours at $100 and a shop for $8,000."""
-    return offer(HOURS, BUILD, client=riverside, owner=mia.user)
+    deal = offer(HOURS, BUILD, client=riverside, owner=mia.user)
+    # As the app does: once it's won, it's hers to look after
+    Budget.objects.filter(pk=deal.budget_id).update(owner=mia.user)
+    return deal
 
 
 def path_of(deal):

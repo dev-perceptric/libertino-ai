@@ -300,7 +300,7 @@ def shown_plan(deal, **fields):
 
 def missing(deal):
     deal = fresh(deal)
-    codes = missing_things(draft(deal), take(deal))
+    codes = missing_things(deal.proposals.first() or draft(deal), take(deal))
     return [row for row in codes if row["code"] == "plan"]
 
 

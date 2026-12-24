@@ -106,6 +106,11 @@ def differ(then: dict, now: dict) -> bool:
     return False
 
 
+def has_changed(deal, snapshot, now) -> bool:
+    """Whether a yes would bring anything back. A milestone that's gone doesn't come back."""
+    return differ({**snapshot, "lines": _without_gone_milestones(deal.budget, snapshot["lines"])}, now)
+
+
 def _write(record, values: dict, *, by) -> bool:
     """Give a record these values and bring it back if it was deleted. Answers whether that changed anything."""
     if not _is_gone(record) and all(getattr(record, name) == value for name, value in values.items()):

@@ -20,7 +20,7 @@ from plane.db.models import BudgetKind, ClientContact, Proposal, ProposalAnswer,
 from plane.utils.client_portal import person_name
 from plane.utils.deal_value import deal_value, money_text
 from plane.utils.proposal_page import client_page, missing_things, shown_state
-from plane.utils.proposal_snapshot import differ, take
+from plane.utils.proposal_snapshot import has_changed, take
 
 # While the client still has to say something, what the deal does matters
 OPEN = (ProposalState.DRAFT, ProposalState.SENT)
@@ -156,7 +156,7 @@ def proposal_data(proposal, today, *, can_edit) -> dict:
         **amount,
         "deal_total": money_text(value.amount, value.currency) if value else None,
         # A yes puts the services back the way they were
-        "has_changed": is_sent and differ(proposal.snapshot, now),
+        "has_changed": is_sent and has_changed(deal, proposal.snapshot, now),
         "missing": missing_things(proposal, now) if proposal.state == ProposalState.DRAFT else [],
         # To pick from. Whoever only reads the deal may not work for this client
         "contacts": _contacts(deal) if is_open and can_edit else [],
