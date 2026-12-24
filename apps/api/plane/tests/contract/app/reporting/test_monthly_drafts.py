@@ -152,7 +152,7 @@ class TestWhoHears:
     @pytest.fixture
     def omar(self, person, web, december):
         """He owns the only budget there is."""
-        omar = person("Omar", project=web)
+        omar = person("Omar", projects=[web])
         WorkspaceMember.objects.filter(member=omar.user).update(money_access="own")
         Budget.objects.filter(pk=december.budget["id"]).update(owner=omar.user)
         return omar
@@ -185,11 +185,11 @@ class TestWhoHears:
         assert answer == {
             **{"makes_drafts": False, "person_id": None},
             "people": [
-                {"id": str(admin.user.id), "name": admin.user.display_name, "avatar_url": None},
-                {"id": str(omar.user.id), "name": omar.user.display_name, "avatar_url": None},
+                {"id": str(admin.user.id), "name": "Tess Hill", "avatar_url": None},
+                {"id": str(omar.user.id), "name": "Omar Diaz", "avatar_url": None},
             ],
         }
-        for who, code in ((omar, 403), (guest, 403), (stranger, 403)):
+        for who, code in ((omar, 403), (guest, 403), (stranger, 404)):
             assert who.call("get", path).status_code == code
             assert who.call("patch", path, {"makes_drafts": True}).status_code == code
         elsewhere = Person(stranger.user, base="/api/workspaces/southside")

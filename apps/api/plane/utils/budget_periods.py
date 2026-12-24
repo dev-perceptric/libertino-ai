@@ -38,13 +38,17 @@ from plane.db.models import (
 from plane.utils.budget import (
     ZERO,
     BudgetSums,
+    Earned,
     LineSums,
     approved_time,
     client_price_of,
+    fee_rows,
     live_time,
+    loose_rows,
     minutes_of,
     planned_minutes_of,
     share_out,
+    span_of,
     taken_of,
     unit_minutes,
     usual_of,
@@ -214,6 +218,43 @@ class PeriodSums(LineSums):
             return fee + self.extra * (so_far - inside) / (everything - inside)
 
         return share_out(minutes, self.earned, amount, self.currency)
+
+    def earned_between(self, spans, entries, loose=()):
+        """The fee goes by the day, and extra hours are on the days they were worked. ``entries`` are the approved ones
+        of this period. Whatever was invoiced on them is in what's extra already."""
+        if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
+            return []
+        rows = list(fee_rows(spans, self.period.starts_on, self._reached_by_the_day))
+        if not self.extra:
+            return rows
+        left, extra = self.hours.available, []
+        for day, entry_id, minutes, *_ in entries:
+            inside = min(left, minutes)
+            left -= inside
+            if minutes > inside:
+                extra.append((day, entry_id, minutes - inside))
+        everything = sum(minutes for *_, minutes in extra)
+        if not everything:
+            # They were invoiced, and are gone or fit in the period since
+            day, invoice_id = max(((day, invoice_id) for day, invoice_id, _ in loose), default=(self.today, None))
+            return rows + loose_rows(spans, [(day, invoice_id, self.extra)])
+        amounts = share_out(
+            [minutes for *_, minutes in extra],
+            self.extra,
+            lambda so_far: self.extra * so_far / everything,
+            self.currency,
+        )
+        for (day, entry_id, minutes), amount in zip(extra, amounts):
+            span = span_of(spans, day)
+            if span is not None:
+                rows.append(Earned(span, day, amount, "extra", entry_id, minutes))
+        return rows
+
+    def _reached_by_the_day(self, day):
+        if day >= self.today:
+            return self.earned - self.extra
+        days = (self.period.ends_on - self.period.starts_on).days + 1
+        return self._round(self.fee * min(max((day - self.period.starts_on).days + 1, 0), days) / days)
 
 
 class MonthSums(BudgetSums):

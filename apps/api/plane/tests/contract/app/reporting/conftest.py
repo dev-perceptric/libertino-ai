@@ -145,6 +145,39 @@ def december(ws, admin, web, bakery, contact, log, share, make_invoice):  # noqa
     )
 
 
+DESIGN = {"name": "Design", "quantity": "40", "price": "100"}
+
+
+@pytest.fixture
+def agency(ws, admin, web, bakery, make_client, make_project, log, clock):  # noqa: F811
+    """Table A: three clients and work for nobody, in November and December 2026."""
+    clock("2026-12-01T12:00")
+    care, sea, own = (make_project(key) for key in ("CARE", "SEA", "OWN"))
+    lumen, harbor = make_client("Lumen", care), make_client("Harbor", sea)
+    website = admin.make_budget([DESIGN, BUILDING], project_id=str(web.id), client_id=str(bakery.id))
+    plan = {"project_id": str(care.id), "client_id": str(lumen.id), "starts_on": "2026-12-01"}
+    care_plan = admin.make_retainer([{**DESIGN, "extra": "billed"}], **plan)
+    fixed = {"name": "Launch", "billing": "fixed", "unit": "piece", "quantity": "1", "price": "3100"}
+    days = {"starts_on": "2026-12-01", "ends_on": "2026-12-31"}
+    launch = admin.make_budget([fixed], name="Launch", project_id=str(sea.id), client_id=str(harbor.id), **days)
+    lines = {str(line.budget_id) + line.name: line for line in Service.objects.select_related("budget__project")}
+    line_of = {
+        **{"design": lines[website["id"] + "Design"], "building": lines[website["id"] + "Building"]},
+        **{"care": lines[care_plan["id"] + "Design"], "launch": lines[launch["id"] + "Launch"]},
+    }
+    for name, month, hours in (
+        *(("design", 11, 4), ("building", 11, 10), ("design", 12, 6), ("building", 12, 20)),
+        *(("care", 12, 44), ("launch", 12, 50)),
+    ):
+        log(admin, line_of[name], hours, date(2026, month, 10))
+    log(admin, None, 20, date(2026, 12, 10), project=own)
+    clock("2026-12-31T12:00")
+    return SimpleNamespace(
+        **{"web": web, "care": care, "sea": sea, "own": own, "bakery": bakery, "lumen": lumen, "harbor": harbor},
+        **{"website": website, "care_plan": care_plan, "launch": launch, "lines": line_of},
+    )
+
+
 @pytest.fixture
 def on_its_way(monkeypatch, live):  # noqa: F811
     """The published reports that wait for a worker, in place of a queue. ``store_client_report`` does the work."""
