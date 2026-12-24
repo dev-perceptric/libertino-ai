@@ -81,9 +81,11 @@ class TestBothSides:
         signed = document_bytes(given.signed_document)
         for email, message in messages.items():
             assert files_of(message) == [("PRO-0001-signed.pdf", signed, "application/pdf")], email
+        # Only whoever answered is told that they did
+        assert messages[cleo.email].subject == "You accepted New website"
+        assert messages[ada.email].subject == "Cleo Park accepted New website"
         for email in (cleo.email, ada.email):
             html = messages[email].alternatives[0][0]
-            assert messages[email].subject == "You accepted New website"
             assert "Cleo Park accepted it on December 29, 2026. Northside will be in touch about the start. " in html
             assert "The signed copy is attached." in html and "Read the proposal" in html
             assert messages[email].reply_to == [mia.user.email]
@@ -105,29 +107,35 @@ class TestBothSides:
         assert {key: value for key, value in page.items() if key != "acceptance"} == proposal.content
 
     @pytest.mark.parametrize(
-        ("kind", "subject", "body", "team"),
+        ("kind", "said_it", "to_them", "to_others"),
         [
             (
-                *("changes", "You asked for changes to New website"),
-                *("Northside will get back to you with a new version.", "Riverside Coffee asked for changes to"),
+                *("changes", "asked for changes to New website"),
+                *("Northside will get back to you with a new version.", "Northside will send a new version."),
             ),
             (
-                *("declined", "You declined New website", "Thanks for letting Northside know."),
-                "Riverside Coffee declined",
+                *("declined", "declined New website"),
+                *("Thanks for letting Northside know.", "Northside knows, so you don&#x27;t have to do anything."),
             ),
         ],
     )
-    def test_the_other_answers(self, mia, proposal, reply, cleo, kind, subject, body, team):
+    def test_the_other_answers(self, mia, proposal, reply, cleo, ada, kind, said_it, to_them, to_others):
         reply(proposal, kind, note="<b>March</b> suits us")
         messages = by_address()
-        assert messages[cleo.email].subject == subject
-        assert body in messages[cleo.email].alternatives[0][0]
+        assert set(messages) == {cleo.email, ada.email, mia.user.email}
+        assert messages[cleo.email].subject == f"You {said_it}"
+        assert to_them in messages[cleo.email].alternatives[0][0]
+        assert messages[ada.email].subject == f"Cleo Park {said_it}"
+        assert to_others in messages[ada.email].alternatives[0][0]
         ours = messages[mia.user.email]
-        assert ours.subject == f"{team} New website"
+        assert ours.subject == f"Riverside Coffee {said_it}"
         assert "&lt;b&gt;March&lt;/b&gt; suits us" in ours.alternatives[0][0]
-        assert not any(message.attachments for message in messages.values())
+        # Everyone gets the PDF as it was sent
+        as_sent = [("PRO-0001.pdf", document_bytes(document_of(proposal)), "application/pdf")]
+        assert all(files_of(message) == as_sent for message in messages.values())
         # Colleagues at the client don't read what was asked, only that it was
-        assert "suits us" not in messages[cleo.email].alternatives[0][0]
+        for email in (cleo.email, ada.email):
+            assert "suits us" not in messages[email].alternatives[0][0]
         assert Notification.objects.get().data["text_key"] == f"proposals.notify.{kind}"
 
     def test_the_first_pdf_is_unchanged(self, proposal, reply):
@@ -245,6 +253,17 @@ class TestWhoOnTheTeam:
         assert {admin.user.email, other.email} <= set(by_address()) and mia.user.email not in by_address()
         assert {told.receiver for told in Notification.objects.all()} == {admin.user, other}
 
+    def test_admins_once_the_owner_cant_open_the_deal(self, ws, admin, mia, proposal, reply, cleo):
+        """The signed copy has every price on it, and the note is for people who work on the deal."""
+        ws.workspace_member.filter(member=mia.user).update(money_access="none")
+        assert mia.call("get", url(proposal)).status_code == 404
+        reply(proposal)
+        messages = by_address()
+        assert admin.user.email in messages and mia.user.email not in messages
+        assert {told.receiver for told in Notification.objects.all()} == {admin.user}
+        # Nor does the client write back to them
+        assert not messages[cleo.email].reply_to
+
     def test_with_sales_off_the_client_still_hears(self, ws, mia, proposal, reply, cleo):
         turn_off(ws, "sales")
         reply(proposal)
@@ -299,6 +318,35 @@ class TestRecordedYes:
     def test_whoever_wrote_it_down_knows(self, mia, proposal, record):
         assert record(mia, proposal).status_code == 200
         assert mia.user.email not in by_address() and not Notification.objects.exists()
+
+    def test_someone_it_wasnt_sent_to(self, admin, mia, proposal, record, cleo, ada, ben, pdf):
+        """The box says they get the signed copy."""
+        send = proposal_task._send
+
+        def fail(to, *args, **kwargs):
+            if to == [ben.email]:
+                raise OSError("No route to host")
+            send(to, *args, **kwargs)
+
+        with (
+            mock.patch.object(answer_given, "retry", side_effect=Retry),
+            mock.patch.object(proposal_task, "_send", side_effect=fail),
+        ):
+            assert record(admin, proposal, contact_id=str(ben.id)).status_code == 200
+        assert set(by_address()) == {cleo.email, ada.email, mia.user.email}
+        assert by_address()[cleo.email].subject == "Ben Ode accepted New website"
+        mail.outbox.clear()
+        given = ProposalAnswer.objects.get()
+        for _ in range(2):
+            answer_given(str(given.id))
+        [message] = mail.outbox
+        assert (message.to, message.subject) == ([ben.email], "You accepted New website")
+        signed = document_bytes(ProposalAnswer.objects.get().signed_document)
+        assert files_of(message) == [("PRO-0001-signed.pdf", signed, "application/pdf")]
+
+    def test_without_telling_someone_it_wasnt_sent_to(self, admin, mia, proposal, record, ben):
+        assert record(admin, proposal, contact_id=str(ben.id), tells_client=False).status_code == 200
+        assert set(by_address()) == {mia.user.email}
 
     def test_without_telling_the_client(self, admin, mia, proposal, record):
         assert record(admin, proposal, tells_client=False).status_code == 200

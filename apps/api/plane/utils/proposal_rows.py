@@ -158,13 +158,15 @@ def proposal_data(proposal, today, *, can_edit) -> dict:
         # A yes puts the services back the way they were
         "has_changed": is_sent and differ(proposal.snapshot, now),
         "missing": missing_things(proposal, now) if proposal.state == ProposalState.DRAFT else [],
-        "contacts": _contacts(deal) if is_open else [],
+        # To pick from. Whoever only reads the deal may not work for this client
+        "contacts": _contacts(deal) if is_open and can_edit else [],
         "recipients": [
             {
                 "id": str(recipient.id),
                 "contact_id": str(recipient.contact_id) if recipient.contact_id else None,
                 "name": recipient.name,
                 "email": recipient.email,
+                "added_at": recipient.created_at,
                 "emailed_at": recipient.emailed_at,
             }
             for recipient in proposal.recipients.all()
