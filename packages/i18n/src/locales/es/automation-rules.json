@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Se crea una factura",
         "sent": "Se envía una factura",
-        "opened": "Un cliente abre una factura"
+        "opened": "Un cliente abre una factura",
+        "paid": "Se paga una factura",
+        "payment_failed": "Falla un pago",
+        "late": "Una factura está vencida"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Una revisión espera al cliente desde hace # día} other {Una revisión espera al cliente desde hace # días}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Una factura lleva # día vencida} other {Una factura lleva # días vencida}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "A cargo de",
       "stage": "Etapa",
-      "expected_close": "Cierre previsto"
+      "expected_close": "Cierre previsto",
+      "left": "Pendiente de pago"
     },
     "op": {
       "is": "es",
@@ -531,7 +538,8 @@
       "new_item": "El elemento de trabajo creado en un paso anterior",
       "new_item_link": "Enlace a ese elemento de trabajo",
       "number": "Número de factura",
-      "total": "Total"
+      "total": "Total",
+      "left": "Pendiente de pago"
     },
     "preview": {
       "title": "Vista previa",
@@ -837,6 +845,11 @@
         "title": "Saber cuándo un cliente abre una factura",
         "description": "Cuando un cliente abra una factura, avisar a su responsable.",
         "text": "'{client}' abrió la factura '{number}'."
+      },
+      "invoice_late": {
+        "title": "Avisar al responsable de las facturas vencidas",
+        "description": "Cuando una factura lleve unos días vencida, avisar a su responsable.",
+        "text": "La factura '{number}' de '{client}' vencía el '{due_date}' y aún no está pagada."
       }
     },
     "field_of": {

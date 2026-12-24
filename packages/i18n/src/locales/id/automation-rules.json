@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Faktur dibuat",
         "sent": "Faktur dikirim",
-        "opened": "Klien membuka faktur"
+        "opened": "Klien membuka faktur",
+        "paid": "Faktur dibayar",
+        "payment_failed": "Pembayaran gagal",
+        "late": "Faktur terlambat dibayar"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Tinjauan menunggu klien selama # hari} other {Tinjauan menunggu klien selama # hari}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Faktur terlambat dibayar # hari} other {Faktur terlambat dibayar # hari}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "Ditangani oleh",
       "stage": "Tahap",
-      "expected_close": "Perkiraan penutupan"
+      "expected_close": "Perkiraan penutupan",
+      "left": "Sisa yang harus dibayar"
     },
     "op": {
       "is": "adalah",
@@ -531,7 +538,8 @@
       "new_item": "Item kerja yang dibuat di langkah sebelumnya",
       "new_item_link": "Tautan ke item kerja itu",
       "number": "Nomor faktur",
-      "total": "Total"
+      "total": "Total",
+      "left": "Sisa yang harus dibayar"
     },
     "preview": {
       "title": "Pratinjau",
@@ -837,6 +845,11 @@
         "title": "Tahu saat klien membuka faktur",
         "description": "Saat klien membuka faktur, beri tahu penanggung jawabnya.",
         "text": "'{client}' membuka faktur '{number}'."
+      },
+      "invoice_late": {
+        "title": "Beri tahu penanggung jawab tentang faktur terlambat",
+        "description": "Saat faktur terlambat dibayar beberapa hari, beri tahu penanggung jawabnya.",
+        "text": "Faktur '{number}' untuk '{client}' jatuh tempo '{due_date}' dan belum dibayar."
       }
     },
     "field_of": {

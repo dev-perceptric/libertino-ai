@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Er wordt een factuur gemaakt",
         "sent": "Er wordt een factuur verstuurd",
-        "opened": "Een klant opent een factuur"
+        "opened": "Een klant opent een factuur",
+        "paid": "Een factuur wordt betaald",
+        "payment_failed": "Een betaling mislukt",
+        "late": "Een factuur is te laat"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Een beoordeling wacht # dag op de klant} other {Een beoordeling wacht # dagen op de klant}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Een factuur is # dag te laat} other {Een factuur is # dagen te laat}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Totaal",
       "owner": "Verantwoordelijke",
       "stage": "Fase",
-      "expected_close": "Verwachte afsluiting"
+      "expected_close": "Verwachte afsluiting",
+      "left": "Nog te betalen"
     },
     "op": {
       "is": "is",
@@ -531,7 +538,8 @@
       "new_item": "Het werkitem uit een eerdere stap",
       "new_item_link": "Link naar dat werkitem",
       "number": "Factuurnummer",
-      "total": "Totaal"
+      "total": "Totaal",
+      "left": "Nog te betalen"
     },
     "preview": {
       "title": "Voorbeeld",
@@ -837,6 +845,11 @@
         "title": "Weten wanneer een klant een factuur opent",
         "description": "Als een klant een factuur opent, de eigenaar een bericht sturen.",
         "text": "'{client}' heeft factuur '{number}' geopend."
+      },
+      "invoice_late": {
+        "title": "De eigenaar over late facturen informeren",
+        "description": "Als een factuur een paar dagen te laat is, de eigenaar een bericht sturen.",
+        "text": "Factuur '{number}' voor '{client}' moest op '{due_date}' betaald zijn en is dat nog niet."
       }
     },
     "field_of": {

@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Une facture est créée",
         "sent": "Une facture est envoyée",
-        "opened": "Un client ouvre une facture"
+        "opened": "Un client ouvre une facture",
+        "paid": "Une facture est payée",
+        "payment_failed": "Un paiement échoue",
+        "late": "Une facture est en retard"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Une validation attend le client depuis # jour} many {Une validation attend le client depuis # jours} other {Une validation attend le client depuis # jours}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Une facture a # jour de retard} many {Une facture a # jours de retard} other {Une facture a # jours de retard}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "Suivie par",
       "stage": "Étape",
-      "expected_close": "Clôture prévue"
+      "expected_close": "Clôture prévue",
+      "left": "Reste à payer"
     },
     "op": {
       "is": "est",
@@ -531,7 +538,8 @@
       "new_item": "L’élément de travail créé à une étape précédente",
       "new_item_link": "Lien vers cet élément de travail",
       "number": "Numéro de facture",
-      "total": "Total"
+      "total": "Total",
+      "left": "Reste à payer"
     },
     "preview": {
       "title": "Aperçu",
@@ -837,6 +845,11 @@
         "title": "Savoir quand un client ouvre une facture",
         "description": "Quand un client ouvre une facture, prévenir son responsable.",
         "text": "'{client}' a ouvert la facture '{number}'."
+      },
+      "invoice_late": {
+        "title": "Prévenir le responsable des factures en retard",
+        "description": "Quand une facture a quelques jours de retard, prévenir son responsable.",
+        "text": "La facture '{number}' de '{client}' était à payer pour le '{due_date}' et n’est pas encore réglée."
       }
     },
     "field_of": {

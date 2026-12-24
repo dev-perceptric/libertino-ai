@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Uma fatura é criada",
         "sent": "Uma fatura é enviada",
-        "opened": "Um cliente abre uma fatura"
+        "opened": "Um cliente abre uma fatura",
+        "paid": "Uma fatura é paga",
+        "payment_failed": "Um pagamento falha",
+        "late": "Uma fatura está atrasada"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Uma revisão espera o cliente há # dia} many {Uma revisão espera o cliente há # dias} other {Uma revisão espera o cliente há # dias}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Uma fatura está # dia atrasada} many {Uma fatura está # dias atrasada} other {Uma fatura está # dias atrasada}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "Responsável",
       "stage": "Etapa",
-      "expected_close": "Fechamento previsto"
+      "expected_close": "Fechamento previsto",
+      "left": "Falta pagar"
     },
     "op": {
       "is": "é",
@@ -531,7 +538,8 @@
       "new_item": "O item de trabalho criado em uma etapa anterior",
       "new_item_link": "Link para esse item de trabalho",
       "number": "Número da fatura",
-      "total": "Total"
+      "total": "Total",
+      "left": "Falta pagar"
     },
     "preview": {
       "title": "Prévia",
@@ -837,6 +845,11 @@
         "title": "Saber quando um cliente abre uma fatura",
         "description": "Quando um cliente abre uma fatura, avisar o responsável.",
         "text": "'{client}' abriu a fatura '{number}'."
+      },
+      "invoice_late": {
+        "title": "Avisar o responsável sobre faturas atrasadas",
+        "description": "Quando uma fatura está alguns dias atrasada, avisar o responsável.",
+        "text": "A fatura '{number}' de '{client}' venceu em '{due_date}' e ainda não foi paga."
       }
     },
     "field_of": {

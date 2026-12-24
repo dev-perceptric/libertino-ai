@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Este creată o factură",
         "sent": "Este trimisă o factură",
-        "opened": "Un client deschide o factură"
+        "opened": "Un client deschide o factură",
+        "paid": "O factură este plătită",
+        "payment_failed": "O plată eșuează",
+        "late": "O factură este restantă"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {O verificare așteaptă clientul de # zi} few {O verificare așteaptă clientul de # zile} other {O verificare așteaptă clientul de # de zile}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {O factură este restantă de # zi} few {O factură este restantă de # zile} other {O factură este restantă de # de zile}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "Responsabil",
       "stage": "Etapă",
-      "expected_close": "Închidere estimată"
+      "expected_close": "Închidere estimată",
+      "left": "Rămas de plată"
     },
     "op": {
       "is": "este",
@@ -531,7 +538,8 @@
       "new_item": "Activitatea creată la un pas anterior",
       "new_item_link": "Link către acea activitate",
       "number": "Numărul facturii",
-      "total": "Total"
+      "total": "Total",
+      "left": "Rămas de plată"
     },
     "preview": {
       "title": "Previzualizare",
@@ -837,6 +845,11 @@
         "title": "Află când un client deschide o factură",
         "description": "Când un client deschide o factură, este anunțat responsabilul ei.",
         "text": "'{client}' a deschis factura '{number}'."
+      },
+      "invoice_late": {
+        "title": "Anunță responsabilul despre facturile restante",
+        "description": "Când o factură este restantă de câteva zile, este anunțat responsabilul ei.",
+        "text": "Factura '{number}' pentru '{client}' avea scadența la '{due_date}' și nu este încă plătită."
       }
     },
     "field_of": {

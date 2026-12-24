@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Vznikne faktúra",
         "sent": "Faktúra je odoslaná",
-        "opened": "Klient otvorí faktúru"
+        "opened": "Klient otvorí faktúru",
+        "paid": "Faktúra je zaplatená",
+        "payment_failed": "Platba neprejde",
+        "late": "Faktúra je po splatnosti"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Kontrola čaká na klienta # deň} few {Kontrola čaká na klienta # dni} many {Kontrola čaká na klienta # dňa} other {Kontrola čaká na klienta # dní}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Faktúra je # deň po splatnosti} few {Faktúra je # dni po splatnosti} many {Faktúra je # dňa po splatnosti} other {Faktúra je # dní po splatnosti}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Spolu",
       "owner": "Stará sa",
       "stage": "Fáza",
-      "expected_close": "Očakávané uzavretie"
+      "expected_close": "Očakávané uzavretie",
+      "left": "Zostáva zaplatiť"
     },
     "op": {
       "is": "je",
@@ -531,7 +538,8 @@
       "new_item": "Pracovná položka zo skoršieho kroku",
       "new_item_link": "Odkaz na túto pracovnú položku",
       "number": "Číslo faktúry",
-      "total": "Spolu"
+      "total": "Spolu",
+      "left": "Zostáva zaplatiť"
     },
     "preview": {
       "title": "Ukážka",
@@ -837,6 +845,11 @@
         "title": "Vedieť, kedy klient otvorí faktúru",
         "description": "Keď klient otvorí faktúru, dať vedieť tomu, kto za ňu zodpovedá.",
         "text": "'{client}' otvára faktúru '{number}'."
+      },
+      "invoice_late": {
+        "title": "Povedať zodpovednej osobe o faktúrach po splatnosti",
+        "description": "Keď je faktúra niekoľko dní po splatnosti, dať vedieť tomu, kto za ňu zodpovedá.",
+        "text": "Faktúra '{number}' pre '{client}' bola splatná '{due_date}' a ešte nie je zaplatená."
       }
     },
     "field_of": {

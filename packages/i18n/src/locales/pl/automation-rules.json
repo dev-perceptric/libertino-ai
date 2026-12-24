@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Powstaje faktura",
         "sent": "Faktura zostaje wysłana",
-        "opened": "Klient otwiera fakturę"
+        "opened": "Klient otwiera fakturę",
+        "paid": "Faktura zostaje opłacona",
+        "payment_failed": "Płatność się nie udaje",
+        "late": "Faktura jest po terminie"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Sprawdzenie czeka na klienta # dzień} few {Sprawdzenie czeka na klienta # dni} many {Sprawdzenie czeka na klienta # dni} other {Sprawdzenie czeka na klienta # dnia}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Faktura jest # dzień po terminie} few {Faktura jest # dni po terminie} many {Faktura jest # dni po terminie} other {Faktura jest # dnia po terminie}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Razem",
       "owner": "Opiekun",
       "stage": "Etap",
-      "expected_close": "Przewidywane zamknięcie"
+      "expected_close": "Przewidywane zamknięcie",
+      "left": "Pozostało do zapłaty"
     },
     "op": {
       "is": "to",
@@ -531,7 +538,8 @@
       "new_item": "Element pracy utworzony we wcześniejszym kroku",
       "new_item_link": "Link do tego elementu pracy",
       "number": "Numer faktury",
-      "total": "Razem"
+      "total": "Razem",
+      "left": "Pozostało do zapłaty"
     },
     "preview": {
       "title": "Podgląd",
@@ -837,6 +845,11 @@
         "title": "Dowiedz się, gdy klient otworzy fakturę",
         "description": "Gdy klient otworzy fakturę, powiadom osobę odpowiedzialną.",
         "text": "'{client}' otwiera fakturę '{number}'."
+      },
+      "invoice_late": {
+        "title": "Powiadamiaj o fakturach po terminie",
+        "description": "Gdy faktura jest kilka dni po terminie, powiadom osobę odpowiedzialną.",
+        "text": "Faktura '{number}' dla '{client}': termin płatności minął '{due_date}', a faktura nie jest jeszcze opłacona."
       }
     },
     "field_of": {
