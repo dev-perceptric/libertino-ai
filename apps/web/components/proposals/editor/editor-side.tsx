@@ -126,8 +126,10 @@ export function EditorSide({ draft, missing, links, onTitle, missingRef }: Props
         checked={proposal.shows_not_billed}
         onCheckedChange={(shows_not_billed) => change({ shows_not_billed })}
       />
+      {/* The default width is wider than the drawer on a phone */}
       <SelectField
         size="lg"
+        width="fit"
         label={t("proposals.editor.language")}
         description={t("proposals.editor.language_hint")}
         options={SUPPORTED_LANGUAGES.map(({ value, label }) => ({ value, label }))}

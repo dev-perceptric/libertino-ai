@@ -422,7 +422,8 @@ export const DealPage = observer(function DealPage(props: { workspaceSlug: strin
       <AppHeader
         header={
           <Header>
-            <Header.LeftItem>
+            {/* A long name makes room for the buttons on a phone. It's in the title below */}
+            <Header.LeftItem className="min-w-0 max-sm:overflow-hidden max-sm:[&_.truncate]:max-w-[calc(100vw-20rem)]">
               <Breadcrumbs>
                 <Breadcrumbs.Item
                   component={

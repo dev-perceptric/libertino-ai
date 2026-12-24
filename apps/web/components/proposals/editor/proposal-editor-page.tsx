@@ -221,7 +221,7 @@ type TViewProps = {
   proposal: TProposal;
   deal: TDealDetail | undefined;
   onSaved: (proposal: TProposal) => void;
-  onReload: () => Promise<TProposal | undefined>;
+  onReload: () => Promise<TProposal>;
   onSend: () => void;
 };
 
@@ -443,7 +443,12 @@ export const ProposalEditorPage = observer(function ProposalEditorPage(props: Pr
   const isGone = isMissing || (data !== undefined && !proposal);
 
   const handleSaved = useCallback((saved: TProposal): void => void mutate(saved, { revalidate: false }), [mutate]);
-  const handleReload = useCallback(() => mutate(), [mutate]);
+  /** Straight from the server: SWR hands back the old one when that fails, and then their text would be gone. */
+  const handleReload = useCallback(async (): Promise<TProposal> => {
+    const theirs = await proposalService.proposal(workspaceSlug, proposalId);
+    handleSaved(theirs);
+    return theirs;
+  }, [workspaceSlug, proposalId, handleSaved]);
 
   if (workspaceUserInfo && !canSee) return <NotAuthorizedView section="general" />;
 

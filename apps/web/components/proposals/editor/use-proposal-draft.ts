@@ -40,7 +40,7 @@ type TArgs = {
   /** Puts what the server answered on the page */
   onSaved: (proposal: TProposal) => void;
   /** Gets the newest version from the server */
-  onReload: () => Promise<TProposal | undefined>;
+  onReload: () => Promise<TProposal>;
 };
 
 const without = (pending: TChanges, sent: TChanges): TChanges =>
@@ -131,7 +131,6 @@ export const useProposalDraft = ({ workspaceSlug, proposal: saved, onSaved, onRe
 
   const loadTheirs = async (): Promise<void> => {
     const theirs = await onReload();
-    if (!theirs) return;
     clearTimeout(timerRef.current);
     savedRef.current = theirs;
     isBlockedRef.current = false;

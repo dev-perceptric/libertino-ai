@@ -215,11 +215,14 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
           })}
         </p>
       )}
-      <p>
-        {proposal.first_opened_at
-          ? t("proposals.team.first_opened", { date: formatDay(dayOf(proposal.first_opened_at), true) })
-          : t("proposals.team.not_opened")}
-      </p>
+      {/* Someone can answer before the page counts as opened, or on the phone */}
+      {(proposal.first_opened_at || isWaiting) && (
+        <p>
+          {proposal.first_opened_at
+            ? t("proposals.team.first_opened", { date: formatDay(dayOf(proposal.first_opened_at), true) })
+            : t("proposals.team.not_opened")}
+        </p>
+      )}
       {isWaiting && validUntil && <p>{t("proposals.team.valid_until", { date: formatDay(validUntil) })}</p>}
       {canEdit && isWaiting && !isLinkOff && !canRemind && canRemindFrom && (
         <p className="text-tertiary">{t("proposals.team.remind_from", { date: formatMoment(canRemindFrom) })}</p>
