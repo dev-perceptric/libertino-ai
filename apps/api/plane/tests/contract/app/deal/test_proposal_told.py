@@ -6,11 +6,13 @@
 
 import json
 from datetime import timedelta
+from threading import Barrier, Thread
 from unittest import mock
 
 import pytest
 from celery.exceptions import Retry
 from django.core import mail
+from django.db import connection
 
 from plane.bgtasks import proposal_task
 from plane.bgtasks.proposal_task import answer_given, document_of
@@ -27,10 +29,11 @@ from plane.db.models import (
     Service,
     Workspace,
 )
+from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.deal.test_proposal_answers import said
 from plane.tests.contract.app.deal.test_proposals import url
+from plane.tests.deals import FIXED, offer
 from plane.tests.factories import WorkspaceMemberFactory
-from plane.utils.budget_periods import today_in
 from plane.utils.documents import DocumentError, UnsupportedLetters, document_bytes
 from plane.utils.modules import turn_off
 
@@ -362,9 +365,9 @@ class TestRecordedYes:
         assert noor.call("get", url(proposal, "files", file_id)).status_code == 302
 
     def test_files_that_arent_theirs(
-        self, ws, mia, admin, proposal, record, storage, other_ws, version_of, propose, bakery
+        self, ws, mia, admin, proposal, record, storage, other_ws, version_of, bakery
     ):
-        other = version_of(propose(mia, bakery), state="sent")
+        other = version_of(offer(FIXED, client=bakery, owner=mia.user), state="sent")
         elsewhere = mia.ok("post", url(other, "files"), YES)["asset_id"]
         of_admin = admin.ok("post", url(proposal, "files"), YES)["asset_id"]
         fields = {"attributes": YES, "asset": "x/yes.pdf", "size": 1, "created_by": mia.user}
@@ -397,7 +400,7 @@ class TestRecordedYes:
                 f"/api/assets/v2/workspaces/northside/download/{file_id}/",
                 f"/api/assets/v2/static/{file_id}/",
             ):
-                assert reader.client.get(path).status_code in (400, 403, 404), path
+                assert reader.get(path).status_code in (400, 403, 404), path
 
     def test_the_signed_copy_is_not_there_yet(self, mia, proposal):
         answer = mia.call("get", f"{url(proposal, 'pdf')}?copy=signed")
@@ -413,4 +416,43 @@ def test_the_history_holds_no_name_or_note(admin, proposal, record):
     record(admin, proposal)
     text = json.dumps([[row.old_value, row.new_value] for row in RecordActivity.objects.all()])
     assert "Cleo" not in text and "phone" not in text
-    assert today_in(proposal.workspace)
+
+
+@pytest.mark.django_db(transaction=True)
+class TestAtTheSameMoment:
+    def together(self, *work):
+        ready, answers = Barrier(len(work)), []
+
+        def go(act):
+            try:
+                ready.wait(timeout=30)
+                answers.append(act())
+            finally:
+                connection.close()
+
+        threads = [Thread(target=go, args=(act,)) for act in work]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=60)
+        return answers
+
+    def test_two_workers_send_one_email_each(self, proposal, link, cleo):
+        with mock.patch.object(answer_given, "delay"):
+            assert link(proposal, cleo.user).call("post", "answer/", said()).status_code == 200
+        given = ProposalAnswer.objects.get()
+        self.together(*[lambda: answer_given(str(given.id))] * 3)
+        assert len(by_address()) == 3
+        [kept] = {files_of(message)[0][1] for message in mail.outbox}
+        given.refresh_from_db()
+        assert kept == document_bytes(given.signed_document)
+
+    def test_a_yes_from_both_sides(self, mia, proposal, link, cleo):
+        data = {"contact_id": str(cleo.id), "note": "On the phone", "tells_client": True}
+        answers = self.together(
+            lambda: link(proposal, cleo.user).call("post", "answer/", said()),
+            lambda: Person(mia.user).call("post", url(proposal, "record-yes"), data),
+        )
+        assert sorted(answer.status_code for answer in answers) == [200, 409]
+        assert ProposalAnswer.objects.count() == 1
+        assert RecordActivity.objects.filter(verb="won").values("event_id").distinct().count() == 1

@@ -21,7 +21,15 @@ from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.bgtasks.proposal_task import answer_given, document_of, long_day, who_hears
-from plane.db.models import AnswerKind, ClientContact, PriceShows, Proposal, ProposalAnswer, ProposalRecipient, ProposalState
+from plane.db.models import (
+    AnswerKind,
+    ClientContact,
+    PriceShows,
+    Proposal,
+    ProposalAnswer,
+    ProposalRecipient,
+    ProposalState,
+)
 from plane.utils.activity import Change, record_activity
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import portal_settings_data

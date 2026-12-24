@@ -189,12 +189,12 @@ class TestWhat:
     def test_view_as_client(self, admin, mia, riverside, proposal):
         base = f"/api/portal/northside/proposals/{proposal.id}/"
         preview = f"?preview={riverside.id}"
-        page = admin.client.get(f"{base}{preview}")
+        page = admin.get(f"{base}{preview}")
         assert page.status_code == 200 and page.data["you"]["why_not"] == "preview"
-        assert admin.client.get(f"/api/portal/northside/proposals/{preview}").data["total"] == 1
+        assert admin.get(f"/api/portal/northside/proposals/{preview}").data["total"] == 1
         for path in ("opened/", "answer/", "ask-again/"):
-            assert admin.client.post(f"{base}{path}{preview}", said(), format="json").status_code == 403, path
-        assert mia.client.get(f"{base}{preview}").status_code == 404
+            assert admin.post(f"{base}{path}{preview}", said(), format="json").status_code == 403, path
+        assert mia.get(f"{base}{preview}").status_code == 404
         proposal.refresh_from_db()
         assert proposal.first_opened_at is None
 

@@ -187,7 +187,10 @@ def _mail_first(recipient) -> bool:
             recipient.email,
             subject=f"{portal_settings_data(proposal.workspace)['name']} sent you a proposal: {proposal.title}",
             heading=proposal.title,
-            body=f"{page['sent_by']} made this for {page['client_name']}. Read it, ask for changes, or accept it{until}.",
+            body=(
+                f"{page['sent_by']} made this for {page['client_name']}. "
+                f"Read it, ask for changes, or accept it{until}."
+            ),
             quote=proposal.message,
         ),
     )

@@ -141,7 +141,7 @@ def pdf_answer(proposal, request, *, can_be_signed=True):
         )
         given = answers.filter(proposal=proposal, answer=AnswerKind.ACCEPTED).first()
         if given is None:
-            raise NotFound(NO_COPY)
+            raise DealError(NO_COPY, status=404)
         document, proposal = signed_copy_of, given
     try:
         return document_response(document(proposal), inline=bool(request.query_params.get("inline")))
