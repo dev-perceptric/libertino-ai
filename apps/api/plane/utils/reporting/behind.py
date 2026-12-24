@@ -200,7 +200,8 @@ def _earned_data(reader, rows) -> list[dict]:
     entries = {}
     if timed:
         found = hours_of(reader, timed)
-        entries = {row["id"]: row for row in found.record_data(found.record_page(found.rows.annotate(part=F("minutes"))))}
+        page = found.record_page(found.rows.annotate(part=F("minutes")))
+        entries = {row["id"]: row for row in found.record_data(page)}
     invoices = _invoices(reader, [row.source_id for row in rows if row.source == "invoice"])
     return [_earned_row(reader, row, lines[row.line_id], entries, invoices) for row in rows]
 

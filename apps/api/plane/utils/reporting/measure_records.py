@@ -20,7 +20,7 @@ from plane.utils.reporting.behind import (
     open_behind,
     ready_behind,
 )
-from plane.utils.reporting.measures import MEASURES, PERSON, WEEK
+from plane.utils.reporting.measures import MEASURES, MONTH, PERSON, WEEK, key_of
 from plane.utils.reporting.money_rows import earned_rows
 from plane.utils.reporting.periods import ReportError
 from plane.utils.reporting.work_questions import Billed
@@ -33,24 +33,28 @@ def measure_records(data, measure: str, split: str, key, currency: str) -> tuple
     """The column that's added up, and the list. ``data`` is a ``plane.utils.dashboard.ChartData``."""
     if measure not in LISTS:
         raise ReportError(NO_LIST, "measure")
+    if split == MONTH and key is not ALL and key not in {first.replace(day=1).isoformat() for first, _ in data.months}:
+        raise not_there()
     column, find = LISTS[measure]
     behind = find(MEASURES[measure], data, split, key, currency)
-    if key is not ALL and not behind.total and not behind.hidden:
+    # A month or a week without anything has a bar too
+    is_missing = key is not ALL and split not in (MONTH, WEEK) and not behind.total and not behind.hidden
+    if is_missing:
         raise not_there()
     return column, behind
 
 
-def only(key, rows, key_of) -> list:
-    return [row for row in rows if key is ALL or key == ((own := key_of(row)) and str(own))]
+def only(key, rows, part_of) -> list:
+    return [row for row in rows if key is ALL or key == ((own := part_of(row)) and str(own))]
 
 
 def _earned(measure, data, split, key, currency):
     rows = earned_rows(measure.budgets(data), data.spans(split), data.today)
-    return earned_behind(data.reader, only(key, rows, measure.key_of(data, split)), currency)
+    return earned_behind(data.reader, only(key, rows, key_of(data, split)), currency)
 
 
 def _invoiced(measure, data, split, key, currency):
-    return invoiced_behind(data.reader, only(key, measure.rows(data, split), measure.key_of(data, split)), currency)
+    return invoiced_behind(data.reader, only(key, measure.rows(data, split), key_of(data, split)), currency)
 
 
 def _to_invoice(measure, data, split, key, currency):

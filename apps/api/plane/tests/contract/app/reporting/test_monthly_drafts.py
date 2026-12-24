@@ -197,7 +197,8 @@ class TestWhoHears:
         for wrong in (nobody, guest, stranger):
             refused = admin.call("patch", path, {"makes_drafts": True, "person_id": str(wrong.user.id)})
             assert refused.status_code == 400
-            assert refused.data == {"error": "Pick an admin, or someone who's in charge of a budget for this client."}
+            text = "Pick an admin, or someone who's in charge of a budget for this client."
+            assert refused.data == {"error": text, "field": "person_id"}
         assert not ClientReportSettings.objects.exists()
         assert settings_of(admin, bakery, person_id=str(omar.user.id))["person_id"] == str(omar.user.id)
         assert settings_of(admin, bakery, makes_drafts=True)["person_id"] == str(omar.user.id)

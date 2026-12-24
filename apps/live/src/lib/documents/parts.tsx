@@ -100,6 +100,8 @@ export type TDocumentPageProps = {
   language: TDocumentLanguage;
   /** Off for pages that go on with something: they have no logo or name on top. */
   hasHeader?: boolean;
+  /** For tables with many columns: the page lies on its side. */
+  isWide?: boolean;
   children: ReactNode;
 };
 
@@ -110,9 +112,10 @@ const footerSpace = (footer: string): number => {
 };
 
 /** Pages with the logo or name on the first one, and the footer and page number on each. */
-export const DocumentPage = ({ style, language, hasHeader = true, children }: TDocumentPageProps) => (
+export const DocumentPage = ({ style, language, hasHeader = true, isWide, children }: TDocumentPageProps) => (
   <Page
     size={style.page_size}
+    orientation={isWide ? "landscape" : "portrait"}
     style={[styles.page, { fontFamily: fontStack(style.font, language), paddingBottom: footerSpace(style.footer) }]}
   >
     {hasHeader ? (

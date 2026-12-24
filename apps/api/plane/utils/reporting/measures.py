@@ -89,16 +89,17 @@ class Earned(Measure):
             PROJECT: {row.project_id: row.project.name for row in budgets if row.project_id},
             BUDGET: {row.id: row.name for row in budgets},
         }
-        key = self.key_of(data, split)
+        key = key_of(data, split)
         found = ((key(row), row.currency, row.amount) for row in rows)
         answer = amounts_data(data, split, found, names.get(split, {}))
         return {**answer, "waiting_minutes": waiting_minutes(budgets, spans)}
 
-    @staticmethod
-    def key_of(data, split):
-        if split == MONTH:
-            return lambda row: data.months[row.span][0].replace(day=1)
-        return lambda row: getattr(row, f"{split}_id") if split else None
+
+def key_of(data, split):
+    """What tells which part of a chart a row of ``money_rows`` is in."""
+    if split == MONTH:
+        return lambda row: data.months[row.span][0].replace(day=1)
+    return lambda row: getattr(row, f"{split}_id") if split else None
 
 
 def waiting_minutes(budgets, spans) -> int:
@@ -125,7 +126,7 @@ class Invoiced(Measure):
 
     def chart(self, data, split):
         rows = self.rows(data, split)
-        key = Earned.key_of(data, split)
+        key = key_of(data, split)
         return amounts_data(data, split, ((key(row), row.currency, row.amount) for row in rows), data.client_names)
 
 

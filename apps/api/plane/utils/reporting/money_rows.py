@@ -84,7 +84,8 @@ def earned_rows(budgets, spans, today: date) -> list[MoneyRow]:
     return [
         MoneyRow(
             *("earned", row.span, row.day, row.amount, line.budget.currency, row.minutes),
-            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id, row.source, row.source_id, row.last),
+            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id),
+            *(row.source, row.source_id, row.last),
         )
         for line, row in found
     ]

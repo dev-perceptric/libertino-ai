@@ -108,8 +108,9 @@ class LongerThanPlanned(Question):
         projects = self.planned_lines(reader)
         if row and row not in map(str, projects):
             raise not_there()
-        lines = [line for key, found in projects.items() if row in ("", str(key)) for _, lines in found for line in lines]
-        return entries_behind(reader, live_time().filter(service__in=[line.line for line in lines]))
+        asked = [budget for key, found in projects.items() if row in ("", str(key)) for budget in found]
+        lines = [line.line for _, planned in asked for line in planned]
+        return entries_behind(reader, live_time().filter(service__in=lines))
 
     def planned_lines(self, reader) -> dict:
         """By project, its budgets with their lines. Those without planned hours have nothing to compare with."""

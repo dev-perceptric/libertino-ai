@@ -103,7 +103,7 @@ def test_the_list(ws, admin, person):
     }
     turn_off(ws, "time")
     left = [row["key"] for row in person().ok("get", QUESTIONS)]
-    assert left == ["longer", "client_work", "workload"]
+    assert left == ["budgets", "longer", "client_work", "workload"]
 
 
 class TestLongerThanPlanned:
