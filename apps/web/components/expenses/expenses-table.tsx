@@ -39,6 +39,8 @@ type Props = {
   onOpen: (expense: TExpense) => void;
   /** On the page of a budget, everything is on that budget. */
   isInBudget?: boolean;
+  /** Everything is for the same client, so their name says nothing. */
+  isOneClient?: boolean;
   /** Adds a checkbox to each row */
   selection?: { selected: string[]; onChange: (ids: string[]) => void };
   /** Why some stayed where they were, by id */
@@ -47,7 +49,7 @@ type Props = {
 
 /** Expenses, the newest first. On a phone each one is a few lines under each other. */
 export function ExpensesTable(props: Props) {
-  const { workspaceSlug, expenses, onOpen, isInBudget, selection, problems = {} } = props;
+  const { workspaceSlug, expenses, onOpen, isInBudget, isOneClient, selection, problems = {} } = props;
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -105,7 +107,10 @@ export function ExpensesTable(props: Props) {
         rel="noopener noreferrer"
         title={t("expenses.receipt.open")}
         aria-label={`${t("expenses.receipt.open")}: ${expense.text}`}
-        className={cn("inline-flex size-6 shrink-0 items-center justify-center text-tertiary hover:text-primary", FOCUS)}
+        className={cn(
+          "inline-flex size-6 shrink-0 items-center justify-center text-tertiary hover:text-primary",
+          FOCUS
+        )}
       >
         <AttachOutline aria-hidden="true" className="size-4" />
       </a>
@@ -170,7 +175,7 @@ export function ExpensesTable(props: Props) {
               <span className="truncate text-body-xs-regular text-secondary">{budget?.name ?? "–"}</span>
             )}
             <span className="truncate text-caption-md-regular text-tertiary">
-              {[client?.name, line?.name].filter(Boolean).join(" · ")}
+              {[!isOneClient && client?.name, line?.name].filter(Boolean).join(" · ")}
             </span>
           </span>
         ),

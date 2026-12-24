@@ -41,9 +41,7 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
   // derived values
   const { planned_minutes: own, planned_total: planned, worked_total: worked, is_over: isOver } = data;
   const inSubItems = planned - (own ?? 0);
-  const shown = planned
-    ? t("planned_hours.of", { worked: formatDuration(worked), planned: formatDuration(planned) })
-    : "";
+  const shown = planned ? formatDuration(planned) : "";
 
   const handleSave = async (text: string): Promise<TSaveResult> => {
     try {
@@ -90,6 +88,9 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
               total={planned}
               label={t("planned_hours.label", { worked: formatDuration(worked), planned: formatDuration(planned) })}
             />
+            <span className="text-caption-md-regular text-secondary tabular-nums">
+              {t("planned_hours.worked", { worked: formatDuration(worked) })}
+            </span>
             {isOver && (
               <span className="flex items-center gap-1 text-caption-md-regular text-danger-primary">
                 <WarningTriangleOutline aria-hidden="true" className="size-3.5 shrink-0" />

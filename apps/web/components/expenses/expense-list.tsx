@@ -48,6 +48,7 @@ export function ExpenseList(props: Props) {
         {...tableProps}
         workspaceSlug={workspaceSlug}
         expenses={data.results}
+        isOneClient={Boolean(filters.client)}
         selection={selection && { ...selection, selected: picked }}
       />
       {error && !isValidating ? (
