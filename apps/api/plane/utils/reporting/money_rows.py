@@ -22,8 +22,19 @@ from django.db.models import Count, Q, Sum
 
 # Module imports
 from plane.db.models import Billing, BudgetState, InvoiceTime, Service
-from plane.utils.budget import ZERO, LineSums, approved_time, live_time, span_of, taken_rows
+from plane.utils.budget import (
+    ZERO,
+    Earned,
+    LineSums,
+    approved_time,
+    finish_rows,
+    left_of,
+    live_time,
+    span_of,
+    taken_rows,
+)
 from plane.utils.budget_periods import retainer_periods
+from plane.utils.expense_sums import expense_rows
 from plane.utils.reporting.periods import add_months
 
 EARNING = (Billing.HOURS, Billing.FIXED)
@@ -40,10 +51,12 @@ class MoneyRow:
     currency: str
     minutes: int
     budget_id: UUID | None
+    # Empty: an expense on none of the lines, and what finishing the budget did to those
     line_id: UUID | None
     client_id: UUID
     project_id: UUID | None
-    # See ``Earned``. An invoice's own rows say "invoice"
+    # "time", "fee", "extra", "invoice", "rest", "expense" or "finish", see ``Earned``. An invoice's own rows say
+    # "invoice"
     source: str
     source_id: UUID | None
     # Of a fee, the last day it's for
@@ -77,23 +90,95 @@ def earned_rows(budgets, spans, today: date) -> list[MoneyRow]:
     budgets = [budget for budget in budgets if budget.state != BudgetState.PROPOSED]
     if not budgets or not spans:
         return []
+    bought = Bought(budgets)
     found = [
-        *_one_off([budget for budget in budgets if not budget.has_months], spans, today),
-        *_retainers([budget for budget in budgets if budget.has_months], spans, today),
+        *_one_off([budget for budget in budgets if not budget.has_months], spans, today, bought),
+        *_retainers([budget for budget in budgets if budget.has_months], spans, today, bought),
     ]
     return [
         MoneyRow(
-            *("earned", row.span, row.day, row.amount, line.budget.currency, row.minutes),
-            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id),
+            *("earned", row.span, row.day, row.amount, budget.currency, row.minutes),
+            *(budget.id, line_id, budget.client_id, budget.project_id),
             *(row.source, row.source_id, row.last),
         )
-        for line, row in found
+        for budget, line_id, row in found
     ]
 
 
-def _one_off(budgets, spans, today):
+class Bought:
+    """What the expenses of these budgets earned. Takes three queries, however many budgets there are."""
+
+    def __init__(self, budgets):
+        ids = [budget.id for budget in budgets]
+        self.expenses, self.sent = defaultdict(list), defaultdict(list)
+        for row in sorted(expense_rows(ids), key=lambda row: (row.date, row.id)):
+            self.expenses[row.budget_id, row.line_id].append(row)
+        lines = dict(Service.objects.filter(budget__in=ids, billing=Billing.COST).values_list("id", "budget_id"))
+        self.lines_of = defaultdict(list)
+        for line_id, budget_id in lines.items():
+            self.lines_of[budget_id].append(line_id)
+        names = ("expense__budget_id", "expense_id", "line__invoice_id", "line__invoice__date")
+        for line_id, budget_id, *row, part in taken_rows(lines, *names, budget_ids=ids):
+            if part.is_sent:
+                self.sent[lines[line_id] if line_id else budget_id, line_id].append((*row, part))
+
+    def rows(self, budget, spans, today, line_id=None, period=None):
+        """Of a line, or of the expenses on none of them. In a retainer that's for one month."""
+        first, last = (period.starts_on, period.ends_on) if period else (date.min, date.max)
+        expenses = [row for row in self.expenses[budget.id, line_id] if first <= row.date <= last]
+        sent = [
+            (expense_id, day if day and first <= day <= last else last, invoice_id, part)
+            for expense_id, invoice_id, day, part in self.sent[budget.id, line_id]
+            if not period or part.month == period.starts_on
+        ]
+        still_open = left_of(sum((row.billed for row in expenses), ZERO), [part for *_, part in sent])
+        is_settled = budget.state == BudgetState.FINISHED and budget.nothing_more_on
+        if is_settled and not budget.finished_on:
+            still_open = ZERO
+        for row in expense_parts(spans, expenses, sent, still_open):
+            yield budget, line_id, row
+        if is_settled and budget.finished_on:
+            day = min(budget.finished_on, today)
+            for row in finish_rows(spans, day if first <= day <= last else last, -still_open):
+                yield budget, line_id, row
+
+
+def expense_parts(spans, expenses, sent, still_open) -> list[Earned]:
+    """What each expense earned, on its own day. Together it's what was invoiced and what's still open.
+
+    ``expenses`` are in order of date. ``sent`` has ``(expense id, day, invoice id, Taken)`` for what went out. An
+    invoiced expense earned what the invoice said, and what was invoiced for one that's gone is on the day of the
+    invoice. ``still_open`` goes to the ones that aren't invoiced, for what they are.
+    """
+    earned, open_amounts = {}, {}
+    for row in expenses:
+        earned[row.id], open_amounts[row.id] = ZERO, row.billed
+    parts = []
+    for expense_id, day, invoice_id, part in sent:
+        if expense_id in earned:
+            earned[expense_id] += part.amount
+            open_amounts[expense_id] -= part.usual
+        elif part.amount and (span := span_of(spans, day)) is not None:
+            parts.append(Earned(span, day, part.amount, "invoice", invoice_id))
+    for row in expenses:
+        amount = max(ZERO, min(open_amounts[row.id], still_open))
+        earned[row.id] += amount
+        still_open -= amount
+    if expenses:
+        # Only something that was credited for one that's gone is left here
+        earned[expenses[-1].id] += still_open
+    for row in expenses:
+        if earned[row.id] and (span := span_of(spans, row.date)) is not None:
+            parts.append(Earned(span, row.date, earned[row.id], "expense", row.id))
+    return parts
+
+
+def _one_off(budgets, spans, today, bought):
     budgets = {budget.id: budget for budget in budgets}
     lines = {line.id: line for line in Service.objects.filter(budget__in=budgets, billing__in=EARNING)}
+    for budget in budgets.values():
+        for line_id in (None, *bought.lines_of[budget.id]):
+            yield from bought.rows(budget, spans, today, line_id)
     days = (spans[0][0], spans[-1][1])
     counted = {
         line_id: counts
@@ -113,7 +198,9 @@ def _one_off(budgets, spans, today):
     needed = {
         line_id
         for line_id, line in lines.items()
-        if line_id in worked_now or line.billing == Billing.HOURS and line_id in invoiced_now
+        if line_id in worked_now
+        or line.billing == Billing.HOURS
+        and (line_id in invoiced_now or _stopped_in(spans, budgets[line.budget_id], today))
     }
     entries = _time_of(needed)
     held = _held(needed | {line.id for line in lines.values() if line.billing == Billing.FIXED})
@@ -132,10 +219,17 @@ def _one_off(budgets, spans, today):
             rows = [(day, entry_id, row[is_hours], 0, ZERO) for day, entry_id, *row in own_time]
         sums = LineSums(line, worked, billed, today, taken=parts)
         for row in sums.earned_between(spans, rows, loose):
-            yield line, row
+            yield line.budget, line_id, row
 
 
-def _retainers(budgets, spans, today):
+def _stopped_in(spans, budget, today) -> bool:
+    """Whether hours nobody invoices anymore went off what it earned on one of these days."""
+    if not (budget.state == BudgetState.FINISHED and budget.nothing_more_on and budget.finished_on):
+        return False
+    return span_of(spans, min(budget.finished_on, today)) is not None
+
+
+def _retainers(budgets, spans, today, bought):
     if not budgets:
         return
     first, last = spans[0][0], spans[-1][1]
@@ -144,12 +238,17 @@ def _retainers(budgets, spans, today):
         for month in months_of_one:
             is_now = month.period.starts_on <= last and month.period.ends_on >= first
             # What was invoiced on top of a fee can be from another month
-            asked += [sums for sums in month.lines if is_now or sums.extra]
-    extra_ids = {sums.line.id for sums in asked if sums.extra}
+            asked += [sums for sums in month.lines if not sums.is_cost and (is_now or sums.extra_before)]
+            if is_now:
+                yield from bought.rows(month.budget, spans, today, period=month.period)
+                for sums in month.lines:
+                    if sums.is_cost:
+                        yield from bought.rows(month.budget, spans, today, sums.line.id, month.period)
+    extra_ids = {sums.line.id for sums in asked if sums.extra_before}
     entries, held = _time_of(extra_ids), _held(extra_ids)
     for sums in asked:
         rows, loose = [], []
-        if sums.extra:
+        if sums.extra_before:
             period = sums.period
             rows = [
                 (day, entry_id, billed)
@@ -158,7 +257,7 @@ def _retainers(budgets, spans, today):
             ]
             _, _, loose = held(sums.line.id, [], month=period.starts_on)
         for row in sums.earned_between(spans, rows, loose):
-            yield sums.line, row
+            yield sums.budget, sums.line.id, row
 
 
 def _time_of(line_ids) -> dict:

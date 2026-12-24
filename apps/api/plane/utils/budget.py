@@ -87,9 +87,10 @@ class Earned:
     day: date
     amount: Decimal
     # "time", "fee" for what's earned by the day, "extra" for hours on top of a fee, "invoice" for what was invoiced
-    # without hours that are still there, or "rest" for a finished price nobody worked on
+    # without hours or an expense that's still there, "expense" for something that was bought, "finish" for what
+    # finishing the budget did, or "rest" for a finished price nobody worked on, when nobody knows which day that was
     source: str
-    # The entry or the invoice
+    # The entry, the expense or the invoice
     source_id: object = None
     minutes: int = 0
     # A fee is earned up to and including this day
@@ -497,23 +498,39 @@ class LineSums(LineAfterCost):
         """
         if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
             return []
+        finish = self.finish_rows(spans)
         if self.line.billing == Billing.HOURS:
-            return [*self._shared_between(spans, entries), *loose_rows(spans, loose)]
-        if not self.is_finished and self._amount(0) is None:
+            return [*self._shared_between(spans, entries), *loose_rows(spans, loose), *finish]
+        # Nobody wrote down the day of a budget that was finished before we kept it
+        is_known = not self.is_finished or self.budget.finished_on
+        if is_known and self._amount(0) is None:
             start = self.budget.starts_on
             if not (start and self.budget.ends_on and self.today):
-                return []
-            return list(fee_rows(spans, start, min(self.budget.ends_on, self.today), self._reached_by_the_day))
+                return finish
+            ends_on = min(self.budget.ends_on, self._last_day)
+            return [*fee_rows(spans, start, ends_on, self._reached_by_the_day), *finish]
         if self.approved_minutes:
-            return self._shared_between(spans, entries)
+            return [*self._shared_between(spans, entries), *finish]
+        if is_known:
+            return finish
         # Finished, and nobody worked on it
         day = self.budget.ends_on or self.budget.created_at.date()
         span = span_of(spans, min(day, self.today) if self.today else day)
         return [Earned(span, day, self.earned, "rest")] if self.earned and span is not None else []
 
+    @property
+    def _last_day(self):
+        """The last day it earned something by itself."""
+        return min(filter(None, (self.today, self.is_finished and self.budget.finished_on)), default=None)
+
+    def finish_rows(self, spans):
+        """What finishing the budget did, on that day. Nothing when nobody knows the day."""
+        return finish_rows(spans, self._last_day, self.earned_at_finish)
+
     def _shared_between(self, spans, entries, source="time"):
         merged = merge_outside(spans, entries)
-        amounts = self.share_out([row[2] for _, row in merged], [(row[3], row[4]) for _, row in merged])
+        minutes, invoiced = [row[2] for _, row in merged], [(row[3], row[4]) for _, row in merged]
+        amounts = self.share_out(minutes, invoiced, with_rest=False)
         return [
             Earned(span, row[0], amount, source, row[1], row[2])
             for (span, row), amount in zip(merged, amounts)
@@ -521,12 +538,12 @@ class LineSums(LineAfterCost):
         ]
 
     def _reached_by_the_day(self, day):
-        """What was earned by the day up to and including this one."""
-        if day >= self.today:
-            return self.earned
+        """What was earned by the day up to and including this one, before finishing the budget added the rest."""
+        if day >= self._last_day:
+            return self.earned_before
         start = self.budget.starts_on
         days = (self.budget.ends_on - start).days + 1
-        return self._round(self.total * min(max((day - start).days + 1, 0), days) / days)
+        return self._round(self._whole * min(max((day - start).days + 1, 0), days) / days)
 
 
 def loose_rows(spans, loose):
@@ -534,6 +551,11 @@ def loose_rows(spans, loose):
     return [
         Earned(span, day, amount, "invoice", invoice_id) for span, day, invoice_id, amount in placed if span is not None
     ]
+
+
+def finish_rows(spans, day, amount):
+    span = span_of(spans, day) if amount and day else None
+    return [] if span is None else [Earned(span, day, amount, "finish")]
 
 
 def add_up(values):

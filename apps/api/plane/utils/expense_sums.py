@@ -30,6 +30,7 @@ class ExpenseRow(NamedTuple):
     date: date
     billed: Decimal
     net: Decimal
+    id: UUID | None = None
 
 
 def net_of(amount, tax, currency) -> Decimal:
@@ -52,9 +53,8 @@ def _round(amount, currency):
 def expense_rows(budget_ids) -> list[ExpenseRow]:
     """Every expense on these budgets, in one query."""
     rows = Expense.objects.filter(budget__in=budget_ids).order_by()
-    return [
-        ExpenseRow(*row) for row in rows.values_list("budget_id", "service_id", "date", "billable_amount", "net_amount")
-    ]
+    names = ("budget_id", "service_id", "date", "billable_amount", "net_amount", "id")
+    return [ExpenseRow(*row) for row in rows.values_list(*names)]
 
 
 def expense_sums(rows, first: date | None = None, last: date | None = None) -> dict:
