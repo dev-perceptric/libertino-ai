@@ -15,7 +15,8 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import allow_permission
 from plane.app.views.billing.base import TEAM, BillingBaseView, checked, refuse
-from plane.app.views.budget.base import BudgetBaseView, amount_text
+from plane.app.views.budget.base import amount_text
+from plane.app.views.budget.detail import BudgetDetailView
 from plane.app.views.plain_errors import PlainErrors
 from plane.db.models import Invoice, MilestoneState, PartWhen, PaymentPlanPart, Service
 from plane.utils.budget_periods import today_in
@@ -76,7 +77,7 @@ class PlanSerializer(serializers.Serializer):
         return data
 
 
-class PaymentPlanEndpoint(PlainErrors, BudgetBaseView):
+class PaymentPlanEndpoint(PlainErrors, BudgetDetailView):
     # Whoever can open a budget or a deal is decided there. The plan itself belongs to Billing
     module = "billing"
 
