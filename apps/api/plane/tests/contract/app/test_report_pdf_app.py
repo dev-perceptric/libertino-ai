@@ -5,11 +5,12 @@
 """Reports as PDF: the numbers of the page, in the agency's look, and never in the way of anything else."""
 
 import io
-from datetime import date
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
+from unittest import mock
 
 import pytest
 from django.db import connection
-from django.utils import timezone
 from openpyxl import load_workbook
 
 from plane.bgtasks.report_task import send_due_reports
@@ -43,7 +44,9 @@ EVERY_ENTRY = {
 }
 TOO_MANY = "A PDF holds 1,000 rows. Pick Excel or CSV for all of them."
 NOT_NOW = "We can't make a PDF right now. Pick Excel or CSV, or try again in a while."
-UNSUPPORTED = (400, {"error": "unsupported_characters", "characters": "ሀ"})
+UNSUPPORTED = (422, {"error": "unsupported_characters", "characters": ["ሀ"]})
+# When the worker looks
+NOW = datetime(2026, 12, 22, 9, 5, tzinfo=dt_timezone.utc)
 
 
 @pytest.fixture
@@ -77,6 +80,7 @@ def _many(tess, web, count):
             user=tess,
             date=entry.date,
             minutes=1,
+            billable_minutes=1,
             is_billable=True,
         )
         for _ in range(count - 1)
@@ -90,7 +94,7 @@ class TestADownload:
         assert response["Content-Type"] == "application/pdf"
         assert response["Content-Disposition"] == "attachment; filename*=UTF-8''Hours%20by%20client.pdf"
         [body] = live.bodies()
-        assert body["template"] == "report" and body["style"]["name"] == "Northside"
+        assert (body["template"], body["language"]) == ("report", "en") and body["style"]["name"] == "Northside"
         assert body["data"] == {
             "name": "Hours by client",
             "first": "2026-12-01",
@@ -293,7 +297,7 @@ class TestBySchedule:
         return Report.objects.create(workspace=ws, owner=tess, name="Hours", sharing="workspace", **definition)
 
     @pytest.fixture
-    def send(self, eager, outbox, admin, report):
+    def send(self, eager, outbox, admin, report, django_capture_on_commit_callbacks):
         def send(**changes):
             outbox.clear()
             ReportSchedule.objects.all().delete()
@@ -303,14 +307,17 @@ class TestBySchedule:
             response = admin.put(f"{REPORTS}{report.id}/schedule/", body, format="json")
             assert response.status_code == 200, response.data
             assert response.json()["format"] == "pdf"
-            ReportSchedule.objects.update(next_at=timezone.now())
-            send_due_reports()
-            return outbox
+            ReportSchedule.objects.update(next_at=NOW - timedelta(minutes=5))
+            with (
+                mock.patch("django.utils.timezone.now", return_value=NOW),
+                django_capture_on_commit_callbacks(execute=True),
+            ):
+                send_due_reports()
+            return [*outbox]
 
         return send
 
     def test_everyone_gets_their_own_rows(self, tess, omar, send, live, report):  # noqa: F811
-        TimeEntry.objects.update(date=timezone.now().date())
         messages = send(people=[str(tess.id), str(omar.id)])
         assert sorted(message.to[0] for message in messages) == sorted([tess.email, omar.email])
         assert all(message.attachments[0][0] == "Hours.pdf" for message in messages)
@@ -319,15 +326,14 @@ class TestBySchedule:
         assert drawn == {1, 2} and {body["language"] for body in live.bodies()} == {"en"}
 
     def test_a_test_email(self, admin, tess, report, eager, outbox, live):  # noqa: F811
-        TimeEntry.objects.update(date=timezone.now().date())
         path = f"{REPORTS}{report.id}/schedule/test/"
-        assert admin.post(path, {"format": "pdf"}, format="json").status_code == 202
+        with mock.patch("django.utils.timezone.now", return_value=NOW):
+            assert admin.post(path, {"format": "pdf"}, format="json").status_code == 202
         [message] = outbox
         assert message.to == [tess.email] and message.attachments[0][1] == PDF
 
     def test_one_that_grew(self, tess, omar, send, live, monkeypatch):  # noqa: F811
-        TimeEntry.objects.update(date=timezone.now().date())
-        monkeypatch.setattr("plane.utils.reporting.pdf.MAX_PDF_ROWS", 1)
+        monkeypatch.setattr("plane.utils.reporting.mail.MAX_PDF_ROWS", 1)
         [message] = send(people=[str(tess.id)])
         assert not message.attachments and not live.bodies()
         html = message.alternatives[0][0]
@@ -336,7 +342,6 @@ class TestBySchedule:
 
     @pytest.mark.parametrize("answer", [(500, {}), UNSUPPORTED])
     def test_a_pdf_that_fails(self, tess, send, live, answer):  # noqa: F811
-        TimeEntry.objects.update(date=timezone.now().date())
         live.answer = answer
         [message] = send(people=[str(tess.id)])
         html = message.alternatives[0][0]
@@ -344,7 +349,6 @@ class TestBySchedule:
         assert "Open the report to download it" in html
 
     def test_outside_the_team(self, tess, send, live, report):  # noqa: F811
-        TimeEntry.objects.update(date=timezone.now().date())
         messages = send(emails=["books@office.test"])
         outside = next(message for message in messages if message.to == ["books@office.test"])
         assert outside.attachments[0][1] == PDF

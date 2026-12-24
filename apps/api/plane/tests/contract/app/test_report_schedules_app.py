@@ -198,7 +198,7 @@ class TestSaving:
             ({"day": 0}, "day"),
             ({"day": 32}, "day"),
             ({"time": "25:00"}, "time"),
-            ({"format": "pdf"}, "format"),
+            ({"format": "docx"}, "format"),
             ({"state": "stopped"}, "state"),
             ({"people": []}, "people"),
             ({"emails": ["not an address"]}, "emails"),
