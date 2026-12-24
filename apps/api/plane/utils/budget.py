@@ -90,6 +90,8 @@ class Earned:
     # The entry or the invoice
     source_id: object = None
     minutes: int = 0
+    # A fee is earned up to and including this day
+    last: date | None = None
 
 
 def span_of(spans, day):
@@ -98,14 +100,14 @@ def span_of(spans, day):
     return index if index >= 0 and day <= spans[index][1] else None
 
 
-def fee_rows(spans, starts_on, reached):
+def fee_rows(spans, starts_on, ends_on, reached):
     """What's earned by the day. Each span is the rounded amount at its end less the one at its start, so however the
     days are cut, together they're the whole amount.
     """
     for index, (first, last) in enumerate(spans):
         amount = reached(last) - reached(first - timedelta(days=1))
         if amount:
-            yield Earned(index, max(first, starts_on), amount, "fee")
+            yield Earned(index, max(first, starts_on), amount, "fee", last=min(last, ends_on))
 
 
 def merge_outside(spans, entries):
@@ -422,7 +424,7 @@ class LineSums:
             start = self.budget.starts_on
             if not (start and self.budget.ends_on and self.today):
                 return []
-            return list(fee_rows(spans, start, self._reached_by_the_day))
+            return list(fee_rows(spans, start, min(self.budget.ends_on, self.today), self._reached_by_the_day))
         if self.approved_minutes:
             return self._shared_between(spans, entries)
         # Finished, and nobody worked on it

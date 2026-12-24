@@ -66,9 +66,8 @@ class Action:
 @dataclass
 class Column:
     key: str
-    # text, date, minutes, number, percent or money
+    # text, date, minutes, number, percent, money, or code for a word the app has a text for
     kind: str = "minutes"
-    has_records: bool = False
 
 
 @dataclass
@@ -128,6 +127,8 @@ class Question:
     # Without one it's about now
     has_period = True
     period = "this_month"
+    # The columns that have a list behind them
+    records: tuple[str, ...] = ()
 
     def is_on(self, reader) -> bool:
         return {"reports", *self.needs} <= reader.modules
@@ -142,12 +143,18 @@ class Question:
     def answer(self, reader, first: date | None, last: date | None, client=None) -> Answer:
         raise NotImplementedError
 
+    def behind(self, reader, first, last, client, row: str, column: str, currency: str):
+        """What a number of the table is made of, as a ``plane.utils.reporting.behind.Behind``. Only for columns with
+        ``has_records``. ``row`` is the key of a row, or empty for the total."""
+        raise NotImplementedError
+
 
 @cache
 def all_questions() -> dict[str, Question]:
+    from plane.utils.reporting.money_questions import MONEY_QUESTIONS
     from plane.utils.reporting.work_questions import WORK_QUESTIONS
 
-    found = {question.key: question() for question in WORK_QUESTIONS}
+    found = {question.key: question() for question in (*MONEY_QUESTIONS, *WORK_QUESTIONS)}
     return {key: found[key] for key in ORDER if key in found}
 
 
@@ -201,7 +208,8 @@ def answer_data(question: Question, reader, period: Period | None, answer: Answe
         if chart
         else None,
         "columns": [
-            {"key": column.key, "kind": column.kind, "has_records": column.has_records} for column in answer.columns
+            {"key": column.key, "kind": column.kind, "has_records": column.key in question.records}
+            for column in answer.columns
         ],
         "rows": [{"key": row.key, "url": row.url, "flag": row.flag, "cells": row.cells} for row in answer.rows],
         "totals": answer.totals,

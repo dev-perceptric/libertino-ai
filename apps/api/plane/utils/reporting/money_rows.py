@@ -13,6 +13,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from itertools import groupby
+from operator import itemgetter
 from uuid import UUID
 
 # Django imports
@@ -44,6 +46,8 @@ class MoneyRow:
     # See ``Earned``. An invoice's own rows say "invoice"
     source: str
     source_id: UUID | None
+    # Of a fee, the last day it's for
+    last: date | None = None
 
 
 def months(last: date, count: int = 6) -> list[tuple[date, date]]:
@@ -80,7 +84,8 @@ def earned_rows(budgets, spans, today: date) -> list[MoneyRow]:
     return [
         MoneyRow(
             *("earned", row.span, row.day, row.amount, line.budget.currency, row.minutes),
-            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id, row.source, row.source_id),
+            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id),
+            *(row.source, row.source_id, row.last),
         )
         for line, row in found
     ]
@@ -118,13 +123,13 @@ def _one_off(budgets, spans, today):
         if is_hours and line_id not in needed:
             continue
         worked, billed, _ = counted.get(line_id, (0, 0, 0))
-        parts, on_entries, loose = held(line_id, {entry_id for _, entry_id, *_ in entries[line_id]})
-        rows = [
-            (day, entry_id, own_billed, *on_entries.get(entry_id, (0, ZERO)))
-            if is_hours
-            else (day, entry_id, own_worked, 0, ZERO)
-            for day, entry_id, own_worked, own_billed in entries[line_id]
-        ]
+        parts, on_entries, loose = held(line_id, own_time := entries.get(line_id, []))
+        if is_hours and on_entries:
+            rows = [
+                (day, entry_id, minutes, *on_entries.get(entry_id, (0, ZERO))) for day, entry_id, _, minutes in own_time
+            ]
+        else:
+            rows = [(day, entry_id, row[is_hours], 0, ZERO) for day, entry_id, *row in own_time]
         sums = LineSums(line, worked, billed, today, taken=parts)
         for row in sums.earned_between(spans, rows, loose):
             yield line, row
@@ -148,42 +153,42 @@ def _retainers(budgets, spans, today):
             period = sums.period
             rows = [
                 (day, entry_id, billed)
-                for day, entry_id, _, billed in entries[sums.line.id]
+                for day, entry_id, _, billed in entries.get(sums.line.id, [])
                 if period.starts_on <= day <= period.ends_on
             ]
-            _, _, loose = held(sums.line.id, set(), month=period.starts_on)
+            _, _, loose = held(sums.line.id, [], month=period.starts_on)
         for row in sums.earned_between(spans, rows, loose):
             yield sums.line, row
 
 
 def _time_of(line_ids) -> dict:
     """The approved time of each line in order: ``(day, id, worked, billed)``."""
-    entries = defaultdict(list)
-    if line_ids:
-        rows = live_time().filter(approved_time(), service__in=line_ids).order_by("date", "created_at", "id")
-        for line_id, *row in rows.values_list("service_id", "date", "id", "minutes", "billable_minutes"):
-            entries[line_id].append(row)
-    return entries
+    if not line_ids:
+        return {}
+    rows = live_time().filter(approved_time(), service__in=line_ids).order_by("service_id", "date", "created_at", "id")
+    rows = rows.values_list("service_id", "date", "id", "minutes", "billable_minutes")
+    return {line_id: [row[1:] for row in found] for line_id, found in groupby(rows, key=itemgetter(0))}
 
 
 def _held(line_ids):
-    """What invoices took of these lines. Ask for one with the ids of its entries, or for one month of a retainer."""
+    """What invoices took of these lines. Ask for one with its entries, or for one month of a retainer."""
     found = defaultdict(list)
     if line_ids:
         names = ("entry_id", "line__invoice_id", "line__invoice__date")
         for line_id, *row in taken_rows(line_ids, *names):
             found[line_id].append(row)
 
-    def of(line_id, entry_ids, month=None):
-        on_entries, loose = defaultdict(lambda: (0, ZERO)), []
-        parts = found[line_id]
+    def of(line_id, entries, month=None):
+        on_entries, loose, parts = {}, [], found.get(line_id, [])
+        # Most lines were never invoiced by the hour
+        entry_ids = {entry_id for _, entry_id, *_ in entries} if parts else ()
         if month:
             parts = [row for row in parts if row[-1].month == month and row[-1].price is not None]
         for entry_id, invoice_id, day, part in parts:
             if not part.is_sent:
                 continue
             if entry_id in entry_ids:
-                minutes, amount = on_entries[entry_id]
+                minutes, amount = on_entries.get(entry_id, (0, ZERO))
                 on_entries[entry_id] = (minutes + part.minutes, amount + part.amount)
             elif day:
                 loose.append((day, invoice_id, part.amount))
