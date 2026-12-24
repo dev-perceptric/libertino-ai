@@ -44,6 +44,13 @@ class InvoiceState(models.TextChoices):
 UNSENT = (InvoiceState.DRAFT, InvoiceState.SCHEDULED)
 
 
+class RemindersPaused(models.TextChoices):
+    PERSON = "person"
+    # Until someone says what the refund was for
+    REFUND = "refund"
+    DISPUTE = "dispute"
+
+
 def _empties_only(model, values):
     """Whether this only lets go of records that are gone, which the database does by itself too."""
     names = {
@@ -139,6 +146,7 @@ class GuardedModel(BaseModel):
 class Invoice(GuardedModel):
     MAY_CHANGE = GuardedModel.MAY_CHANGE | {
         *("state", "link_token", "first_opened_at", "owner", "owner_id", "version"),
+        *("paid_on", "reminders_paused"),
     }
 
     RECORD_TYPE = "invoice"
@@ -186,6 +194,12 @@ class Invoice(GuardedModel):
     replaces = models.ForeignKey("self", on_delete=models.SET_NULL, related_name="replaced_by", null=True, blank=True)
     # Goes up with every change, so nobody overwrites a change they haven't seen
     version = models.PositiveIntegerField(default=1)
+    # Whether the client's credit comes off when it's sent
+    uses_credit = models.BooleanField(default=True)
+    # The day of the last payment, while nothing is left to pay
+    paid_on = models.DateField(null=True, blank=True)
+    # Why no reminder goes out for it. Empty: they do
+    reminders_paused = models.CharField(max_length=10, choices=RemindersPaused.choices, blank=True)
 
     objects = _manager(InvoiceQuerySet)
 
@@ -373,6 +387,13 @@ class PaymentState(models.TextChoices):
     FAILED = "failed"
 
 
+class RefundAnswer(models.TextChoices):
+    """What a refund was: money back for a credit, or an invoice that's to pay again."""
+
+    CREDIT = "credit"
+    TO_PAY = "to_pay"
+
+
 class Payment(BaseModel):
     """Money in or out for an invoice. Amounts are above zero, and the kind says which way it went."""
 
@@ -385,9 +406,33 @@ class Payment(BaseModel):
     kind = models.CharField(max_length=20, choices=PaymentKind.choices, default=PaymentKind.PAYMENT)
     state = models.CharField(max_length=20, choices=PaymentState.choices, default=PaymentState.DONE)
     note = models.CharField(max_length=500, blank=True)
+    # Of a payment, refund or dispute in Stripe. Nobody typed those, and nobody changes them
+    stripe_id = models.CharField(max_length=255, blank=True)
+    # The page it was paid on
+    page = models.ForeignKey(
+        "db.PaymentPage", on_delete=models.SET_NULL, related_name="payments", null=True, blank=True
+    )
+    # Of a refund: what it was for. Empty: nobody said yet
+    answer = models.CharField(max_length=10, choices=RefundAnswer.choices, blank=True)
+    answered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="answered_refunds", null=True, blank=True
+    )
+    answered_at = models.DateTimeField(null=True, blank=True)
+    # Of credit that was used up because it went back to the client: that refund
+    refund = models.ForeignKey("self", on_delete=models.SET_NULL, related_name="credit_rows", null=True, blank=True)
+    # The line of a bank statement it came from, so the same line isn't recorded twice
+    bank_line = models.CharField(max_length=64, blank=True)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="payment_amount_above_zero")]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="payment_amount_above_zero"),
+            # Also counts deleted ones
+            models.UniqueConstraint(fields=["stripe_id"], condition=~Q(stripe_id=""), name="payment_unique_stripe_id"),
+        ]
+        indexes = [
+            models.Index(fields=["workspace", "date"], name="payment_workspace_date_idx"),
+            models.Index(fields=["workspace", "bank_line"], condition=~Q(bank_line=""), name="payment_bank_line_idx"),
+        ]
         verbose_name = "Payment"
         verbose_name_plural = "Payments"
         db_table = "payments"
