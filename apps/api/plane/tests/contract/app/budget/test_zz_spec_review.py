@@ -154,3 +154,21 @@ def test_retainer_pause_in_ui_after_expense_edit(admin, care):
     print("AFTER PAUSE EDIT", answer.status_code, answer.data)
     print(admin.ok("get", f"expenses/?budget={care['id']}")["totals"])
     print(BudgetPeriod.objects.values_list("starts_on", "state"))
+
+
+def test_real_move_to_the_project_of_another_client(admin, make_project, make_client, make_item, web, bakery):
+    shop = make_project("SHP")
+    make_client("Shop", shop)
+    b = admin.make_budget([DESIGN], client_id=str(bakery.id))
+    item = make_item(web)
+    admin.ok("put", f"projects/{web.id}/issues/{item.id}/line/", {"service_id": b["lines"][0]["id"]})
+    answer = admin.call("post", "bulk-changes/", {"kind": "move", "issue_ids": [str(item.id)], "project_id": str(shop.id)})
+    print("REAL MOVE", answer.status_code, getattr(answer, "data", None), WorkItemService.objects.filter(issue=item).values("service_id", "project_id"))
+
+
+def test_the_list_says_nothing_about_people_without_cost(admin, web, bakery, worked):
+    b = admin.make_budget([DESIGN], project_id=str(web.id))
+    worked(b["lines"][0]["id"], 10, admin)
+    rows = admin.ok("get", "budgets/?with_profit=true")
+    row = next(r for r in rows["budgets"] if r["id"] == b["id"])
+    print("LIST", {k: row.get(k) for k in ("cost", "profit", "margin", "other_costs", "people_without_cost")}, admin.ok("get", f"budgets/{b['id']}/profit/")["people_without_cost"])
