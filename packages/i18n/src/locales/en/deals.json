@@ -217,6 +217,7 @@
     "tabs": {
       "label": "Parts of this deal",
       "services": "Services",
+      "proposal": "Proposal",
       "notes": "Notes",
       "activity": "Activity"
     },

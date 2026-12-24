@@ -12,6 +12,7 @@
     "empty": "Belum ada apa-apa di sini. Tuliskan apa yang sudah disepakati.",
     "empty_reading": "Belum ada yang terjadi di sini.",
     "former": "Mantan rekan tim",
+    "the_client": "Klien",
     "cant_see": {
       "title": "{names} tidak dapat membuka peluang ini",
       "can_add": "Tambahkan mereka agar dapat membaca catatan Anda. Mereka akan melihat seluruh peluang, termasuk jumlah uangnya.",
@@ -29,12 +30,24 @@
       "answered": "{name} menjawab {title}",
       "person_removed": "{name} menghapus data seseorang",
       "moved": "{name} memindahkan peluang dari {from} ke {to}",
+      "moved_itself": "Peluang berpindah dari {from} ke {to}",
       "step_done": "{name} menyelesaikan ini: {step}",
       "step_reopened": "{name} membuka lagi langkah ini: {step}",
       "changed": "{name} mengubah {field} pada {title}",
       "line_added": "{name} menambahkan {line} ke {title}",
       "line_removed": "{name} menghapus {line} dari {title}",
-      "line_changed": "{name} mengubah {line} di {title}"
+      "line_changed": "{name} mengubah {line} di {title}",
+      "opened": "{name} membuka {title}",
+      "reminded": "{name} mengirim pengingat tentang {title}",
+      "accepted": "{name} menerima {title}",
+      "yes_recorded": "{name} mencatat persetujuan untuk {title}",
+      "declined": "{name} menolak {title}",
+      "changes_asked": "{name} minta perubahan pada {title}",
+      "closed": "{name} menutup {title}",
+      "link_off": "{name} mematikan tautan ke {title}",
+      "link_on": "{name} menyalakan lagi tautan ke {title}",
+      "link_new": "{name} membuat tautan baru ke {title}",
+      "sent_to_another": "{name} mengirim {title} ke satu orang lagi"
     },
     "fields": {
       "name": "nama",
@@ -61,7 +74,8 @@
       "job_title": "jabatan",
       "phone": "nomor telepon",
       "website": "situs web",
-      "monthly_hours": "jam per bulan"
+      "monthly_hours": "jam per bulan",
+      "total": "jumlahnya"
     },
     "notify": {
       "mention": "{actor} menyebut Anda dalam catatan tentang {record}"

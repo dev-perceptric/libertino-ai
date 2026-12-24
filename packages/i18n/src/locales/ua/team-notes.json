@@ -12,6 +12,7 @@
     "empty": "Тут поки нічого немає. Запишіть, про що ви домовилися.",
     "empty_reading": "Тут поки нічого не сталося.",
     "former": "Колишній учасник команди",
+    "the_client": "Клієнт",
     "cant_see": {
       "title": "Немає доступу до цієї угоди: {names}",
       "can_add": "Додайте цих людей, щоб вони могли прочитати нотатку. Вони побачать усю угоду разом із сумами.",
@@ -29,12 +30,24 @@
       "answered": "{name} відповідає: {title}",
       "person_removed": "{name} видаляє дані людини",
       "moved": "{name} переміщує угоду: {from} → {to}",
+      "moved_itself": "Угода перейшла: {from} → {to}",
       "step_done": "{name} виконує крок: {step}",
       "step_reopened": "{name} знову відкриває крок: {step}",
       "changed": "{name} змінює {field}: {title}",
       "line_added": "{name} додає {line}: {title}",
       "line_removed": "{name} видаляє {line}: {title}",
-      "line_changed": "{name} змінює {line}: {title}"
+      "line_changed": "{name} змінює {line}: {title}",
+      "opened": "{name} відкриває: {title}",
+      "reminded": "{name} надсилає нагадування: {title}",
+      "accepted": "{name} приймає: {title}",
+      "yes_recorded": "{name} записує згоду: {title}",
+      "declined": "{name} відхиляє: {title}",
+      "changes_asked": "{name} просить правки: {title}",
+      "closed": "{name} закриває: {title}",
+      "link_off": "{name} вимикає посилання: {title}",
+      "link_on": "{name} знову вмикає посилання: {title}",
+      "link_new": "{name} створює нове посилання: {title}",
+      "sent_to_another": "{name} надсилає ще одній людині: {title}"
     },
     "fields": {
       "name": "назву",
@@ -61,7 +74,8 @@
       "job_title": "посаду",
       "phone": "номер телефону",
       "website": "сайт",
-      "monthly_hours": "години на місяць"
+      "monthly_hours": "години на місяць",
+      "total": "сума"
     },
     "notify": {
       "mention": "{actor} згадує вас у нотатці: {record}"

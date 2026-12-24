@@ -249,6 +249,32 @@ class TestCodes:
         assert "href=" not in html and "button" not in html.lower().replace("role=", "")
         assert "Type it on the proposal&#x27;s page to confirm it&#x27;s you. It works for 10 minutes." in html
 
+    def test_someone_who_was_removed_and_added_again(self, ask, sent, deal, cleo, riverside, mia, make_contact):
+        proposal = sent(deal, [cleo])
+        cleo.delete()
+        again = make_contact(riverside, "Cleo Park")
+        mia.ok("post", url(proposal, "recipients"), {"contact_id": str(again.id)})
+        assert ask(proposal).status_code == 200
+        assert ProposalAnswer.objects.get().contact == again
+
+    def test_the_old_address_of_someone(self, link, ask, sent, deal, mia, riverside, make_contact):
+        """What went to a wrong address can't be answered from there once it's corrected."""
+        rita = make_contact(riverside, "Rita Moss", email="rita@wrong-company.test")
+        proposal = sent(deal, [rita])
+        stranger = UserFactory(email=rita.email, is_email_verified=True)
+        assert link(proposal, stranger).call("get").data["you"]["can_answer"] is True
+        mia.ok("patch", f"contacts/{rita.id}/", {"email": "rita@riverside.test"})
+        mail.outbox.clear()
+        for email in ("rita@wrong-company.test", "rita@riverside.test"):
+            answer = link(proposal).call("post", "code/", {"email": email})
+            assert failed(answer)[:2] == (403, "not_sent_to_you")
+        assert link(proposal, stranger).call("get").data["you"]["why_not"] == "not_sent_to_you"
+        assert not mail.outbox and not ProposalAnswer.objects.exists()
+        mia.ok("post", url(proposal, "recipients"), {"contact_id": str(rita.id)})
+        assert link(proposal).call("post", "code/", {"email": "rita@wrong-company.test"}).status_code == 403
+        who = {"name": "Rita Moss", "signature": "Rita Moss"}
+        assert ask(proposal, "rita@riverside.test", said(**who)).status_code == 200
+
     def test_no_code_for_someone_who_cant_approve(self, link, proposal, cleo):
         type(cleo).objects.filter(pk=cleo.pk).update(can_approve=False)
         assert failed(link(proposal).call("post", "code/", {"email": cleo.email}))[:2] == (403, "cannot_approve")
@@ -360,14 +386,16 @@ class TestAccepting:
             *(("Design", 4000.0), ("Build", 8000.0))
         ]
         assert Budget.objects.get().state == "active"
+        assert mia.ok("get", url(proposal))["answer"]["prices_back"] is True
         kept = ProposalAnswer.objects.get().replaced_snapshot["lines"]
         assert [line["price"] for line in kept] == ["112.50", "9000.00"]
         rows = RecordActivity.objects.filter(verb="accepted")
         money = rows.get(field="total")
         assert (money.old_value, money.new_value, money.is_money) == ("13500.00", "12000.00", True)
 
-    def test_the_fingerprint_matches(self, signed_in, proposal):
+    def test_the_fingerprint_matches(self, mia, signed_in, proposal):
         signed_in(proposal)
+        assert mia.ok("get", url(proposal))["answer"]["prices_back"] is False
         first = document_of(Proposal.objects.get())
         printed = hashlib.sha256(document_bytes(first)).hexdigest()
         assert ProposalAnswer.objects.get().fingerprint == printed == first.sha256

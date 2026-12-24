@@ -177,6 +177,16 @@ class ProposalRecipient(BaseModel):
         db_table = "proposal_recipients"
         ordering = ("created_at",)
 
+    def person_at(self, client_id):
+        """The contact behind it, while they're at this client with the address it was sent to.
+
+        Once the team corrects an address, whoever has the old one is a stranger.
+        """
+        contact = self.contact
+        if contact is None or contact.deleted_at or contact.company_id != client_id:
+            return None
+        return contact if contact.email.strip().lower() == self.email else None
+
 
 class ProposalAnswer(BaseModel):
     """What a client said to a version, with everything that shows who said it. The first answer is the only one."""
@@ -206,6 +216,8 @@ class ProposalAnswer(BaseModel):
     )
     # When the team got the email about it
     team_emailed_at = models.DateTimeField(null=True, blank=True)
+    # When whoever said a recorded yes got theirs, if the proposal wasn't sent to them
+    contact_emailed_at = models.DateTimeField(null=True, blank=True)
     # The services as they were before a yes put back the ones of the proposal. Empty: they were the same
     replaced_snapshot = models.JSONField(null=True, blank=True)
 

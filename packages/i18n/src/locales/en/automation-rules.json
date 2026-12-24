@@ -125,9 +125,15 @@
       "time_entry": "Time",
       "time_week": "Weeks of hours",
       "clock": "Clock",
-      "invoice": "Invoices"
+      "invoice": "Invoices",
+      "proposal": "Proposals"
     },
     "when": {
+      "proposal": {
+        "opened": "A client opens a proposal",
+        "accepted": "A client accepts a proposal",
+        "declined": "A client declines a proposal"
+      },
       "work_item": {
         "created": "A work item is made",
         "changed": "A work item changes",
@@ -537,7 +543,7 @@
       "count": "How many there are",
       "new_item": "The work item an earlier step made",
       "new_item_link": "Link to that work item",
-      "number": "Invoice number",
+      "number": "Number",
       "total": "Total",
       "left": "Left to pay"
     },

@@ -32,6 +32,10 @@
       "opened": "{name} membuka ini",
       "credited": "{name} mengkreditkan ini",
       "scheduled": "{name} menjadwalkan pengiriman",
+      "reminded": "{name} mengirim pengingat",
+      "accepted": "{name} menerima ini",
+      "declined": "{name} menolak ini",
+      "changes_asked": "{name} minta perubahan",
       "published": "{name} menerbitkan ini"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Otomatisasi",
       "invoice": "Faktur",
       "deal": "Peluang",
+      "proposal": "Proposal",
       "budget": "Anggaran",
       "expense": "Pengeluaran",
       "time_entry": "Entri waktu",
@@ -66,6 +71,7 @@
       "client_contact": "Bergabung ke portal",
       "invoice": "Dibuat, dikirim, atau dibuka oleh klien",
       "time_week": "Dikirim, disetujui, atau dikembalikan",
+      "proposal": "Dikirim, dibuka, atau dijawab klien",
       "client_report": "Dibuat, diubah, atau diterbitkan"
     }
   }

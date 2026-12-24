@@ -217,6 +217,7 @@
     "tabs": {
       "label": "Parties de cette affaire",
       "services": "Services",
+      "proposal": "Proposition",
       "notes": "Notes",
       "activity": "Activité"
     },

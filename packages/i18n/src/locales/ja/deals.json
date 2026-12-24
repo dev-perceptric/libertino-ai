@@ -217,6 +217,7 @@
     "tabs": {
       "label": "この商談の内容",
       "services": "サービス",
+      "proposal": "提案書",
       "notes": "メモ",
       "activity": "アクティビティ"
     },

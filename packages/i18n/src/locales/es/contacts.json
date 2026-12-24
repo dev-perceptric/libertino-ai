@@ -71,6 +71,7 @@
       "history": "Su nombre y dirección en su historial",
       "stays": "Esto se queda",
       "documents": "{count, plural, one {# documento enviado se queda como está. Puede que tenga que conservarlo.} other {# documentos enviados se quedan como están. Puede que tenga que conservarlos.}}",
+      "proposals": "{count, plural, one {# propuesta que respondió se queda como está, con su nombre.} other {# propuestas que respondió se quedan como están, con su nombre.}}",
       "colleague": "Su cuenta en su equipo",
       "own_notes": "No podemos saber cuáles de sus propias notas hablan de esta persona, así que revíselas usted.",
       "type": "Escriba {email} para continuar",

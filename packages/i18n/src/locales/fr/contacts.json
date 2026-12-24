@@ -71,6 +71,7 @@
       "history": "Son nom et son adresse dans votre historique",
       "stays": "Ceci reste",
       "documents": "{count, plural, one {# document envoyé reste tel quel. Vous devez peut-être le conserver.} many {# documents envoyés restent tels quels. Vous devez peut-être les conserver.} other {# documents envoyés restent tels quels. Vous devez peut-être les conserver.}}",
+      "proposals": "{count, plural, one {# proposition à laquelle cette personne a répondu reste telle quelle, avec son nom.} many {# propositions auxquelles cette personne a répondu restent telles quelles, avec son nom.} other {# propositions auxquelles cette personne a répondu restent telles quelles, avec son nom.}}",
       "colleague": "Son compte dans votre équipe",
       "own_notes": "Nous ne pouvons pas savoir lesquelles de vos notes parlent de cette personne. Relisez-les vous-même.",
       "type": "Saisissez {email} pour continuer",

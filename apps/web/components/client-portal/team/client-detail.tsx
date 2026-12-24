@@ -45,6 +45,7 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { ClientExpenses } from "@/components/expenses/client-expenses";
+import { ClientProposals } from "@/components/proposals/team/client-proposals";
 import { getRefusalText } from "@/components/project-closing/refusal";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
 import { Timeline } from "@/components/team-notes/timeline";
@@ -78,13 +79,25 @@ import { InviteWizard } from "./invite-wizard";
 const clientsService = new ClientsService();
 
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "budgets", "expenses", "billing", "files", "people", "details"] as const;
+const TABS = [
+  "overview",
+  "requests",
+  "deals",
+  "proposals",
+  "budgets",
+  "expenses",
+  "billing",
+  "files",
+  "people",
+  "details",
+] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   overview: "contacts.client.tabs.overview",
   requests: "client_portal.requests.title",
   deals: "deals.title",
+  proposals: "proposals.title",
   budgets: "budgets.title",
   expenses: "expenses.title",
   billing: "billing_settings.client.tab",
@@ -161,6 +174,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const isHidden: Partial<Record<TClientTab, boolean>> = {
     overview: !seesSome,
     deals: !canSeeDeals,
+    proposals: !canSeeDeals,
     budgets: !seesSome || !isBudgetsOn,
     expenses: !isBudgetsOn,
     billing: !hasBilling,
@@ -492,6 +506,13 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   <TabsPanel value="deals">
                     <div className="pt-5">
                       <ClientDeals workspaceSlug={workspaceSlug} client={client} />
+                    </div>
+                  </TabsPanel>
+                )}
+                {!isHidden.proposals && (
+                  <TabsPanel value="proposals">
+                    <div className="pt-5">
+                      <ClientProposals workspaceSlug={workspaceSlug} clientId={clientId} />
                     </div>
                   </TabsPanel>
                 )}

@@ -29,6 +29,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useLostReasons, useReloadDeals } from "@/hooks/use-deals";
+import { useDealProposals } from "@/hooks/use-proposals";
 // services
 import type { TAnswerError } from "@/services/answers.service";
 import { DealService } from "@/services/deal.service";
@@ -49,10 +50,12 @@ const LoseForm = observer(function LoseForm(props: { workspaceSlug: string; deal
   const [isSaving, setIsSaving] = useState(false);
   // hooks
   const { data, error: loadError, mutate } = useLostReasons(workspaceSlug);
+  const { data: proposals } = useDealProposals(workspaceSlug, deal.id);
   const reload = useReloadDeals();
   const names = useDealNames();
   const { t } = useTranslation();
   // derived values
+  const waiting = proposals?.versions.find(({ state }) => state === "sent");
   const reasons = data?.reasons.filter(({ is_archived }) => !is_archived);
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
@@ -108,6 +111,11 @@ const LoseForm = observer(function LoseForm(props: { workspaceSlug: string; deal
         </DialogHeader>
         <DialogBody tabIndex={0}>
           <div className="flex flex-col gap-5">
+            {waiting && (
+              <p className="rounded-md bg-layer-1 px-3 py-2.5 text-body-sm-regular text-primary">
+                {t("proposals.win.lose", { number: waiting.number })}
+              </p>
+            )}
             {renderReasons()}
             <TextAreaField
               size="lg"

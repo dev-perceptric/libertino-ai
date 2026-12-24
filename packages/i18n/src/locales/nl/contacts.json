@@ -71,6 +71,7 @@
       "history": "Naam en adres in je geschiedenis",
       "stays": "Dit blijft",
       "documents": "{count, plural, one {# verstuurd document blijft zoals het is. Misschien moet je het bewaren.} other {# verstuurde documenten blijven zoals ze zijn. Misschien moet je ze bewaren.}}",
+      "proposals": "{count, plural, one {# offerte die deze persoon beantwoordde blijft zoals die is, met de naam erbij.} other {# offertes die deze persoon beantwoordde blijven zoals ze zijn, met de naam erbij.}}",
       "colleague": "Het account in je team",
       "own_notes": "We kunnen niet zien welke van je eigen notities over deze persoon gaan. Kijk die zelf na.",
       "type": "Typ {email} om door te gaan",

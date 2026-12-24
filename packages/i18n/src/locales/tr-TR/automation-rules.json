@@ -125,9 +125,15 @@
       "time_entry": "Zaman",
       "time_week": "Saat haftaları",
       "clock": "Saat",
-      "invoice": "Faturalar"
+      "invoice": "Faturalar",
+      "proposal": "Teklifler"
     },
     "when": {
+      "proposal": {
+        "opened": "Bir müşteri teklifi açtığında",
+        "accepted": "Bir müşteri teklifi kabul ettiğinde",
+        "declined": "Bir müşteri teklifi reddettiğinde"
+      },
       "work_item": {
         "created": "Bir iş öğesi oluşturulduğunda",
         "changed": "Bir iş öğesi değiştiğinde",
@@ -537,7 +543,7 @@
       "count": "Kaç tane oldukları",
       "new_item": "Önceki bir adımda oluşturulan iş öğesi",
       "new_item_link": "O iş öğesinin bağlantısı",
-      "number": "Fatura numarası",
+      "number": "Numara",
       "total": "Toplam",
       "left": "Kalan tutar"
     },

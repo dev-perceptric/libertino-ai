@@ -32,6 +32,10 @@
       "opened": "{name}さんが開きました",
       "credited": "{name}さんがクレジットノートで取り消しました",
       "scheduled": "{name}さんが送信日を設定しました",
+      "reminded": "{name}さんがリマインダーを送信しました",
+      "accepted": "{name}さんが承認しました",
+      "declined": "{name}さんが辞退しました",
+      "changes_asked": "{name}さんが修正を依頼しました",
       "published": "{name}さんが公開しました"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "自動化",
       "invoice": "請求書",
       "deal": "商談",
+      "proposal": "提案書",
       "budget": "予算",
       "expense": "経費",
       "time_entry": "時間の記録",
@@ -66,6 +71,7 @@
       "client_contact": "ポータルへの参加",
       "invoice": "作成、送信、またはクライアントによる開封",
       "time_week": "提出、承認、差し戻し",
+      "proposal": "送付、開封、またはクライアントの回答",
       "client_report": "作成、変更、または公開"
     }
   }

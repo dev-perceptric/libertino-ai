@@ -12,6 +12,7 @@
     "empty": "Все още няма нищо. Запишете какво сте се разбрали.",
     "empty_reading": "Все още нищо не се е случило тук.",
     "former": "Бивш член на екипа",
+    "the_client": "Клиентът",
     "cant_see": {
       "title": "Без достъп до тази сделка: {names}",
       "can_add": "Добавете тези хора, за да могат да прочетат бележката. Ще виждат цялата сделка, включително сумите.",
@@ -29,12 +30,24 @@
       "answered": "{name} отговори на {title}",
       "person_removed": "{name} премахна данните на човек",
       "moved": "{name} премести сделката от {from} в {to}",
+      "moved_itself": "Сделката премина от {from} в {to}",
       "step_done": "{name} свърши това: {step}",
       "step_reopened": "{name} отвори отново тази стъпка: {step}",
       "changed": "{name} промени {field} на {title}",
       "line_added": "{name} добави {line} към {title}",
       "line_removed": "{name} премахна {line} от {title}",
-      "line_changed": "{name} промени {line} в {title}"
+      "line_changed": "{name} промени {line} в {title}",
+      "opened": "{name} отвори {title}",
+      "reminded": "{name} изпрати напомняне за {title}",
+      "accepted": "{name} прие {title}",
+      "yes_recorded": "{name} записа съгласие за {title}",
+      "declined": "{name} отказа {title}",
+      "changes_asked": "{name} поиска промени в {title}",
+      "closed": "{name} затвори {title}",
+      "link_off": "{name} изключи връзката към {title}",
+      "link_on": "{name} отново включи връзката към {title}",
+      "link_new": "{name} създаде нова връзка към {title}",
+      "sent_to_another": "{name} изпрати {title} на още един човек"
     },
     "fields": {
       "name": "името",
@@ -61,7 +74,8 @@
       "job_title": "длъжността",
       "phone": "телефонния номер",
       "website": "уебсайта",
-      "monthly_hours": "часовете на месец"
+      "monthly_hours": "часовете на месец",
+      "total": "сумата"
     },
     "notify": {
       "mention": "{actor} ви спомена в бележка за {record}"

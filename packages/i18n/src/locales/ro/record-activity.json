@@ -32,6 +32,10 @@
       "opened": "{name} a deschis acest element",
       "credited": "{name} a creditat acest element",
       "scheduled": "{name} a programat trimiterea",
+      "reminded": "{name} a trimis un memento",
+      "accepted": "{name} a acceptat acest element",
+      "declined": "{name} a refuzat acest element",
+      "changes_asked": "{name} a cerut modificări",
       "published": "{name} a publicat acest element"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Automatizări",
       "invoice": "Facturi",
       "deal": "Oportunități",
+      "proposal": "Oferte",
       "budget": "Bugete",
       "expense": "Cheltuieli",
       "time_entry": "Înregistrări de timp",
@@ -66,6 +71,7 @@
       "client_contact": "Intrare în portal",
       "invoice": "Creată, trimisă sau deschisă de un client",
       "time_week": "Trimise, aprobate sau trimise înapoi",
+      "proposal": "Trimitere, deschidere sau răspuns de la un client",
       "client_report": "Creat, modificat sau publicat"
     }
   }

@@ -91,7 +91,6 @@ export type TBudget = TBudgetHours &
     number: string;
     name: string;
     state: TBudgetState;
-    kind: TBudgetKind;
     /** The deal it was sold in */
     deal: { id: string; name: string } | null;
     client_id: string;

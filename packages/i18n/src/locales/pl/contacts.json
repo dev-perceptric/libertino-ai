@@ -71,6 +71,7 @@
       "history": "Imię, nazwisko i adres w Twojej historii",
       "stays": "To zostaje",
       "documents": "{count, plural, one {# wysłany dokument zostaje bez zmian. Może trzeba go przechowywać.} few {# wysłane dokumenty zostają bez zmian. Może trzeba je przechowywać.} many {# wysłanych dokumentów zostaje bez zmian. Może trzeba je przechowywać.} other {# wysłanego dokumentu zostaje bez zmian. Może trzeba je przechowywać.}}",
+      "proposals": "{count, plural, one {# oferta z odpowiedzią tej osoby zostaje bez zmian, z jej nazwiskiem.} few {# oferty z odpowiedzią tej osoby zostają bez zmian, z jej nazwiskiem.} many {# ofert z odpowiedzią tej osoby zostaje bez zmian, z jej nazwiskiem.} other {# oferty z odpowiedzią tej osoby zostaje bez zmian, z jej nazwiskiem.}}",
       "colleague": "Konto w Twoim zespole",
       "own_notes": "Nie wiemy, które z Twoich notatek dotyczą tej osoby, więc przejrzyj je samodzielnie.",
       "type": "Wpisz {email}, aby kontynuować",

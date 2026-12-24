@@ -32,6 +32,10 @@
       "opened": "{name} bunu açtı",
       "credited": "{name} bunu alacaklandırdı",
       "scheduled": "{name} gönderim tarihini planladı",
+      "reminded": "{name} hatırlatma gönderdi",
+      "accepted": "{name} bunu kabul etti",
+      "declined": "{name} bunu reddetti",
+      "changes_asked": "{name} değişiklik istedi",
       "published": "{name} bunu yayımladı"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Otomasyonlar",
       "invoice": "Faturalar",
       "deal": "Fırsatlar",
+      "proposal": "Teklifler",
       "budget": "Bütçeler",
       "expense": "Giderler",
       "time_entry": "Süre kayıtları",
@@ -66,6 +71,7 @@
       "client_contact": "Portala katıldı",
       "invoice": "Oluşturuldu, gönderildi veya müşteri tarafından açıldı",
       "time_week": "Gönderildi, onaylandı veya geri gönderildi",
+      "proposal": "Gönderildi, açıldı veya müşteri tarafından yanıtlandı",
       "client_report": "Oluşturuldu, değiştirildi veya yayımlandı"
     }
   }

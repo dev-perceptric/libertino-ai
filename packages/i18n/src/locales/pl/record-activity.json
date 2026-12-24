@@ -32,6 +32,10 @@
       "opened": "{name}: otwarto",
       "credited": "{name}: skorygowano",
       "scheduled": "{name}: zaplanowano wysyłkę",
+      "reminded": "{name}: wysłano przypomnienie",
+      "accepted": "{name}: zaakceptowano",
+      "declined": "{name}: odrzucono",
+      "changes_asked": "{name}: poproszono o zmiany",
       "published": "{name}: opublikowano"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Automatyzacje",
       "invoice": "Faktury",
       "deal": "Szanse sprzedaży",
+      "proposal": "Oferty",
       "budget": "Budżety",
       "expense": "Wydatki",
       "time_entry": "Wpisy czasu",
@@ -66,6 +71,7 @@
       "client_contact": "Dołączenie do portalu",
       "invoice": "Utworzenie, wysłanie lub otwarcie przez klienta",
       "time_week": "Wysłane, zatwierdzone lub odesłane",
+      "proposal": "Wysłanie, otwarcie lub odpowiedź klienta",
       "client_report": "Utworzenie, zmiana lub publikacja"
     }
   }

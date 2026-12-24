@@ -12,6 +12,7 @@
     "empty": "Nog niets hier. Schrijf op wat je hebt afgesproken.",
     "empty_reading": "Er is hier nog niets gebeurd.",
     "former": "Voormalig teamlid",
+    "the_client": "De klant",
     "cant_see": {
       "title": "{names} kan deze deal niet openen",
       "can_add": "Voeg ze toe zodat ze je notitie kunnen lezen. Ze zien dan de hele deal, ook de bedragen.",
@@ -29,12 +30,24 @@
       "answered": "{name} heeft {title} beantwoord",
       "person_removed": "{name} heeft de gegevens van iemand gewist",
       "moved": "{name} heeft de deal verplaatst van {from} naar {to}",
+      "moved_itself": "De deal is verplaatst van {from} naar {to}",
       "step_done": "{name} heeft dit gedaan: {step}",
       "step_reopened": "{name} heeft deze stap weer geopend: {step}",
       "changed": "{name} heeft {field} van {title} gewijzigd",
       "line_added": "{name} heeft {line} toegevoegd aan {title}",
       "line_removed": "{name} heeft {line} verwijderd uit {title}",
-      "line_changed": "{name} heeft {line} gewijzigd in {title}"
+      "line_changed": "{name} heeft {line} gewijzigd in {title}",
+      "opened": "{name} heeft {title} geopend",
+      "reminded": "{name} heeft een herinnering gestuurd over {title}",
+      "accepted": "{name} heeft {title} geaccepteerd",
+      "yes_recorded": "{name} heeft een ja vastgelegd voor {title}",
+      "declined": "{name} heeft {title} afgewezen",
+      "changes_asked": "{name} heeft om wijzigingen in {title} gevraagd",
+      "closed": "{name} heeft {title} gesloten",
+      "link_off": "{name} heeft de link naar {title} uitgezet",
+      "link_on": "{name} heeft de link naar {title} weer aangezet",
+      "link_new": "{name} heeft een nieuwe link naar {title} gemaakt",
+      "sent_to_another": "{name} heeft {title} naar nog iemand verstuurd"
     },
     "fields": {
       "name": "de naam",
@@ -61,7 +74,8 @@
       "job_title": "de functie",
       "phone": "het telefoonnummer",
       "website": "de website",
-      "monthly_hours": "de uren per maand"
+      "monthly_hours": "de uren per maand",
+      "total": "het bedrag"
     },
     "notify": {
       "mention": "{actor} heeft je genoemd in een notitie over {record}"

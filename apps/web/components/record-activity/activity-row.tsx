@@ -45,6 +45,10 @@ const VERBS = [
   "credited",
   "scheduled",
   "published",
+  "reminded",
+  "accepted",
+  "declined",
+  "changes_asked",
 ] as const;
 
 /** One change: who, what, from what to what, and when. */

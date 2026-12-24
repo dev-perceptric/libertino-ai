@@ -23,7 +23,13 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 # Module imports
-from plane.bgtasks.proposal_task import TEMPLATE, deliver_proposal, proposal_email, proposal_reminder_email
+from plane.bgtasks.proposal_task import (
+    TEMPLATE,
+    deliver_proposal,
+    proposal_email,
+    proposal_reminder_email,
+    still_there,
+)
 from plane.db.models import BudgetSection, ClientContact, Proposal, ProposalRecipient, ProposalState, Service, StageKind
 from plane.utils.activity import Change, record_activity
 from plane.utils.budget_periods import today_in
@@ -236,12 +242,27 @@ def add_recipient(proposal, contact_id, *, by) -> None:
     """Someone else who may answer. Only they get an email."""
     _check_open(proposal)
     [contact] = _people(proposal.deal, [contact_id], field="contact_id")
-    if proposal.recipients.filter(contact=contact).exists():
+    recipient = proposal.recipients.filter(contact=contact).first()
+    if recipient is None:
+        recipient = _add(proposal, contact)
+    elif not _follow_address(recipient):
         raise DealError(f"{contact.name or contact.email} has this already.", field="contact_id")
-    recipient = _add(proposal, contact)
     # Only the id: the history outlives the people in it
     record_activity(proposal, "updated", actor=by, changes=[Change("contact", None, str(contact.id))])
     transaction.on_commit(lambda: proposal_email.delay(str(recipient.id)), robust=True)
+
+
+def _follow_address(recipient) -> bool:
+    """Whether their address was corrected since. Then it goes out to the new one, as if they were just added."""
+    # Someone can be mailing the old one right now
+    held = ProposalRecipient.objects.select_for_update(of=("self",)).select_related("contact").get(pk=recipient.pk)
+    address = held.contact.email.strip().lower() if held.contact else held.email
+    if address == held.email:
+        return False
+    held.name, held.email = held.contact.name, address
+    held.emailed_at, held.created_at = None, timezone.now()
+    held.save(update_fields=["name", "email", "emailed_at", "created_at", "updated_at", "updated_by"])
+    return True
 
 
 def email_again(proposal, recipient_id) -> None:
@@ -250,13 +271,15 @@ def email_again(proposal, recipient_id) -> None:
     _check_open(proposal)
     if recipient.emailed_at:
         raise DealError(f"{recipient.name or recipient.email} got this email already.")
-    if timezone.now() - recipient.created_at < EMAIL_TAKES:
+    if not _follow_address(recipient) and timezone.now() - recipient.created_at < EMAIL_TAKES:
         raise DealError("This email is still on its way. Try again in a few minutes.")
     transaction.on_commit(lambda: proposal_email.delay(str(recipient.id)), robust=True)
 
 
 def remind(proposal, *, by) -> None:
     _check_open(proposal)
+    if not still_there(proposal):
+        raise DealError("Nobody it was sent to is at the client with that address anymore. Add someone first.")
     now, since = timezone.now(), can_remind_from(proposal)
     if now < since:
         zone = ZoneInfo(proposal.workspace.timezone)

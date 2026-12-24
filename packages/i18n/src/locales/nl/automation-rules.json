@@ -125,9 +125,15 @@
       "time_entry": "Tijd",
       "time_week": "Weken met uren",
       "clock": "Klok",
-      "invoice": "Facturen"
+      "invoice": "Facturen",
+      "proposal": "Offertes"
     },
     "when": {
+      "proposal": {
+        "opened": "Een klant opent een offerte",
+        "accepted": "Een klant accepteert een offerte",
+        "declined": "Een klant wijst een offerte af"
+      },
       "work_item": {
         "created": "Er wordt een werkitem gemaakt",
         "changed": "Een werkitem verandert",
@@ -537,7 +543,7 @@
       "count": "Hoeveel het er zijn",
       "new_item": "Het werkitem uit een eerdere stap",
       "new_item_link": "Link naar dat werkitem",
-      "number": "Factuurnummer",
+      "number": "Nummer",
       "total": "Totaal",
       "left": "Nog te betalen"
     },

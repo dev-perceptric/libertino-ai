@@ -355,6 +355,14 @@ class TestWhoMay:
         assert (page["can_edit"], page["link"], "k" * 43 in str(page)) == (False, None, False)
         assert everyone["added"].ok("get", of_deal(deal))["can_edit"] is False
 
+    @pytest.mark.parametrize("state", ["draft", "sent"])
+    def test_someone_who_only_reads_gets_no_contacts(self, everyone, deal, version_of, cleo, ben, state):
+        """The people of a client are for whoever works for them, see ``contacts_for``."""
+        proposal = version_of(deal, 1, state=state, snapshot=take(deal), content={"title": "New website", "parts": []})
+        assert len(everyone["owner"].ok("get", url(proposal))["contacts"]) == 2
+        page = everyone["added"].ok("get", url(proposal))
+        assert page["contacts"] == [] and ben.email not in str(page)
+
     def test_another_workspace(self, other_ws, mia, deal, draft, riverside):
         turn_on(other_ws, "sales")
         olga = Person(other_ws.owner, "/api/workspaces/southside")

@@ -47,6 +47,8 @@ export const coreRoutes: RouteConfigEntry[] = [
   route("portal/:workspaceSlug/join", "./(all)/portal/join/page.tsx"),
   // One invoice, for whoever has the link from the email
   route("portal/:workspaceSlug/invoice/:token", "./(all)/portal/invoice/page.tsx"),
+  // The same for a proposal
+  route("portal/:workspaceSlug/proposal/:token", "./(all)/portal/proposal/page.tsx"),
   layout("./(all)/portal/[workspaceSlug]/layout.tsx", [
     route("portal/:workspaceSlug", "./(all)/portal/[workspaceSlug]/page.tsx"),
     route("portal/:workspaceSlug/requests", "./(all)/portal/[workspaceSlug]/requests/page.tsx"),
@@ -62,6 +64,10 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("portal/:workspaceSlug/budget/:budgetId", "./(all)/portal/[workspaceSlug]/budget/[budgetId]/page.tsx"),
     route("portal/:workspaceSlug/invoices", "./(all)/portal/[workspaceSlug]/invoices/page.tsx"),
     route("portal/:workspaceSlug/invoices/:invoiceId", "./(all)/portal/[workspaceSlug]/invoices/[invoiceId]/page.tsx"),
+    route(
+      "portal/:workspaceSlug/proposals/:proposalId",
+      "./(all)/portal/[workspaceSlug]/proposals/[proposalId]/page.tsx"
+    ),
   ]),
 
   // ========================================================================
@@ -135,6 +141,10 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
         route(":workspaceSlug/deals", "./(all)/[workspaceSlug]/(projects)/deals/page.tsx"),
         route(":workspaceSlug/deals/:dealId", "./(all)/[workspaceSlug]/(projects)/deals/[dealId]/page.tsx"),
+        route(
+          ":workspaceSlug/deals/:dealId/proposals/:proposalId",
+          "./(all)/[workspaceSlug]/(projects)/deals/[dealId]/proposals/[proposalId]/page.tsx"
+        ),
         route(":workspaceSlug/contacts", "./(all)/[workspaceSlug]/(projects)/contacts/page.tsx"),
         route(":workspaceSlug/invoices", "./(all)/[workspaceSlug]/(projects)/invoices/page.tsx"),
         route(":workspaceSlug/invoices/:invoiceId", "./(all)/[workspaceSlug]/(projects)/invoices/[invoiceId]/page.tsx"),

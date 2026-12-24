@@ -32,6 +32,10 @@
       "opened": "{name} a ouvert ceci",
       "credited": "{name} a crédité ceci",
       "scheduled": "{name} a planifié l’envoi",
+      "reminded": "{name} a envoyé un rappel",
+      "accepted": "{name} a accepté ceci",
+      "declined": "{name} a refusé ceci",
+      "changes_asked": "{name} a demandé des modifications",
       "published": "{name} a publié ceci"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Automatisations",
       "invoice": "Factures",
       "deal": "Affaires",
+      "proposal": "Propositions",
       "budget": "Budgets",
       "expense": "Dépenses",
       "time_entry": "Saisies de temps",
@@ -66,6 +71,7 @@
       "client_contact": "Arrivée sur le portail",
       "invoice": "Créée, envoyée ou ouverte par un client",
       "time_week": "Envoyées, approuvées ou renvoyées",
+      "proposal": "Envoi, ouverture ou réponse d’un client",
       "client_report": "Créé, modifié ou publié"
     }
   }

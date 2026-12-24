@@ -32,6 +32,10 @@
       "opened": "{name} ha aperto l'elemento",
       "credited": "{name} ha stornato l'elemento",
       "scheduled": "{name} ha programmato l'invio",
+      "reminded": "{name} ha inviato un promemoria",
+      "accepted": "{name} ha accettato l'elemento",
+      "declined": "{name} ha rifiutato l'elemento",
+      "changes_asked": "{name} ha chiesto modifiche",
       "published": "{name} ha pubblicato l'elemento"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Automazioni",
       "invoice": "Fatture",
       "deal": "Trattative",
+      "proposal": "Proposte",
       "budget": "Budget",
       "expense": "Spese",
       "time_entry": "Registrazioni di tempo",
@@ -66,6 +71,7 @@
       "client_contact": "Accesso al portale",
       "invoice": "Creata, inviata o aperta da un cliente",
       "time_week": "Inviate, approvate o rimandate indietro",
+      "proposal": "Invio, apertura o risposta di un cliente",
       "client_report": "Creato, modificato o pubblicato"
     }
   }

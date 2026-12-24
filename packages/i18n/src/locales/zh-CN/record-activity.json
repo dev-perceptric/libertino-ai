@@ -32,6 +32,10 @@
       "opened": "{name} 打开了此项",
       "credited": "{name} 冲销了此项",
       "scheduled": "{name} 安排了发送日期",
+      "reminded": "{name} 发送了提醒",
+      "accepted": "{name} 接受了此项",
+      "declined": "{name} 拒绝了此项",
+      "changes_asked": "{name} 要求修改",
       "published": "{name} 发布了此项"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "自动化",
       "invoice": "发票",
       "deal": "商机",
+      "proposal": "提案",
       "budget": "预算",
       "expense": "支出",
       "time_entry": "工时记录",
@@ -66,6 +71,7 @@
       "client_contact": "加入门户",
       "invoice": "已创建、已发送或被客户打开",
       "time_week": "已提交、已批准或已退回",
+      "proposal": "发送、打开，或客户已答复",
       "client_report": "创建、更改或发布"
     }
   }

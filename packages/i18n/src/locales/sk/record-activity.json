@@ -32,6 +32,10 @@
       "opened": "{name}: otvorené",
       "credited": "{name}: dobropisované",
       "scheduled": "{name}: odoslanie naplánované",
+      "reminded": "{name}: odoslaná pripomienka",
+      "accepted": "{name}: prijaté",
+      "declined": "{name}: odmietnuté",
+      "changes_asked": "{name}: žiadosť o zmeny",
       "published": "{name}: zverejnené"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "Automatizácie",
       "invoice": "Faktúry",
       "deal": "Obchodné prípady",
+      "proposal": "Ponuky",
       "budget": "Rozpočty",
       "expense": "Výdavky",
       "time_entry": "Záznamy času",
@@ -66,6 +71,7 @@
       "client_contact": "Pripojenie k portálu",
       "invoice": "Vytvorenie, odoslanie alebo otvorenie klientom",
       "time_week": "Odoslané, schválené alebo vrátené",
+      "proposal": "Odoslanie, otvorenie alebo odpoveď klienta",
       "client_report": "Vytvorenie, zmena alebo zverejnenie"
     }
   }

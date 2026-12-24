@@ -32,6 +32,10 @@
       "opened": "{name} 님이 열었습니다",
       "credited": "{name} 님이 크레딧 노트로 취소했습니다",
       "scheduled": "{name} 님이 발송일을 예약했습니다",
+      "reminded": "{name} 님이 알림을 보냈습니다",
+      "accepted": "{name} 님이 수락했습니다",
+      "declined": "{name} 님이 거절했습니다",
+      "changes_asked": "{name} 님이 수정을 요청했습니다",
       "published": "{name} 님이 게시했습니다"
     },
     "types": {
@@ -53,6 +57,7 @@
       "automation": "자동화",
       "invoice": "청구서",
       "deal": "거래",
+      "proposal": "제안서",
       "budget": "예산",
       "expense": "비용",
       "time_entry": "시간 기록",
@@ -66,6 +71,7 @@
       "client_contact": "포털 참여",
       "invoice": "생성, 발송 또는 고객의 열람",
       "time_week": "보냄, 승인됨 또는 돌려보냄",
+      "proposal": "전송, 열람 또는 고객사 답변",
       "client_report": "생성, 변경 또는 게시"
     }
   }
