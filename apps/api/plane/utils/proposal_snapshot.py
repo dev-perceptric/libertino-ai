@@ -13,7 +13,7 @@ from copy import copy
 from datetime import date
 
 # Module imports
-from plane.db.models import BudgetKind, BudgetSection, KindOfWork, Service
+from plane.db.models import BudgetKind, BudgetSection, KindOfWork, Milestone, Service
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.budget import client_price_of
 from plane.utils.budget_history import (
@@ -27,6 +27,7 @@ from plane.utils.budget_history import (
     section_facts,
 )
 from plane.utils.deals import deal_facts, hold_budget
+from plane.utils.payment_plans import kept_plans, put_plans_back
 
 # Everything else on a line or a section is kept, so a column that's added later comes along by itself
 NOT_KEPT = {"created_at", "updated_at", "created_by", "updated_by", "deleted_at", "budget", "version"}
@@ -49,10 +50,11 @@ def _kept(record) -> dict:
     return {field.attname: _as_json(getattr(record, field.attname)) for field in _fields(type(record))}
 
 
-def _kept_line(line) -> dict:
-    """With its price. A line without one follows the client's hourly rate, and that may change."""
+def _kept_line(line, plan) -> dict:
+    """With its price and its payment plan. A line without a price follows the client's hourly rate, and that may
+    change."""
     price = client_price_of(line)
-    return {**_kept(line), **({} if price is None else {"price": str(price)})}
+    return {**_kept(line), **({} if price is None else {"price": str(price)}), "plan": plan}
 
 
 def take(deal) -> dict:
@@ -61,11 +63,12 @@ def take(deal) -> dict:
     lines = list(budget.services.all())
     for line in lines:
         line.budget = budget
+    plans = kept_plans(budget, [line.id for line in lines])
     return {
         "budget": {name: _as_json(getattr(budget, name)) for name in BUDGET_FIELDS},
         "deal": {"months": deal.months},
         "sections": [_kept(section) for section in budget.sections.all()],
-        "lines": [_kept_line(line) for line in lines],
+        "lines": [_kept_line(line, plans.get(str(line.id), [])) for line in lines],
     }
 
 
@@ -101,6 +104,11 @@ def differ(then: dict, now: dict) -> bool:
         if any({**rows[row["id"]], **row} != rows[row["id"]] for row in then[name]):
             return True
     return False
+
+
+def has_changed(deal, snapshot, now) -> bool:
+    """Whether a yes would bring anything back. A milestone that's gone doesn't come back."""
+    return differ({**snapshot, "lines": _without_gone_milestones(deal.budget, snapshot["lines"])}, now)
 
 
 def _write(record, values: dict, *, by) -> bool:
@@ -162,7 +170,7 @@ def _restore_sections(budget, rows, *, by) -> dict:
 
 
 def _restore_lines(budget, rows, sections, kinds, *, by):
-    held = _held(Service, budget, "section", "kind")
+    held, plans = _held(Service, budget, "section", "kind"), []
     for row in rows:
         line = held.pop(row["id"], None) or Service(budget=budget)
         before = None if _is_gone(line) else line_facts(line)
@@ -172,22 +180,49 @@ def _restore_lines(budget, rows, sections, kinds, *, by):
                 record_new_lines(budget, [line], actor=by)
             else:
                 record_line(line, before, actor=by)
+        # Proposals from before payment plans say nothing about them
+        if "plan" in row:
+            plans.append((line, row["plan"]))
+    put_plans_back(budget, plans, by=by)
     for line in held.values():
         if line.deleted_at is None:
             record_deleted_line(line, actor=by)
             line.delete()
 
 
+def _without_gone_milestones(budget, rows) -> list[dict]:
+    """These lines, with only milestones of the project of this budget in their plans."""
+    wanted = {part["milestone_id"] for row in rows for part in row.get("plan", ()) if part["milestone_id"]}
+    if not wanted:
+        return rows
+    there = Milestone.objects.filter(pk__in=wanted, project=budget.project_id).values_list("pk", flat=True)
+    there = {str(pk) for pk in there}
+    return [
+        {
+            **row,
+            "plan": [
+                {**part, "milestone_id": part["milestone_id"] if part["milestone_id"] in there else None}
+                for part in row["plan"]
+            ],
+        }
+        if "plan" in row
+        else row
+        for row in rows
+    ]
+
+
 def restore(deal, snapshot, *, by) -> dict | None:
     """Put the services back the way they were when the proposal was sent.
 
     Answers what they were until now, or None when nothing differed. The caller holds the deal, in a transaction.
-    ``by`` is None when the client did it. A kind of work that's gone becomes empty.
+    ``by`` is None when the client did it. A kind of work that's gone becomes empty, and so does the milestone a part
+    of a payment plan waited for.
     """
     budget = hold_budget(deal)
     wanted = {row["kind_id"] for row in snapshot["lines"] if row["kind_id"]}
     kinds = {str(kind.pk): kind for kind in KindOfWork.objects.filter(pk__in=wanted)}
     lines = [{**row, "kind_id": row["kind_id"] if row["kind_id"] in kinds else None} for row in snapshot["lines"]]
+    lines = _without_gone_milestones(budget, lines)
     snapshot, now = {**snapshot, "lines": lines}, take(deal)
     _restore_budget(deal, budget, snapshot, by=by)
     sections = _restore_sections(budget, snapshot["sections"], by=by)

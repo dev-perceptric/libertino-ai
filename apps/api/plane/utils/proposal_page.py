@@ -35,6 +35,9 @@ from plane.utils.deal_value import is_priced, money_text
 from plane.utils.documents import document_style
 from plane.utils.invoice_content import plain_number
 from plane.utils.invoice_sums import tax_totals
+from plane.utils.milestones import visible_milestones
+from plane.utils.modules import module_on
+from plane.utils.payment_plans import price_to_split
 from plane.utils.portal_invoices import page_style
 from plane.utils.proposal_snapshot import budget_of, lines_of, take
 
@@ -175,6 +178,47 @@ def price_data(snapshot, budget, *, shows, shows_hours, shows_not_billed, client
     return price
 
 
+# What they pay when
+def _plans(proposal, snapshot) -> list[tuple]:
+    """Each line that has a payment plan, in the order of the page: the line, its parts and its price.
+
+    With Billing off nobody can open a plan, so there are none. The same goes for a line that can't have one now.
+    """
+    budget, rows = proposal.deal.budget, {row["id"]: row["plan"] for row in snapshot["lines"] if row.get("plan")}
+    if not rows or not module_on(proposal.workspace.slug, "billing"):
+        return []
+    lines = (line for _, some in _by_section(snapshot, lines_of(snapshot, budget)) for line in some)
+    plans = ((line, rows[str(line.id)]) for line in lines if str(line.id) in rows)
+    return [(line, parts, price) for line, parts in plans if (price := price_to_split(line)) is not None]
+
+
+def _adds_up(parts, price) -> bool:
+    return sum(Decimal(part["amount"]) for part in parts) == price
+
+
+def plan_data(proposal, snapshot) -> list[dict]:
+    """What's paid when, as the client reads it. A plan that doesn't add up stays out, and stops the sending."""
+    plans = [(line, parts) for line, parts, price in _plans(proposal, snapshot) if _adds_up(parts, price)]
+    wanted = {part["milestone_id"] for _, parts in plans for part in parts if part["milestone_id"]}
+    names = {}
+    if wanted:
+        # Only the ones they can see: another name can be a note for us
+        milestones = visible_milestones([proposal.deal.client_id]).filter(id__in=wanted)
+        names = {str(pk): name for pk, name in milestones.values_list("id", "name")}
+    currency, has_names = snapshot["budget"]["currency"], proposal.price_shows == PriceShows.LINES
+    return [
+        {
+            **({"line": line.name} if has_names else {}),
+            "text": part["text"],
+            "amount": money_text(Decimal(part["amount"]), currency),
+            "on": part["on"],
+            "milestone": names.get(part["milestone_id"]),
+        }
+        for line, parts in plans
+        for part in parts
+    ]
+
+
 # The page
 def _has_text(html) -> bool:
     return bool(BeautifulSoup(html, "html.parser").get_text().strip())
@@ -205,6 +249,8 @@ def _part_extras(proposal, snapshot) -> dict:
         client=deal.client,
         months=months,
     )
+    if plan := plan_data(proposal, snapshot):
+        price["plan"] = plan
     dates = {"starts_on": _day(proposal.starts_on), "ends_on": _day(proposal.ends_on), "months": price["months"]}
     return {
         "included": {"sections": included} if included else {},
@@ -272,10 +318,12 @@ def missing_things(proposal, snapshot) -> list[dict]:
     lines = _client_lines(snapshot, deal.budget, shows_not_billed=False)
     without = [line.name for line in lines if line.price is None]
     approves = set(ClientContact.objects.filter(company=client).values_list("can_approve", flat=True))
+    misfits = [line.name for line, parts, price in _plans(proposal, snapshot) if not _adds_up(parts, price)]
     checks = [
         ("title", not proposal.title.strip(), []),
         ("price", len(without) == len(lines), []),
         ("line_price", 0 < len(without) < len(lines), without),
+        ("plan", bool(misfits), misfits),
         ("contact", not approves, []),
         ("approver", approves == {False}, []),
         ("deal_closed", deal.stage.kind != StageKind.OPEN, []),
