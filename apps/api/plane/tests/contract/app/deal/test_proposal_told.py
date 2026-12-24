@@ -429,7 +429,7 @@ class TestBeingForgotten:
     """People at a client can ask what's kept about them, and to be forgotten."""
 
     def remove(self, admin, contact):
-        path = f"clients/{contact.company_id}/contacts/{contact.id}/remove/"
+        path = f"contacts/{contact.id}/remove/"
         said_first = admin.ok("get", path)["stays"]
         assert admin.call("post", path, {"email": contact.email}).status_code == 204
         return said_first
@@ -456,7 +456,7 @@ class TestBeingForgotten:
         reply(proposal, "changes")
 
         def export(contact):
-            answer = admin.call("get", f"clients/{contact.company_id}/contacts/{contact.id}/export/")
+            answer = admin.call("get", f"contacts/{contact.id}/export/")
             assert answer.status_code == 200
             return json.loads(answer.content)["proposal"]
 

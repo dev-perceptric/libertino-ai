@@ -19,6 +19,8 @@ from .helpers import BASE, add_rule, api, only, tell, when
 # ruff: noqa: F811
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
+# What every rule can use
+ALWAYS = {"link", "today"}
 KEYS = {"proposal.opened", "proposal.accepted", "proposal.declined"}
 
 
@@ -110,7 +112,7 @@ class TestWhatTheyOffer:
         assert {trigger["key"] for trigger in found} == KEYS
         for trigger in found:
             assert {field["key"] for field in trigger["fields"]} == {"name", "client", "owner"}
-            assert {word["key"] for word in trigger["words"]} == {"name", "client", "owner", "number"}
+            assert {word["key"] for word in trigger["words"]} == {"name", "client", "owner", "number", *ALWAYS}
         add_rule(tess, ws, "proposal.accepted", [tell(tess, text="{name} {client} {owner} {number}")])
         happens(propose(mia), "accepted")
         assert "98765" not in str(told.messages)
