@@ -17,6 +17,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TInvoice, TInvoiceMissing, TInvoiceProblem, TSendInvoice } from "@plane/types";
 // components
 import { useDay, useMoney } from "@/components/budgets/helper";
+import { ReminderDates } from "@/components/reminders/reminder-dates";
 import { parseDay, today, toPayloadDate } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
@@ -357,6 +358,14 @@ function SendForm(props: TFormProps) {
               clearable: true,
             })}
         </div>
+        {isInvoice && (
+          <ReminderDates
+            workspaceSlug={workspaceSlug}
+            invoice={invoice}
+            date={(how === "later" ? sendOn : date) ?? today()}
+            dueDate={dueDate}
+          />
+        )}
       </DialogForm>
       {dialog}
     </>

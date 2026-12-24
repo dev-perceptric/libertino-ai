@@ -62,6 +62,7 @@ from plane.utils.payments import (
     open_question,
     rebalance,
     settled,
+    unanswered_refunds,
 )
 from plane.utils.stripe_gate import PAGE_MINUTES, AccountGone, GateError
 
@@ -112,7 +113,8 @@ def account_data(workspace) -> dict:
     is_offered = gate is not None
     # With other keys on this server they start again
     if account is None or not _fits(account, gate):
-        return {"state": None, "is_offered": is_offered}
+        # Whose keys: with their own there's no form at Stripe to talk about
+        return {"state": None, "is_offered": is_offered, **({"keys": gate.keys} if gate else {})}
     return {
         "state": account.state,
         "keys": account.keys,
@@ -322,6 +324,22 @@ def pay_state(invoice) -> dict:
         "failed": failed and {"amount": amount(failed.amount), "date": failed.date.isoformat()},
         "agency": portal_settings_data(invoice.workspace)["name"],
     }
+
+
+def payable(workspace, invoices, stands) -> set[UUID]:
+    """The ids of the invoices with a Pay button in a list. The same rules as ``pay_state``."""
+    account = account_of(workspace)
+    if not account or account.state != AccountState.READY or not _fits(account, stripe_gate.gate()):
+        return set()
+    ids = [invoice.id for invoice in invoices if _is_enough(invoice.currency, stands[invoice.id].still_to_pay)]
+    waiting = Payment.objects.filter(invoice__in=ids, kind=PaymentKind.PAYMENT, state=PaymentState.WAITING)
+    held = (rows.values_list("invoice_id", flat=True) for rows in (waiting, unanswered_refunds(ids)))
+    return set(ids).difference(*held)
+
+
+def _is_enough(currency, left) -> bool:
+    least = stripe_gate.smallest(currency)
+    return least is not None and left >= least
 
 
 def _amount_to_pay(invoice, account, asked) -> Decimal:

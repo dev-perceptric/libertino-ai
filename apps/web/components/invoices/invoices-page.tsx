@@ -27,6 +27,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { WaitingList } from "@/components/reminders/waiting-list";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -211,6 +212,7 @@ export const InvoicesPage = observer(function InvoicesPage(props: { workspaceSlu
             }
           />
         )}
+        <WaitingList workspaceSlug={workspaceSlug} />
         <Tabs
           variant="contained"
           stretch="auto"

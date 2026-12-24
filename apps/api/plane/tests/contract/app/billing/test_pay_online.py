@@ -282,6 +282,26 @@ class TestWhenItCannot:
         admin.ok("post", f"{path}{refund}/answer/", {"answer": "to_pay"})
         assert look(cleo, invoice)["can_pay"] is True
 
+    def test_the_button_in_a_list(self, admin, cleo, sent_invoice, stripe, account):
+        def with_button():
+            return {row["number"] for row in cleo.ok("get", "invoices/")["results"] if row["can_pay"]}
+
+        # The last two are too small, and in a currency Stripe doesn't take
+        amounts = [("1000", "USD"), ("500", "USD"), ("300", "USD"), ("0.30", "USD"), ("100", "MGA")]
+        invoices = [sent_invoice(total=total, currency=currency) for total, currency in amounts]
+        waiting, asked, free = [invoice.number for invoice in invoices[:3]]
+        assert with_button() == {waiting, asked, free}
+        stripe.pay(opened(cleo, invoices[0]), slow=True)
+        look(cleo, invoices[0], returned=True)
+        path = f"invoices/{invoices[1].id}/payments/"
+        admin.ok("post", path, typed("500"))
+        admin.ok("post", path, typed("200", kind="refund"))
+        assert with_button() == {free}
+        for invoice in invoices:
+            assert look(cleo, invoice)["can_pay"] is (invoice.number == free)
+        admin.ok("delete", "payment-account/")
+        assert with_button() == set()
+
     def test_a_credit_note_and_a_draft(self, admin, cleo, invoice, stripe, account, bakery):
         note = make_credit(invoice.id, [CreditPick(invoice.lines.get().id, 1000)], by=admin.user)
         assert press(cleo, note).status_code == 404

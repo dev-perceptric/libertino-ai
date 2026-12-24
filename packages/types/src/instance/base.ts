@@ -102,4 +102,7 @@ export type IFormattedInstanceConfiguration = {
   [key in TInstanceConfigurationKeys]: string;
 };
 
+/** What an admin sends. Nothing takes a stored value away, and empty text on a secret leaves it as it is. */
+export type TConfigurationChange = Partial<Record<TInstanceConfigurationKeys, string | null>>;
+
 export type TLoginMediums = TCoreLoginMediums | TExtendedLoginMediums;

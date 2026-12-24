@@ -17,6 +17,7 @@ import type {
   IFormattedInstanceConfiguration,
   IInstanceInfo,
   IInstanceConfig,
+  TConfigurationChange,
 } from "@plane/types";
 // root store
 import type { RootStore } from "@/store/root.store";

@@ -32,8 +32,10 @@ export type TClientReminders = {
 export type TReminderReason = "person" | "paid" | "on_its_way" | "credited" | "paused" | "passed" | "no_address" | "";
 
 export type TInvoiceReminder = {
-  id: string;
-  days: number;
+  /** Empty while the invoice is a draft */
+  id: string | null;
+  /** Empty for one that someone sent by hand */
+  days: number | null;
   /** YYYY-MM-DD */
   on: string;
   state: "planned" | "waiting" | "sent" | "skipped";

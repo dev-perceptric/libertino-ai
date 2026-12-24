@@ -21,6 +21,7 @@ import { DaysField } from "@/components/billing-settings/days-field";
 import { SettingsBox, SettingsForm } from "@/components/billing-settings/section";
 import { useMoney } from "@/components/budgets/helper";
 import { ClientInvoices } from "@/components/invoices/client-invoices";
+import { ClientReminders } from "@/components/reminders/client-reminders";
 // hooks
 import { billingService, useBillingSettings, useClientBilling, useTaxRates } from "@/hooks/use-billing";
 // local imports
@@ -244,6 +245,7 @@ export const ClientBilling = observer(function ClientBilling(props: Props) {
         </div>
       </SettingsBox>
       <DetailsForm client={client} billing={billing} settings={settings} rates={rates} onSave={handleSave} />
+      <ClientReminders workspaceSlug={workspaceSlug} clientId={client.id} />
     </div>
   );
 });

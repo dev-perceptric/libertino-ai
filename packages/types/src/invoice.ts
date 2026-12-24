@@ -185,7 +185,7 @@ export type TInvoice = TInvoiceRow & {
   shows_hours: boolean | null;
   /** Take off what the client has with us */
   uses_credit: boolean;
-  client_credit: string;
+  client_credit: string | null;
   paid_on: string | null;
   content: TInvoiceContent;
   /** The look of our documents, or the one of the day it was sent */
@@ -397,6 +397,9 @@ export type TPortalInvoiceRow = {
   company_name: string;
   corrects_number: string | null;
 };
+
+/** In a list it also says whether it can be paid online right now. */
+export type TPortalInvoiceListRow = TPortalInvoiceRow & { can_pay: boolean };
 
 export type TInvoiceStyle = { name: string; logo: string; accent_color: string; font: string; footer: string };
 

@@ -4,7 +4,6 @@
     "description": "Emails to clients whose invoices are still open. They stop as soon as it's paid.",
     "ask_admin": "Ask an admin if you need to change reminders.",
     "changes_count": "Changes count for invoices you send from now on.",
-    "days": "{days, plural, =0 {On the due date} other {{side, select, before {{days, plural, one {# day before} other {# days before}}} other {{days, plural, one {# day after} other {# days after}}}}}}",
     "plan": {
       "add": "Add a plan",
       "title_new": "New plan",
@@ -23,7 +22,6 @@
       "asks_first_hint": "They wait on the Invoices page until you send them.",
       "asks_first_on": "You see each one before it goes",
       "step": "Reminder {number}",
-      "when": "When",
       "days": "Days",
       "side": "Before or after",
       "before": "days before the due date",
@@ -49,7 +47,8 @@
       "none": "No reminders",
       "timezone": "Timezone",
       "timezone_ours": "Like yours ({timezone})",
-      "timezone_hint": "So reminders arrive in their morning."
+      "timezone_hint": "So reminders arrive in their morning.",
+      "timezone_other": "Another timezone"
     },
     "invoice": {
       "title": "Reminders",
@@ -70,7 +69,6 @@
         "dispute": "Paused while their bank looks into the payment."
       },
       "all": "All reminders",
-      "planned_on": "{date}",
       "sent_on": "Sent on {date}",
       "sent_amount": "Sent on {date}, for {amount}",
       "skipped": {
@@ -99,9 +97,13 @@
     "waiting": {
       "title": "{count, plural, one {# reminder waits for you} other {# reminders wait for you}}",
       "row": "{client}, {amount} open",
-      "look": "Read it first",
       "send": "Send the reminder for {number}",
       "skip": "Skip the reminder for {number}"
+    },
+    "moment": {
+      "on": "On the due date",
+      "before": "{count, plural, one {# day before} other {# days before}}",
+      "after": "{count, plural, one {# day after} other {# days after}}"
     }
   }
 }

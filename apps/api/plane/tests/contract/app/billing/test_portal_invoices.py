@@ -191,7 +191,7 @@ class TestWhatTheyRead:
         page = cleo.ok("get", f"invoices/{invoice['id']}/")
         assert (set(page), set(page["content"]), set(page["content"]["lines"][0])) == (PAGE, CONTENT, LINE)
         [row] = cleo.ok("get", "invoices/")["results"]
-        assert set(row) == ROW and row == {key: page[key] for key in ROW}
+        assert row == {key: page[key] for key in ROW} | {"can_pay": False}
         assert set(page["style"]) == {"name", "logo", "accent_color", "font", "footer"}
         assert page["content"]["seller"]["bank"]["iban"] == IBAN
         text = json.dumps([page, row, follow_link(token_of(invoice)).data], default=str)
@@ -204,6 +204,8 @@ class TestWhatTheyRead:
             **{"id": invoice["id"], "kind": "invoice", "number": "INV-0001", "date": "2026-12-22"},
             **{"due_date": "2027-01-21", "currency": "USD", "total": "1000.00", "still_to_pay": "1000.00"},
             **{"state": "to_pay", "is_overdue": False, "company_name": "Bakery", "corrects_number": None},
+            # Nobody connected an account to pay to
+            "can_pay": False,
         }
         clock("2027-01-22T10:00")
         assert cleo.ok("get", "invoices/")["results"][0]["is_overdue"] is True

@@ -13,6 +13,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TPortalItem } from "@plane/types";
 // components
 import { PageHead } from "@/components/core/page-title";
+import { PortalPaymentPlans } from "@/components/payments/client/payment-plans";
 // local imports
 import { PortalBudgetCards } from "./budget-card";
 import { usePortal, usePortalItems, usePortalMilestones } from "./context";
@@ -86,6 +87,8 @@ export function PortalHome() {
             </p>
           </div>
           <DueInvoices />
+          {/* With invoices, it's next to them */}
+          {!portal.sections.includes("invoices") && <PortalPaymentPlans />}
           <PortalUpdates />
           {isLoading ? (
             <PortalListLoader />

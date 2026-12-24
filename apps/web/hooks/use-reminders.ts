@@ -44,14 +44,14 @@ export const useReminderPreview = (
   workspaceSlug: string,
   invoice: Pick<TInvoice, "id" | "kind">,
   date: string,
-  dueDate: string | undefined
+  dueDate: string | null
 ) => {
   const { canView } = useInvoiceAccess(workspaceSlug);
   return useSWR(
-    canView && invoice.kind === "invoice" && dueDate
-      ? `${INVOICE_KEY}_REMINDER_PREVIEW_${invoice.id}_${date}_${dueDate}`
+    canView && invoice.kind === "invoice"
+      ? `${INVOICE_KEY}_REMINDER_PREVIEW_${invoice.id}_${date}_${dueDate ?? ""}`
       : null,
-    () => remindersService.invoice(workspaceSlug, invoice.id, { date, due_date: dueDate, today: today() }),
+    () => remindersService.invoice(workspaceSlug, invoice.id, { date, due_date: dueDate ?? undefined, today: today() }),
     { keepPreviousData: true }
   );
 };

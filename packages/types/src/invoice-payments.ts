@@ -67,6 +67,8 @@ export type TPaymentPayload = {
   how?: TPaymentHow;
   note?: string;
   write_off_rest?: boolean;
+  /** Another answer about a refund */
+  answer?: "credit" | "to_pay";
 };
 
 /** A line of a bank statement. Nothing else of the file goes to the server. */
