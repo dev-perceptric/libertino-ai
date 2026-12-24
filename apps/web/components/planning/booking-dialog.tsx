@@ -46,12 +46,14 @@ import {
   takeOver,
 } from "@plane/utils";
 // components
+import { LineField } from "@/components/left-to-plan/line-field";
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { useAwayHint } from "@/components/time-off/away-hint";
 import { parseDay, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
 import useDebounce from "@/hooks/use-debounce";
+import { useLineRooms } from "@/hooks/use-left-to-plan";
 import { usePlan } from "@/hooks/use-planning";
 // services
 import { ProjectService } from "@/services/project";
@@ -72,7 +74,10 @@ import type { TPlanChange } from "./use-plan-change";
 
 const projectService = new ProjectService();
 
-export type TBookingForm = { booking: TBooking } | { initial: TNewBooking | null };
+/** What's known about a booking before anyone fills it in. */
+export type TStartBooking = Partial<TNewBooking> & { service_id?: string };
+
+export type TBookingForm = { booking: TBooking } | { initial: TStartBooking | null };
 
 type Props = {
   workspaceSlug: string;
@@ -96,6 +101,8 @@ type TValues = {
   hours: string;
   is_firm: boolean;
   issue: { id: string; label: string } | null;
+  /** The budget line. Undefined: nobody picked one, so the server does. */
+  service_id: string | null | undefined;
   note: string;
   repeat: "never" | "week" | "month";
   until: string;
@@ -118,7 +125,7 @@ const NEVER_DRAGGING = { current: false };
 const TOGETHER: readonly (readonly (keyof TValues)[])[] = [
   ["first_day", "last_day"],
   ["divide", "hours"],
-  ["project_id", "issue"],
+  ["project_id", "issue", "service_id"],
 ];
 
 /** People type "1.5" and "1,5". */
@@ -137,6 +144,7 @@ const toValues = (form: TBookingForm, defaultDay: string, onlyId?: string): TVal
       hours: booking.minutes ? String(booking.minutes / MINUTES_IN_HOUR) : "",
       is_firm: booking.is_firm,
       issue: booking.work_item,
+      service_id: booking.service_id ?? null,
       note: booking.note,
       repeat: "never",
       until: addDays(booking.last_day, WEEKS_OF_REPEATS * DAYS_IN_WEEK),
@@ -153,6 +161,7 @@ const toValues = (form: TBookingForm, defaultDay: string, onlyId?: string): TVal
     hours: "",
     is_firm: true,
     issue: null,
+    service_id: initial?.service_id,
     note: "",
     repeat: "never",
     until: addDays(last, WEEKS_OF_REPEATS * DAYS_IN_WEEK),
@@ -255,6 +264,22 @@ const BookingFields = observer(function BookingFields(props: Props) {
       }),
     { keepPreviousData: true }
   );
+  const { data: lines } = useLineRooms(
+    workspaceSlug,
+    values.project_id && !isReadOnly && days <= MAX_DAYS
+      ? {
+          project: values.project_id,
+          issue: values.issue?.id,
+          user: values.ids.filter((id) => !isPlaceholder(plan, id)),
+          placeholder: values.ids.filter((id) => isPlaceholder(plan, id)),
+          first: values.first_day,
+          last: values.last_day,
+          divide: values.divide,
+          minutes: minutes ?? undefined,
+          booking: booking?.id,
+        }
+      : null
+  );
   const workItems = (found ?? []).map((item) => ({
     id: item.id,
     label: `${item.project__identifier}-${item.sequence_id} ${item.name}`,
@@ -308,6 +333,10 @@ const BookingFields = observer(function BookingFields(props: Props) {
     setErrors(missing);
     const { project_id } = values;
     if (Object.keys(missing).length || !project_id) return;
+    const isAsItWas =
+      booking?.project_id === project_id &&
+      booking.work_item?.id === values.issue?.id &&
+      (booking.service_id ?? null) === values.service_id;
     const payload = {
       project_id,
       first_day: values.first_day,
@@ -317,6 +346,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
       is_firm: values.is_firm,
       note: values.note.trim(),
       issue_id: values.issue?.id ?? null,
+      ...(values.service_id !== undefined && !isAsItWas && { service_id: values.service_id }),
       ...(values.repeat !== "never" && { repeat: { every: values.repeat, until: values.until } }),
     };
     const project = plan.projects.find(({ id }) => id === project_id)?.name ?? "";
@@ -494,7 +524,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                 label={t("planning.form.project")}
                 items={projects}
                 value={values.project_id}
-                onValueChange={(id) => change({ project_id: id, issue: null })}
+                onValueChange={(id) => change({ project_id: id, issue: null, service_id: undefined })}
                 getItemValue={(option) => option.id}
                 getItemLabel={(option) => option.name}
                 filter={(option, typed) => contains(option.name, typed)}
@@ -502,6 +532,14 @@ const BookingFields = observer(function BookingFields(props: Props) {
                 searchLabel={t("planning.book.pick_project")}
                 placeholder={t("planning.book.pick_project")}
                 error={errors.project_id}
+              />
+              <LineField
+                data={values.project_id ? lines : undefined}
+                value={values.service_id}
+                saved={booking?.project_id === values.project_id ? booking?.service_id : undefined}
+                isRepeating={values.repeat !== "never"}
+                last={values.last_day}
+                onChange={(service_id) => change({ service_id })}
               />
               <fieldset className="flex min-w-0 flex-col">
                 <legend className="mb-1.5 text-body-sm-medium text-primary">{t("planning.form.days")}</legend>
@@ -595,7 +633,10 @@ const BookingFields = observer(function BookingFields(props: Props) {
                   }
                   filteredItems={workItems}
                   value={values.issue?.id ?? null}
-                  onValueChange={(id) => change({ issue: workItems.find((item) => item.id === id) ?? null })}
+                  onValueChange={(id) =>
+                    // Work of another client is on another budget
+                    change({ issue: workItems.find((item) => item.id === id) ?? null, service_id: undefined })
+                  }
                   onInputValueChange={(typed, details) => {
                     // Closing the list clears its search too, which must not start a new one
                     if (details.reason === "input-change") setSearch(typed);

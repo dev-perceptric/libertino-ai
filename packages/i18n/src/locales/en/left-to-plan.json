@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Budget line",
+      "none": "No budget line",
+      "other": "Another budget line",
+      "left": "{hours} left to plan",
+      "all_planned": "All planned",
+      "over": "{hours} over",
+      "uses": "Uses {uses}. {left} left after that.",
+      "uses_in": "{period}: uses {uses}. {left} left after that.",
+      "uses_only": "Uses {uses}.",
+      "uses_only_in": "{period}: uses {uses}.",
+      "uses_each": "Uses {uses} each time it repeats.",
+      "too_much": "{hours} more than was sold. You can still book it.",
+      "too_much_in": "{period}: {hours} more than was sold. You can still book it.",
+      "runs_until": "This budget runs until {date}. You can still book it.",
+      "not_started": "This budget starts later. You can still book it."
+    },
+    "bar": {
+      "left": "{left} left of {planned}",
+      "all_planned": "All {planned} planned",
+      "over": "{hours} over",
+      "sold": "{hours} sold",
+      "worked": "{hours} worked",
+      "booked": "{hours} booked",
+      "maybe": "{hours} maybe",
+      "to_plan": "{hours} left to plan",
+      "without_line": "{hours} booked without a budget line",
+      "hidden": "Some of it is on projects you're not on."
+    },
+    "list": {
+      "title": "Not planned yet",
+      "about": "Work you've sold that nobody is booked for yet. What ends first is on top.",
+      "count": "{count, plural, one {# budget line isn't planned yet} other {# budget lines aren't planned yet}}",
+      "total": "{hours} in {count, plural, one {# budget line} other {# budget lines}}",
+      "until": "until {date}",
+      "on_placeholders": "{hours} on {names}",
+      "book": "Book",
+      "book_line": "Book someone on {name}",
+      "all_clients": "All clients",
+      "all_projects": "All projects",
+      "empty": "Everything you sold has people on it.",
+      "empty_filter": "Nothing left to plan here.",
+      "show_more": "Show more",
+      "failed": "We couldn't load what's left to plan"
+    }
+  }
+}

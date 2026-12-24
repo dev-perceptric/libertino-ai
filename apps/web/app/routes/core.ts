@@ -128,6 +128,10 @@ export const coreRoutes: RouteConfigEntry[] = [
         ),
         route(":workspaceSlug/reports", "./(all)/[workspaceSlug]/(projects)/reports/page.tsx"),
         route(":workspaceSlug/reports/new", "./(all)/[workspaceSlug]/(projects)/reports/new/page.tsx"),
+        route(
+          ":workspaceSlug/reports/answers/:questionKey",
+          "./(all)/[workspaceSlug]/(projects)/reports/answers/[questionKey]/page.tsx"
+        ),
         route(":workspaceSlug/reports/:reportId", "./(all)/[workspaceSlug]/(projects)/reports/[reportId]/page.tsx"),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/time/weeks/:weekId", "./(all)/[workspaceSlug]/(projects)/time/weeks/[weekId]/page.tsx"),

@@ -20,6 +20,8 @@ export type TBooking = TBookingDays & {
   placeholder_id: string | null;
   project_id: string;
   work_item: { id: string; label: string } | null;
+  /** The budget line it takes hours of. Missing while budgets are off. */
+  service_id?: string | null;
   divide: TBookingDivide;
   /** Per day or in total. Null for full days. */
   minutes: number | null;
@@ -130,6 +132,7 @@ type TBookingValues = TBookingDays & {
   is_firm: boolean;
   note: string;
   issue_id: string | null;
+  service_id: string | null;
 };
 
 export type TNewBookingPayload = Pick<TBookingValues, "project_id" | "first_day" | "last_day"> &
