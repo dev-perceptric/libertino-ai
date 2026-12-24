@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "Laporan {period} untuk {client} siap diperiksa",
+      "no_pdf": "PDF laporan untuk {client} tidak jadi dibuat",
+      "not_delivered": "Laporan untuk {client} tidak sampai ke {email}{more, plural, =0 {} other { dan # alamat lain}}"
+    }
+  }
+}

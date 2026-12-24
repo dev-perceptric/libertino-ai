@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "{client} için rapor kontrole hazır ({period})",
+      "no_pdf": "{client} raporunun PDF’i oluşturulamadı",
+      "not_delivered": "{client} için rapor şuraya ulaşmadı: {email}{more, plural, =0 {} one { ve # adres daha} other { ve # adres daha}}"
+    }
+  }
+}

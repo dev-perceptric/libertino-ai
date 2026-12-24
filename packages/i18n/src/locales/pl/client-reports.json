@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "Raport dla {client} jest gotowy do sprawdzenia ({period})",
+      "no_pdf": "PDF raportu dla {client} nie powstał",
+      "not_delivered": "Raport dla {client}: nie dostarczono na {email}{more, plural, =0 {} one { i # inny adres} few { i # inne adresy} many { i # innych adresów} other { i # innego adresu}}"
+    }
+  }
+}

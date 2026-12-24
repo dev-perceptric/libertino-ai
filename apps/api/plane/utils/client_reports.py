@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework import status
 
 # Module imports
+from plane.bgtasks.client_report_task import store_client_report
 from plane.db.models import (
     Budget,
     BudgetState,
@@ -30,7 +31,7 @@ from plane.utils.activity import Change, record_activity
 from plane.utils.api import person_ref
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
-from plane.utils.client_report_content import PARTS, Contents, gather, seen_of, things_in
+from plane.utils.client_report_content import PARTS, Contents, copies_of, gather, seen_of, things_in
 from plane.utils.clients import clients_for
 from plane.utils.money import Money
 from plane.utils.person_data import PersonData
@@ -52,8 +53,7 @@ class ReportProblem(Exception):
 
 
 class AlreadyThere(ReportProblem):
-    def __init__(self, report):
-        message = "There's already a report for this period."
+    def __init__(self, report, message="There's already a report for this period."):
         super().__init__(message, status.HTTP_409_CONFLICT, code="exists", id=str(report.id))
 
 
@@ -205,6 +205,53 @@ def delete_report(report_id, *, by):
             raise Published()
         record_activity(report, "deleted", actor=by)
         report.delete()
+
+
+# Sending one
+
+
+def publish(report_id, *, by, edit, seen) -> ClientReport:
+    """Freeze both copies. From here on nothing in them changes. The PDFs and the emails follow by themselves."""
+    with transaction.atomic():
+        report = locked(report_id)
+        if report.state == ClientReportState.PUBLISHED:
+            raise Published(f"{person_name(report.published_by) or 'Someone'} already published this.")
+        if report.client.archived_at:
+            raise ReportProblem("Bring this client back first.")
+        if edit != report.edit:
+            raise Changed(report)
+        found = gather(report)
+        if seen != seen_of(found):
+            raise Changed(report, "Something changed while you were writing. Check it, and publish again.")
+        report.content, report.plain_content = copies_of(found)
+        if not report.content["parts"] and not report.text.strip():
+            raise ReportProblem("There's nothing in this report yet. Write something, or show a part.")
+        report.state = ClientReportState.PUBLISHED
+        report.published_at, report.published_by = timezone.now(), by
+        report.save(update_fields=["content", "plain_content", "state", "published_at", "published_by", "updated_at"])
+        record_activity(report, "published", actor=by)
+        transaction.on_commit(lambda: store_client_report.delay(str(report.id)), robust=True)
+    return report
+
+
+def correct(report_id, *, by) -> ClientReport:
+    """A draft of the next version. Until that's published the client keeps reading this one."""
+    with transaction.atomic():
+        report = locked(report_id)
+        if report.state != ClientReportState.PUBLISHED:
+            raise ReportProblem("This one is still a draft. Change it as it is.")
+        newer = report.replaced_by.first()
+        if newer:
+            raise AlreadyThere(newer, "There's already a newer version of this report.")
+        same = ("workspace", "client", "first_day", "last_day", "is_whole_client", "budget_ids", "text", "parts")
+        new = ClientReport.objects.create(
+            **{name: getattr(report, name) for name in (*same, "hidden")},
+            version=report.version + 1,
+            replaces=report,
+            owner=by,
+        )
+        record_activity(new, "created", actor=by)
+    return new
 
 
 # Reading one

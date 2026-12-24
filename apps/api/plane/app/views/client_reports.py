@@ -14,15 +14,18 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import ClientReport, ClientReportState, Workspace
 from plane.utils.api import asked_page, first_error, refuse
-from plane.utils.client_report_content import PARTS
+from plane.utils.client_report_content import PARTS, copies_of, gather
+from plane.utils.client_report_files import COPIES, draft_pdf, file_name, published_pdf
 from plane.utils.client_reports import (
     MAX_TEXT,
     NOT_IN_IT,
     Changed,
     ReportProblem,
     check_period,
+    correct,
     delete_report,
     make_report,
+    publish,
     report_data,
     report_row,
     report_scopes,
@@ -30,6 +33,7 @@ from plane.utils.client_reports import (
     scope_for,
     with_related,
 )
+from plane.utils.documents import DocumentError, document_response, pdf_response
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 
@@ -68,6 +72,15 @@ class ChangeSerializer(serializers.Serializer):
     )
 
 
+class PublishSerializer(serializers.Serializer):
+    edit = serializers.IntegerField(**says("Reload the page and try again."))
+    seen = serializers.CharField(max_length=64, **says("Reload the page and try again."))
+
+
+class CopySerializer(serializers.Serializer):
+    copy = serializers.ChoiceField(list(COPIES), default="full")
+
+
 class AskedSerializer(serializers.Serializer):
     client = serializers.UUIDField(required=False)
     state = serializers.ChoiceField(ClientReportState.choices, required=False)
@@ -85,6 +98,8 @@ class ClientReportsBaseView(NeedsModule, BaseAPIView):
         if isinstance(exc, ReportProblem):
             payload = {**exc.payload, "report": report_data(exc.report)} if isinstance(exc, Changed) else exc.payload
             return Response(payload, status=exc.status)
+        if isinstance(exc, DocumentError):
+            return refuse(str(exc), getattr(exc, "status", status.HTTP_400_BAD_REQUEST))
         return super().handle_exception(exc)
 
     @property
@@ -153,3 +168,36 @@ class ClientReportEndpoint(ClientReportsBaseView):
         self.get_report(report_id)
         delete_report(report_id, by=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PublishClientReportEndpoint(ClientReportsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, report_id):
+        self.get_report(report_id)
+        serializer = PublishSerializer(data=request.data)
+        if not serializer.is_valid():
+            return refuse(first_error(serializer))
+        publish(report_id, by=request.user, **serializer.validated_data)
+        return Response(report_data(self.get_report(report_id)))
+
+
+class CorrectClientReportEndpoint(ClientReportsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, report_id):
+        self.get_report(report_id)
+        report = correct(report_id, by=request.user)
+        return Response(report_data(self.get_report(report.id)), status=status.HTTP_201_CREATED)
+
+
+class ClientReportPdfEndpoint(ClientReportsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, report_id):
+        """The file as it was sent, or how a draft looks now."""
+        report = self.get_report(report_id)
+        serializer = CopySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        copy, inline = serializer.validated_data["copy"], bool(request.query_params.get("inline"))
+        if report.state == ClientReportState.PUBLISHED:
+            return document_response(published_pdf(report, copy), inline=inline)
+        found = copies_of(gather(report))[list(COPIES).index(copy)]
+        return pdf_response(draft_pdf(report, found), file_name(report), inline=inline)

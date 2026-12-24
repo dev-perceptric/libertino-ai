@@ -145,6 +145,22 @@ def december(ws, admin, web, bakery, contact, log, share, make_invoice):  # noqa
     )
 
 
+@pytest.fixture
+def on_its_way(monkeypatch, live):  # noqa: F811
+    """The published reports that wait for a worker, in place of a queue. ``store_client_report`` does the work."""
+    waiting = []
+    monkeypatch.setattr("plane.utils.client_reports.store_client_report.delay", waiting.append)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.SECONDS_BETWEEN", 0)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.send_client_report.delay", lambda report_id: None)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.send_client_report.apply_async", lambda **later: None)
+    return waiting
+
+
+def publish(who, report, **data):
+    seen = {"edit": report["edit"], "seen": report["seen"], **data}
+    return who.call("post", f"client-reports/{report['id']}/publish/", seen)
+
+
 DAYS = {"first_day": "2026-12-01", "last_day": "2026-12-31"}
 
 

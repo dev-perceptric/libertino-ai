@@ -4,11 +4,20 @@
 
 from django.urls import path
 
-from plane.app.views.client_reports import ClientReportEndpoint, ClientReportsEndpoint
+from plane.app.views.client_reports import (
+    ClientReportEndpoint,
+    ClientReportPdfEndpoint,
+    ClientReportsEndpoint,
+    CorrectClientReportEndpoint,
+    PublishClientReportEndpoint,
+)
 
 REPORTS = "workspaces/<str:slug>/client-reports/"
 
 urlpatterns = [
     path(REPORTS, ClientReportsEndpoint.as_view(), name="client-reports"),
     path(f"{REPORTS}<uuid:report_id>/", ClientReportEndpoint.as_view(), name="client-report"),
+    path(f"{REPORTS}<uuid:report_id>/publish/", PublishClientReportEndpoint.as_view(), name="client-report-publish"),
+    path(f"{REPORTS}<uuid:report_id>/correct/", CorrectClientReportEndpoint.as_view(), name="client-report-correct"),
+    path(f"{REPORTS}<uuid:report_id>/pdf/", ClientReportPdfEndpoint.as_view(), name="client-report-pdf"),
 ]
