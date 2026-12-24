@@ -239,9 +239,9 @@ def look_at_account(account) -> None:
 
 
 def stopped_at_stripe(account) -> None:
-    """They removed us inside Stripe, or closed their account."""
-    disconnect(account)
-    _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
+    """They removed us inside Stripe, or closed their account. Told once, and not when someone stopped it here before."""
+    if disconnect(account):
+        _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
 
 
 def _tell_admins(account, key, text) -> None:
@@ -259,12 +259,16 @@ def _tell_admins(account, key, text) -> None:
     )
 
 
-def disconnect(account) -> None:
-    """Nobody pays online from now on. The row stays, so a late refund still finds its invoice."""
+def disconnect(account) -> bool:
+    """Nobody pays online from now on. The row stays, so a late refund still finds its invoice. False: it was
+    stopped already."""
+    now = timezone.now()
     with transaction.atomic():
-        account.state, account.disconnected_at = AccountState.DISCONNECTED, timezone.now()
-        account.save(update_fields=["state", "disconnected_at", "updated_at"])
+        rows = PaymentAccount.objects.filter(pk=account.pk).exclude(state=AccountState.DISCONNECTED)
+        was_connected = bool(rows.update(state=AccountState.DISCONNECTED, disconnected_at=now, updated_at=now))
+        account.state = AccountState.DISCONNECTED
         close_pages(list(PaymentPage.objects.filter(account=account, state__in=PAGE_IS_OPEN)))
+    return was_connected
 
 
 # What a client can pay
@@ -800,6 +804,14 @@ def look_at_page(page) -> None:
     for stripe_id in waiting.values_list("stripe_id", flat=True):
         look = apply_dispute if stripe_id.startswith(DISPUTES) else apply_refund
         look(page.account.stripe_account, stripe_id)
+
+
+def forget_page(page) -> None:
+    """Its account is gone, so Stripe can't tell us about it. A payment on its way is asked about tomorrow."""
+    now = timezone.now()
+    PaymentPage.objects.filter(pk=page.pk).update(looked_at=now, updated_at=now)
+    over = PaymentPage.objects.filter(pk=page.pk, state__in=[PageState.OPEN, PageState.CLOSED], expires_at__lt=now)
+    over.update(state=PageState.EXPIRED)
 
 
 def accounts_to_look_at(now):

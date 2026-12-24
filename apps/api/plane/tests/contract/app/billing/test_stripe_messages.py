@@ -417,6 +417,43 @@ class TestTheAccount:
         account.refresh_from_db()
         assert account.state == "disconnected"
 
+    def test_a_page_of_an_account_that_is_gone(self, cleo, invoice, stripe, account, messages, clock, commit):
+        """The admins hear it once, and Stripe isn't asked about that page again."""
+        page = opened(cleo, invoice)
+        stripe.forget(account.stripe_account)
+        clock("2026-12-23T10:01")
+        commit(stripe_task.look_after_payments)
+        assert len(messages) == 1
+        assert PaymentPage.objects.get(stripe_session=page).state == "expired"
+        stripe.asked.clear()
+        clock("2026-12-23T10:16")
+        commit(stripe_task.look_after_payments)
+        assert len(messages) == 1 and stripe.asked == []
+
+    def test_a_payment_on_its_way_when_the_account_goes(
+        self, cleo, invoice, stripe, account, tell, messages, clock, commit
+    ):
+        page = opened(cleo, invoice)
+        stripe.pay(page, slow=True)
+        tell("checkout.session.completed", page)
+        stripe.forget(account.stripe_account)
+        messages.clear()
+        clock("2026-12-23T10:01")
+        commit(stripe_task.look_after_payments)
+        stripe.asked.clear()
+        clock("2026-12-23T10:16")
+        commit(stripe_task.look_after_payments)
+        assert len(messages) == 1 and stripe.asked == []
+
+    def test_stopping_here_and_then_in_stripe(self, admin, cleo, invoice, stripe, account, messages, clock, commit):
+        """Someone stopped it themselves. That's no news."""
+        opened(cleo, invoice)
+        admin.ok("delete", "payment-account/")
+        stripe.forget(account.stripe_account)
+        clock("2026-12-23T10:01")
+        commit(stripe_task.look_after_payments)
+        assert messages == []
+
     def test_it_changes(self, stripe, tell, account, messages, person):
         person(money="all")
         stripe.finish_form(account.stripe_account, state="checking")
