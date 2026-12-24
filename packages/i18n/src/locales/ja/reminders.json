@@ -1,0 +1,110 @@
+{
+  "invoice_reminders": {
+    "title": "リマインダー",
+    "description": "未払いの請求書があるクライアントへのメールです。支払われるとすぐに止まります。",
+    "ask_admin": "リマインダーを変更したい場合は、管理者に連絡してください。",
+    "changes_count": "変更は、これから送る請求書に適用されます。",
+    "plan": {
+      "add": "プランを追加",
+      "title_new": "新しいプラン",
+      "title_change": "{name}を変更",
+      "change": "変更",
+      "delete": "削除",
+      "delete_title": "{name}を削除しますか？",
+      "delete_description": "このプランのクライアントには、次の請求書から通常のプランが使われます。",
+      "usual": "通常のプラン",
+      "make_usual": "通常のプランにする",
+      "make_usual_hint": "専用のプランがないクライアント全員に使われます。",
+      "clients": "{count, plural, =0 {クライアントなし} one {#件のクライアント} other {#件のクライアント}}",
+      "name": "名前",
+      "name_required": "名前を付けてください。",
+      "asks_first": "送信前にすべてのリマインダーを確認する",
+      "asks_first_hint": "あなたが送るまで、請求書ページで待ちます。",
+      "asks_first_on": "すべて送信前に確認できます",
+      "step": "リマインダー{number}",
+      "days": "日数",
+      "side": "前または後",
+      "before": "日前（支払期限の）",
+      "after": "日後（支払期限の）",
+      "days_wrong": "整数を入力してください。期限の30日前から120日後までです。",
+      "subject": "件名",
+      "text": "本文",
+      "text_required": "件名と本文を入力してください。",
+      "words": "{words}を使えます。実際の内容はこちらで入れます。",
+      "add_step": "リマインダーを追加",
+      "remove_step": "リマインダー{number}を削除",
+      "preview": "表示例",
+      "sample_client": "あなたのクライアント",
+      "saved": "プランを保存しました",
+      "failed": "保存できませんでした",
+      "weekend": "週末や祝日に当たる場合は、次の営業日の9:00（クライアントの時間）に送られます。"
+    },
+    "client": {
+      "title": "リマインダー",
+      "description": "請求書が未払いのときにクライアントへ届くものです。",
+      "plan": "リマインダーのプラン",
+      "usual": "いつもどおり（{name}）",
+      "none": "リマインダーなし",
+      "timezone": "タイムゾーン",
+      "timezone_ours": "あなたと同じ（{timezone}）",
+      "timezone_hint": "現地の朝にリマインダーが届くようにするためです。",
+      "timezone_other": "別のタイムゾーン"
+    },
+    "invoice": {
+      "title": "リマインダー",
+      "next": "次のリマインダー：{date}",
+      "waiting": "{date}からリマインダーがあなたの確認を待っています",
+      "none": "予定されているリマインダーはありません。",
+      "off": "{client}へのリマインダーなし",
+      "skip": "スキップ",
+      "skip_title": "{date}のリマインダーをスキップしますか？",
+      "skip_description": "その後のものは予定どおり送られます。",
+      "send": "送信",
+      "send_now": "今すぐ1通送る",
+      "pause": "一時停止",
+      "resume": "再開",
+      "paused": {
+        "person": "一時停止中です。再開するまで何も送られません。",
+        "refund": "返金の理由を回答するまで一時停止中です。",
+        "dispute": "クライアントの銀行が支払いを調べている間、一時停止中です。"
+      },
+      "all": "すべてのリマインダー",
+      "sent_on": "{date}に送信",
+      "sent_amount": "{date}に送信、{amount}分",
+      "skipped": {
+        "person": "手動でスキップ",
+        "paid": "スキップ（支払い済み）",
+        "on_its_way": "スキップ（支払いの手続き中）",
+        "credited": "スキップ（請求書が取り消し済み）",
+        "paused": "スキップ（リマインダーが一時停止中）",
+        "passed": "スキップ（予定日が過ぎていた）",
+        "no_address": "スキップ（請求書を受け取る人がいない）"
+      },
+      "failed": "うまくいきませんでした",
+      "sent": "リマインダーを送信しました"
+    },
+    "now": {
+      "title": "今すぐリマインダーを送る",
+      "to": "送信先：{addresses}",
+      "nobody": "{client}には、請求書を受け取る人がまだいません。",
+      "send": "送信"
+    },
+    "send": {
+      "planned": "リマインダー：{dates}",
+      "none": "{client}へのリマインダーなし",
+      "all_passed": "リマインダーなし。予定日はすでに過ぎています。"
+    },
+    "waiting": {
+      "read": "読む",
+      "title": "{count, plural, one {#件のリマインダーがあなたの確認を待っています} other {#件のリマインダーがあなたの確認を待っています}}",
+      "row": "{client}、未払い{amount}",
+      "send": "{number}のリマインダーを送信",
+      "skip": "{number}のリマインダーをスキップ"
+    },
+    "moment": {
+      "on": "支払期限の当日",
+      "before": "支払期限の{count, plural, one {#日} other {#日}}前",
+      "after": "支払期限の{count, plural, one {#日} other {#日}}後"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "invoice_reminders": {
+    "title": "Hatırlatmalar",
+    "description": "Faturaları hâlâ açık olan müşterilere e-postalar. Ödeme yapılır yapılmaz dururlar.",
+    "ask_admin": "Hatırlatmaları değiştirmeniz gerekiyorsa bir yöneticiye sorun.",
+    "changes_count": "Değişiklikler bundan sonra gönderdiğiniz faturalar için geçerlidir.",
+    "plan": {
+      "add": "Plan ekle",
+      "title_new": "Yeni plan",
+      "title_change": "{name} planını değiştir",
+      "change": "Değiştir",
+      "delete": "Sil",
+      "delete_title": "{name} silinsin mi?",
+      "delete_description": "Bu plandaki müşteriler sonraki faturadan itibaren olağan plana geçer.",
+      "usual": "Olağan plan",
+      "make_usual": "Bunu olağan plan yap",
+      "make_usual_hint": "Kendi planı olmayan her müşteri bunu alır.",
+      "clients": "{count, plural, =0 {Müşteri yok} one {# müşteri} other {# müşteri}}",
+      "name": "Ad",
+      "name_required": "Bir ad verin.",
+      "asks_first": "Her hatırlatmayı gönderilmeden önce bana göster",
+      "asks_first_hint": "Siz gönderene kadar Faturalar sayfasında beklerler.",
+      "asks_first_on": "Her birini gönderilmeden önce görürsünüz",
+      "step": "Hatırlatma {number}",
+      "days": "Gün",
+      "side": "Önce veya sonra",
+      "before": "gün önce (son ödeme tarihinden)",
+      "after": "gün sonra (son ödeme tarihinden)",
+      "days_wrong": "Bir tam sayı girin, en çok 30 gün önce veya 120 gün sonra.",
+      "subject": "Konu",
+      "text": "Metin",
+      "text_required": "Bir konu ve bir metin girin.",
+      "words": "{words} kullanabilirsiniz. Gerçek bilgileri biz yerleştiririz.",
+      "add_step": "Hatırlatma ekle",
+      "remove_step": "Hatırlatma {number} kaldır",
+      "preview": "Nasıl göründüğü",
+      "sample_client": "Müşteriniz",
+      "saved": "Planınız kaydedildi",
+      "failed": "Bu kaydedilmedi",
+      "weekend": "Hafta sonu veya tatile denk gelirse sonraki iş günü, müşterinin saatiyle 9:00'da gönderilir."
+    },
+    "client": {
+      "title": "Hatırlatmalar",
+      "description": "Bir fatura açık kaldığında müşterinin ne aldığı.",
+      "plan": "Hatırlatma planı",
+      "usual": "Her zamanki gibi ({name})",
+      "none": "Hatırlatma yok",
+      "timezone": "Saat dilimi",
+      "timezone_ours": "Sizinkiyle aynı ({timezone})",
+      "timezone_hint": "Böylece hatırlatmalar orada sabah ulaşır.",
+      "timezone_other": "Başka bir saat dilimi"
+    },
+    "invoice": {
+      "title": "Hatırlatmalar",
+      "next": "Sonraki hatırlatma: {date}",
+      "waiting": "{date} tarihinden beri bir hatırlatma sizi bekliyor",
+      "none": "Planlanmış hatırlatma yok.",
+      "off": "{client} için hatırlatma yok",
+      "skip": "Atla",
+      "skip_title": "{date} tarihli hatırlatma atlansın mı?",
+      "skip_description": "Sonrakiler yine de gönderilir.",
+      "send": "Gönder",
+      "send_now": "Şimdi bir tane gönder",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "paused": {
+        "person": "Duraklatıldı. Siz sürdürene kadar hiçbir şey gönderilmez.",
+        "refund": "İadenin ne için olduğunu belirtene kadar duraklatıldı.",
+        "dispute": "Müşterinin bankası ödemeyi incelerken duraklatıldı."
+      },
+      "all": "Tüm hatırlatmalar",
+      "sent_on": "{date} tarihinde gönderildi",
+      "sent_amount": "{date} tarihinde gönderildi, {amount} için",
+      "skipped": {
+        "person": "Elle atlandı",
+        "paid": "Atlandı, ödenmişti",
+        "on_its_way": "Atlandı, bir ödeme yoldaydı",
+        "credited": "Atlandı, fatura alacaklandırılmıştı",
+        "paused": "Atlandı, hatırlatmalar duraklatılmıştı",
+        "passed": "Atlandı, günü geçmişti",
+        "no_address": "Atlandı, orada kimse fatura almıyor"
+      },
+      "failed": "Bu işe yaramadı",
+      "sent": "Hatırlatma gönderildi"
+    },
+    "now": {
+      "title": "Şimdi bir hatırlatma gönder",
+      "to": "Şuraya gider: {addresses}",
+      "nobody": "{client} tarafında henüz kimse fatura almıyor.",
+      "send": "Gönder"
+    },
+    "send": {
+      "planned": "Hatırlatmalar: {dates}",
+      "none": "{client} için hatırlatma yok",
+      "all_passed": "Hatırlatma yok. Günleri çoktan geçti."
+    },
+    "waiting": {
+      "read": "Oku",
+      "title": "{count, plural, one {# hatırlatma sizi bekliyor} other {# hatırlatma sizi bekliyor}}",
+      "row": "{client}, {amount} açık",
+      "send": "{number} için hatırlatmayı gönder",
+      "skip": "{number} için hatırlatmayı atla"
+    },
+    "moment": {
+      "on": "Son ödeme gününde",
+      "before": "Son ödeme tarihinden {count, plural, one {# gün} other {# gün}} önce",
+      "after": "Son ödeme tarihinden {count, plural, one {# gün} other {# gün}} sonra"
+    }
+  }
+}

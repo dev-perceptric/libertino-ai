@@ -31,7 +31,17 @@
       "cancelled": "{name}さんがキャンセルしました",
       "opened": "{name}さんが開きました",
       "credited": "{name}さんがクレジットノートで取り消しました",
-      "scheduled": "{name}さんが送信日を設定しました"
+      "scheduled": "{name}さんが送信日を設定しました",
+      "payment_recorded": "{name}さんが支払いを記録しました",
+      "payment_changed": "{name}さんが支払いを変更しました",
+      "payment_removed": "{name}さんが支払いを削除しました",
+      "refund_answered": "{name}さんが返金の理由を回答しました",
+      "refunded": "クライアントに返金されました",
+      "credit_used": "支払いにクレジットが使われました",
+      "written_off": "{name}さんが残りを貸倒処理しました",
+      "paid": "支払いが完了しました",
+      "failed": "支払いが失敗しました",
+      "late": "支払期限を過ぎました"
     },
     "types": {
       "work_item": "作業項目",
@@ -63,6 +73,7 @@
       "client_contact": "ポータルへの参加",
       "invoice": "作成、送信、またはクライアントによる開封",
       "time_week": "提出、承認、差し戻し"
-    }
+    },
+    "by_schedule": "自動"
   }
 }

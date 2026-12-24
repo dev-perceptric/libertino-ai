@@ -31,7 +31,17 @@
       "cancelled": "{name} 님이 취소했습니다",
       "opened": "{name} 님이 열었습니다",
       "credited": "{name} 님이 크레딧 노트로 취소했습니다",
-      "scheduled": "{name} 님이 발송일을 예약했습니다"
+      "scheduled": "{name} 님이 발송일을 예약했습니다",
+      "payment_recorded": "{name} 님이 결제를 기록했습니다",
+      "payment_changed": "{name} 님이 결제를 변경했습니다",
+      "payment_removed": "{name} 님이 결제를 삭제했습니다",
+      "refund_answered": "{name} 님이 환불 이유를 알려 주었습니다",
+      "refunded": "고객에게 돈을 돌려주었습니다",
+      "credit_used": "결제에 크레딧을 사용했습니다",
+      "written_off": "{name} 님이 나머지를 대손 처리했습니다",
+      "paid": "모두 결제되었습니다",
+      "failed": "결제가 실패했습니다",
+      "late": "결제 기한이 지났습니다"
     },
     "types": {
       "work_item": "작업 항목",
@@ -63,6 +73,7 @@
       "client_contact": "포털 참여",
       "invoice": "생성, 발송 또는 고객의 열람",
       "time_week": "보냄, 승인됨 또는 돌려보냄"
-    }
+    },
+    "by_schedule": "자동으로"
   }
 }

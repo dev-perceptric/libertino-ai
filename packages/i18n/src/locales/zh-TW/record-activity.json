@@ -31,7 +31,17 @@
       "cancelled": "{name} 取消了此項",
       "opened": "{name} 開啟了此項",
       "credited": "{name} 沖銷了此項",
-      "scheduled": "{name} 安排了寄送日期"
+      "scheduled": "{name} 安排了寄送日期",
+      "payment_recorded": "{name} 記錄了一筆付款",
+      "payment_changed": "{name} 變更了一筆付款",
+      "payment_removed": "{name} 移除了一筆付款",
+      "refund_answered": "{name} 說明了退款原因",
+      "refunded": "款項已退回給客戶",
+      "credit_used": "已使用餘額支付",
+      "written_off": "{name} 核銷了其餘部分",
+      "paid": "此項已全部付清",
+      "failed": "一筆付款未成功",
+      "late": "此項已逾期"
     },
     "types": {
       "work_item": "工作事項",
@@ -63,6 +73,7 @@
       "client_contact": "加入入口網站",
       "invoice": "已建立、已寄出或由客戶開啟",
       "time_week": "已送出、已核准或已退回"
-    }
+    },
+    "by_schedule": "自動"
   }
 }

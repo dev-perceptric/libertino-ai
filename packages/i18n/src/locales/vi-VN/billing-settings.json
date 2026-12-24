@@ -179,7 +179,7 @@
       "nobody": "Chưa có ai. Hãy bật \"Phụ trách hóa đơn\" cho một người.",
       "go_to_people": "Đi tới Người liên hệ",
       "credit_title": "Trả thừa",
-      "credit": "Bạn đang giữ {amount} cho hóa đơn tiếp theo của họ. Hiện tại, bạn tự trừ số tiền này.",
+      "credit": "Bạn đang giữ {amount}. Chúng tôi sẽ trừ khoản đó vào hóa đơn tiếp theo.",
       "missing": {
         "address": "Thêm địa chỉ của họ.",
         "recipient": "Chọn người nhận hóa đơn của họ.",

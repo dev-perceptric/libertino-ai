@@ -49,6 +49,7 @@ const InstancePaymentsPage = observer(function InstancePaymentsPage(_props: Rout
   );
 });
 
+// i18n-ignore: tab titles are set outside React, in English on every page of this admin app
 export const meta: Route.MetaFunction = () => [{ title: "Payments Settings - God Mode" }];
 
 export default InstancePaymentsPage;

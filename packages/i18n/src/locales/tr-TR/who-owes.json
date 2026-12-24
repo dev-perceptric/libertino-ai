@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Taslaklar",
+    "open": "Açık",
+    "overdue": "Gecikmiş",
+    "paid": "Ödenmiş",
+    "paid_period": "Bu dönemde ödenen",
+    "all": "Tümü",
+    "totals": "Neler açık, neler ödendi",
+    "totals_in": "{currency} cinsinden faturalar",
+    "count": "{count, plural, one {# fatura} other {# fatura}}",
+    "totals_failed": "Toplamlar yüklenmedi.",
+    "ages": "Ne zamandır açık",
+    "age": {
+      "not_due": "Vadesi henüz gelmedi",
+      "up_to_30": "1-30 gün gecikmiş",
+      "up_to_60": "31-60 gün gecikmiş",
+      "older": "60 günden fazla gecikmiş"
+    },
+    "show_age": "Faturaları göster: {name}, {amount}",
+    "period": "Dönem",
+    "periods": {
+      "all": "Tüm zamanlar",
+      "this_month": "Bu ay",
+      "last_month": "Geçen ay",
+      "this_quarter": "Bu çeyrek",
+      "last_quarter": "Geçen çeyrek",
+      "this_year": "Bu yıl",
+      "last_year": "Geçen yıl",
+      "own": "Özel tarihler"
+    },
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "pick_day": "Bir gün seçin",
+    "clear": "Filtreleri temizle",
+    "nothing": "Bu dönemde bir şey yok.",
+    "nothing_filtered": "Bu filtrelere uyan fatura yok.",
+    "empty_title": "Henüz fatura yok",
+    "empty_description": "Faturalanacak bir şeyi olan bütçeler Faturalanmaya hazır bölümünde görünür.",
+    "left": "Kalan",
+    "left_of": "kaldı, toplam {total}",
+    "amount": "Tutar",
+    "on_its_way": "Yolda",
+    "on_its_way_amount": "{amount} yolda",
+    "question": "Bu iade ne içindi?",
+    "export": {
+      "action": "Muhasebe için dışa aktar",
+      "title": "Muhasebe için dışa aktar",
+      "description": "Seçtiğiniz döneme ait faturalarınızı, ödemelerinizi ve PDF'lerinizi içeren bir dosya.",
+      "make": "Dosyayı oluştur",
+      "dates_required": "İki günü de seçin.",
+      "making": "Dosyanız hazırlanıyor",
+      "making_hint": "Bu sayfadan ayrılabilirsiniz. İndirmek için buraya dönün.",
+      "ready": "Dosyanız hazır",
+      "ready_count": "{count, plural, =0 {{from} ile {to} arasında fatura yok} one {{from} ile {to} arasında # fatura} other {{from} ile {to} arasında # fatura}}",
+      "kept": "Onu bir hafta saklarız.",
+      "download": "İndir",
+      "again": "Yeni bir tane oluştur",
+      "failed": "Dosyanızı oluşturamadık. Yeniden deneyin.",
+      "gone": "Bu dosya artık yok. Yeni bir tane oluşturun."
+    },
+    "none": {
+      "all": "Henüz fatura yok.",
+      "drafts": "Taslak yok.",
+      "open": "Açık fatura yok.",
+      "overdue": "Geciken bir şey yok.",
+      "paid": "Henüz ödenmiş fatura yok."
+    }
+  }
+}

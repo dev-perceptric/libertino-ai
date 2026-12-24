@@ -317,7 +317,7 @@
       "refund": "Trả lại",
       "refund_hint": "Bạn tự chuyển khoản cho họ.",
       "credit": "Giữ cho hóa đơn tiếp theo",
-      "credit_hint": "Chúng tôi ghi nhớ số tiền này. Hiện tại, bạn tự trừ vào hóa đơn tiếp theo của họ."
+      "credit_hint": "Chúng tôi sẽ trừ khoản đó vào hóa đơn tiếp theo."
     },
     "sent": {
       "sent": "Đã gửi",

@@ -179,7 +179,7 @@
       "nobody": "Belum ada. Aktifkan \"Mengurus faktur\" untuk seseorang.",
       "go_to_people": "Buka Orang",
       "credit_title": "Lebih bayar",
-      "credit": "Anda menyimpan {amount} untuk faktur berikutnya. Untuk saat ini, Anda sendiri yang menguranginya.",
+      "credit": "Anda menyimpan {amount}. Kami memotongnya dari faktur berikutnya.",
       "missing": {
         "address": "Tambahkan alamat mereka.",
         "recipient": "Pilih orang yang menerima faktur mereka.",
