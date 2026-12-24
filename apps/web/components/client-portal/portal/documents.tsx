@@ -21,6 +21,7 @@ import { usePagedList } from "@/hooks/use-paged-list";
 import { portalService, usePortal } from "./context";
 import { DocumentLogo } from "./document-logo";
 import { PortalHeader } from "./header";
+import { PortalReportGroup, usePortalReports } from "./latest-report";
 import { PortalListLoader } from "./load-states";
 
 const DOCUMENTS_PER_PAGE = 50;
@@ -72,11 +73,14 @@ export function PortalDocuments() {
     (offset, limit) => portalService.documents(slug, offset, limit, preview),
     { pageSize: DOCUMENTS_PER_PAGE }
   );
+  const reports = usePortalReports();
+  const hasReports = Boolean(reports.list?.results.length);
 
   const renderContent = () => {
     if (list?.results.length)
       return (
         <div className="flex flex-col items-start gap-3">
+          {hasReports && <h2 className="text-body-sm-semibold text-tertiary">{t("shared_pages.documents.title")}</h2>}
           <ul className="flex w-full flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
             {list.results.map((document) => (
               <DocumentRow key={document.id} document={document} />
@@ -94,7 +98,8 @@ export function PortalDocuments() {
           )}
         </div>
       );
-    if (list)
+    if (list && hasReports) return null;
+    if (list && (reports.list || reports.error))
       return (
         <EmptyStateCompact
           assetKey="page"
@@ -114,7 +119,12 @@ export function PortalDocuments() {
         icon={<PagesOutline className="size-4 text-tertiary" />}
         label={t("shared_pages.documents.title")}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">{renderContent()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">
+        <div className="flex flex-col gap-6">
+          <PortalReportGroup reports={reports} />
+          {renderContent()}
+        </div>
+      </div>
     </>
   );
 }

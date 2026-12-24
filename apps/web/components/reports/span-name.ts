@@ -10,7 +10,7 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { getIntlLocale, parseDay } from "@/components/time-tracking/helper";
 
-const isWholeMonth = (first: Date, last: Date): boolean =>
+export const isWholeMonth = (first: Date, last: Date): boolean =>
   first.getDate() === 1 &&
   first.getMonth() === last.getMonth() &&
   first.getFullYear() === last.getFullYear() &&

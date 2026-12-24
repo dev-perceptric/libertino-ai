@@ -7,3 +7,4 @@
 export * from "./clients.service";
 export * from "./portal.service";
 export * from "./portal-invoice.service";
+export * from "./portal-report.service";

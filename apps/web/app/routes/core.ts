@@ -62,6 +62,7 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("portal/:workspaceSlug/budget/:budgetId", "./(all)/portal/[workspaceSlug]/budget/[budgetId]/page.tsx"),
     route("portal/:workspaceSlug/invoices", "./(all)/portal/[workspaceSlug]/invoices/page.tsx"),
     route("portal/:workspaceSlug/invoices/:invoiceId", "./(all)/portal/[workspaceSlug]/invoices/[invoiceId]/page.tsx"),
+    route("portal/:workspaceSlug/reports/:reportId", "./(all)/portal/[workspaceSlug]/reports/[reportId]/page.tsx"),
   ]),
 
   // ========================================================================
@@ -131,6 +132,14 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(
           ":workspaceSlug/reports/answers/:questionKey",
           "./(all)/[workspaceSlug]/(projects)/reports/answers/[questionKey]/page.tsx"
+        ),
+        route(
+          ":workspaceSlug/reports/client-reports",
+          "./(all)/[workspaceSlug]/(projects)/reports/client-reports/page.tsx"
+        ),
+        route(
+          ":workspaceSlug/reports/client-reports/:reportId",
+          "./(all)/[workspaceSlug]/(projects)/reports/client-reports/[reportId]/page.tsx"
         ),
         route(":workspaceSlug/reports/:reportId", "./(all)/[workspaceSlug]/(projects)/reports/[reportId]/page.tsx"),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),

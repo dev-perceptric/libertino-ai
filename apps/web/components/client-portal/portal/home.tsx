@@ -19,6 +19,7 @@ import { usePortal, usePortalItems, usePortalMilestones } from "./context";
 import { DueInvoices } from "./due-invoices";
 import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
+import { LatestReport } from "./latest-report";
 import { PortalListLoader, PortalLoadError } from "./load-states";
 import { PortalMilestonesSection } from "./milestones";
 import { NewRequestButton } from "./new-request-button";
@@ -85,6 +86,7 @@ export function PortalHome() {
               {portal.welcome_message || t("client_portal.home.default_message", { portal: portal.name })}
             </p>
           </div>
+          <LatestReport />
           <DueInvoices />
           <PortalUpdates />
           {isLoading ? (

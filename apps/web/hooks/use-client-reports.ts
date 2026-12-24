@@ -25,6 +25,8 @@ const REPORT_KEY = "TIME_TRACKING_CLIENT_REPORT";
 const PAGE_SIZE = 50;
 const ANSWERED = new Set([403, 404]);
 const ASK_FOR_PDF_EVERY = 4000;
+/** After that nobody is making them anymore, and the download makes one instead. The server says the same. */
+const STILL_MAKING_PDF = 10 * 60 * 1000;
 
 /** Who makes reports for clients. The server decides, and this only hides what would stay empty. */
 export const useCanMakeClientReports = (workspaceSlug: string): boolean => {
@@ -67,6 +69,10 @@ export const useReloadClientReports = () => {
   return useCallback(() => mutate((key) => typeof key === "string" && key.startsWith(REPORTS_KEY)), [mutate]);
 };
 
+/** The files of a report that just went out are on their way. */
+export const isMakingPdf = ({ has_pdf: hasPdf, published_at: at }: Pick<TClientReport, "has_pdf" | "published_at">) =>
+  !hasPdf && Boolean(at) && Date.now() - new Date(at ?? 0).getTime() < STILL_MAKING_PDF;
+
 export const useClientReport = (workspaceSlug: string, reportId: string) => {
   const canView = useCanMakeClientReports(workspaceSlug);
   const report = useSWR<TClientReport, TClientReportProblem>(
@@ -76,7 +82,7 @@ export const useClientReport = (workspaceSlug: string, reportId: string) => {
       revalidateOnFocus: true,
       shouldRetryOnError: (problem) => !ANSWERED.has(problem?.status ?? 0),
       // The files are made right after publishing
-      refreshInterval: (data) => (data?.state === "published" && !data.has_pdf ? ASK_FOR_PDF_EVERY : 0),
+      refreshInterval: (data) => (data && isMakingPdf(data) ? ASK_FOR_PDF_EVERY : 0),
     }
   );
   const { mutate } = report;
@@ -102,7 +108,8 @@ export const useClientReportChanges = (
   const reportId = report?.id ?? "";
 
   useEffect(() => {
-    if (report) editRef.current = report.edit;
+    // It only goes up, so what's on screen can't take back what was just saved
+    if (report) editRef.current = Math.max(editRef.current, report.edit);
   }, [report]);
 
   const save = useCallback(

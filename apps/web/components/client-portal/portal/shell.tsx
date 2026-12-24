@@ -67,7 +67,7 @@ const useNavigation = () => {
       icon: HomeOutline,
       label: t("client_portal.home.title"),
       href: getPath(),
-      isActive: !["requests", "files", "documents", "budget", "invoices"].some(isUnder),
+      isActive: !["requests", "files", "documents", "reports", "budget", "invoices"].some(isUnder),
     },
     {
       key: "requests",
@@ -88,7 +88,7 @@ const useNavigation = () => {
       icon: PagesOutline,
       label: t("shared_pages.documents.title"),
       href: getPath("documents"),
-      isActive: isUnder("documents"),
+      isActive: isUnder("documents") || isUnder("reports"),
     },
     {
       key: "budget",

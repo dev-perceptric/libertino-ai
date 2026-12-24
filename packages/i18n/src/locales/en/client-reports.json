@@ -7,7 +7,6 @@
     },
     "title": "Client reports",
     "about": "What you did for a client, on a page they can open and keep.",
-    "link": "Client reports",
     "state": {
       "all": "All",
       "draft": "Draft",
@@ -29,7 +28,8 @@
       "empty_about": "Pick a client and a month, and we'll fill in the work, hours and invoices. You check it before it goes out.",
       "empty_filter": "No reports here.",
       "no_clients": "Add a client first, and you can make a report for them.",
-      "failed": "We couldn't load the reports"
+      "failed": "We couldn't load the reports",
+      "empty_client": "Pick a month, and we'll fill in the work, hours and invoices. You check it before it goes out."
     },
     "make": {
       "action": "Make client report",
@@ -43,7 +43,8 @@
       "dates": "Dates",
       "submit": "Make report",
       "exists": "There's already a report for these days, so we opened it.",
-      "failed": "We couldn't make the report"
+      "failed": "We couldn't make the report",
+      "dates_required": "Pick the first and the last day."
     },
     "monthly": {
       "label": "Make a draft each month",
@@ -51,28 +52,23 @@
       "about_other": "{name} gets it on the first working day. It only goes out when they publish it.",
       "person": "Who hears about it",
       "saved": "Saved",
-      "failed": "We couldn't save that"
+      "failed": "We couldn't save that",
+      "pick_person": "Pick a person"
     },
     "editor": {
-      "draft": "Draft",
       "text": "A few words to {client}",
       "text_placeholder": "Hi! Here's what we did this month.",
       "text_about": "Everyone at {client} reads this, also people who don't handle invoices.",
       "parts": "What's in it",
       "part_empty": "Nothing in this period",
       "hide_item": "Hide {name}",
-      "show_item": "Show {name}",
-      "hidden": "Hidden",
       "hidden_count": "{count, plural, one {# item hidden} other {# items hidden}}",
       "see_as": "See it as",
       "full": "Someone who handles invoices",
       "plain": "Everyone else",
       "waiting": "{hours} still wait for approval, so {client} doesn't see them here.",
-      "see_waiting": "See the hours",
       "download": "Download PDF",
-      "preview_pdf": "See the PDF",
       "pdf_busy": "The PDF is being made. This page shows it when it's ready.",
-      "pdf_failed": "We couldn't make the PDF",
       "saving": "Saving",
       "saved": "Saved",
       "save_failed": "We couldn't save your change",
@@ -84,11 +80,18 @@
       "delete_about": "{client} never saw it. You can make a new one for the same days.",
       "deleted": "Draft deleted",
       "delete_failed": "We couldn't delete the draft",
-      "more": "More",
       "history": "History",
       "gone": "This report isn't here",
       "gone_about": "It may be deleted, or about a client you can't open.",
-      "back": "Back to client reports"
+      "back": "Back to client reports",
+      "parts_about": "Turn off what doesn't fit. The eye next to an item hides just that one.",
+      "page": "The page {client} gets",
+      "nothing": "There's nothing from these days to show. Write a few words and publish them, or pick other days.",
+      "text_changed": "Someone else changed these words too. This is what they wrote:",
+      "text_emptied": "They took all the words out.",
+      "keep_mine": "Keep mine",
+      "take_theirs": "Take theirs",
+      "own_budgets": "This report is only about the budgets you look after at {client}."
     },
     "publish": {
       "action": "Publish",
@@ -115,40 +118,43 @@
       "correct_exists": "There's already a new version in the works, so we opened it.",
       "correct_failed": "We couldn't make a new version",
       "earlier": "See version {version}",
-      "newer": "There's a newer version of this report."
+      "newer": "There's a newer version of this report.",
+      "open_newer": "Open it"
     },
     "part": {
-      "done": "What we did",
-      "coming": "What's next",
+      "done": "What we finished",
+      "coming": "What's coming",
       "milestones": "Milestones",
-      "reviews": "What you approved",
+      "reviews": "Waiting for your review",
       "hours": "Hours",
       "invoices": "Invoices"
     },
     "body": {
       "for": "For {client}",
-      "from": "From {agency}",
       "more": "{count, plural, one {And # more} other {And # more}}",
       "finished_on": "Finished {date}",
       "due_on": "Planned for {date}",
       "reached_on": "Reached {date}",
-      "approved_by": "Approved by {name} on {date}",
-      "approved_on": "Approved on {date}",
+      "asked_on": "Asked on {date}",
+      "in_progress": "In progress",
+      "received": "Received",
+      "reached": "Done",
+      "this_period": "in this period",
+      "used_so_far": "{used} of {total} used so far",
       "used_of": "{used} of {total} used",
-      "used": "{used} used",
+      "so_far": "{used} so far",
       "left": "{left} left",
-      "over": "{over} over",
-      "until_then": "{hours} until then",
-      "invoice": "Invoice {number}",
-      "paid": "Paid",
-      "to_pay": "{amount} to pay",
-      "due": "Due {date}",
-      "nothing": "Nothing to show in this report."
+      "used_up": "Used up",
+      "extra": "{extra} extra",
+      "fixed": "Fixed price",
+      "agreed": "{amount} agreed",
+      "invoiced": "{amount} invoiced",
+      "as_of": "As of {date}",
+      "nothing": "There's nothing to show in this report."
     },
     "history": {
-      "text": "text",
-      "parts": "parts",
-      "state": "state"
+      "text": "the text",
+      "parts": "what's in it"
     },
     "portal": {
       "group": "Monthly reports",
@@ -156,9 +162,6 @@
       "latest_dates": "Your report for {dates} is here",
       "read": "Read it",
       "save": "Save as PDF",
-      "saving": "Making the PDF",
-      "pdf_failed": "The PDF isn't ready yet",
-      "pdf_failed_about": "Try again in a minute. You can print this page too.",
       "newer": "There's a newer version of this report.",
       "newer_link": "Read the new one",
       "gone": "This report isn't here anymore",
