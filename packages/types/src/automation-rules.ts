@@ -40,6 +40,10 @@ export type TRuleEach = { about: TRuleAbout; conditions: TRuleGroup; as: "each" 
 export type TRuleTrigger = {
   key?: string;
   days?: number | null;
+  /** How much of the planned hours of a budget is used */
+  percent?: number | null;
+  /** In percent. Below zero is a loss */
+  margin?: number | null;
   field?: string | null;
   include_bulk?: boolean;
   clock?: TRuleClock | null;
@@ -71,6 +75,7 @@ export type TMakeWorkItemAction = {
 };
 export type TCommentAction = { do: "comment"; text: string; for_client: boolean };
 export type TAskUpdateAction = { do: "ask_update" };
+export type TFinishBudgetAction = { do: "finish_budget" };
 
 export type TRuleAction =
   | TTellAction
@@ -78,7 +83,8 @@ export type TRuleAction =
   | TChangeAction
   | TMakeWorkItemAction
   | TCommentAction
-  | TAskUpdateAction;
+  | TAskUpdateAction
+  | TFinishBudgetAction;
 
 export type TRuleActionKind = TRuleAction["do"];
 

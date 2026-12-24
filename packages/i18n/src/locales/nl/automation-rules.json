@@ -126,7 +126,8 @@
       "time_week": "Weken met uren",
       "clock": "Klok",
       "invoice": "Facturen",
-      "proposal": "Offertes"
+      "proposal": "Offertes",
+      "budget": "Budgetten"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Een factuur wordt betaald",
         "payment_failed": "Een betaling mislukt",
         "late": "Een factuur is te laat"
+      },
+      "budget": {
+        "percent": "Een budget heeft een deel van zijn uren gebruikt",
+        "margin": "De marge van een budget wordt te laag",
+        "finished": "Een budget is afgerond",
+        "past_end": "De einddatum van een budget is voorbij"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Een factuur is # dag te laat} other {Een factuur is # dagen te laat}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Een budget heeft {percent} van de geplande uren gebruikt",
+        "margin": "De marge van een budget zakt onder {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Elke beoordeling die op de klant wacht",
       "project": "Elk project",
       "client": "Elke klant",
-      "deal": "Elke deal"
+      "deal": "Elke deal",
+      "budget": "Elk budget"
     },
     "each_list": "{each}, in één bericht",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Verantwoordelijke",
       "stage": "Fase",
       "expected_close": "Verwachte afsluiting",
-      "left": "Nog te betalen"
+      "left": "Nog te betalen",
+      "budget_kind": "Soort budget",
+      "ends_on": "Einddatum",
+      "left_minutes": "Uren over",
+      "budget_state": "Status"
     },
     "op": {
       "is": "is",
@@ -309,7 +327,11 @@
       "sent": "Verstuurd",
       "partly_paid": "Deels betaald",
       "paid": "Betaald",
-      "credited": "Gecrediteerd"
+      "credited": "Gecrediteerd",
+      "active": "Actief",
+      "finished": "Afgerond",
+      "one_off": "Eenmalig",
+      "retainer": "Retainer"
     },
     "role": {
       "assigned": "Aan wie het is toegewezen",
@@ -321,7 +343,8 @@
       "author": "Wie de laatste update heeft geschreven",
       "person": "Wie de tijd heeft geregistreerd",
       "owner": "Wie verantwoordelijk is voor de deal",
-      "invoice_owner": "De eigenaar van de factuur"
+      "invoice_owner": "De eigenaar van de factuur",
+      "budget_owner": "De eigenaar van het budget"
     },
     "day": {
       "ago": "{days, plural, one {# dag geleden} other {# dagen geleden}}",
@@ -350,7 +373,8 @@
       "change": "Het werkitem wijzigen",
       "make_work_item": "Een werkitem maken",
       "comment": "Een reactie toevoegen",
-      "ask_update": "De projectleider om een update vragen"
+      "ask_update": "De projectleider om een update vragen",
+      "finish_budget": "Het budget afronden"
     },
     "then": {
       "tell": "Bericht aan: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Nu past er niets} one {Nu past er #} other {Nu passen er #}}",
       "matches_limit": "Elke keer worden de eerste {limit} gedaan. Voeg een filter toe om het te beperken.",
       "counting": "Bezig met tellen",
-      "count_failed": "We konden ze niet tellen. Je regel werkt wel."
+      "count_failed": "We konden ze niet tellen. Je regel werkt wel.",
+      "percent": "Hoeveel van de geplande uren gebruikt is, in procenten",
+      "margin": "Onder welke marge, in procenten",
+      "margin_note": "Alleen mensen die alle bedragen kunnen zien, zien deze regel en krijgen de berichten. Een retainer telt mee zodra een kwart van de periode voorbij is."
     },
     "if_card": {
       "title": "Als",
@@ -506,7 +533,8 @@
       "comment_team": "Alleen het team",
       "comment_client": "Ook de klant",
       "ask_update_note": "De projectleider krijgt een bericht en een e-mail met de vraag hoe het project gaat.",
-      "doesnt_fit": "Deze stap past niet bij hoe de regel start. Haal hem weg of kies een andere start."
+      "doesnt_fit": "Deze stap past niet bij hoe de regel start. Haal hem weg of kies een andere start.",
+      "finish_budget_note": "Het budget blijft actief als er nog iets openstaat, zoals een lopende timer of een boeking."
     },
     "word": {
       "insert": "Invoegen",
@@ -545,7 +573,12 @@
       "new_item_link": "Link naar dat werkitem",
       "number": "Nummer",
       "total": "Totaal",
-      "left": "Nog te betalen"
+      "left": "Nog te betalen",
+      "percent": "Hoeveel van de uren gebruikt is, in procenten",
+      "margin": "Marge, in procenten",
+      "budget_owner": "De eigenaar van het budget",
+      "ends_on": "Einddatum",
+      "hours_left": "Uren over"
     },
     "preview": {
       "title": "Voorbeeld",
@@ -629,7 +662,8 @@
       "make_work_item": "{name} gemaakt",
       "make_work_item_hidden": "Werkitem gemaakt in een project dat je niet kunt openen",
       "comment": "Een reactie toegevoegd",
-      "ask_update": "{names} om een update gevraagd"
+      "ask_update": "{names} om een update gevraagd",
+      "finish_budget": "Het budget afgerond"
     },
     "reason": {
       "condition": "Overgeslagen. {field} is {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Overgeslagen, omdat een eerdere stap niet lukte",
       "interrupted": "Hij is hier gestopt. Controleer of het is gedaan.",
       "unexpected": "Er ging iets mis aan onze kant. Probeer het opnieuw.",
-      "nothing_matched": "Er past nu niets, dus er is niets om te laten zien."
+      "nothing_matched": "Er past nu niets, dus er is niets om te laten zien.",
+      "no_money": "Overgeslagen, omdat ze niet alle bedragen kunnen zien: {names}",
+      "already_finished": "Het was al afgerond",
+      "still_open": "Niet afgerond, omdat er op dit budget nog iets openstaat",
+      "bookings_open": "Niet afgerond, omdat er nog mensen op dit budget zijn geboekt",
+      "record_gone": "Het was toen al verwijderd"
     },
     "missing": {
       "trigger": "Kies wanneer de regel start.",
@@ -696,13 +735,16 @@
       "subject": "Schrijf een onderwerp.",
       "nothing_to_change": "Kies wat je wilt wijzigen.",
       "action": "Kies wat de regel doet.",
-      "other": "Hier ontbreekt iets."
+      "other": "Hier ontbreekt iets.",
+      "percent": "Vul een percentage in.",
+      "margin": "Vul een percentage in."
     },
     "warning": {
       "not_on_projects": "{name} zit niet in al deze projecten en krijgt geen bericht over het werk daar.",
       "new_item_hidden": "{word} blijft leeg voor mensen die het project van het nieuwe werkitem niet kunnen openen.",
       "name_for_client": "{word} blijft leeg, omdat klanten daar de namen van nieuw werk kunnen zien.",
-      "list_filter_soon_full": "Er passen er nu {total, number}, en elke keer worden de eerste 500 gedaan. Voeg een filter toe om het te beperken."
+      "list_filter_soon_full": "Er passen er nu {total, number}, en elke keer worden de eerste 500 gedaan. Voeg een filter toe om het te beperken.",
+      "no_money": "{name} kan niet alle bedragen zien en krijgt geen bericht."
     },
     "history": {
       "made": "{name} heeft deze regel gemaakt",
@@ -764,7 +806,9 @@
       "save_off": "Opslaan en verder bewerken",
       "save_off_description": "Hij blijft uit tot je hem aanzet.",
       "saved": "Je regel is opgeslagen",
-      "saved_description": "Hij staat uit, zodat je hem eerst kunt aanpassen."
+      "saved_description": "Hij staat uit, zodat je hem eerst kunt aanpassen.",
+      "margin": "Onder welke marge, in procenten?",
+      "margin_required": "Typ een heel getal van -100 tot en met 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "De eigenaar over late facturen informeren",
         "description": "Als een factuur een paar dagen te laat is, de eigenaar een bericht sturen.",
         "text": "Factuur '{number}' voor '{client}' moest op '{due_date}' betaald zijn en is dat nog niet."
+      },
+      "budget_margin": {
+        "title": "Beheerders over lage marges informeren",
+        "description": "Als de marge van een budget te laag wordt, de beheerders van de werkruimte een bericht sturen.",
+        "text": "De marge van '{name}' voor '{client}' is '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "De eigenaar informeren als de einddatum van een budget voorbij is",
+        "description": "Als de einddatum van een budget voorbij is en het nog actief is, de eigenaar een bericht sturen.",
+        "text": "'{name}' voor '{client}' eindigde op '{ends_on}' en is nog actief. Rond het budget af of kies een nieuwe einddatum."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Factuurdatum"
+      },
+      "budget": {
+        "owner": "Eigenaar"
       }
     }
   }

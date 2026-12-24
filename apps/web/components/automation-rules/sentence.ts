@@ -23,7 +23,7 @@ import { getDate } from "@plane/utils";
 // components
 import { getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // local imports
-import { isClock, isGroup, needsValue } from "./content";
+import { isClock, isGroup, isTimeField, needsValue } from "./content";
 
 type TTranslate = (key: string, params?: Record<string, unknown>) => string;
 export type TNameOf = (id: string) => string | undefined;
@@ -31,9 +31,16 @@ export type TNameOf = (id: string) => string | undefined;
 const ROOT = "automation_rules";
 /** Months with fewer days use their last one. */
 const LAST_DAY_OF_MONTH = 31;
-const MINUTES = "minutes";
 /** Fields whose values are texts of ours. */
-const FIELDS_WITH_CHOICES = new Set(["priority", "health", "state_group", "invoice_kind", "invoice_state"]);
+const FIELDS_WITH_CHOICES = new Set([
+  "priority",
+  "health",
+  "state_group",
+  "invoice_kind",
+  "invoice_state",
+  "budget_kind",
+  "budget_state",
+]);
 /** Fields whose values are days. The server sends them as "2026-12-23". */
 const DATE_FIELDS = new Set([
   "start_date",
@@ -43,6 +50,7 @@ const DATE_FIELDS = new Set([
   "last_update",
   "date",
   "expected_close",
+  "ends_on",
 ]);
 /** A day isn't more or less than another one, it comes after or before it. */
 const DATE_OPS: Record<string, string | undefined> = { more: "after", less: "before" };
@@ -90,6 +98,7 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
   };
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const timeFormat = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+  const percentFormat = new Intl.NumberFormat(locale, { style: "percent" });
   const blank = say("sentence.blank");
 
   const list = (names: string[], join: TRuleJoin = "all") => formats[join].format(names) || blank;
@@ -117,7 +126,7 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
       return list(names, "any");
     }
     if (typeof item === "boolean") return say(item ? "yes" : "no");
-    if (typeof item === "number") return key === MINUTES ? duration(item) : item.toLocaleString(locale);
+    if (typeof item === "number") return isTimeField(key) ? duration(item) : item.toLocaleString(locale);
     if (item === null || item === "") return blank;
     if (typeof item === "object") return date(item);
     return DAY_PATTERN.test(item) ? date(item) : item;
@@ -157,6 +166,12 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
     if (isClock(trigger)) return clock(trigger);
     const name = sayIfKnown(`when.${trigger.key}`) ?? say("sentence.unknown");
     if (trigger.field) return say("when_field", { when: name, field: field(trigger.field) });
+    const { percent, margin } = trigger;
+    // Zero is a margin too
+    if (typeof percent === "number")
+      return sayIfKnown(`when_number.${trigger.key}`, { percent: percentFormat.format(percent / 100) }) ?? name;
+    if (typeof margin === "number")
+      return sayIfKnown(`when_number.${trigger.key}`, { margin: percentFormat.format(margin / 100) }) ?? name;
     if (!trigger.days) return name;
     return sayIfKnown(`when_days.${trigger.key}`, { days: trigger.days }) ?? name;
   };
@@ -195,6 +210,7 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
     make_work_item: (action) => say("then.make_work_item", { name: action.name || blank }),
     comment: (action) => say(action.for_client ? "then.comment_client" : "then.comment_team"),
     ask_update: () => say("do.ask_update"),
+    finish_budget: () => say("do.finish_budget"),
   };
   // The key and the action come from the same object, which TypeScript can't follow across the lookup
   const action = (item: TRuleAction) => (actions[item.do] as (one: TRuleAction) => string)(item);

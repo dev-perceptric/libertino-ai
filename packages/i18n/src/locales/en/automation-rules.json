@@ -126,7 +126,8 @@
       "time_week": "Weeks of hours",
       "clock": "Clock",
       "invoice": "Invoices",
-      "proposal": "Proposals"
+      "proposal": "Proposals",
+      "budget": "Budgets"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "An invoice is paid",
         "payment_failed": "A payment doesn't go through",
         "late": "An invoice is late"
+      },
+      "budget": {
+        "percent": "A budget has used a part of its hours",
+        "margin": "The margin of a budget gets too low",
+        "finished": "A budget is finished",
+        "past_end": "A budget is past its end date"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {An invoice is late by # day} other {An invoice is late by # days}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "A budget has used {percent} of its planned hours",
+        "margin": "The margin of a budget drops below {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Every review that waits for the client",
       "project": "Every project",
       "client": "Every client",
-      "deal": "Every deal"
+      "deal": "Every deal",
+      "budget": "Every budget"
     },
     "each_list": "{each}, in one message",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Looked after by",
       "stage": "Stage",
       "expected_close": "Expected to close",
-      "left": "Left to pay"
+      "left": "Left to pay",
+      "budget_kind": "Kind of budget",
+      "ends_on": "End date",
+      "left_minutes": "Hours left",
+      "budget_state": "State"
     },
     "op": {
       "is": "is",
@@ -309,7 +327,11 @@
       "sent": "Sent",
       "partly_paid": "Partly paid",
       "paid": "Paid",
-      "credited": "Credited"
+      "credited": "Credited",
+      "active": "Active",
+      "finished": "Finished",
+      "one_off": "One-off",
+      "retainer": "Retainer"
     },
     "role": {
       "assigned": "Whoever is assigned",
@@ -321,7 +343,8 @@
       "author": "Whoever wrote the last update",
       "person": "Whoever logged the time",
       "owner": "Whoever looks after the deal",
-      "invoice_owner": "Whoever owns the invoice"
+      "invoice_owner": "Whoever owns the invoice",
+      "budget_owner": "Whoever owns the budget"
     },
     "day": {
       "ago": "{days, plural, one {# day ago} other {# days ago}}",
@@ -350,7 +373,8 @@
       "change": "Change the work item",
       "make_work_item": "Make a work item",
       "comment": "Add a comment",
-      "ask_update": "Ask the project lead for an update"
+      "ask_update": "Ask the project lead for an update",
+      "finish_budget": "Finish the budget"
     },
     "then": {
       "tell": "Tell: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {None match right now} one {# matches right now} other {# match right now}}",
       "matches_limit": "The first {limit} are done each time. Add a filter to narrow it down.",
       "counting": "Counting",
-      "count_failed": "We couldn't count them. Your rule still works."
+      "count_failed": "We couldn't count them. Your rule still works.",
+      "percent": "How much of the planned hours is used, in percent",
+      "margin": "Below which margin, in percent",
+      "margin_note": "Only people who can see all amounts see this rule and get its messages. A retainer counts once a quarter of its period is over."
     },
     "if_card": {
       "title": "If",
@@ -506,7 +533,8 @@
       "comment_team": "Only the team",
       "comment_client": "The client too",
       "ask_update_note": "The project lead gets a message and an email that ask how the project is going.",
-      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start."
+      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start.",
+      "finish_budget_note": "The budget stays active when something on it is still open, such as a running timer or a booking."
     },
     "word": {
       "insert": "Insert",
@@ -545,7 +573,12 @@
       "new_item_link": "Link to that work item",
       "number": "Number",
       "total": "Total",
-      "left": "Left to pay"
+      "left": "Left to pay",
+      "percent": "How much of the hours is used, in percent",
+      "margin": "Margin, in percent",
+      "budget_owner": "Whoever owns the budget",
+      "ends_on": "End date",
+      "hours_left": "Hours left"
     },
     "preview": {
       "title": "Preview",
@@ -629,7 +662,8 @@
       "make_work_item": "Made {name}",
       "make_work_item_hidden": "Made a work item in a project you can't open",
       "comment": "Added a comment",
-      "ask_update": "Asked {names} for an update"
+      "ask_update": "Asked {names} for an update",
+      "finish_budget": "Finished the budget"
     },
     "reason": {
       "condition": "Skipped. {field} is {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Skipped, because an earlier step didn't work",
       "interrupted": "It stopped here. Check if it was done.",
       "unexpected": "Something went wrong on our side. Try again.",
-      "nothing_matched": "Nothing matches right now, so there's nothing to show."
+      "nothing_matched": "Nothing matches right now, so there's nothing to show.",
+      "no_money": "Left out, because they can't see all amounts: {names}",
+      "already_finished": "It was already finished",
+      "still_open": "Not finished, because something on this budget is still open",
+      "bookings_open": "Not finished, because people are still booked on this budget",
+      "record_gone": "It was deleted by then"
     },
     "missing": {
       "trigger": "Pick when the rule starts.",
@@ -696,13 +735,16 @@
       "subject": "Write a subject.",
       "nothing_to_change": "Pick what to change.",
       "action": "Pick what the rule does.",
-      "other": "Something is missing here."
+      "other": "Something is missing here.",
+      "percent": "Fill in a percentage.",
+      "margin": "Fill in a percentage."
     },
     "warning": {
       "not_on_projects": "{name} isn't in all of these projects, and won't be told about work there.",
       "new_item_hidden": "{word} stays empty for people who can't open the project the new work item goes to.",
       "name_for_client": "{word} stays empty, because clients can see the names of new work there.",
-      "list_filter_soon_full": "{total, number} match right now, and the first 500 are done each time. Add a filter to narrow it down."
+      "list_filter_soon_full": "{total, number} match right now, and the first 500 are done each time. Add a filter to narrow it down.",
+      "no_money": "{name} can't see all amounts, and won't be told."
     },
     "history": {
       "made": "{name} made this rule",
@@ -764,7 +806,9 @@
       "save_off": "Save it and open the builder",
       "save_off_description": "It stays off until you turn it on.",
       "saved": "Your rule is saved",
-      "saved_description": "It's off, so you can change it first."
+      "saved_description": "It's off, so you can change it first.",
+      "margin": "Below which margin, in percent?",
+      "margin_required": "Type a whole number from -100 to 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Tell the owner about late invoices",
         "description": "When an invoice is late by a few days, tell its owner.",
         "text": "Invoice '{number}' for '{client}' was due on '{due_date}' and isn't paid yet."
+      },
+      "budget_margin": {
+        "title": "Tell admins about low margins",
+        "description": "When the margin of a budget gets too low, tell the workspace admins.",
+        "text": "The margin of '{name}' for '{client}' is '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "Tell the owner when a budget is past its end date",
+        "description": "When a budget is past its end date and still active, tell its owner.",
+        "text": "'{name}' for '{client}' ended on '{ends_on}' and is still active. Finish it, or pick a new end date."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Invoice date"
+      },
+      "budget": {
+        "owner": "Owner"
       }
     }
   }

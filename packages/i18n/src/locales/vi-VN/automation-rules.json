@@ -126,7 +126,8 @@
       "time_week": "Tuần giờ làm",
       "clock": "Đồng hồ",
       "invoice": "Hóa đơn",
-      "proposal": "Đề xuất"
+      "proposal": "Đề xuất",
+      "budget": "Ngân sách"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Một hóa đơn được thanh toán",
         "payment_failed": "Một khoản thanh toán không thành công",
         "late": "Một hóa đơn bị quá hạn"
+      },
+      "budget": {
+        "percent": "Ngân sách đã dùng một phần số giờ",
+        "margin": "Biên lợi nhuận của ngân sách xuống quá thấp",
+        "finished": "Một ngân sách kết thúc",
+        "past_end": "Ngân sách đã qua ngày kết thúc"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Hóa đơn quá hạn # ngày} other {Hóa đơn quá hạn # ngày}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Ngân sách đã dùng {percent} số giờ dự kiến",
+        "margin": "Biên lợi nhuận của ngân sách xuống dưới {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Mỗi lượt duyệt đang chờ khách hàng",
       "project": "Mọi dự án",
       "client": "Mỗi khách hàng",
-      "deal": "Mỗi cơ hội"
+      "deal": "Mỗi cơ hội",
+      "budget": "Mọi ngân sách"
     },
     "each_list": "{each}, trong một tin nhắn",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Người phụ trách",
       "stage": "Giai đoạn",
       "expected_close": "Dự kiến chốt",
-      "left": "Còn phải trả"
+      "left": "Còn phải trả",
+      "budget_kind": "Loại ngân sách",
+      "ends_on": "Ngày kết thúc",
+      "left_minutes": "Số giờ còn lại",
+      "budget_state": "Trạng thái"
     },
     "op": {
       "is": "là",
@@ -309,7 +327,11 @@
       "sent": "Đã gửi",
       "partly_paid": "Đã thanh toán một phần",
       "paid": "Đã thanh toán",
-      "credited": "Đã ghi có"
+      "credited": "Đã ghi có",
+      "active": "Đang hoạt động",
+      "finished": "Đã kết thúc",
+      "one_off": "Một lần",
+      "retainer": "Hợp đồng định kỳ"
     },
     "role": {
       "assigned": "Người được giao",
@@ -321,7 +343,8 @@
       "author": "Người viết cập nhật gần nhất",
       "person": "Người ghi thời gian",
       "owner": "Người phụ trách cơ hội",
-      "invoice_owner": "Người phụ trách hóa đơn"
+      "invoice_owner": "Người phụ trách hóa đơn",
+      "budget_owner": "Người phụ trách ngân sách"
     },
     "day": {
       "ago": "{days, plural, one {# ngày trước} other {# ngày trước}}",
@@ -350,7 +373,8 @@
       "change": "Thay đổi mục công việc",
       "make_work_item": "Tạo mục công việc",
       "comment": "Thêm bình luận",
-      "ask_update": "Hỏi người phụ trách dự án về tình hình"
+      "ask_update": "Hỏi người phụ trách dự án về tình hình",
+      "finish_budget": "Kết thúc ngân sách"
     },
     "then": {
       "tell": "Báo cho: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Hiện không có mục nào khớp} one {Hiện có # mục khớp} other {Hiện có # mục khớp}}",
       "matches_limit": "Mỗi lần xử lý {limit} mục đầu tiên. Hãy thêm bộ lọc để thu hẹp.",
       "counting": "Đang đếm",
-      "count_failed": "Chúng tôi không đếm được. Quy tắc của bạn vẫn hoạt động."
+      "count_failed": "Chúng tôi không đếm được. Quy tắc của bạn vẫn hoạt động.",
+      "percent": "Đã dùng bao nhiêu phần trăm số giờ dự kiến",
+      "margin": "Dưới biên lợi nhuận bao nhiêu phần trăm",
+      "margin_note": "Chỉ những người xem được mọi số tiền mới thấy quy tắc này và nhận tin nhắn của nó. Hợp đồng định kỳ được tính sau khi một phần tư kỳ đã qua."
     },
     "if_card": {
       "title": "Nếu",
@@ -506,7 +533,8 @@
       "comment_team": "Chỉ nhóm",
       "comment_client": "Cả khách hàng",
       "ask_update_note": "Người phụ trách dự án nhận một tin nhắn và một email hỏi dự án đang tiến triển thế nào.",
-      "doesnt_fit": "Bước này không phù hợp với cách quy tắc bắt đầu. Hãy gỡ bỏ hoặc chọn cách bắt đầu khác."
+      "doesnt_fit": "Bước này không phù hợp với cách quy tắc bắt đầu. Hãy gỡ bỏ hoặc chọn cách bắt đầu khác.",
+      "finish_budget_note": "Ngân sách vẫn hoạt động nếu còn việc đang mở, chẳng hạn như bộ đếm giờ đang chạy hoặc lịch đặt."
     },
     "word": {
       "insert": "Chèn",
@@ -545,7 +573,12 @@
       "new_item_link": "Liên kết đến mục công việc đó",
       "number": "Số",
       "total": "Tổng",
-      "left": "Còn phải trả"
+      "left": "Còn phải trả",
+      "percent": "Đã dùng bao nhiêu phần trăm số giờ",
+      "margin": "Biên lợi nhuận, tính theo phần trăm",
+      "budget_owner": "Người phụ trách ngân sách",
+      "ends_on": "Ngày kết thúc",
+      "hours_left": "Số giờ còn lại"
     },
     "preview": {
       "title": "Xem trước",
@@ -629,7 +662,8 @@
       "make_work_item": "Đã tạo {name}",
       "make_work_item_hidden": "Đã tạo một mục công việc trong dự án bạn không thể mở",
       "comment": "Đã thêm bình luận",
-      "ask_update": "Đã hỏi cập nhật từ {names}"
+      "ask_update": "Đã hỏi cập nhật từ {names}",
+      "finish_budget": "Đã kết thúc ngân sách"
     },
     "reason": {
       "condition": "Đã bỏ qua. {field} là {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Đã bỏ qua vì một bước trước đó không thành công",
       "interrupted": "Quy tắc dừng ở đây. Hãy kiểm tra xem việc này đã xong chưa.",
       "unexpected": "Có lỗi từ phía chúng tôi. Hãy thử lại.",
-      "nothing_matched": "Hiện không có gì khớp nên không có gì để hiển thị."
+      "nothing_matched": "Hiện không có gì khớp nên không có gì để hiển thị.",
+      "no_money": "Không gồm những người này vì họ không xem được mọi số tiền: {names}",
+      "already_finished": "Đã kết thúc từ trước",
+      "still_open": "Chưa kết thúc vì ngân sách này còn việc đang mở",
+      "bookings_open": "Chưa kết thúc vì vẫn còn người được đặt lịch cho ngân sách này",
+      "record_gone": "Mục này đã bị xóa"
     },
     "missing": {
       "trigger": "Chọn khi nào quy tắc bắt đầu.",
@@ -696,13 +735,16 @@
       "subject": "Viết tiêu đề.",
       "nothing_to_change": "Chọn điều cần thay đổi.",
       "action": "Chọn việc quy tắc làm.",
-      "other": "Ở đây còn thiếu thông tin."
+      "other": "Ở đây còn thiếu thông tin.",
+      "percent": "Điền số phần trăm.",
+      "margin": "Điền số phần trăm."
     },
     "warning": {
       "not_on_projects": "{name} không ở trong tất cả các dự án này nên sẽ không nhận tin về công việc ở đó.",
       "new_item_hidden": "{word} sẽ để trống với những người không thể mở dự án chứa mục công việc mới.",
       "name_for_client": "{word} sẽ để trống vì khách hàng thấy được tên công việc mới ở đó.",
-      "list_filter_soon_full": "Hiện có {total, number} mục khớp và mỗi lần xử lý 500 mục đầu tiên. Hãy thêm bộ lọc để thu hẹp."
+      "list_filter_soon_full": "Hiện có {total, number} mục khớp và mỗi lần xử lý 500 mục đầu tiên. Hãy thêm bộ lọc để thu hẹp.",
+      "no_money": "{name} không xem được mọi số tiền nên sẽ không nhận tin."
     },
     "history": {
       "made": "{name} đã tạo quy tắc này",
@@ -764,7 +806,9 @@
       "save_off": "Lưu và mở trong trình chỉnh sửa",
       "save_off_description": "Quy tắc vẫn tắt cho đến khi bạn bật.",
       "saved": "Đã lưu quy tắc của bạn",
-      "saved_description": "Quy tắc đang tắt để bạn có thể thay đổi trước."
+      "saved_description": "Quy tắc đang tắt để bạn có thể thay đổi trước.",
+      "margin": "Dưới biên lợi nhuận bao nhiêu phần trăm?",
+      "margin_required": "Nhập một số nguyên từ -100 đến 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Báo cho người phụ trách về hóa đơn quá hạn",
         "description": "Khi hóa đơn quá hạn vài ngày, báo cho người phụ trách.",
         "text": "Hóa đơn '{number}' của '{client}' đến hạn vào '{due_date}' và vẫn chưa được thanh toán."
+      },
+      "budget_margin": {
+        "title": "Báo cho quản trị viên về biên lợi nhuận thấp",
+        "description": "Khi biên lợi nhuận của ngân sách xuống quá thấp, báo cho quản trị viên không gian làm việc.",
+        "text": "Biên lợi nhuận của '{name}' cho '{client}' là '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "Báo cho người phụ trách khi ngân sách qua ngày kết thúc",
+        "description": "Khi ngân sách đã qua ngày kết thúc mà vẫn đang hoạt động, báo cho người phụ trách.",
+        "text": "'{name}' cho '{client}' có ngày kết thúc là '{ends_on}' và vẫn đang hoạt động. Hãy kết thúc hoặc chọn ngày kết thúc mới."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Ngày hóa đơn"
+      },
+      "budget": {
+        "owner": "Người phụ trách"
       }
     }
   }

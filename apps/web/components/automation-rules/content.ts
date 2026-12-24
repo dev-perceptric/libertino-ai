@@ -25,6 +25,14 @@ import type {
 
 export const CLOCK = "clock";
 export const MAX_DAYS = 365;
+/** The numbers a start can ask for, what they can be, and what they are until someone types another one. */
+export const TRIGGER_NUMBERS = {
+  days: { min: 1, max: MAX_DAYS, first: 2 },
+  percent: { min: 1, max: 1000, first: 80 },
+  margin: { min: -100, max: 100, first: 20 },
+} as const;
+export type TTriggerNumber = keyof typeof TRIGGER_NUMBERS;
+export const TRIGGER_NUMBER_KEYS: TTriggerNumber[] = ["days", "percent", "margin"];
 export const MAX_ACTIONS = 10;
 export const MAX_CONDITIONS = 20;
 export const MAX_NAME = 120;
@@ -32,18 +40,27 @@ export const MAX_SUBJECT = 150;
 export const MAX_TEXT = 2000;
 export const MAX_WORK_ITEM_NAME = 255;
 
+/** Fields that hold minutes. People read and type them as hours. */
+const TIME_FIELDS = new Set(["minutes", "left_minutes"]);
+export const isTimeField = (key: string): boolean => TIME_FIELDS.has(key);
+
 /** Comparisons that need nothing to compare with. */
 const OPS_WITHOUT_VALUE = new Set(["empty", "not_empty"]);
 
-/** Actions that need a record to work on. Until it's clear when a rule starts, all of them are possible. */
-export const ALL_ACTIONS: TRuleActionKind[] = [
+const ALL_ACTIONS: TRuleActionKind[] = [
   "tell",
   "email_client",
   "change",
   "make_work_item",
   "comment",
   "ask_update",
+  "finish_budget",
 ];
+
+/** What a rule can do. Until it's clear when it starts, that's everything one of the starts offers. */
+export const getActionKinds = (offer: TRuleOffer | undefined, options: TRuleOptions): TRuleActionKind[] =>
+  offer?.actions ??
+  ALL_ACTIONS.filter((kind) => [...options.triggers, ...options.lists].some(({ actions }) => actions.includes(kind)));
 
 /** Words that only some steps have, and whether a client can read them. */
 const CONTACT: TRuleWord = { key: "contact", for_client: true };
@@ -77,6 +94,7 @@ const NEW_ACTIONS: { [TKind in TRuleActionKind]: () => Extract<TRuleAction, { do
   }),
   comment: () => ({ do: "comment", text: "", for_client: false }),
   ask_update: () => ({ do: "ask_update" }),
+  finish_budget: () => ({ do: "finish_budget" }),
 };
 
 export const getNewAction = (kind: TRuleActionKind): TRuleAction => NEW_ACTIONS[kind]();

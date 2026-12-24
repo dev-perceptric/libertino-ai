@@ -126,7 +126,8 @@
       "time_week": "Semanas de horas",
       "clock": "Relógio",
       "invoice": "Faturas",
-      "proposal": "Propostas"
+      "proposal": "Propostas",
+      "budget": "Orçamentos"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Uma fatura é paga",
         "payment_failed": "Um pagamento falha",
         "late": "Uma fatura está atrasada"
+      },
+      "budget": {
+        "percent": "Um orçamento usou uma parte das suas horas",
+        "margin": "A margem de um orçamento fica baixa demais",
+        "finished": "Um orçamento é concluído",
+        "past_end": "Um orçamento passou da data final"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Uma fatura está # dia atrasada} many {Uma fatura está # dias atrasada} other {Uma fatura está # dias atrasada}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Um orçamento usou {percent} das horas planejadas",
+        "margin": "A margem de um orçamento cai abaixo de {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Cada revisão que espera o cliente",
       "project": "Todos os projetos",
       "client": "Cada cliente",
-      "deal": "Cada negociação"
+      "deal": "Cada negociação",
+      "budget": "Todos os orçamentos"
     },
     "each_list": "{each}, em uma só mensagem",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Responsável",
       "stage": "Etapa",
       "expected_close": "Fechamento previsto",
-      "left": "Falta pagar"
+      "left": "Falta pagar",
+      "budget_kind": "Tipo de orçamento",
+      "ends_on": "Data final",
+      "left_minutes": "Horas restantes",
+      "budget_state": "Estado"
     },
     "op": {
       "is": "é",
@@ -309,7 +327,11 @@
       "sent": "Enviada",
       "partly_paid": "Paga em parte",
       "paid": "Paga",
-      "credited": "Creditada"
+      "credited": "Creditada",
+      "active": "Ativo",
+      "finished": "Concluído",
+      "one_off": "Avulso",
+      "retainer": "Contrato recorrente"
     },
     "role": {
       "assigned": "Quem está atribuído",
@@ -321,7 +343,8 @@
       "author": "Quem escreveu a última atualização",
       "person": "Quem registrou o tempo",
       "owner": "Responsável pela negociação",
-      "invoice_owner": "Responsável pela fatura"
+      "invoice_owner": "Responsável pela fatura",
+      "budget_owner": "Responsável pelo orçamento"
     },
     "day": {
       "ago": "{days, plural, one {há # dia} many {há # dias} other {há # dias}}",
@@ -350,7 +373,8 @@
       "change": "Alterar o item de trabalho",
       "make_work_item": "Criar um item de trabalho",
       "comment": "Adicionar um comentário",
-      "ask_update": "Pedir uma atualização ao líder do projeto"
+      "ask_update": "Pedir uma atualização ao líder do projeto",
+      "finish_budget": "Concluir o orçamento"
     },
     "then": {
       "tell": "Avisar: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Nenhum corresponde agora} one {# corresponde agora} many {# correspondem agora} other {# correspondem agora}}",
       "matches_limit": "A cada vez são feitos os primeiros {limit}. Adicione um filtro para restringir.",
       "counting": "Contando",
-      "count_failed": "Não conseguimos contar. Sua regra funciona mesmo assim."
+      "count_failed": "Não conseguimos contar. Sua regra funciona mesmo assim.",
+      "percent": "Quanto das horas planejadas foi usado, em porcentagem",
+      "margin": "Abaixo de qual margem, em porcentagem",
+      "margin_note": "Só quem pode ver todos os valores vê esta regra e recebe as mensagens dela. Um contrato recorrente conta depois que um quarto do período passou."
     },
     "if_card": {
       "title": "Se",
@@ -506,7 +533,8 @@
       "comment_team": "Só a equipe",
       "comment_client": "O cliente também",
       "ask_update_note": "O líder do projeto recebe uma mensagem e um e-mail perguntando como vai o projeto.",
-      "doesnt_fit": "Esta etapa não combina com o início da regra. Remova-a ou escolha outro início."
+      "doesnt_fit": "Esta etapa não combina com o início da regra. Remova-a ou escolha outro início.",
+      "finish_budget_note": "O orçamento continua ativo se ainda houver algo em aberto nele, como um cronômetro em andamento ou uma reserva."
     },
     "word": {
       "insert": "Inserir",
@@ -545,7 +573,12 @@
       "new_item_link": "Link para esse item de trabalho",
       "number": "Número",
       "total": "Total",
-      "left": "Falta pagar"
+      "left": "Falta pagar",
+      "percent": "Quanto das horas foi usado, em porcentagem",
+      "margin": "Margem, em porcentagem",
+      "budget_owner": "Responsável pelo orçamento",
+      "ends_on": "Data final",
+      "hours_left": "Horas restantes"
     },
     "preview": {
       "title": "Prévia",
@@ -629,7 +662,8 @@
       "make_work_item": "{name} criado",
       "make_work_item_hidden": "Item de trabalho criado em um projeto que você não pode abrir",
       "comment": "Comentário adicionado",
-      "ask_update": "Atualização pedida a {names}"
+      "ask_update": "Atualização pedida a {names}",
+      "finish_budget": "Orçamento concluído"
     },
     "reason": {
       "condition": "Ignorado. {field} é {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Ignorado, porque uma etapa anterior não funcionou",
       "interrupted": "Parou aqui. Verifique se foi feito.",
       "unexpected": "Algo deu errado do nosso lado. Tente de novo.",
-      "nothing_matched": "Nada corresponde agora, então não há nada para mostrar."
+      "nothing_matched": "Nada corresponde agora, então não há nada para mostrar.",
+      "no_money": "Deixados de fora, porque não podem ver todos os valores: {names}",
+      "already_finished": "Já estava concluído",
+      "still_open": "Não concluído, porque ainda há algo em aberto neste orçamento",
+      "bookings_open": "Não concluído, porque ainda há pessoas reservadas neste orçamento",
+      "record_gone": "O item já tinha sido excluído"
     },
     "missing": {
       "trigger": "Escolha quando a regra começa.",
@@ -696,13 +735,16 @@
       "subject": "Escreva um assunto.",
       "nothing_to_change": "Escolha o que alterar.",
       "action": "Escolha o que a regra faz.",
-      "other": "Falta algo aqui."
+      "other": "Falta algo aqui.",
+      "percent": "Informe uma porcentagem.",
+      "margin": "Informe uma porcentagem."
     },
     "warning": {
       "not_on_projects": "{name} não está em todos esses projetos e não receberá avisos sobre o trabalho neles.",
       "new_item_hidden": "{word} fica vazio para quem não pode abrir o projeto do novo item de trabalho.",
       "name_for_client": "{word} fica vazio, porque os clientes podem ver os nomes dos novos trabalhos nesse projeto.",
-      "list_filter_soon_full": "{total, number} correspondem agora, e a cada vez são feitos os primeiros 500. Adicione um filtro para restringir."
+      "list_filter_soon_full": "{total, number} correspondem agora, e a cada vez são feitos os primeiros 500. Adicione um filtro para restringir.",
+      "no_money": "{name} não pode ver todos os valores e não receberá avisos."
     },
     "history": {
       "made": "{name} criou esta regra",
@@ -764,7 +806,9 @@
       "save_off": "Salvar e abrir no editor",
       "save_off_description": "Ela fica desativada até você ativá-la.",
       "saved": "Sua regra está salva",
-      "saved_description": "Ela está desativada para que você possa alterá-la antes."
+      "saved_description": "Ela está desativada para que você possa alterá-la antes.",
+      "margin": "Abaixo de qual margem, em porcentagem?",
+      "margin_required": "Digite um número inteiro de -100 a 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Avisar o responsável sobre faturas atrasadas",
         "description": "Quando uma fatura está alguns dias atrasada, avisar o responsável.",
         "text": "A fatura '{number}' de '{client}' venceu em '{due_date}' e ainda não foi paga."
+      },
+      "budget_margin": {
+        "title": "Avisar administradores sobre margens baixas",
+        "description": "Quando a margem de um orçamento fica baixa demais, avisar os administradores do espaço de trabalho.",
+        "text": "A margem de '{name}' para '{client}' é de '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "Avisar o responsável quando um orçamento passar da data final",
+        "description": "Quando um orçamento passou da data final e ainda está ativo, avisar o responsável.",
+        "text": "'{name}' para '{client}' terminava em '{ends_on}' e ainda está ativo. Conclua o orçamento ou escolha uma nova data final."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Data da fatura"
+      },
+      "budget": {
+        "owner": "Responsável"
       }
     }
   }

@@ -126,7 +126,8 @@
       "time_week": "주간 시간",
       "clock": "시계",
       "invoice": "청구서",
-      "proposal": "제안서"
+      "proposal": "제안서",
+      "budget": "예산"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "청구서가 결제될 때",
         "payment_failed": "결제가 실패할 때",
         "late": "청구서가 연체될 때"
+      },
+      "budget": {
+        "percent": "예산의 시간이 일정 비율만큼 사용될 때",
+        "margin": "예산의 이익률이 너무 낮아질 때",
+        "finished": "예산이 완료될 때",
+        "past_end": "예산의 종료일이 지날 때"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {청구서가 #일 연체될 때} other {청구서가 #일 연체될 때}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "예산의 계획 시간 중 {percent}가 사용될 때",
+        "margin": "예산의 이익률이 {margin} 아래로 떨어질 때"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "고객사를 기다리는 각 검토",
       "project": "모든 프로젝트",
       "client": "각 고객사",
-      "deal": "각 거래"
+      "deal": "각 거래",
+      "budget": "모든 예산"
     },
     "each_list": "{each}, 메시지 하나로",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "거래 담당자",
       "stage": "단계",
       "expected_close": "예상 종료",
-      "left": "남은 금액"
+      "left": "남은 금액",
+      "budget_kind": "예산 종류",
+      "ends_on": "종료일",
+      "left_minutes": "남은 시간",
+      "budget_state": "상태"
     },
     "op": {
       "is": "다음과 같음",
@@ -309,7 +327,11 @@
       "sent": "전송됨",
       "partly_paid": "일부 결제됨",
       "paid": "결제됨",
-      "credited": "취소 처리됨"
+      "credited": "취소 처리됨",
+      "active": "진행 중",
+      "finished": "완료됨",
+      "one_off": "일회성",
+      "retainer": "정액 계약"
     },
     "role": {
       "assigned": "담당자",
@@ -321,7 +343,8 @@
       "author": "최근 업데이트를 쓴 사람",
       "person": "시간을 기록한 사람",
       "owner": "거래 담당자",
-      "invoice_owner": "청구서 담당자"
+      "invoice_owner": "청구서 담당자",
+      "budget_owner": "예산 담당자"
     },
     "day": {
       "ago": "{days, plural, one {#일 전} other {#일 전}}",
@@ -350,7 +373,8 @@
       "change": "작업 항목 변경",
       "make_work_item": "작업 항목 만들기",
       "comment": "댓글 추가",
-      "ask_update": "프로젝트 리드에게 업데이트 요청"
+      "ask_update": "프로젝트 리드에게 업데이트 요청",
+      "finish_budget": "예산 완료"
     },
     "then": {
       "tell": "알림 대상: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {지금 일치하는 항목 없음} one {지금 #개 일치} other {지금 #개 일치}}",
       "matches_limit": "매번 처음 {limit}개를 처리합니다. 범위를 좁히려면 필터를 추가하세요.",
       "counting": "세는 중",
-      "count_failed": "개수를 세지 못했습니다. 규칙은 그대로 작동합니다."
+      "count_failed": "개수를 세지 못했습니다. 규칙은 그대로 작동합니다.",
+      "percent": "계획 시간 중 사용한 비율(%)",
+      "margin": "기준 이익률(%), 이보다 낮아지면 시작",
+      "margin_note": "모든 금액을 볼 수 있는 사람만 이 규칙을 보고 메시지를 받습니다. 정액 계약은 기간의 4분의 1이 지난 후부터 적용됩니다."
     },
     "if_card": {
       "title": "조건",
@@ -506,7 +533,8 @@
       "comment_team": "팀만",
       "comment_client": "고객사도",
       "ask_update_note": "프로젝트 리드가 프로젝트 진행 상황을 묻는 메시지와 이메일을 받습니다.",
-      "doesnt_fit": "이 단계는 규칙이 시작되는 방식과 맞지 않습니다. 제거하거나 다른 시작 방식을 선택하세요."
+      "doesnt_fit": "이 단계는 규칙이 시작되는 방식과 맞지 않습니다. 제거하거나 다른 시작 방식을 선택하세요.",
+      "finish_budget_note": "실행 중인 타이머나 예약처럼 아직 남은 항목이 있으면 예산은 진행 중으로 유지됩니다."
     },
     "word": {
       "insert": "삽입",
@@ -545,7 +573,12 @@
       "new_item_link": "그 작업 항목의 링크",
       "number": "번호",
       "total": "합계",
-      "left": "남은 금액"
+      "left": "남은 금액",
+      "percent": "사용한 시간의 비율(%)",
+      "margin": "이익률(%)",
+      "budget_owner": "예산 담당자",
+      "ends_on": "종료일",
+      "hours_left": "남은 시간"
     },
     "preview": {
       "title": "미리 보기",
@@ -629,7 +662,8 @@
       "make_work_item": "{name} 만듦",
       "make_work_item_hidden": "열 수 없는 프로젝트에 작업 항목을 만들었습니다",
       "comment": "댓글 추가됨",
-      "ask_update": "{names} 님에게 업데이트 요청함"
+      "ask_update": "{names} 님에게 업데이트 요청함",
+      "finish_budget": "예산 완료됨"
     },
     "reason": {
       "condition": "건너뛰었습니다. {field}: {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "이전 단계가 작동하지 않아서 건너뛰었습니다",
       "interrupted": "여기에서 멈췄습니다. 이 작업이 되었는지 확인하세요.",
       "unexpected": "저희 쪽에서 문제가 생겼습니다. 다시 시도하세요.",
-      "nothing_matched": "지금 일치하는 항목이 없어서 보여 줄 내용이 없습니다."
+      "nothing_matched": "지금 일치하는 항목이 없어서 보여 줄 내용이 없습니다.",
+      "no_money": "모든 금액을 볼 수 없어서 제외한 사람: {names}",
+      "already_finished": "이미 완료되어 있었습니다",
+      "still_open": "이 예산에 아직 남은 항목이 있어서 완료하지 않았습니다",
+      "bookings_open": "이 예산에 아직 예약된 사람이 있어서 완료하지 않았습니다",
+      "record_gone": "이미 삭제되어 있었습니다"
     },
     "missing": {
       "trigger": "규칙이 언제 시작할지 선택하세요.",
@@ -696,13 +735,16 @@
       "subject": "제목을 입력하세요.",
       "nothing_to_change": "변경할 항목을 선택하세요.",
       "action": "규칙이 할 일을 선택하세요.",
-      "other": "빠진 내용이 있습니다."
+      "other": "빠진 내용이 있습니다.",
+      "percent": "비율을 입력하세요.",
+      "margin": "비율을 입력하세요."
     },
     "warning": {
       "not_on_projects": "{name} 님은 이 프로젝트 중 일부에 참여하지 않아서 그곳의 작업은 알림을 받지 않습니다.",
       "new_item_hidden": "새 작업 항목이 들어가는 프로젝트를 열 수 없는 사람에게는 {word}이(가) 비워집니다.",
       "name_for_client": "그 프로젝트에서는 고객사가 새 작업의 이름을 볼 수 있어서 {word}이(가) 비워집니다.",
-      "list_filter_soon_full": "지금 {total, number}개가 일치하며, 매번 처음 500개를 처리합니다. 범위를 좁히려면 필터를 추가하세요."
+      "list_filter_soon_full": "지금 {total, number}개가 일치하며, 매번 처음 500개를 처리합니다. 범위를 좁히려면 필터를 추가하세요.",
+      "no_money": "{name} 님은 모든 금액을 볼 수 없어서 알림을 받지 않습니다."
     },
     "history": {
       "made": "{name} 님이 이 규칙을 만들었습니다",
@@ -764,7 +806,9 @@
       "save_off": "저장하고 편집기에서 열기",
       "save_off_description": "직접 켤 때까지 꺼져 있습니다.",
       "saved": "규칙을 저장했습니다",
-      "saved_description": "먼저 변경할 수 있도록 꺼져 있습니다."
+      "saved_description": "먼저 변경할 수 있도록 꺼져 있습니다.",
+      "margin": "이익률이 몇 % 아래로 떨어지면 시작할까요?",
+      "margin_required": "-100부터 100까지의 정수를 입력하세요."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "연체된 청구서를 담당자에게 알리기",
         "description": "청구서가 며칠 연체되면 담당자에게 알립니다.",
         "text": "'{client}'의 청구서 '{number}'은(는) 납부 기한이 '{due_date}'이었고 아직 결제되지 않았습니다."
+      },
+      "budget_margin": {
+        "title": "낮은 이익률을 관리자에게 알리기",
+        "description": "예산의 이익률이 너무 낮아지면 작업 공간 관리자에게 알립니다.",
+        "text": "'{client}'의 '{name}' 이익률은 '{margin}'%입니다."
+      },
+      "budget_past_end": {
+        "title": "종료일이 지난 예산을 담당자에게 알리기",
+        "description": "예산의 종료일이 지났는데 아직 진행 중이면 담당자에게 알립니다.",
+        "text": "'{client}'의 '{name}' 종료일은 '{ends_on}'이었고 아직 진행 중입니다. 완료하거나 새 종료일을 선택하세요."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "청구서 날짜"
+      },
+      "budget": {
+        "owner": "담당자"
       }
     }
   }

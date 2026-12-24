@@ -126,7 +126,8 @@
       "time_week": "每週工時",
       "clock": "定時",
       "invoice": "發票",
-      "proposal": "提案"
+      "proposal": "提案",
+      "budget": "預算"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "發票付清時",
         "payment_failed": "付款失敗時",
         "late": "發票逾期時"
+      },
+      "budget": {
+        "percent": "預算工時用到一定比例時",
+        "margin": "預算利潤率過低時",
+        "finished": "預算完成時",
+        "past_end": "預算超過結束日期時"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {發票逾期 # 天時} other {發票逾期 # 天時}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "預算已使用計畫工時的 {percent} 時",
+        "margin": "預算利潤率低於 {margin} 時"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "每個等待客戶的審閱",
       "project": "所有專案",
       "client": "每個客戶",
-      "deal": "每個商機"
+      "deal": "每個商機",
+      "budget": "所有預算"
     },
     "each_list": "{each}，合併為一則訊息",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "商機負責人",
       "stage": "階段",
       "expected_close": "預計成交",
-      "left": "待付金額"
+      "left": "待付金額",
+      "budget_kind": "預算類型",
+      "ends_on": "結束日期",
+      "left_minutes": "剩餘工時",
+      "budget_state": "狀態"
     },
     "op": {
       "is": "是",
@@ -309,7 +327,11 @@
       "sent": "已傳送",
       "partly_paid": "部分付款",
       "paid": "已付款",
-      "credited": "已沖銷"
+      "credited": "已沖銷",
+      "active": "進行中",
+      "finished": "已完成",
+      "one_off": "一次性",
+      "retainer": "定期服務"
     },
     "role": {
       "assigned": "負責人",
@@ -321,7 +343,8 @@
       "author": "撰寫最近動態的人",
       "person": "記錄時間的人",
       "owner": "商機負責人",
-      "invoice_owner": "發票負責人"
+      "invoice_owner": "發票負責人",
+      "budget_owner": "預算負責人"
     },
     "day": {
       "ago": "{days, plural, one {# 天前} other {# 天前}}",
@@ -350,7 +373,8 @@
       "change": "變更工作事項",
       "make_work_item": "建立工作事項",
       "comment": "新增留言",
-      "ask_update": "請專案負責人提供動態"
+      "ask_update": "請專案負責人提供動態",
+      "finish_budget": "完成預算"
     },
     "then": {
       "tell": "通知：{people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {目前沒有符合的項目} one {目前有 # 個符合的項目} other {目前有 # 個符合的項目}}",
       "matches_limit": "每次處理前 {limit} 個。新增篩選條件可縮小範圍。",
       "counting": "正在計算",
-      "count_failed": "我們無法計算數量。您的規則仍會運作。"
+      "count_failed": "我們無法計算數量。您的規則仍會運作。",
+      "percent": "計畫工時已使用的百分比",
+      "margin": "利潤率低於百分之多少",
+      "margin_note": "只有能檢視所有金額的人才能看到此規則並收到其訊息。定期服務在週期過去四分之一後才會計入。"
     },
     "if_card": {
       "title": "如果",
@@ -506,7 +533,8 @@
       "comment_team": "僅團隊",
       "comment_client": "客戶也可以",
       "ask_update_note": "專案負責人會收到一則訊息和一封電子郵件，詢問專案進展如何。",
-      "doesnt_fit": "此步驟不適用於規則的開始方式。請移除它，或選擇其他開始方式。"
+      "doesnt_fit": "此步驟不適用於規則的開始方式。請移除它，或選擇其他開始方式。",
+      "finish_budget_note": "如果預算中仍有未結束的事項，例如正在執行的計時器或預訂，預算會保持進行中。"
     },
     "word": {
       "insert": "插入",
@@ -545,7 +573,12 @@
       "new_item_link": "該工作事項的連結",
       "number": "編號",
       "total": "總計",
-      "left": "待付金額"
+      "left": "待付金額",
+      "percent": "工時已使用的百分比",
+      "margin": "利潤率（百分比）",
+      "budget_owner": "預算負責人",
+      "ends_on": "結束日期",
+      "hours_left": "剩餘工時"
     },
     "preview": {
       "title": "預覽",
@@ -629,7 +662,8 @@
       "make_work_item": "已建立 {name}",
       "make_work_item_hidden": "已在您無法開啟的專案中建立工作事項",
       "comment": "已新增留言",
-      "ask_update": "已請 {names} 提供動態"
+      "ask_update": "已請 {names} 提供動態",
+      "finish_budget": "已完成預算"
     },
     "reason": {
       "condition": "已略過。{field}是 {value}。",
@@ -676,7 +710,12 @@
       "step_before_failed": "已略過，因為前面的步驟沒有成功",
       "interrupted": "在這裡停止了。請檢查此操作是否已完成。",
       "unexpected": "我們這邊出了問題。請重試。",
-      "nothing_matched": "目前沒有符合的項目，所以沒有可顯示的內容。"
+      "nothing_matched": "目前沒有符合的項目，所以沒有可顯示的內容。",
+      "no_money": "未包括以下人員，因為他們無法檢視所有金額：{names}",
+      "already_finished": "原本就已完成",
+      "still_open": "未完成，因為此預算仍有未結束的事項",
+      "bookings_open": "未完成，因為此預算仍有人員預訂",
+      "record_gone": "該項目已刪除"
     },
     "missing": {
       "trigger": "選擇規則何時開始。",
@@ -696,13 +735,16 @@
       "subject": "填寫主旨。",
       "nothing_to_change": "選擇要變更的內容。",
       "action": "選擇規則要做什麼。",
-      "other": "這裡缺少內容。"
+      "other": "這裡缺少內容。",
+      "percent": "填寫百分比。",
+      "margin": "填寫百分比。"
     },
     "warning": {
       "not_on_projects": "{name} 沒有參與所有這些專案，不會收到相關工作的通知。",
       "new_item_hidden": "對於無法開啟新工作事項所在專案的人，{word} 會留白。",
       "name_for_client": "客戶可以看到該處新工作的名稱，所以 {word} 會留白。",
-      "list_filter_soon_full": "目前有 {total, number} 個符合的項目，每次處理前 500 個。新增篩選條件可縮小範圍。"
+      "list_filter_soon_full": "目前有 {total, number} 個符合的項目，每次處理前 500 個。新增篩選條件可縮小範圍。",
+      "no_money": "{name} 無法檢視所有金額，不會收到通知。"
     },
     "history": {
       "made": "{name} 建立了此規則",
@@ -764,7 +806,9 @@
       "save_off": "儲存並在編輯器中開啟",
       "save_off_description": "在您啟用之前，它會保持關閉。",
       "saved": "您的規則已儲存",
-      "saved_description": "規則處於關閉狀態，方便您先做變更。"
+      "saved_description": "規則處於關閉狀態，方便您先做變更。",
+      "margin": "利潤率低於百分之多少？",
+      "margin_required": "請輸入 -100 到 100 之間的整數。"
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "通知負責人發票逾期",
         "description": "發票逾期數天後，通知負責人。",
         "text": "'{client}' 的發票 '{number}' 應於 '{due_date}' 前付款，目前尚未付清。"
+      },
+      "budget_margin": {
+        "title": "通知管理員利潤率過低",
+        "description": "預算利潤率過低時，通知工作區管理員。",
+        "text": "'{client}' 的預算 '{name}' 利潤率為 '{margin}'%。"
+      },
+      "budget_past_end": {
+        "title": "預算超過結束日期時通知負責人",
+        "description": "預算超過結束日期且仍在進行中時，通知負責人。",
+        "text": "'{client}' 的預算 '{name}' 已於 '{ends_on}' 到期，但仍在進行中。請完成預算，或選擇新的結束日期。"
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "發票日期"
+      },
+      "budget": {
+        "owner": "負責人"
       }
     }
   }
