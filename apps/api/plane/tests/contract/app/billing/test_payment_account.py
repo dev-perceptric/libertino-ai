@@ -19,6 +19,7 @@ from plane.utils.modules import turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
+NOT_CONNECTED = {"state": None, "is_offered": True, "keys": "connect"}
 ACCOUNT = "payment-account/"
 CHECK = f"{ACCOUNT}check/"
 # Made up. It opens nothing
@@ -43,7 +44,7 @@ def server(db):
 
 class TestConnecting:
     def test_connect_and_come_back(self, admin, stripe):
-        assert admin.ok("get", ACCOUNT) == {"state": None, "is_offered": True}
+        assert admin.ok("get", ACCOUNT) == NOT_CONNECTED
         url = admin.ok("post", ACCOUNT)["url"]
         assert url.startswith("https://connect.stripe.com/")
         assert stripe.return_url.endswith("/northside/settings/online-payments?returned=1")
@@ -103,7 +104,7 @@ class TestStopping:
     def test_open_pages_close(self, admin, stripe, account, sent_invoice, contact, bakery, work, commit):
         invoice, cleo = sent_invoice(), contact(bakery, handles_invoices=True)
         cleo.ok("post", f"invoices/{invoice.id}/pay/")
-        assert commit(admin.ok, "delete", ACCOUNT) == {"state": None, "is_offered": True}
+        assert commit(admin.ok, "delete", ACCOUNT) == NOT_CONNECTED
         assert PaymentPage.objects.get().state == "closed"
         work()
         assert [page.state for page in stripe.pages.values()] == ["expired"]
@@ -127,7 +128,7 @@ class TestStopping:
 
     def test_the_account_is_gone(self, admin, stripe, account):
         stripe.forget(account.stripe_account)
-        assert admin.ok("post", CHECK) == {"state": None, "is_offered": True}
+        assert admin.ok("post", CHECK) == NOT_CONNECTED
 
     def test_another_key_on_this_server(self, admin, stripe, account, sent_invoice, contact, bakery):
         """Someone went from test to live. The old account says nothing about real money."""
@@ -147,7 +148,7 @@ class TestWho:
         assert (account.state, account.allows_part) == ("ready", False)
 
     def test_another_workspace(self, admin, southside, stripe, account):
-        assert southside.ok("get", ACCOUNT) == {"state": None, "is_offered": True}
+        assert southside.ok("get", ACCOUNT) == NOT_CONNECTED
         assert southside.refused("delete", ACCOUNT)[0] == "Connect Stripe first."
         southside.ok("post", ACCOUNT)
         assert len(stripe.accounts) == 2

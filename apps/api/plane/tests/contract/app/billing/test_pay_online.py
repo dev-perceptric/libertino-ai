@@ -67,7 +67,7 @@ class TestPaying:
     def test_pay_all_of_it(self, cleo, invoice, stripe, account):
         assert look(cleo, invoice) == {
             **{"can_pay": True, "why_not": "", "left": "1000.00", "currency": "USD", "allows_part": False},
-            **{"smallest": "0.50", "paid": [], "on_its_way": None, "agency": "Northside"},
+            **{"smallest": "0.50", "paid": [], "on_its_way": None, "failed": None, "agency": "Northside"},
         }
         page = opened(cleo, invoice)
         assert stripe.opened["title"] == "Invoice INV-0001"
@@ -231,11 +231,13 @@ class TestWhenItCannot:
         stripe.bank_says(page, is_fine=False)
         found = look(cleo, invoice, returned=True)
         assert (found["can_pay"], found["on_its_way"], found["paid"]) == (True, None, [])
+        assert found["failed"] == {"amount": "1000.00", "date": "2026-12-22"}
         again = opened(cleo, invoice)
         stripe.pay(again, slow=True)
-        look(cleo, invoice, returned=True)
+        assert look(cleo, invoice, returned=True)["failed"] is None
         stripe.bank_says(again, is_fine=True)
-        assert look(cleo, invoice, returned=True)["why_not"] == "paid"
+        found = look(cleo, invoice, returned=True)
+        assert (found["why_not"], found["failed"]) == ("paid", None)
         assert sorted(Payment.objects.values_list("state", "how")) == [("done", "bank_debit"), ("failed", "bank_debit")]
 
     def test_stripe_is_down(self, cleo, invoice, stripe, account):
@@ -279,6 +281,26 @@ class TestWhenItCannot:
         assert press(cleo, invoice).status_code == 409
         admin.ok("post", f"{path}{refund}/answer/", {"answer": "to_pay"})
         assert look(cleo, invoice)["can_pay"] is True
+
+    def test_the_button_in_a_list(self, admin, cleo, sent_invoice, stripe, account):
+        def with_button():
+            return {row["number"] for row in cleo.ok("get", "invoices/")["results"] if row["can_pay"]}
+
+        # The last two are too small, and in a currency Stripe doesn't take
+        amounts = [("1000", "USD"), ("500", "USD"), ("300", "USD"), ("0.30", "USD"), ("100", "MGA")]
+        invoices = [sent_invoice(total=total, currency=currency) for total, currency in amounts]
+        waiting, asked, free = [invoice.number for invoice in invoices[:3]]
+        assert with_button() == {waiting, asked, free}
+        stripe.pay(opened(cleo, invoices[0]), slow=True)
+        look(cleo, invoices[0], returned=True)
+        path = f"invoices/{invoices[1].id}/payments/"
+        admin.ok("post", path, typed("500"))
+        admin.ok("post", path, typed("200", kind="refund"))
+        assert with_button() == {free}
+        for invoice in invoices:
+            assert look(cleo, invoice)["can_pay"] is (invoice.number == free)
+        admin.ok("delete", "payment-account/")
+        assert with_button() == set()
 
     def test_a_credit_note_and_a_draft(self, admin, cleo, invoice, stripe, account, bakery):
         note = make_credit(invoice.id, [CreditPick(invoice.lines.get().id, 1000)], by=admin.user)
