@@ -39,6 +39,8 @@
       "without_tax": "Les prix sont hors taxes.",
       "open_hours": "Plus les heures à {price}",
       "extra_hours": "Heures supplémentaires à {price}",
+      "plan": "Ce que vous payez et quand",
+      "plan_without_tax": "Ces montants sont hors taxes.",
       "starts_on": "Début le {date}",
       "ends_on": "Fin le {date}",
       "runs": "Durée : {months}"
@@ -159,6 +161,7 @@
         "title": "Donnez-lui un titre",
         "price": "Ajoutez des services avec un prix",
         "line_price": "Ajoutez un prix à {names}",
+        "plan": "Faites correspondre les paiements au prix : {names}",
         "contact": "Ajoutez chez le client une personne avec une adresse e-mail",
         "approver": "Autorisez quelqu’un chez le client à approuver",
         "deal_closed": "Rouvrez l’affaire",

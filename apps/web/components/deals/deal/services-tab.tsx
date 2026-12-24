@@ -66,7 +66,10 @@ export const ServicesTab = observer(function ServicesTab(props: Props) {
         </div>
       )}
       <LinesTable workspaceSlug={workspaceSlug} budget={{ ...budget, can_edit: canEdit }} changes={changes} />
-      <PlanList workspaceSlug={workspaceSlug} budget={budget} canEdit={canEdit} canInvoice={false} />
+      {/* A fee that comes back has no parts */}
+      {budget.kind !== "retainer" && (
+        <PlanList workspaceSlug={workspaceSlug} budget={budget} canEdit={canEdit} canInvoice={false} />
+      )}
       <LineQuestionDialog question={changes.question} currency={budget.currency} />
     </div>
   );

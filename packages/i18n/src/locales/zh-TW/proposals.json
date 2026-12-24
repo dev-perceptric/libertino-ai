@@ -39,6 +39,8 @@
       "without_tax": "價格未含稅。",
       "open_hours": "另加工時，{price}",
       "extra_hours": "超出工時，{price}",
+      "plan": "付款時間和金額",
+      "plan_without_tax": "這些金額未含稅。",
       "starts_on": "開始日期：{date}",
       "ends_on": "結束日期：{date}",
       "runs": "期間：{months}"
@@ -159,6 +161,7 @@
         "title": "填寫標題",
         "price": "新增有價格的服務",
         "line_price": "為 {names} 新增價格",
+        "plan": "讓 {names} 的付款總額與價格一致",
         "contact": "在客戶中新增有電子郵件地址的人",
         "approver": "允許客戶中的某人核准",
         "deal_closed": "重新開啟商機",

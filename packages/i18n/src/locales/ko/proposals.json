@@ -39,6 +39,8 @@
       "without_tax": "가격에 세금은 포함되지 않습니다.",
       "open_hours": "추가 작업 시간: {price}",
       "extra_hours": "초과 시간: {price}",
+      "plan": "결제 시기와 금액",
+      "plan_without_tax": "이 금액에 세금은 포함되지 않습니다.",
       "starts_on": "시작일: {date}",
       "ends_on": "종료일: {date}",
       "runs": "기간: {months}"
@@ -159,6 +161,7 @@
         "title": "제목 입력하기",
         "price": "가격이 있는 서비스 추가하기",
         "line_price": "{names}에 가격 추가하기",
+        "plan": "{names}의 결제 합계를 가격에 맞추기",
         "contact": "이메일 주소가 있는 고객사 담당자 추가하기",
         "approver": "고객사 담당자에게 승인 권한 주기",
         "deal_closed": "거래 다시 열기",

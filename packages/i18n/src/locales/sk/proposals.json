@@ -39,6 +39,8 @@
       "without_tax": "Ceny sú bez dane.",
       "open_hours": "Navyše hodiny za {price}",
       "extra_hours": "Hodiny navyše za {price}",
+      "plan": "Čo a kedy zaplatíte",
+      "plan_without_tax": "Tieto sumy sú bez dane.",
       "starts_on": "Začiatok: {date}",
       "ends_on": "Koniec: {date}",
       "runs": "Trvanie: {months}"
@@ -159,6 +161,7 @@
         "title": "Dajte jej názov",
         "price": "Pridajte služby s cenou",
         "line_price": "Pridajte cenu: {names}",
+        "plan": "Upravte platby tak, aby zodpovedali cene: {names}",
         "contact": "Pridajte u klienta niekoho s e-mailovou adresou",
         "approver": "Povoľte niekomu u klienta schvaľovanie",
         "deal_closed": "Znova otvorte obchodný prípad",

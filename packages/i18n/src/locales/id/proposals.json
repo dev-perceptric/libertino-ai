@@ -39,6 +39,8 @@
       "without_tax": "Harga belum termasuk pajak.",
       "open_hours": "Ditambah jam kerja dengan tarif {price}",
       "extra_hours": "Jam tambahan dengan tarif {price}",
+      "plan": "Apa yang Anda bayar dan kapan",
+      "plan_without_tax": "Jumlah ini belum termasuk pajak.",
       "starts_on": "Mulai {date}",
       "ends_on": "Berakhir {date}",
       "runs": "Berlangsung {months}"
@@ -159,6 +161,7 @@
         "title": "Beri judul",
         "price": "Tambahkan layanan dengan harga",
         "line_price": "Tambahkan harga untuk {names}",
+        "plan": "Samakan total pembayaran dengan harga {names}",
         "contact": "Tambahkan orang di klien yang punya alamat email",
         "approver": "Izinkan seseorang di klien untuk menyetujui",
         "deal_closed": "Buka lagi peluang ini",

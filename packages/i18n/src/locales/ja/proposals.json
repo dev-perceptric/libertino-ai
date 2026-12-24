@@ -39,6 +39,8 @@
       "without_tax": "料金は税抜きです。",
       "open_hours": "追加：{price} での作業時間",
       "extra_hours": "超過時間：{price}",
+      "plan": "お支払いの時期と金額",
+      "plan_without_tax": "これらの金額は税抜きです。",
       "starts_on": "開始日：{date}",
       "ends_on": "終了日：{date}",
       "runs": "期間：{months}"
@@ -159,6 +161,7 @@
         "title": "タイトルを付ける",
         "price": "料金のあるサービスを追加する",
         "line_price": "{names} に料金を追加する",
+        "plan": "{names} の支払いの合計を料金に合わせる",
         "contact": "メールアドレスのあるクライアントの担当者を追加する",
         "approver": "クライアントの担当者が承認できるようにする",
         "deal_closed": "商談を再開する",

@@ -51,6 +51,18 @@ const priceSchema = z.strictObject({
   tax: z.strictObject({ name: z.string(), percent: decimalSchema, note: z.string(), amount: decimalSchema }).nullable(),
   total: decimalSchema.nullable(),
   in_all: z.strictObject({ subtotal: decimalSchema, tax: decimalSchema.nullable(), total: decimalSchema }).nullable(),
+  /** What's paid when. Without tax, like the lines */
+  plan: z
+    .array(
+      z.strictObject({
+        line: z.string().optional(),
+        text: z.string(),
+        amount: decimalSchema,
+        on: daySchema.nullable(),
+        milestone: z.string().nullable(),
+      })
+    )
+    .optional(),
 });
 
 const wording = { title: z.string(), html: htmlSchema };
@@ -112,6 +124,7 @@ type TLine = z.infer<typeof lineSchema>;
 type TBody = TBodyProps<TProposalData>;
 type TWords = { language: TBody["language"]; format: TBody["format"]; text: TProposalTexts & Labels };
 type Labels = Pick<TInvoiceTexts, "description" | "amount" | "subtotal">;
+type TPlanPart = NonNullable<TPrice["plan"]>[number];
 type TPriceProps = TWords & Pick<TBody, "style"> & { price: TPrice };
 
 const MUTED = "#52525b";
@@ -125,6 +138,7 @@ const styles = StyleSheet.create({
   muted: { color: MUTED },
   fact: { marginTop: 10 },
   label: { fontSize: 8.5, lineHeight: 1.45, color: MUTED },
+  plan: { marginTop: 14 },
   hint: { marginTop: 4, color: MUTED },
 });
 
@@ -240,6 +254,49 @@ const Sums = ({
   );
 };
 
+const momentOf = ({ on, milestone }: TPlanPart, { format, text }: TWords): string => {
+  if (on) return fill(text.plan_on, { date: format.date(on) });
+  return milestone ? fill(text.plan_after, { milestone }) : "";
+};
+
+/** The parts of each line with a payment plan. */
+const Plan = ({ plan, price, style, ...words }: TPriceProps & { plan: TPlanPart[] }) => {
+  const { text, format } = words;
+  // The parts of one line follow each other
+  const groups: TPlanPart[][] = [];
+  for (const part of plan) {
+    const last = groups.at(-1);
+    if (last && last[0].line === part.line) last.push(part);
+    else groups.push([part]);
+  }
+  return (
+    <View style={styles.plan}>
+      <Text style={styles.section} minPresenceAhead={80}>
+        {text.plan}
+      </Text>
+      {groups.map((parts, index) => (
+        <View key={index}>
+          {parts[0].line ? (
+            <Text style={styles.line} minPresenceAhead={60}>
+              {parts[0].line}
+            </Text>
+          ) : null}
+          <LineTable
+            style={style}
+            columns={[{ label: text.description }, { label: text.amount, width: "30%", align: "right" }]}
+            rows={parts.map((part) => [
+              [part.text, momentOf(part, words)].filter(Boolean).join("\n"),
+              format.money(part.amount, price.currency),
+            ])}
+          />
+        </View>
+      ))}
+      {/* The total above is with tax. Without any, the prices say so already */}
+      {price.tax && Number(price.tax.amount) ? <Note>{text.plan_without_tax}</Note> : null}
+    </View>
+  );
+};
+
 const Price = ({ price, style, ...words }: TPriceProps) => {
   const { text, language } = words;
   const { subtotal, tax, total, in_all: inAll, months } = price;
@@ -270,6 +327,7 @@ const Price = ({ price, style, ...words }: TPriceProps) => {
         <Sums price={price} style={style} sums={inAll} period={formatMonths(months, language)} {...words} />
       ) : null}
       <Note>{notes.join("\n")}</Note>
+      {price.plan?.length ? <Plan plan={price.plan} price={price} style={style} {...words} /> : null}
     </>
   );
 };

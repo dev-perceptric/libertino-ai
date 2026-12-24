@@ -222,6 +222,30 @@ describe("the proposal", () => {
     expect(reversed).not.toContain("Prices are without tax.");
   });
 
+  it("says what's paid when, for each line", async () => {
+    const on = "2027-02-01";
+    const plan = [
+      { line: "Homepage", text: "At the start", amount: "3000.00", on, milestone: null },
+      { line: "Homepage", text: "Design", amount: "1500.00", on: null, milestone: "Design done" },
+      { line: "Homepage", text: "Launch", amount: "1500.00", on: null, milestone: null },
+    ];
+    const all = await readAll({ parts: [priced({ plan })] });
+    expect(all).toMatch(/What you pay when\s+Homepage/);
+    expect(all).toMatch(/At the start\s+On February 1, 2027\s+\$3,000\.00/);
+    expect(all).toMatch(/Design\s+When Design done is done\s+\$1,500\.00/);
+    expect(all).toMatch(/Launch\s+\$1,500\.00/);
+    expect(all).toContain("These amounts are without tax.");
+    // With one total nobody reads which lines there are, and without tax the prices say so already
+    const { sections: _, ...price } = PRICE;
+    const plain_plan = plan.map(({ line: __, ...part }) => part);
+    const total = await readAll({
+      parts: [{ ...priced(), price: { ...price, shows: "total", tax: null, plan: plain_plan } }],
+    });
+    expect(total).toContain("What you pay when");
+    for (const missing of ["Homepage", "These amounts are without tax."]) expect(total).not.toContain(missing);
+    expect(await readAll({ parts: [priced()] })).not.toContain("What you pay when");
+  });
+
   it("has no total when there are only hours as they come", async () => {
     const open_hours = [{ unit: "hour", price: "100.00", is_extra: false }];
     const all = await readAll({ parts: [priced({ subtotal: null, tax: null, total: null, open_hours })] });

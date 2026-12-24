@@ -39,6 +39,8 @@
       "without_tax": "Prijzen zijn zonder btw.",
       "open_hours": "Plus uren voor {price}",
       "extra_hours": "Extra uren voor {price}",
+      "plan": "Wat je wanneer betaalt",
+      "plan_without_tax": "Deze bedragen zijn zonder btw.",
       "starts_on": "Begint op {date}",
       "ends_on": "Eindigt op {date}",
       "runs": "Loopt {months}"
@@ -159,6 +161,7 @@
         "title": "Geef hem een titel",
         "price": "Voeg diensten met een prijs toe",
         "line_price": "Voeg een prijs toe aan {names}",
+        "plan": "Laat de betalingen kloppen met de prijs van {names}",
         "contact": "Voeg bij de klant iemand met een e-mailadres toe",
         "approver": "Laat iemand bij de klant goedkeuren",
         "deal_closed": "Open de deal weer",
