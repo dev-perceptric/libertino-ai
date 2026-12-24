@@ -14,6 +14,7 @@ import time
 from datetime import timedelta
 from decimal import Decimal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 # Django imports
 from django.conf import settings
@@ -107,8 +108,10 @@ def account_of(workspace) -> PaymentAccount | None:
 
 
 def account_data(workspace) -> dict:
-    account, is_offered = account_of(workspace), stripe_gate.gate() is not None
-    if account is None:
+    account, gate = account_of(workspace), stripe_gate.gate()
+    is_offered = gate is not None
+    # With other keys on this server they start again
+    if account is None or not _fits(account, gate):
         return {"state": None, "is_offered": is_offered}
     return {
         "state": account.state,
@@ -167,8 +170,8 @@ def _connected_before(workspace, gate, user) -> PaymentAccount | None:
     rows = PaymentAccount.objects.filter(
         workspace=workspace, state=AccountState.DISCONNECTED, keys=gate.keys, is_live=gate.is_live
     )
-    row = rows.exclude(stripe_account="").order_by("-disconnected_at").first()
-    if row is None:
+    row = rows.order_by("-disconnected_at").first()
+    if row is None or (gate.keys == "connect" and not row.stripe_account):
         return None
     try:
         gate.account(row.stripe_account)
@@ -224,8 +227,7 @@ def look_at_account(account) -> None:
     try:
         store_facts(account, gate.account(account.stripe_account))
     except AccountGone:
-        disconnect(account)
-        _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
+        stopped_at_stripe(account)
         return
     if account.state == before:
         return
@@ -234,6 +236,12 @@ def look_at_account(account) -> None:
         _tell_admins(account, "needs_details", f"Stripe needs more details before {us} can take payments.")
     elif account.state == AccountState.READY and before != AccountState.UNFINISHED:
         _tell_admins(account, "ready", "Stripe checked your details. Clients can pay online now.")
+
+
+def stopped_at_stripe(account) -> None:
+    """They removed us inside Stripe, or closed their account."""
+    disconnect(account)
+    _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
 
 
 def _tell_admins(account, key, text) -> None:
@@ -476,6 +484,11 @@ def _locked(invoice_id) -> Invoice:
     return rows.get(pk=invoice_id)
 
 
+def _day(invoice, moment):
+    """The day of a moment where the workspace is. Without one it's today."""
+    return moment.astimezone(ZoneInfo(invoice.workspace.timezone)).date() if moment else today_in(invoice.workspace)
+
+
 def _store_payment(page, invoice, facts) -> None:
     if (facts.amount, facts.currency) != (page.amount, page.currency):
         logger.error("Stripe took another amount than page %s asked for", page.id)
@@ -495,13 +508,15 @@ def _store_payment(page, invoice, facts) -> None:
             invoice,
             kind=PaymentKind.PAYMENT,
             amount=facts.amount,
-            date=today_in(invoice.workspace, facts.paid_at) if facts.paid_at else today,
+            date=_day(invoice, facts.paid_at),
             by=None,
             how=facts.how,
             state=state,
             stripe_id=facts.payment_id,
             page=page,
         )
+    if state != PaymentState.WAITING:
+        _record(invoice, "payment_recorded" if state == PaymentState.DONE else "failed", row)
     # Of a failed one nothing counted, so there's nothing to take back
     rebalance(invoice)
     if state == PaymentState.DONE:
@@ -587,7 +602,7 @@ def _went_back(payment, invoice, stripe_id, amount, state, at=None) -> None:
         invoice,
         kind=PaymentKind.REFUND,
         amount=amount,
-        date=today_in(invoice.workspace, at) if at else today_in(invoice.workspace),
+        date=_day(invoice, at),
         by=None,
         how=payment.how,
         state=state,
@@ -595,7 +610,7 @@ def _went_back(payment, invoice, stripe_id, amount, state, at=None) -> None:
         page_id=payment.page_id,
     )
     if state == PaymentState.DONE:
-        _tell_went_back(row, invoice)
+        _is_back(row, invoice)
     else:
         rebalance(invoice)
 
@@ -607,7 +622,7 @@ def _change_refund(row, payment, invoice, facts) -> None:
         row.date = today_in(invoice.workspace)
     row.save(update_fields=["state", "date", "updated_at"])
     if row.state == PaymentState.DONE:
-        _tell_went_back(row, invoice)
+        _is_back(row, invoice)
         return
     if was_done:
         _came_back(row, invoice)
@@ -664,8 +679,7 @@ def apply_dispute(stripe_account: str, dispute_id: str) -> None:
             row.answer, row.answered_by, row.answered_at = "", None, None
         row.save()
         if state == PaymentState.DONE:
-            rebalance(invoice)
-            _tell_lost(row, invoice)
+            _is_back(row, invoice)
         elif was_done:
             _came_back(row, invoice)
         else:
@@ -684,10 +698,10 @@ def _disputed(payment, invoice, stripe_id, amount, state) -> None:
         stripe_id=stripe_id,
         page_id=payment.page_id,
     )
-    rebalance(invoice)
     if state == PaymentState.DONE:
-        _tell_lost(row, invoice)
+        _is_back(row, invoice)
         return
+    rebalance(invoice)
     client, words = invoice.client.name, money_words(amount, invoice.currency)
     text = f"{client}'s bank asked for {words} back ({invoice.number})"
     _tell_owner(invoice, "disputed", _params(row, invoice), text, f"{text}. Answer it in Stripe.")
@@ -727,7 +741,6 @@ def _record(invoice, verb, row) -> None:
 def _tell_paid(row, invoice, left_before) -> None:
     from plane.bgtasks.stripe_task import send_receipt
 
-    _record(invoice, "payment_recorded", row)
     row_id = str(row.id)
     transaction.on_commit(lambda: send_receipt.delay(row_id), robust=True)
     client, number, currency = invoice.client.name, invoice.number, invoice.currency
@@ -747,7 +760,6 @@ def _tell_paid(row, invoice, left_before) -> None:
 def _tell_failed(row, invoice) -> None:
     from plane.bgtasks.stripe_task import send_failure
 
-    _record(invoice, "failed", row)
     row_id = str(row.id)
     transaction.on_commit(lambda: send_failure.delay(row_id), robust=True)
     text = f"The bank payment for {invoice.number} didn't go through"
@@ -756,21 +768,18 @@ def _tell_failed(row, invoice) -> None:
     _tell_owner(invoice, "payment_failed", _params(row, invoice), text, body)
 
 
-def _tell_went_back(row, invoice) -> None:
+def _is_back(row, invoice) -> None:
+    """Their money went back, because we did that or because their bank did."""
+    _record(invoice, "refunded", row)
     rebalance(invoice)
-    _record(invoice, "refunded", row)
+    # Without anything left to pay, that answered the question
     row.refresh_from_db()
-    words = money_words(row.amount, invoice.currency)
-    text = f"{words} went back to {invoice.client.name} for {invoice.number}"
-    question = "It was for a credit." if row.answer else "Was it for a credit, or is it still to pay?"
-    _tell_owner(invoice, "refunded", _params(row, invoice), text, question)
-
-
-def _tell_lost(row, invoice) -> None:
-    _record(invoice, "refunded", row)
-    words = money_words(row.amount, invoice.currency)
-    text = f"The bank kept {words} for {invoice.number}"
-    _tell_owner(invoice, "dispute_lost", _params(row, invoice), text, "Is it still to pay?")
+    words, is_dispute = money_words(row.amount, invoice.currency), row.stripe_id.startswith(DISPUTES)
+    key, text = "refunded", f"{words} went back to {invoice.client.name} for {invoice.number}"
+    question = "Is it still to pay?" if is_dispute else "Was it for a credit, or is it still to pay?"
+    if is_dispute:
+        key, text = "dispute_lost", f"The bank kept {words} for {invoice.number}"
+    _tell_owner(invoice, key, _params(row, invoice), text, "It was for a credit." if row.answer else question)
 
 
 # Every 15 minutes

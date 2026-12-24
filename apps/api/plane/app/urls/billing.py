@@ -16,11 +16,14 @@ from plane.app.views.billing.line import (
     InvoiceSeenEndpoint,
 )
 from plane.app.views.billing.payment import (
+    BulkPaymentsEndpoint,
+    MatchEndpoint,
     PaymentAnswerEndpoint,
     PaymentEndpoint,
     PaymentsEndpoint,
     UseCreditEndpoint,
 )
+from plane.app.views.billing.payment_account import PaymentAccountCheckEndpoint, PaymentAccountEndpoint
 from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
 from plane.app.views.billing.send import (
     InvoiceEmailsEndpoint,
@@ -67,4 +70,8 @@ urlpatterns = [
     path(PAYMENT, PaymentEndpoint.as_view(), name="invoice-payment"),
     path(f"{PAYMENT}answer/", PaymentAnswerEndpoint.as_view(), name="invoice-payment-answer"),
     path(f"{INVOICE}use-credit/", UseCreditEndpoint.as_view(), name="invoice-use-credit"),
+    path(f"{WORKSPACE}payments/match/", MatchEndpoint.as_view(), name="payments-match"),
+    path(f"{WORKSPACE}payments/bulk/", BulkPaymentsEndpoint.as_view(), name="payments-bulk"),
+    path(f"{WORKSPACE}payment-account/", PaymentAccountEndpoint.as_view(), name="payment-account"),
+    path(f"{WORKSPACE}payment-account/check/", PaymentAccountCheckEndpoint.as_view(), name="payment-account-check"),
 ]

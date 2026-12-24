@@ -27,7 +27,9 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     web,
     ws as budget_ws,  # noqa: F401
 )
-from plane.db.models import BillingSettings, ClientCompany, ClientContact, Invoice, InvoiceLine
+from plane.bgtasks import stripe_task
+from plane.db.models import BillingSettings, ClientCompany, ClientContact, Invoice, InvoiceLine, PaymentAccount
+from plane.tests.contract.app.billing.fake_stripe import FakeStripe
 from plane.tests.contract.app.budget.test_portal_budget import contact  # noqa: F401
 from plane.tests.contract.app.test_document_app import files, live  # noqa: F401
 from plane.utils.invoice_sending import send
@@ -122,6 +124,70 @@ def sent_invoice(admin, bakery, ready):  # noqa: F811
         return send_draft(draft, by=admin.user, due_date=due_date)
 
     return make
+
+
+@pytest.fixture
+def stripe(monkeypatch):
+    """This server has a key, and Stripe is in memory."""
+    fake = FakeStripe()
+    monkeypatch.setattr("plane.utils.stripe_gate.gate", lambda: fake)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def later(monkeypatch):
+    """What waits for a worker, in place of a queue: the name of the task, and what it's about."""
+    waiting = []
+    for name in ("handle_message", "close_page", "send_receipt", "send_failure"):
+        monkeypatch.setattr(
+            f"plane.bgtasks.stripe_task.{name}.delay", lambda about, name=name: waiting.append((name, about))
+        )
+    return waiting
+
+
+@pytest.fixture
+def commit(django_capture_on_commit_callbacks):
+    """Do something, and what waits until it's saved."""
+
+    def run(job, *args, **kwargs):
+        with django_capture_on_commit_callbacks(execute=True):
+            return job(*args, **kwargs)
+
+    return run
+
+
+@pytest.fixture
+def work(later, commit):
+    """Do what waits for a worker, and what that leads to."""
+
+    def run():
+        while later:
+            name, about = later.pop(0)
+            commit(getattr(stripe_task, name), about)
+
+    return run
+
+
+@pytest.fixture
+def messages(monkeypatch):
+    """The emails to our own people: who gets them, and what they say."""
+    found = []
+
+    def keep(user_ids, workspace_id, url, **email):
+        found.append({"to": sorted(user_ids), "url": url, **email})
+
+    monkeypatch.setattr("plane.utils.notify.send_record_emails.delay", keep)
+    return found
+
+
+@pytest.fixture
+def account(ws, stripe, admin):  # noqa: F811
+    """Northside takes payments online."""
+    admin.ok("post", "payment-account/")
+    [stripe_account] = stripe.accounts
+    stripe.finish_form(stripe_account)
+    admin.ok("post", "payment-account/check/")
+    return PaymentAccount.objects.get(workspace=ws)
 
 
 def sending(person, draft, **fields):  # noqa: F811

@@ -4,9 +4,9 @@
 
 """The money that came in for invoices, what's still to pay, and the credit a client keeps.
 
-Every ``Payment`` is written here or in ``plane.utils.online_payments``. Whoever changes something holds ``money_lock``, so two payments at once are both
-counted. Afterwards ``rebalance`` puts everything right: an invoice is never below zero, and neither is the credit of a
-client. What's paid too much becomes credit right away.
+Every ``Payment`` is written here or in ``plane.utils.online_payments``. Whoever changes something holds
+``money_lock``, so two payments at once are both counted. Afterwards ``rebalance`` puts everything right: an invoice is
+never below zero, and neither is the credit of a client. What's paid too much becomes credit right away.
 """
 
 # Python imports
@@ -327,10 +327,15 @@ def _went_back(invoice, amount) -> InvoiceRefusal:
 
 
 def record_payment(
-    invoice, *, kind, amount, date, how, by, note="", write_off_rest=False, answer="", bank_line=""
+    invoice, *, kind, amount, date, how, by, note="", write_off_rest=False, answer="", bank_line="", bank_amount=ZERO
 ) -> Payment:
-    """Money that came in or went back, or what nobody has to pay anymore."""
+    """Money that came in or went back, or what nobody has to pay anymore.
+
+    ``bank_line`` is the ``fingerprint`` of a line on a bank statement, and ``bank_amount`` how much came in with it.
+    """
     with _held(invoice) as invoice:
+        if bank_line:
+            _check_bank_line(invoice, amount, bank_line, bank_amount)
         row = Payment(kind=kind, amount=amount, date=date, how=how, note=note.strip())
         if kind == PaymentKind.WRITTEN_OFF:
             row.how = ""
@@ -349,6 +354,13 @@ def record_payment(
             _answer(payment, invoice, answer, by)
         rebalance(invoice)
     return payment
+
+
+def _check_bank_line(invoice, amount, bank_line, bank_amount) -> None:
+    """One line can be for more than one invoice, but never for more than came in."""
+    before = Payment.objects.filter(workspace=invoice.workspace_id, bank_line=bank_line)
+    if amount + (before.aggregate(Sum("amount"))["amount__sum"] or ZERO) > bank_amount:
+        raise InvoiceRefusal("This line was recorded already.")
 
 
 def _to_change(payment, invoice) -> Payment:

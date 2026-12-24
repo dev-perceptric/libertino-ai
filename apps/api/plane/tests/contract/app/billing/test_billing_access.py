@@ -21,6 +21,7 @@ from plane.db.models import (
     InvoiceLine,
     InvoiceTime,
     Payment,
+    PaymentAccount,
     RecordActivity,
     TaxRate,
 )
@@ -45,8 +46,8 @@ MONEY = ("4321.00", "43.21", IBAN, "Northside BV")
 
 
 @pytest.fixture
-def scene(admin, item, bakery, ready, ws):
-    """A draft, one that was sent, and a tax rate."""
+def scene(admin, item, bakery, ready, ws, account):
+    """A draft, one that was sent, a tax rate, and a Stripe account."""
     books = Books(admin, item)
     books.budget({**HOURS, "price": "43.21"}).work(100 * HOUR)
     first = sent(admin, make(admin, bakery, pick(books)))
@@ -74,6 +75,7 @@ def calls(scene):
     upload = {"name": "Terms.pdf", "type": "application/pdf", "size": 10}
     typed = {"kind": "payment", "amount": "1.00", "date": "2026-12-22", "how": "cash"}
     payment = f"{out}payments/{scene['paid'].id}/"
+    bank_line = {"date": "2026-12-22", "amount": "4321.00", "text": scene["sent"]["number"]}
     return [
         ("get", "billing-settings/", None),
         ("patch", "billing-settings/", {"legal_name": "Mine"}),
@@ -117,10 +119,20 @@ def calls(scene):
         ("delete", payment, None),
         ("post", f"{payment}answer/", {"answer": "to_pay"}),
         ("post", f"{out}use-credit/", {"amount": "1.00"}),
+        ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
+        ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", "payment-account/", None),
+        ("post", "payment-account/", None),
+        ("patch", "payment-account/", {"allows_part": True}),
+        ("delete", "payment-account/", None),
+        ("post", "payment-account/check/", None),
     ]
 
 
-TABLES = (Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity)
+TABLES = (
+    *(Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity),
+    PaymentAccount,
+)
 
 
 def everything(slug="northside"):
@@ -212,14 +224,14 @@ def elsewhere(scene):
 
 def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
     before = everything()
-    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/"}
+    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "payment-account/"}
     for method, path, data in calls(scene):
         ours = Person(elsewhere.user).call(method, path, data)
         assert ours.status_code == 403, (method, path, ours.status_code)
         if path in lists and method != "post":
             continue
         theirs = elsewhere.call(method, path, data)
-        if path == "tax-rates/":
+        if path in ("tax-rates/", "payment-account/"):
             continue
         assert theirs.status_code in (400, 404), (method, path, theirs.status_code)
     assert everything() == before
