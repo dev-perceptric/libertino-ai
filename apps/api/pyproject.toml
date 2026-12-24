@@ -43,6 +43,8 @@ dependencies = [
     "google-genai==3.12.0",
     # slack
     "slack-sdk==3.27.1",
+    # online payments
+    "stripe==17.2.0",
     # apm
     "scout-apm==3.5.3",
     # public holidays per country
