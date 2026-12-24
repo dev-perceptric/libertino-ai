@@ -175,6 +175,14 @@ from .deal import (
     LostReason,
     StageKind,
 )
+from .proposal import (
+    AnswerKind,
+    PriceShows,
+    Proposal,
+    ProposalAnswer,
+    ProposalRecipient,
+    ProposalState,
+)
 from .team_note import TEAM_NOTE_FILE, TeamNote
 from .billing import BillingSettings, TaxRate
 from .invoice import (

@@ -23,7 +23,6 @@ from plane.db.models import (
 )
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.team import while_open
-from plane.utils import deals as deal_changes
 from plane.utils.deals import move_to_sent_stage, stages_of
 from plane.utils.modules import turn_off, turn_on
 
@@ -344,9 +343,12 @@ class TestChanging:
         admin.ok("patch", url(deal), {"client_id": str(bakery.id), "main_contact_id": str(cleo.id)})
         assert admin.ok("patch", url(deal), {"main_contact_id": None})["main_contact"] is None
 
-    def test_the_client_stays_after_a_proposal(self, admin, make_deal, make_client, monkeypatch):
+    def test_the_client_stays_after_a_proposal(self, admin, make_deal, make_client, version_of):
         deal, harbor = make_deal(admin), make_client("Harbor")
-        monkeypatch.setattr(deal_changes.proposals, "client_is_fixed", lambda deal: True)
+        proposal = version_of(Deal.objects.get(), 1)
+        assert admin.ok("get", url(deal))["client_is_fixed"] is False
+        proposal.delete()
+        version_of(Deal.objects.get(), 1, state="declined")
         assert admin.refused("patch", url(deal), {"client_id": str(harbor.id)}) == (
             "A proposal went out to Bakery, so the client stays. Make a new deal instead.",
             "client_id",
@@ -443,9 +445,9 @@ class TestDeleting:
         Deal.objects.update(stage=stage(ws, "won"))
         assert admin.refused("delete", url(deal))[0] == "This deal is won, so it stays."
 
-    def test_a_deal_with_a_sent_proposal_stays(self, admin, make_deal, monkeypatch):
+    def test_a_deal_with_a_sent_proposal_stays(self, admin, make_deal, version_of):
         deal = make_deal(admin)
-        monkeypatch.setattr(deal_changes.proposals, "client_is_fixed", lambda deal: True)
+        version_of(Deal.objects.get(), 1, state="sent")
         assert admin.refused("delete", url(deal))[0] == (
             "This deal has a proposal that was sent, so it stays. Mark it as lost instead."
         )

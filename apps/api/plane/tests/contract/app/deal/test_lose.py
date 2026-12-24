@@ -55,16 +55,16 @@ class TestLosing:
         data = {"reason_id": str(price.id), "note": "x" * 1001}
         assert mia.refused("post", url(make_deal(mia), "lose"), data)[1] == "note"
 
-    def test_it_closes_the_proposal(self, mia, make_deal, price, monkeypatch):
-        closed = mock.Mock()
-        monkeypatch.setattr(deal_changes.proposals, "close_proposals", closed)
-        deal = make_deal(mia)
+    def test_it_closes_the_proposal(self, mia, make_deal, price, version_of):
+        deal, other = make_deal(mia), make_deal(mia)
+        proposals = [version_of(Deal.objects.get(pk=row["id"]), 1, state="sent") for row in (deal, other)]
         mia.ok("post", url(deal, "lose"), {"reason_id": str(price.id)})
-        closed.assert_called_once_with(Deal.objects.get(), by=mia.user)
         # All of it or nothing
-        other = make_deal(mia)
-        closed.side_effect = RuntimeError
-        assert mia.call("post", url(other, "lose"), {"reason_id": str(price.id)}).status_code == 500
+        with mock.patch.object(deal_changes, "set_stage", side_effect=RuntimeError):
+            assert mia.call("post", url(other, "lose"), {"reason_id": str(price.id)}).status_code == 500
+        for proposal, state in zip(proposals, ("closed", "sent"), strict=True):
+            proposal.refresh_from_db()
+            assert proposal.state == state
         assert Deal.objects.get(pk=other["id"]).stage.kind == "open"
 
     def test_a_closed_deal(self, mia, make_deal, price):

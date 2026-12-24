@@ -11,8 +11,9 @@ from datetime import date
 
 import pytest
 from django.db import transaction
+from django.utils import timezone
 
-from plane.db.models import Budget, Deal, Service
+from plane.db.models import Budget, ClientContact, Deal, Proposal, Service
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     admin,
     bakery,
@@ -84,5 +85,34 @@ def make_deal(bakery):
             person.ok("post", f"budgets/{deal['budget_id']}/lines/", {"lines": list(lines)})
             deal = person.ok("get", f"deals/{deal['id']}/")
         return deal
+
+    return make
+
+
+@pytest.fixture
+def make_contact():
+    """Someone at a client. ``user`` lets them into the portal."""
+
+    def make(company, name, user=None, **fields):
+        now = timezone.now() if user else None
+        fields = {"email": f"{name.split()[0].lower()}@{company.name.split()[0].lower()}.test", **fields}
+        return ClientContact.objects.create(
+            company=company, name=name, user=user, invited_at=now, joined_at=now, **fields
+        )
+
+    return make
+
+
+@pytest.fixture
+def version_of():
+    """A version of a proposal, straight into the database: for tests that aren't about writing or sending one."""
+
+    def make(deal, version=1, state="draft", **fields):
+        if state != "draft":
+            fields = {"sent_at": timezone.now(), "number": "PRO-0001", **fields}
+        fields = {"title": deal.name, **fields}
+        return Proposal.objects.create(
+            workspace=deal.workspace, deal=deal, version=version, state=state, language="en", **fields
+        )
 
     return make
