@@ -109,15 +109,7 @@ export type TPaymentAccount = {
   connected_at?: string | null;
 };
 
-export type TPayRefusal =
-  | "paid"
-  | "credited"
-  | "on_its_way"
-  | "refund"
-  | "not_ready"
-  | "too_small"
-  | "currency"
-  | "";
+export type TPayRefusal = "paid" | "credited" | "on_its_way" | "refund" | "not_ready" | "too_small" | "currency" | "";
 
 /** What a client can do about an invoice that's open. */
 export type TClientPay = {

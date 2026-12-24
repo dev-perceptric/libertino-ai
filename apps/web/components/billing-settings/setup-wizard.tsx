@@ -63,7 +63,8 @@ type TStepsProps = TProps & {
 };
 
 const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
-  const { workspaceSlug, isOpen, onClose, onRestart, startAt, settings, rate, series, year, clients, canConnect } = props;
+  const { workspaceSlug, isOpen, onClose, onRestart, startAt, settings, rate, series, year, clients, canConnect } =
+    props;
   // states
   const [legalName, setLegalName] = useState(settings.legal_name);
   const [companyNumber, setCompanyNumber] = useState(settings.company_number);

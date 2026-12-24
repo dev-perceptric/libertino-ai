@@ -20,10 +20,7 @@ export class WhoOwesService extends APIService {
   }
 
   /** By currency, because dollars and euros don't add up. */
-  totals(
-    workspaceSlug: string,
-    params: Omit<TInvoiceFilters, "state"> & { today: string }
-  ): Promise<TInvoiceTotals> {
+  totals(workspaceSlug: string, params: Omit<TInvoiceFilters, "state"> & { today: string }): Promise<TInvoiceTotals> {
     return readApi(this.get(`/api/workspaces/${workspaceSlug}/invoices/totals/`, { params }));
   }
 

@@ -29,9 +29,7 @@ export function ConnectCard(props: { hasOwnKeys: boolean; isOpening: boolean; on
         />
       </div>
       {/* With their own keys there's no signing in, so nothing to say about it */}
-      {!hasOwnKeys && (
-        <p className="text-body-xs-regular text-secondary">{t("payments.account.have_account")}</p>
-      )}
+      {!hasOwnKeys && <p className="text-body-xs-regular text-secondary">{t("payments.account.have_account")}</p>}
     </SettingsBox>
   );
 }

@@ -41,7 +41,8 @@ const useHeadline = () => {
   const formatMoney = useMoney();
   return ({ state, still_to_pay, total, currency, due_date, is_overdue }: TPortalInvoice, pay?: TClientPay): string => {
     if (!state) return t("portal_invoices.credit_of", { amount: formatMoney(total, currency) });
-    const last = pay?.paid.findLast(({ is_refund }) => !is_refund);
+    const payments = pay?.paid.filter(({ is_refund }) => !is_refund);
+    const last = payments?.at(-1);
     if (last && pay?.why_not === "paid") return t("payments.pay.paid_on", { date: formatDay(last.date) });
     if (state === "paid" || state === "credited") return t(`portal_invoices.${state}`);
     const amount = formatMoney(still_to_pay ?? total, currency);

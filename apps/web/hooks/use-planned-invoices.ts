@@ -5,6 +5,8 @@
  */
 
 import useSWR from "swr";
+// plane imports
+import type { TBudgetLine } from "@plane/types";
 // components
 import { today } from "@/components/time-tracking/helper";
 // hooks
@@ -22,8 +24,14 @@ export const useRetainerInvoicing = (workspaceSlug: string, budgetId: string | u
   );
 };
 
-/** The parts of a fixed price. */
-export const usePaymentPlan = (workspaceSlug: string, budgetId: string, lineId: string | undefined) =>
-  useSWR(lineId ? `${INVOICE_KEY}_PAYMENT_PLAN_${lineId}` : null, () =>
-    plannedInvoicesService.plan(workspaceSlug, budgetId, lineId ?? "")
+/** The parts of a fixed price. A new price asks again if they still add up. */
+export const usePaymentPlan = (
+  workspaceSlug: string,
+  budgetId: string,
+  { id, total }: Pick<TBudgetLine, "id" | "total">
+) => {
+  const { canView } = useInvoiceAccess(workspaceSlug);
+  return useSWR(canView ? `${INVOICE_KEY}_PAYMENT_PLAN_${id}_${total ?? ""}` : null, () =>
+    plannedInvoicesService.plan(workspaceSlug, budgetId, id)
   );
+};

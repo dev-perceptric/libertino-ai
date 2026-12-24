@@ -106,11 +106,7 @@ export function PaymentsCard({ workspaceSlug, invoice }: Props) {
             />
           )}
           {can_change && (
-            <MenuItem
-              variant="danger"
-              label={t("payments.card.remove")}
-              onClick={() => setRemoving(payment)}
-            />
+            <MenuItem variant="danger" label={t("payments.card.remove")} onClick={() => setRemoving(payment)} />
           )}
         </MenuContent>
       </Menu>
@@ -154,16 +150,12 @@ export function PaymentsCard({ workspaceSlug, invoice }: Props) {
     return (
       <>
         <p aria-live="polite" className="text-h5-semibold break-words text-primary tabular-nums">
-          {isOpen
-            ? t("payments.card.left", { amount: formatMoney(left, currency) })
-            : t("payments.card.nothing_left")}
+          {isOpen ? t("payments.card.left", { amount: formatMoney(left, currency) }) : t("payments.card.nothing_left")}
         </p>
         {payments.length > 0 ? (
           <ul className="flex flex-col divide-y divide-subtle border-y border-subtle">{payments.map(renderPayment)}</ul>
         ) : (
-          state !== "credited" && (
-            <p className="text-body-xs-regular text-tertiary">{t("payments.card.empty")}</p>
-          )
+          state !== "credited" && <p className="text-body-xs-regular text-tertiary">{t("payments.card.empty")}</p>
         )}
         {online.is_open && <p className="text-body-xs-regular text-secondary">{t("payments.card.page_open")}</p>}
         {can_record && (

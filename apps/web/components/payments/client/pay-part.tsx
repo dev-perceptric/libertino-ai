@@ -25,6 +25,7 @@ export function PayPart({ currency, value, error, onChange }: Props) {
         autoComplete="off"
         maxLength={16}
         // They just asked for it
+        // oxlint-disable-next-line jsx_a11y/no-autofocus
         autoFocus
         label={`${t("payments.pay.part_amount")} (${currency})`}
         hint={t("payments.pay.part_hint")}

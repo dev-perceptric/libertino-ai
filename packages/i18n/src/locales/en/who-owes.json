@@ -9,7 +9,6 @@
     "totals": "What's open and paid",
     "totals_in": "Invoices in {currency}",
     "count": "{count, plural, one {# invoice} other {# invoices}}",
-    "tab": "{name}, {count, plural, one {# invoice} other {# invoices}}",
     "totals_failed": "The totals didn't load.",
     "ages": "How long it's open",
     "age": {
@@ -58,6 +57,13 @@
       "again": "Make another one",
       "failed": "We couldn't make your file. Try again.",
       "gone": "That file isn't there anymore. Make a new one."
+    },
+    "none": {
+      "all": "No invoices yet.",
+      "drafts": "No drafts.",
+      "open": "No invoices are open.",
+      "overdue": "Nothing is overdue.",
+      "paid": "No paid invoices yet."
     }
   }
 }

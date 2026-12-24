@@ -106,8 +106,7 @@ function RecordForm({ workspaceSlug, invoice, payments, payment, onSaved, onClos
 
   const renderDifference = () => {
     if (!typed || !difference) return null;
-    if (difference < 0)
-      return t("payments.record.over", { amount: rest, client: invoice.client_name });
+    if (difference < 0) return t("payments.record.over", { amount: rest, client: invoice.client_name });
     return t("payments.record.stays_open", { amount: rest });
   };
 

@@ -284,7 +284,7 @@ const Details = observer(function Details({ draft }: { draft: TDraft }) {
           label={t("payments.draft.credit")}
           description={t("payments.draft.credit_hint", {
             client: invoice.client_name,
-            amount: formatMoney(invoice.client_credit, invoice.currency),
+            amount: formatMoney(invoice.client_credit ?? "0", invoice.currency),
           })}
           checked={invoice.uses_credit}
           onCheckedChange={(uses_credit) => void updateOrTell({ uses_credit })}

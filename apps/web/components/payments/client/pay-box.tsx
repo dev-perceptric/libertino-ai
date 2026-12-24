@@ -9,7 +9,6 @@ import type { FormEvent, ReactNode } from "react";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
-import { CircularProgress } from "@makeplane/propel/components/circular-progress";
 import { useTranslation } from "@plane/i18n";
 import type { TClientPay } from "@plane/types";
 // components
@@ -81,11 +80,7 @@ function PayForm({ source, pay, onRefused }: Pick<Props, "source" | "onRefused">
           variant="primary"
           size="lg"
           stretch="full"
-          label={
-            isWrong
-              ? t("payments.pay.short")
-              : t("payments.pay.action", { amount: formatMoney(typed, currency) })
-          }
+          label={isWrong ? t("payments.pay.short") : t("payments.pay.action", { amount: formatMoney(typed, currency) })}
           loading={isOpening}
         />
         {allows_part && (
@@ -125,19 +120,15 @@ export function PayBox({ source, pay, wait, isPreview, onRefused }: Props) {
 
   const getNews = (): ReactNode => {
     if (wait === "checking")
-      return (
-        <span className="flex items-center gap-2">
-          <CircularProgress size="sm" aria-hidden />
-          {t("payments.pay.checking")}
-        </span>
-      );
+      return <span className="animate-pulse motion-reduce:animate-none">{t("payments.pay.checking")}</span>;
     if (!pay) return null;
     const { currency, on_its_way, why_not, failed, agency } = pay;
     if (on_its_way) return t("payments.pay.on_its_way", { amount: formatMoney(on_its_way.amount, currency) });
     // The title says that all of it is paid
     if (why_not === "paid" || why_not === "credited") return null;
     if (wait === "waiting" && !failed) return t("payments.pay.waiting");
-    const back = pay.paid.findLast(({ is_refund }) => is_refund);
+    const refunds = pay.paid.filter(({ is_refund }) => is_refund);
+    const back = refunds.at(-1);
     if (why_not === "refund" && back)
       return t("payments.pay.gave_back", {
         name: agency,
@@ -155,7 +146,12 @@ export function PayBox({ source, pay, wait, isPreview, onRefused }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div ref={newsRef} tabIndex={-1} role="status" className="text-body-sm-regular text-secondary outline-none empty:hidden">
+      <div
+        ref={newsRef}
+        tabIndex={-1}
+        role="status"
+        className="text-body-sm-regular text-secondary outline-none empty:hidden"
+      >
         {news}
       </div>
       {canPay &&

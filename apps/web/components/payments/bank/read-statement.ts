@@ -202,7 +202,8 @@ const CURRENCY_CODE = /^[A-Z]{3}$/;
 // https://regex101.com/?flavor=javascript&regex=%5E%5BA-Z%5D%7B2%7D%5Cd%7B2%7D%5BA-Z0-9%5D%7B11%2C30%7D%24&flags=gm&testString=NL91ABNA0417164300%0AINV-0042
 const ACCOUNT_NUMBER = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
-const isCurrency = (cell: string): boolean => CURRENCY_CODE.test(cell) && Intl.supportedValuesOf("currency").includes(cell);
+const isCurrency = (cell: string): boolean =>
+  CURRENCY_CODE.test(cell) && Intl.supportedValuesOf("currency").includes(cell);
 
 /** Reads what someone pasted, or a file from their bank, and finds out which column is what. */
 export const readStatement = (text: string, usual: TSeparators, locale: string): TStatement | undefined => {
@@ -272,6 +273,8 @@ export const readStatement = (text: string, usual: TSeparators, locale: string):
 export const getUnclearDate = ({ rows }: TStatement, date: number | undefined): string | undefined =>
   date === undefined ? undefined : readOrder(rows.map((row) => row[date] ?? "")).unclear;
 
+const cell = (row: string[], column: number | undefined): string => (column === undefined ? "" : (row[column] ?? ""));
+
 type TReadOptions = { currency: string; order: TDateOrder; separators: TSeparators; locale: string };
 
 /** The rows of money that came in. The others are only counted. */
@@ -281,7 +284,6 @@ export const readLines = (
   { currency, order, separators, locale }: TReadOptions
 ): TStatementLines => {
   const found: TStatementLines = { lines: [], notIn: 0, unread: 0, otherCurrency: 0 };
-  const cell = (row: string[], column: number | undefined) => (column === undefined ? "" : (row[column] ?? ""));
   const dateOrder = order ?? readOrder(rows.map((row) => cell(row, columns.date))).order;
   const both = rows.flatMap((row) => [cell(row, columns.amount), cell(row, columns.out)]);
   const ownSeparators = readSeparators(both, separators);

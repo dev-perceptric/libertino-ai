@@ -6,12 +6,7 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type {
-  TPaymentPlan,
-  TPaymentPlanPayload,
-  TRetainerInvoicing,
-  TRetainerInvoicingSettings,
-} from "@plane/types";
+import type { TPaymentPlan, TPaymentPlanPayload, TRetainerInvoicing, TRetainerInvoicingSettings } from "@plane/types";
 // helpers
 import { readApi } from "@/helpers/api-answer.helper";
 // services
@@ -46,12 +41,7 @@ export class PlannedInvoicesService extends APIService {
     return readApi(this.delete(this.url(workspaceSlug, budgetId, `lines/${lineId}/payment-plan/`)));
   }
 
-  draftPart(
-    workspaceSlug: string,
-    budgetId: string,
-    partId: string,
-    today: string
-  ): Promise<{ invoice_id: string }> {
+  draftPart(workspaceSlug: string, budgetId: string, partId: string, today: string): Promise<{ invoice_id: string }> {
     return readApi(
       this.post(this.url(workspaceSlug, budgetId, `payment-plan-parts/${partId}/draft/`), {}, { params: { today } })
     );
@@ -77,11 +67,7 @@ export class PlannedInvoicesService extends APIService {
     today: string
   ): Promise<{ invoice_id: string }> {
     return readApi(
-      this.post(
-        this.url(workspaceSlug, budgetId, "invoicing/draft/"),
-        { period_id: periodId },
-        { params: { today } }
-      )
+      this.post(this.url(workspaceSlug, budgetId, "invoicing/draft/"), { period_id: periodId }, { params: { today } })
     );
   }
 }

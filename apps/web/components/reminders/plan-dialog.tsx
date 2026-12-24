@@ -203,7 +203,9 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
 
   return (
     <DialogForm
-      title={plan ? t("invoice_reminders.plan.title_change", { name: plan.name }) : t("invoice_reminders.plan.title_new")}
+      title={
+        plan ? t("invoice_reminders.plan.title_change", { name: plan.name }) : t("invoice_reminders.plan.title_new")
+      }
       description={t("invoice_reminders.changes_count")}
       submitLabel={t("client_portal.common.save")}
       isSaving={isSaving}

@@ -70,11 +70,7 @@ export class PaymentsService extends APIService {
   /** Pay with what the client has with us. */
   payWithCredit(workspaceSlug: string, invoiceId: string, amount: string, today: string): Promise<TInvoicePayments> {
     return readApi(
-      this.post(
-        `/api/workspaces/${workspaceSlug}/invoices/${invoiceId}/use-credit/`,
-        { amount },
-        { params: { today } }
-      )
+      this.post(`/api/workspaces/${workspaceSlug}/invoices/${invoiceId}/use-credit/`, { amount }, { params: { today } })
     );
   }
 

@@ -155,13 +155,8 @@
       "credit_used": "Your credit"
     },
     "pay": {
-      "title": "Pay this invoice",
-      "due": "{amount} to pay, due {date}",
-      "due_now": "{amount} to pay",
-      "late": "{amount} to pay, was due {date}",
       "action": "Pay {amount}",
       "short": "Pay",
-      "opening": "Opening the payment page",
       "secure": "You pay on a secure Stripe page, in {name}'s name.",
       "other_way": "Rather use a bank transfer? The bank details are on the invoice.",
       "part": "Pay a part",
@@ -176,16 +171,14 @@
       "on_its_way": "Your bank payment of {amount} is on its way. That can take a few days.",
       "failed": "Your bank didn't complete the payment. You can try again or pay another way.",
       "gave_back": "{name} gave back {amount} on {date}.",
-      "preview": "Your client can pay here. You can't pay from a preview.",
-      "history": "What you paid"
+      "preview": "Your client can pay here. You can't pay from a preview."
     },
     "plan": {
       "title": "Payment plan",
       "paid": "Paid",
       "on": "On {date}",
       "milestone": "When {milestone} is done",
-      "later": "Later",
-      "open_invoice": "Open the invoice"
+      "later": "Later"
     },
     "bank": {
       "action": "Record from the bank",
@@ -232,7 +225,14 @@
       "done_none": "No payments recorded",
       "done_description": "Each invoice shows what's left now.",
       "not_recorded": "These didn't work",
-      "to_invoices": "Go to Invoices"
+      "to_invoices": "Go to Invoices",
+      "all_text": "All the text",
+      "other_invoice": "Pick another invoice",
+      "no_text": "No description",
+      "other_file": "Pick another file",
+      "paste_instead": "Paste rows instead",
+      "dates_required": "Pick a date.",
+      "other_currency": "{count, plural, one {# payment isn't in {currency}, so it isn't here.} other {# payments aren't in {currency}, so they aren't here.}}"
     },
     "history": {
       "amount": "Amount",

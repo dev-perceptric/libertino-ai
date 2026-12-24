@@ -15,6 +15,8 @@ export type TBudgetPick = {
   hasRest: boolean;
   /** Such as "2026-11-01_fee" */
   months: string[];
+  /** The ids of parts of a payment plan */
+  planParts: string[];
   /** How much of the fixed price, as it's typed */
   part: string;
   isPercent: boolean;
@@ -39,13 +41,14 @@ export const getFirstPick = (budget: TInvoiceChoiceBudget): TBudgetPick => {
     months: suggested.flatMap((choice) =>
       choice.key === "month" ? getMonthParts(choice).map((part) => getMonthKey(choice.month, part)) : []
     ),
+    planParts: suggested.flatMap((choice) => (choice.key === "plan_part" ? [choice.part_id] : [])),
     part: "",
     isPercent: true,
   };
 };
 
-export const hasPick = ({ hasHours, hasPart, hasRest, months }: TBudgetPick): boolean =>
-  hasHours || hasPart || hasRest || months.length > 0;
+export const hasPick = ({ hasHours, hasPart, hasRest, months, planParts }: TBudgetPick): boolean =>
+  hasHours || hasPart || hasRest || months.length > 0 || planParts.length > 0;
 
 /** Something with hours is ticked, so there's a choice in how they look. */
 export const hasHoursIn = (budget: TInvoiceChoiceBudget, pick: TBudgetPick): boolean =>
@@ -71,10 +74,12 @@ export const toInvoicePick = (
     : [
         ...(pick.hasHours ? [{ key: "hours" as const, until }] : []),
         ...(pick.hasPart ? [{ key: "part" as const, ...(pick.isPercent ? { percent: part } : { amount: part }) }] : []),
-        ...budget.choices.flatMap((choice) => {
+        ...budget.choices.flatMap((choice): TInvoicePick["choices"] => {
+          if (choice.key === "plan_part" && pick.planParts.includes(choice.part_id))
+            return [{ key: "plan_part", part_id: choice.part_id }];
           if (choice.key !== "month") return [];
           const parts = getMonthParts(choice).filter((name) => pick.months.includes(getMonthKey(choice.month, name)));
-          return parts.length ? [{ key: "month" as const, month: choice.month, parts, until }] : [];
+          return parts.length ? [{ key: "month", month: choice.month, parts, until }] : [];
         }),
       ],
 });

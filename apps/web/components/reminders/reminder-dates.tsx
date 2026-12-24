@@ -25,7 +25,9 @@ export function ReminderDates({ workspaceSlug, invoice, date, dueDate }: Props) 
   const getText = (): string => {
     if (!data.gets_reminders) return t("invoice_reminders.send.none", { client: invoice.client_name });
     if (!data.reminders.length) return t("invoice_reminders.send.all_passed");
-    return t("invoice_reminders.send.planned", { dates: data.reminders.map(({ on }) => formatDay(on, true)).join(", ") });
+    return t("invoice_reminders.send.planned", {
+      dates: data.reminders.map(({ on }) => formatDay(on, true)).join(", "),
+    });
   };
 
   return (

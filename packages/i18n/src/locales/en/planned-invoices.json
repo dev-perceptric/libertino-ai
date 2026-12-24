@@ -88,7 +88,6 @@
       "delete": "Remove the plan",
       "delete_title": "Remove this plan?",
       "delete_description": "Invoices you made stay. The rest shows up as one amount under Ready to invoice.",
-      "list_title": "Payment plan",
       "does_not_fit": "The price is {price} now, and the parts add up to {sum}. No drafts are made until it fits.",
       "fix": "Fix the plan",
       "states": {
@@ -102,7 +101,8 @@
       "after": "When {milestone} is done",
       "make": "Make the draft",
       "make_for": "Make the draft for {name}",
-      "failed": "That wasn't saved"
+      "failed": "That wasn't saved",
+      "milestone_label": "Milestone"
     },
     "choice": {
       "part": "{text} of the payment plan"

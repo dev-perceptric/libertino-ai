@@ -154,8 +154,23 @@ export function BudgetChoices(props: Props) {
           : formatMoney(choice.amount, currency),
         pick.hasRest,
         // Everything can't go together with a part of it
-        { hasRest: !pick.hasRest, hasHours: false, hasPart: false, months: [] }
+        { hasRest: !pick.hasRest, hasHours: false, hasPart: false, months: [], planParts: [] }
       );
+    if (choice.key === "plan_part") {
+      const isPicked = pick.planParts.includes(choice.part_id);
+      return renderTick(
+        choice.part_id,
+        t("planned_invoices.choice.part", { text: choice.text }),
+        formatMoney(choice.amount, currency),
+        isPicked,
+        {
+          planParts: isPicked
+            ? pick.planParts.filter((id) => id !== choice.part_id)
+            : [...pick.planParts, choice.part_id],
+          hasRest: false,
+        }
+      );
+    }
     return [
       ...getMonthParts(choice).map((part) => {
         const key = getMonthKey(choice.month, part);

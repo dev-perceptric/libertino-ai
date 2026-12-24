@@ -64,6 +64,10 @@ export function InvoiceReminders({ workspaceSlug, invoice }: Props) {
     setSkipping(undefined);
   };
 
+  const changeOne = async (action: "skip" | "send", { id }: TInvoiceReminder) => {
+    if (id) await run(action, () => remindersService.changeOne(workspaceSlug, invoice.id, id, action, today()));
+  };
+
   const getNote = ({ state, on, sent_at, amount, reason }: TInvoiceReminder): string => {
     if (state === "sent") {
       const date = formatDay(on);
@@ -76,7 +80,7 @@ export function InvoiceReminders({ workspaceSlug, invoice }: Props) {
   };
 
   const renderReminder = (reminder: TInvoiceReminder) => (
-    <li key={reminder.id} className="flex flex-col py-2">
+    <li key={reminder.id ?? reminder.on} className="flex flex-col py-2">
       <span className="text-body-xs-medium break-words text-primary">{reminder.subject}</span>
       <span className="text-caption-md-regular text-tertiary">{getNote(reminder)}</span>
     </li>
@@ -113,11 +117,7 @@ export function InvoiceReminders({ workspaceSlug, invoice }: Props) {
                 stretch="auto"
                 label={t("invoice_reminders.invoice.send")}
                 loading={busy === "send"}
-                onClick={() =>
-                  void run("send", () =>
-                    remindersService.changeOne(workspaceSlug, invoice.id, waiting.id, "send", today())
-                  )
-                }
+                onClick={() => void changeOne("send", waiting)}
               />
             )}
             {!paused && next && (
@@ -196,10 +196,7 @@ export function InvoiceReminders({ workspaceSlug, invoice }: Props) {
         isSubmitting={busy === "skip"}
         handleClose={() => setSkipping(undefined)}
         handleSubmit={async () => {
-          if (skipping)
-            await run("skip", () =>
-              remindersService.changeOne(workspaceSlug, invoice.id, skipping.id, "skip", today())
-            );
+          if (skipping) await changeOne("skip", skipping);
         }}
       />
     </section>

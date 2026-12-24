@@ -23,8 +23,8 @@ import { paymentsService } from "@/hooks/use-payments";
 
 const STRIPE_DASHBOARD = "https://dashboard.stripe.com/";
 
-const VARIANTS: Record<TPaymentAccountState, "success" | "info" | "warning"> = {
-  ready: "success",
+const VARIANTS: Record<TPaymentAccountState, "neutral" | "info" | "warning"> = {
+  ready: "neutral",
   checking: "info",
   unfinished: "warning",
   restricted: "warning",

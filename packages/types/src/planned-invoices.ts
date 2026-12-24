@@ -10,8 +10,6 @@ export type TPlanPartWhen = "click" | "date" | "milestone";
 
 export type TPlanPartState = "waiting" | "ready" | "drafted" | "sent" | "paid";
 
-export type TPlanPartInvoice = TInvoiceRef & { state: TInvoiceState };
-
 /** A part of a fixed price that gets its own invoice. */
 export type TPlanPart = {
   /** Empty until it's saved */
@@ -25,7 +23,7 @@ export type TPlanPart = {
   on: string | null;
   milestone: { id: string; name: string; date: string | null; is_done: boolean } | null;
   state: TPlanPartState | null;
-  invoice: TPlanPartInvoice | null;
+  invoice: TInvoiceRef | null;
 };
 
 export type TPaymentPlan = {
@@ -75,7 +73,7 @@ export type TRetainerInvoicingSettings = {
   approval_wait_days: number;
 };
 
-export type TRetainerMonth = {
+export type TRetainerInvoiceMonth = {
   period_id: string;
   starts_on: string;
   fee: string;
@@ -83,7 +81,7 @@ export type TRetainerMonth = {
   invoiced: string;
   /** Below zero: too much is invoiced */
   open: string;
-  invoices: TPlanPartInvoice[];
+  invoices: (TInvoiceRef & { state: TInvoiceState })[];
 };
 
 /** How a retainer turns into invoices, with what's invoiced for each period. */
@@ -103,5 +101,5 @@ export type TRetainerInvoicing = TRetainerInvoicingSettings & {
     /** Hours still wait for approval, until this day at the latest */
     waits_until: string | null;
   } | null;
-  months: TRetainerMonth[];
+  months: TRetainerInvoiceMonth[];
 };

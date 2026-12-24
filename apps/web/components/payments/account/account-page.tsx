@@ -7,7 +7,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 // plane imports
-import { CircularProgress } from "@makeplane/propel/components/circular-progress";
 import { useTranslation } from "@plane/i18n";
 import type { TPaymentAccount } from "@plane/types";
 // components
@@ -106,8 +105,7 @@ export function AccountPage(props: { workspaceSlug: string }) {
     <WorkspaceSettingsPageFrame settingsKey="online-payments" description={t("payments.account.description")}>
       <div role="status" className="contents">
         {isLooking && (
-          <p className="flex items-center gap-2 text-body-xs-regular text-secondary">
-            <CircularProgress size="sm" aria-hidden />
+          <p className="animate-pulse text-body-xs-regular text-secondary motion-reduce:animate-none">
             {t("payments.account.looking")}
           </p>
         )}
