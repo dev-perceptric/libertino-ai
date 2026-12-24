@@ -56,6 +56,7 @@ from plane.utils.deal_rules import (
 )
 from plane.utils.deal_steps import add_step
 from plane.utils.deal_value import is_priced
+from plane.utils.deleted import put_away
 from plane.utils.money import Money
 from plane.utils.notify import notify
 from plane.utils.numbers import next_number
@@ -537,8 +538,7 @@ def delete_deal(deal, *, by) -> None:
     budget = hold_budget(deal)
     record_activity(deal, "deleted", actor=by)
     record_activity(budget, "deleted", actor=by)
-    deal.delete()
-    budget.delete()
+    put_away(deal, by=by)
 
 
 # How a deal ends

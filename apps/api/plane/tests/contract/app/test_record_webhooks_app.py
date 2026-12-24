@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from plane.bgtasks.event_task import publish_event, send_to_webhooks
+from plane.bgtasks.event_task import publish_event, send_to_webhooks, without_names
 from plane.bgtasks.webhook_task import webhook_activity, webhook_send_task
 from plane.db.models import ClientCompany, ProjectUpdate, Webhook
 from plane.tests.team import BASE
@@ -220,3 +220,24 @@ class TestForm:
     def test_without_records_nothing_is_ticked(self, admin):
         made = admin.post(self.URL, {"url": "https://hooks.example/a", "issue": True}, format="json")
         assert (made.status_code, made.data["records"]) == (201, [])
+
+
+@pytest.mark.parametrize(
+    "old, new, sent_old, sent_new",
+    [
+        (None, {"id": "7", "name": "Merger"}, None, {"id": "7"}),
+        ({"id": "7", "name": "Merger", "color": "red"}, None, {"id": "7"}, None),
+        ("MRG-1 Buy them", "MRG-2 Sell them", None, None),
+        ({"name": "Merger"}, ["Merger"], None, None),
+    ],
+)
+@pytest.mark.parametrize("field", ["project", "work_item"])
+def test_projects_and_work_items_only_have_an_id(field, old, new, sent_old, sent_new):
+    change = {"field": field, "old": old, "new": new}
+    assert without_names(change) == {"field": field, "old": sent_old, "new": sent_new}
+    assert change["new"] == new
+
+
+def test_other_fields_keep_their_values():
+    change = {"field": "client", "old": None, "new": {"id": "7", "name": "Bakery"}}
+    assert without_names(change) == change

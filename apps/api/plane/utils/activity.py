@@ -32,6 +32,7 @@ from django.utils import timezone
 # Module imports
 from plane.bgtasks.event_task import as_json, make_event, publish_event
 from plane.db.models import Project, RecordActivity
+from plane.utils.origin import current_source
 from plane.utils.record_types import event_record_types, record_model  # noqa: F401
 
 
@@ -59,8 +60,9 @@ def record_activity(record, verb: str, *, actor, changes: Iterable[Change] = (),
 
     Call it inside the transaction of the change itself, so there's never one without the other.
     ``actor`` is None when nobody did it, such as a daily task. ``depth`` counts automations in a row.
-    An ``updated`` without changes is ignored.
+    An ``updated`` without changes is ignored. A change with an API key says so, whatever saves it.
     """
+    source = current_source() if source == "app" else source
     changes = [as_json(asdict(change)) for change in changes]
     if verb == "updated" and not changes:
         return

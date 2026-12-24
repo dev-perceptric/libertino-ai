@@ -36,6 +36,7 @@ from plane.utils.api import person_ref
 from plane.utils.budget import decimals, round_money
 from plane.utils.budget_lines import states, takes
 from plane.utils.budget_periods import day_name, open_for, today_in
+from plane.utils.deleted import put_away
 from plane.utils.expense_sums import billed_of, net_of
 from plane.utils.invoiced import draft_with, invoiced_expenses
 from plane.utils.numbers import next_number
@@ -73,9 +74,12 @@ def is_own(expense, user) -> bool:
     return user.id in (expense.person_id, expense.created_by_id)
 
 
-def expenses_for(money):
-    """What this person may open: everything, or their own and those on budgets whose money they see."""
-    expenses = Expense.objects.filter(workspace__slug=money.slug)
+def expenses_for(money, expenses=None):
+    """What this person may open: everything, or their own and those on budgets whose money they see.
+
+    ``expenses`` are the ones to choose from, when that isn't all that are there.
+    """
+    expenses = (Expense.objects.all() if expenses is None else expenses).filter(workspace__slug=money.slug)
     if money.sees_all:
         return expenses
     theirs = Q(person=money.user) | Q(created_by=money.user)
@@ -274,7 +278,7 @@ class ExpenseSaver:
             self.check_month(expense.budget, None, expense.date)
         record_activity(expense, "deleted", actor=self.money.user)
         remove_file(expense.receipt_id)
-        expense.delete()
+        put_away(expense, by=self.money.user)
 
     def set_receipt(self, expense, asset) -> None:
         """Give it another receipt, or none. The one before it is gone."""
@@ -460,10 +464,8 @@ def check_cents(amount, currency, field) -> None:
 
 def let_go(budget) -> None:
     """Before a budget is deleted: its expenses stay with the client, and wait for another budget. The markup was for
-    this one."""
-    # The ones that were deleted before it go nowhere, but a line without its budget can't be stored
-    Expense.all_objects.filter(budget=budget, deleted_at__isnull=False).update(budget=None, service=None)
-    expenses = list(Expense.objects.select_for_update().filter(budget=budget))
+    this one. The ones that were deleted before it can still come back, so they get the same."""
+    expenses = list(Expense.all_objects.select_for_update().filter(budget=budget))
     for expense in expenses:
         expense.budget = expense.service = None
         expense.client_id = budget.client_id
@@ -471,4 +473,4 @@ def let_go(budget) -> None:
         expense.markup = expense.billable_amount = 0
         expense.show_client, expense.updated_at = False, timezone.now()
     fields = ["budget", "service", "client", "net_amount", "markup", "billable_amount", "show_client", "updated_at"]
-    Expense.objects.bulk_update(expenses, fields, batch_size=500)
+    Expense.all_objects.bulk_update(expenses, fields, batch_size=500)

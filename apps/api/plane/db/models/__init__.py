@@ -129,6 +129,7 @@ from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import EntryApproval, EntrySource, TimeEntry, Timer
 from .workspace_module import WorkspaceModule
 from .record_activity import RecordActivity
+from .deleted_record import DeletedRecord
 from .approval import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState
 from .notification_switch import NotificationSwitch
 from .number_series import NumberSeries

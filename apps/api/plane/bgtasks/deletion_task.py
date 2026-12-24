@@ -136,6 +136,7 @@ def hard_delete():
         CycleIssue,
         Estimate,
         EstimatePoint,
+        DeletedRecord,
     )
 
     days = settings.HARD_DELETE_AFTER_DAYS
@@ -183,6 +184,9 @@ def hard_delete():
     _ = Estimate.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
 
     _ = EstimatePoint.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+
+    # what it took to bring them back goes along with the records
+    _ = DeletedRecord.all_objects.filter(created_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
 
     # at last, check for every thing which ever is left and delete it
     # Get all Django models
