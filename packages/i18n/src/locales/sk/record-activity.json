@@ -31,7 +31,8 @@
       "cancelled": "{name}: zrušené",
       "opened": "{name}: otvorené",
       "credited": "{name}: dobropisované",
-      "scheduled": "{name}: odoslanie naplánované"
+      "scheduled": "{name}: odoslanie naplánované",
+      "published": "{name}: zverejnené"
     },
     "types": {
       "work_item": "Pracovné položky",
@@ -54,7 +55,8 @@
       "deal": "Obchodné prípady",
       "budget": "Rozpočty",
       "time_entry": "Záznamy času",
-      "time_week": "Týždne"
+      "time_week": "Týždne",
+      "client_report": "Reporty pre klientov"
     },
     "webhooks": {
       "title": "Ďalšie záznamy",
@@ -62,7 +64,8 @@
       "review": "Odoslanie klientovi alebo odpoveď",
       "client_contact": "Pripojenie k portálu",
       "invoice": "Vytvorenie, odoslanie alebo otvorenie klientom",
-      "time_week": "Odoslané, schválené alebo vrátené"
+      "time_week": "Odoslané, schválené alebo vrátené",
+      "client_report": "Vytvorenie, zmena alebo zverejnenie"
     }
   }
 }

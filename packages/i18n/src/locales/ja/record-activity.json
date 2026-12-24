@@ -31,7 +31,8 @@
       "cancelled": "{name}さんがキャンセルしました",
       "opened": "{name}さんが開きました",
       "credited": "{name}さんがクレジットノートで取り消しました",
-      "scheduled": "{name}さんが送信日を設定しました"
+      "scheduled": "{name}さんが送信日を設定しました",
+      "published": "{name}さんが公開しました"
     },
     "types": {
       "work_item": "作業項目",
@@ -54,7 +55,8 @@
       "deal": "商談",
       "budget": "予算",
       "time_entry": "時間の記録",
-      "time_week": "週"
+      "time_week": "週",
+      "client_report": "クライアント向けレポート"
     },
     "webhooks": {
       "title": "その他の記録",
@@ -62,7 +64,8 @@
       "review": "クライアントへの送信、または回答",
       "client_contact": "ポータルへの参加",
       "invoice": "作成、送信、またはクライアントによる開封",
-      "time_week": "提出、承認、差し戻し"
+      "time_week": "提出、承認、差し戻し",
+      "client_report": "作成、変更、または公開"
     }
   }
 }

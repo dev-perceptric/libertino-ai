@@ -31,7 +31,8 @@
       "cancelled": "{name} heeft dit geannuleerd",
       "opened": "{name} heeft dit geopend",
       "credited": "{name} heeft dit gecrediteerd",
-      "scheduled": "{name} heeft de verzending gepland"
+      "scheduled": "{name} heeft de verzending gepland",
+      "published": "{name} heeft dit gepubliceerd"
     },
     "types": {
       "work_item": "Werkitems",
@@ -54,7 +55,8 @@
       "deal": "Deals",
       "budget": "Budgetten",
       "time_entry": "Tijdregistraties",
-      "time_week": "Weken"
+      "time_week": "Weken",
+      "client_report": "Klantrapporten"
     },
     "webhooks": {
       "title": "Meer onderdelen",
@@ -62,7 +64,8 @@
       "review": "Naar een klant gestuurd of beantwoord",
       "client_contact": "Lid geworden van het portaal",
       "invoice": "Gemaakt, verstuurd of geopend door een klant",
-      "time_week": "Verstuurd, goedgekeurd of teruggestuurd"
+      "time_week": "Verstuurd, goedgekeurd of teruggestuurd",
+      "client_report": "Gemaakt, gewijzigd of gepubliceerd"
     }
   }
 }
