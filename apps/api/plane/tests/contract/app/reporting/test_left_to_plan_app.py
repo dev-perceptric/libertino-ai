@@ -15,6 +15,7 @@ from django.utils import timezone
 from plane.db.models import (
     Booking,
     Budget,
+    ClientCompanyProject,
     Holiday,
     HolidayCalendar,
     Placeholder,
@@ -353,7 +354,7 @@ class TestChanging:
 
     def test_a_work_item_of_another_client(self, admin, web, booking, make_client, make_item):
         item = make_item(web, make_client("Lumen", web))
-        response = change(admin, booking, issue_id=str(item.id))
+        response = change(admin, booking, issue_id=str(item.id), service_id=str(booking.service_id))
         assert (response.status_code, response.data) == (400, {"error": ONLY_OPEN})
         assert change(admin, booking, issue_id=str(item.id), service_id=None).status_code == 200
 
@@ -392,6 +393,74 @@ class TestChanging:
         assert response.status_code == 200, response.data
         booking.refresh_from_db()
         assert booking.service_id is None
+
+
+class TestOtherWork:
+    """A booking that gets other work, where nobody says which line: the form shows the one that's saved."""
+
+    @pytest.fixture
+    def booking(self, ana, design, book):
+        return book(ana, dec(16), dec(18), 4, design)
+
+    @pytest.fixture
+    def lumen(self, web, make_client):
+        return make_client("Lumen", web)
+
+    def saved(self, admin, booking, project, issue=None):
+        """What the form shows for this, which has to be what's saved."""
+        asked = {"booking": booking.id, "first": "2026-12-16", "last": "2026-12-18"}
+        shown = lines(admin, project, **asked, **({"issue": issue.id} if issue else {}))["picked_id"]
+        fields = {"project_id": str(project.id), "issue_id": issue and str(issue.id), "add_people": True}
+        response = change(admin, booking, **fields)
+        assert response.status_code == 200, response.data
+        assert response.data["bookings"][0]["service_id"] == shown
+        return shown
+
+    def test_nothing_new(self, admin, web, booking, design):
+        assert self.saved(admin, booking, web) == str(design.id)
+
+    def test_other_work_for_the_same_client(self, admin, web, bakery, booking, design, make_item):
+        assert self.saved(admin, booking, web, make_item(web, bakery)) == str(design.id)
+        # A closed line can stay too
+        Service.objects.filter(pk=design.pk).update(closed_at=timezone.now())
+        assert self.saved(admin, booking, web, make_item(web, bakery)) == str(design.id)
+
+    @pytest.mark.parametrize("names, picked", [([], None), (["Logo"], "Logo"), (["Logo", "Cards"], None)])
+    def test_work_for_another_client(self, admin, web, booking, lumen, make_item, names, picked):
+        if names:
+            sold = [{"name": name, "quantity": "5"} for name in names]
+            admin.make_budget(sold, client_id=str(lumen.id), name="Brand")
+        found = self.saved(admin, booking, web, make_item(web, lumen))
+        assert found == (str(line_of(picked).id) if picked else None)
+
+    def test_a_project_with_one_line(self, admin, booking, make_client, make_project):
+        shop = make_project("SHOP")
+        sold = [{"name": "Window", "quantity": "5"}]
+        client_id = str(make_client("Lumen", shop).id)
+        admin.make_budget(sold, client_id=client_id, project_id=str(shop.id), name="Shop")
+        assert self.saved(admin, booking, shop) == str(line_of("Window").id)
+
+    def test_a_line_for_all_projects_of_a_client(self, admin, web, bakery, ana, book, make_project):
+        shop = make_project("SHOP")
+        ClientCompanyProject.objects.create(company=bakery, project=shop)
+        admin.make_budget([{"name": name, "quantity": "5"} for name in ("Care", "Other")], client_id=str(bakery.id))
+        care = line_of("Care")
+        booking = book(ana, dec(16), dec(18), 4, care)
+        assert self.saved(admin, booking, shop) == str(care.id)
+        # Sent on purpose, it isn't lost either
+        booking = book(ana, dec(16), dec(18), 4, care)
+        response = change(admin, booking, project_id=str(shop.id), service_id=str(care.id), add_people=True)
+        assert response.status_code == 200, response.data
+        assert response.data["bookings"][0]["service_id"] == str(care.id)
+
+    def test_the_rest_of_a_repeat(self, admin, web, ana, design, lumen, make_item):
+        admin.make_budget([{"name": "Logo", "quantity": "5"}], client_id=str(lumen.id), name="Brand")
+        repeat = {"every": "week", "until": "2027-01-31"}
+        made = new_booking(admin, web, ana, service_id=str(design.id), repeat=repeat).data["bookings"]
+        booking = Booking.objects.get(pk=made[0]["id"])
+        response = change(admin, booking, issue_id=str(make_item(web, lumen).id), scope="all")
+        assert response.status_code == 200, response.data
+        assert set(Booking.objects.values_list("service_id", flat=True)) == {line_of("Logo").id}
 
 
 class TestNotPlannedYet:

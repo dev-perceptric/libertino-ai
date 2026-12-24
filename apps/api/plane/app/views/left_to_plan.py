@@ -112,10 +112,15 @@ class BookingLinesEndpoint(LeftBaseView):
         offered = lines.offered(project.id, clients)
         first, last = asked.get("first"), asked.get("last")
         new = self.new_bookings(access, project, asked)
-        without = access.bookings().filter(id=asked.get("booking")).values_list("id", flat=True).first()
+        changed = access.bookings().filter(id=asked.get("booking")).select_related("service__budget").first()
+        without = changed.id if changed else None
         bookings = Bookings(access, [line.id for line in offered], self.today, without=without)
         rooms = rooms_for_booking(offered, self.today, bookings, first, last)
-        picked = lines.pick(project.id, clients, first or self.today)
+        # What it's saved with when nobody picks one
+        if changed:
+            picked = lines.pick_again(changed, project.id, issue, first or self.today)
+        else:
+            picked = lines.pick(project.id, clients, first or self.today)
         sees_maybe = sees_every_maybe(access)
 
         def asked_of(line, room):

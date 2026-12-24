@@ -13,7 +13,7 @@ from uuid import UUID
 from django.db.models import Q
 
 # Module imports
-from plane.db.models import Billing, BudgetState, Issue, Service
+from plane.db.models import Billing, Booking, BudgetState, Issue, Service
 from plane.utils.budget_lines import LinePicker, covers
 from plane.utils.modules import module_on
 from plane.utils.money import Money
@@ -74,6 +74,21 @@ class BookingLines:
         if len(lines) != 1 or not self._budgets.filter(id=lines[0].budget_id).exists():
             return None
         return lines[0]
+
+    def pick_again(self, before: Booking, project_id: UUID, issue: Issue | None, first: date) -> Service | None:
+        """The line of a booking that gets this work, when nobody says which one. ``before`` is how it was.
+
+        It keeps the one it has while that's for the same client, and else it gets the only one there is.
+        """
+        line = before.service if before.service_id and not before.service.deleted_at else None
+        if (before.project_id, before.issue_id) == (project_id, issue.id if issue else None):
+            return line
+        # In the same project a line that closed can stay
+        stays = self.fits if before.project_id == project_id else self.is_open
+        if line and stays(line, project_id, issue):
+            return line
+        clients = self.clients(project_id, issue) if self.is_on else []
+        return self.pick(project_id, clients, first)
 
     def is_open(self, line: Service, project_id: UUID, issue: Issue | None) -> bool:
         """Whether someone can be booked on it from now on."""
