@@ -38,6 +38,8 @@ def rows_and_line(automation, offer, ctx):
     rows = ctx.rows(about)
     if not automation.is_everywhere:
         rows = about.in_projects(rows, automation.project_ids)
+    if trigger.looks_at:
+        rows = rows.filter(trigger.looks_at(automation.trigger, ctx))
     return about, rows, trigger.over(automation.trigger, ctx)
 
 

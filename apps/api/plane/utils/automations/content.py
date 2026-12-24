@@ -6,10 +6,10 @@
 
 A rule is kept as JSON::
 
-    trigger     {key, days, field, include_bulk, clock: {every, weekday, day, time},
+    trigger     {key, days, percent, margin, field, include_bulk, clock: {every, weekday, day, time},
                  each: {about, conditions, as: each | list}}
     conditions  {join: all | any, items: [{field, op, value} or another group]}
-    actions     [{do: tell | email_client | change | make_work_item | comment | ask_update, ...}]
+    actions     [{do: tell | email_client | change | make_work_item | comment | ask_update | finish_budget, ...}]
 
 It can be saved while parts of it are still empty. It can't be turned on then.
 """
@@ -24,12 +24,12 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import ClientCompanyProject, DealStage, Label, Module, Project, ProjectMember, State
-from plane.utils.automations.access import Editor, owner_problems, sees_money
+from plane.utils.automations.access import Editor, owner_problems, sees_money, who_sees_money
 from plane.utils.automations.conditions import is_group, leaves, ops_for
 from plane.utils.automations.dates import MAX_DAYS
 from plane.utils.automations.errors import ContentError, RuleError
 from plane.utils.automations.matches import MAX_RECORDS, matching
-from plane.utils.automations.parts import CLOCK, Offer
+from plane.utils.automations.parts import CLOCK, Offer, money_triggers
 from plane.utils.automations.parts.base import PRIORITIES, STATE_GROUPS, Ctx, on_projects, on_team
 from plane.utils.automations.people import MAX_PEOPLE, ROLES, ROLES_WITHOUT_RECORD
 from plane.utils.automations.words import NEW_ITEM_WORDS, is_for_client, words_for, words_in
@@ -47,7 +47,9 @@ MAX_ACTIONS = 10
 MAX_CONDITIONS = 20
 MAX_VALUES = 50
 FIRST_MATCHES = 5
-ACTIONS = ("tell", "email_client", "change", "make_work_item", "comment", "ask_update")
+ACTIONS = ("tell", "email_client", "change", "make_work_item", "comment", "ask_update", "finish_budget")
+# The numbers a trigger can ask for, and what they can be
+TRIGGER_NUMBERS = {"days": (1, MAX_DAYS), "percent": (1, 1000), "margin": (-100, 100)}
 # What a clock can do on its own, without going through a list
 CLOCK_ACTIONS = ("tell", "make_work_item")
 CONTENT_FIELDS = ("name", "is_everywhere", "project_ids", "trigger", "conditions", "actions")
@@ -65,7 +67,10 @@ def is_list(trigger):
 def actions_for(trigger, about, offer):
     if is_list(trigger):
         return ("tell",)
-    return offer.actions(about) if about else CLOCK_ACTIONS
+    if about is None:
+        return CLOCK_ACTIONS
+    known = offer.triggers.get(trigger.get("key"))
+    return tuple(key for key in offer.actions(about) if known is None or key not in known.leaves_out)
 
 
 def roles_for(trigger, about):
@@ -179,6 +184,10 @@ class Cleaner:
         if uses_money(content, self.offer) and not sees_money(self.user, self.slug):
             self.at("when")
             self.refuse("This rule looks at amounts you can't see. Ask an admin for access to them.")
+        finishing = next((index for index, action in enumerate(actions) if action["do"] == "finish_budget"), None)
+        if finishing is not None and not Money(self.user, self.slug).sees_some:
+            self.at("then", finishing)
+            self.refuse("You can't finish budgets. Ask an admin for access to them.")
         return content
 
     def where(self, data):
@@ -203,9 +212,10 @@ class Cleaner:
         if trigger is None:
             self.refuse("We can't start a rule that way. Pick when it starts again.")
         cleaned = {"key": key}
-        if "days" in trigger.needs:
-            days = data.get("days")
-            cleaned["days"] = None if days is None else self.number(days, 1, MAX_DAYS)
+        for name, limits in TRIGGER_NUMBERS.items():
+            if name in trigger.needs:
+                number = data.get(name)
+                cleaned[name] = None if number is None else self.number(number, *limits)
         if trigger.listens:
             cleaned["include_bulk"] = self.yes_no(data.get("include_bulk", False))
         if trigger.watches and data.get("field"):
@@ -395,6 +405,9 @@ class Cleaner:
     def do_ask_update(self, data):
         return {}
 
+    def do_finish_budget(self, data):
+        return {}
+
     def check_ids(self, content):
         """Whatever is new has to be something this person can open themselves."""
         known = {(look.kind, look.id) for look in _walk(self.before, self.offer)} if self.before else set()
@@ -462,8 +475,11 @@ def _walk_trigger(trigger, about, offer, one_project):
     if key != CLOCK:
         if key not in offer.triggers:
             yield Look("when", None, "trigger")
-        elif "days" in offer.triggers[key].needs and not trigger.get("days"):
-            yield Look("when", None, "days")
+        else:
+            for name in TRIGGER_NUMBERS:
+                # Zero is a margin too
+                if name in offer.triggers[key].needs and trigger.get(name) is None:
+                    yield Look("when", None, name)
         return
     if not trigger.get("clock"):
         yield Look("when", None, "clock")
@@ -618,16 +634,20 @@ def uses_money(content, offer):
 
 
 def problems(automations, offer):
-    """``owner_problems``, and a rule that looks at amounts its owner no longer sees."""
+    """``owner_problems``, and a rule that uses amounts its owner no longer sees."""
     found = owner_problems(automations)
     for automation in automations:
-        if (
-            not found[automation.id]
-            and uses_money(content_of(automation), offer)
-            and not sees_money(automation.owner, automation.workspace.slug)
-        ):
+        if not found[automation.id] and not _sees_enough(automation, offer):
             found[automation.id] = "owner_lost_access"
     return found
+
+
+def _sees_enough(automation, offer):
+    owner, slug = automation.owner, automation.workspace.slug
+    if uses_money(content_of(automation), offer) and not sees_money(owner, slug):
+        return False
+    finishes = any(action["do"] == "finish_budget" for action in automation.actions)
+    return not finishes or Money(owner, slug).sees_some
 
 
 def warnings(automation):
@@ -638,6 +658,8 @@ def warnings(automation):
     for index, action in enumerate(automation.actions):
         if action["do"] == "tell":
             result += _people_outside(automation, index, action)
+            if trigger.get("key") in money_triggers():
+                result += _people_without_money(automation, index, action)
         known = {word.key for word in words_for(about, trigger.get("key"))}
         result += [
             {"code": "word_not_for_client", "index": index, "word": word}
@@ -708,6 +730,15 @@ def _people_outside(automation, index, action):
         {"code": "not_on_projects", "index": index, "user_id": user_id}
         for user_id in user_ids
         if is_on.get(user_id, set()) != projects
+    ]
+
+
+def _people_without_money(automation, index, action):
+    """People who can't be told that a margin is low, as that gives the number away."""
+    user_ids = [person["user"] for person in action.get("people") or () if "user" in person]
+    with_money = {str(user_id) for user_id in who_sees_money(user_ids, automation.workspace.slug)}
+    return [
+        {"code": "no_money", "index": index, "user_id": user_id} for user_id in user_ids if user_id not in with_money
     ]
 
 

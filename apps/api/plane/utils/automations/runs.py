@@ -23,7 +23,7 @@ from plane.utils.automations.content import missing_parts, problems
 from plane.utils.automations.engine import is_stopped, pause, queue, works_for
 from plane.utils.automations.matches import MAX_RECORDS, matching
 from plane.utils.automations.notices import say_about
-from plane.utils.automations.parts import Offer
+from plane.utils.automations.parts import Offer, money_triggers
 from plane.utils.automations.parts.base import Ctx
 from plane.utils.exception_logger import log_exception
 
@@ -39,6 +39,7 @@ def context(automation, run=None, now=None):
         now=now or timezone.now(),
         changes=run.changes if run else [],
         actor_id=run.started_by.get("actor_id") if run else None,
+        record_id=run.record_id if run else None,
     )
 
 
@@ -170,13 +171,15 @@ def leave_trace(run, automation, step):
     record_type, record_id = ("work_item", step["item_id"]) if step.get("item_id") else (run.record_type, run.record_id)
     if step["state"] != RunState.DONE or not record_id:
         return
+    # Once the rule is deleted, this says who could read its name. For one about money that's only admins
+    is_open = automation.trigger_key not in money_triggers()
     AutomationTrace.objects.create(
         workspace_id=run.workspace_id,
         automation_id=automation.id,
         run_id=run.id,
         rule_name=automation.name,
-        is_everywhere=automation.is_everywhere,
-        project_ids=automation.project_ids,
+        is_everywhere=automation.is_everywhere and is_open,
+        project_ids=automation.project_ids if is_open else [],
         record_type=record_type,
         record_id=record_id,
         do=step["do"],

@@ -14,6 +14,7 @@ from plane.utils.automations.access import sees_money
 from plane.utils.automations.conditions import ops_for
 from plane.utils.automations.parts import CLOCK, Offer, all_abouts
 from plane.utils.client_portal import person_name
+from plane.utils.money import Money
 
 LAST_VERSIONS = 50
 
@@ -26,12 +27,13 @@ def person_data(user):
 
 def visible_runs(editor):
     """Runs for records in projects this person is on. Without a project, those for records they can open."""
-    runs = AutomationRun.objects.filter(Q(project_id__isnull=True) | Q(project_id__in=editor.open_ids))
+    private = [about for about in all_abouts() if not about.has_project]
+    # Some of those have a project, and that isn't what decides who can open them
+    is_private = Q(record_type__in=[about.key for about in private])
+    runs = AutomationRun.objects.filter(Q(project_id__isnull=True) | Q(project_id__in=editor.open_ids) | is_private)
     if editor.is_admin:
         return runs
-    for about in all_abouts():
-        if about.has_project:
-            continue
+    for about in private:
         if about.key not in editor.private_rows:
             editor.private_rows[about.key] = about.rows(editor.user, editor.slug)
         rows = editor.private_rows[about.key].order_by().values("pk")
@@ -94,7 +96,7 @@ def full_rule_data(automation, editor, last_run=None):
 def options_data(user, slug):
     """Everything the builder can offer in this workspace."""
     offer = Offer(slug)
-    with_money = sees_money(user, slug)
+    with_money, can_finish = sees_money(user, slug), Money(user, slug).sees_some
 
     def about_data(trigger, about, key):
         known = [word for word in words.words_for(about, key) if with_money or not word.is_money]
@@ -103,7 +105,11 @@ def options_data(user, slug):
         has_event = bool(key in offer.triggers and offer.triggers[key].listens)
         shared = ("link", "today") if about else ("today",)
         return {
-            "actions": list(content.actions_for(trigger, about, offer)),
+            "actions": [
+                action
+                for action in content.actions_for(trigger, about, offer)
+                if can_finish or action != "finish_budget"
+            ],
             "roles": list(content.roles_for(trigger, about)),
             "words": [{"key": word.key, "for_client": word.for_client} for word in known]
             + [{"key": word, "for_client": True} for word in shared],

@@ -258,9 +258,20 @@ def total_without_more(budget, on: date) -> Decimal:
 
 
 def finish_budget(
-    budget_id, *, money, on: date | None = None, remove_bookings=None, nothing_more=False, note=""
+    budget_id,
+    *,
+    money,
+    on: date | None = None,
+    remove_bookings=None,
+    nothing_more=False,
+    note="",
+    source="app",
+    depth=0,
 ) -> Budget:
-    """``remove_bookings`` says what happens to what a check can take care of. None: nobody said so yet."""
+    """``remove_bookings`` says what happens to what a check can take care of. None: nobody said so yet.
+
+    ``source`` and ``depth`` are the ones of ``record_activity``, for a rule.
+    """
     with transaction.atomic():
         budget = hold(budget_id)
         if not money.sees(budget):
@@ -291,7 +302,7 @@ def finish_budget(
         if remove_bookings:
             for check in resolvable:
                 check.resolve(budget, on, money.user)
-        record_state(budget, "closed", before, money.user)
+        record_state(budget, "closed", before, money.user, source=source, depth=depth)
     return budget
 
 
@@ -315,8 +326,9 @@ def save_state(budget) -> None:
     budget.save(update_fields=fields)
 
 
-def record_state(budget, verb, before, actor) -> None:
-    record_activity(budget, verb, actor=actor, changes=changes_between(before, budget_facts(budget), MONEY_FACTS))
+def record_state(budget, verb, before, actor, *, source="app", depth=0) -> None:
+    changes = changes_between(before, budget_facts(budget), MONEY_FACTS)
+    record_activity(budget, verb, actor=actor, changes=changes, source=source, depth=depth)
     budget_changed(budget.id)
 
 
