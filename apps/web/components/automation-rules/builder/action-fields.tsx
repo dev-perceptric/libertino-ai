@@ -15,6 +15,7 @@ import type {
   TAskUpdateAction,
   TCommentAction,
   TEmailClientAction,
+  TFinishBudgetAction,
   TMakeWorkItemAction,
   TRuleAction,
   TRuleWord,
@@ -35,6 +36,7 @@ import { MessageField } from "./message-field";
 const SAME_PROJECT = "same";
 const REQUEST_FINISHED = "request.finished";
 const CLIENT_ABOUTS = new Set(["client", "client_contact"]);
+const BUDGET = "budget";
 
 export type TActionProps<TAction extends TRuleAction> = {
   action: TAction;
@@ -183,7 +185,7 @@ const MakeWorkItemFields = observer(function MakeWorkItemFields(props: TActionPr
         />
         <DayField
           canBeEmpty
-          hasDueDate={Boolean(about) && !isAboutClient}
+          hasDueDate={Boolean(about) && !isAboutClient && about !== BUDGET}
           label={writer.field("due_date")}
           value={action.due_date}
           onChange={(due_date) => onChange({ ...action, due_date })}
@@ -240,6 +242,13 @@ function AskUpdateFields(_props: TActionProps<TAskUpdateAction>) {
   return <Hint>{t("automation_rules.then_card.ask_update_note")}</Hint>;
 }
 
+function FinishBudgetFields(_props: TActionProps<TFinishBudgetAction>) {
+  // plane hooks
+  const { t } = useTranslation();
+
+  return <Hint>{t("automation_rules.then_card.finish_budget_note")}</Hint>;
+}
+
 const FIELDS: { [TKind in TRuleAction["do"]]: React.ComponentType<TActionProps<Extract<TRuleAction, { do: TKind }>>> } =
   {
     tell: TellFields,
@@ -248,6 +257,7 @@ const FIELDS: { [TKind in TRuleAction["do"]]: React.ComponentType<TActionProps<E
     make_work_item: MakeWorkItemFields,
     comment: CommentFields,
     ask_update: AskUpdateFields,
+    finish_budget: FinishBudgetFields,
   };
 
 /** What a step needs to know. */

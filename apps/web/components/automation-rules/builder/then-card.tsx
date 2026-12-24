@@ -15,7 +15,7 @@ import { AddOutline, ArrowDownOutline, ArrowUpOutline, DeleteOutline } from "@ma
 import { useTranslation } from "@plane/i18n";
 import type { TRuleAction, TRuleActionKind } from "@plane/types";
 // local imports
-import { ALL_ACTIONS, getNewAction, getWords, MAX_ACTIONS } from "../content";
+import { getActionKinds, getNewAction, getWords, MAX_ACTIONS } from "../content";
 import { focusFirst } from "../focus";
 import { describeMissing, describeWarning, getPartId } from "../notes";
 import { useRuleThings } from "../rule-things";
@@ -137,7 +137,7 @@ const focusStep = ({ index, by, isNew }: TFocus) => {
 export const ThenCard = observer(function ThenCard() {
   // hooks
   const { t } = useTranslation();
-  const { content, change, offer } = useRuleEditor();
+  const { content, change, offer, options } = useRuleEditor();
   // states
   const [stepIds, setStepIds] = useState(() => content.actions.map(getNewId));
   const [toFocus, setToFocus] = useState<TFocus>();
@@ -145,7 +145,7 @@ export const ThenCard = observer(function ThenCard() {
   const noActions = useMissing("then").find((item) => item.index === null);
   // derived values
   const { actions } = content;
-  const kinds = offer?.actions ?? ALL_ACTIONS;
+  const kinds = getActionKinds(offer, options);
   const setActions = (next: TRuleAction[]) => change({ ...content, actions: next });
 
   // Steps have no id of their own, and moving one must take its fields and the keyboard along. When something else

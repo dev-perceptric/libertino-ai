@@ -11,7 +11,7 @@ import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { useTranslation } from "@plane/i18n";
-import type { TRuleEach, TRuleTrigger } from "@plane/types";
+import type { TRuleEach, TRuleTrigger, TRuleTriggerOption } from "@plane/types";
 // components
 import { getIntlLocale } from "@/components/time-tracking/helper";
 // hooks
@@ -20,7 +20,17 @@ import useDebounce from "@/hooks/use-debounce";
 import { AutomationRulesService } from "@/services/automation-rules.service";
 // local imports
 import { ClockFields, DEFAULT_CLOCK } from "../clock-fields";
-import { CLOCK, countConditions, getNoConditions, hasPlace, isClock, isGroup, MAX_DAYS, needsValue } from "../content";
+import {
+  CLOCK,
+  countConditions,
+  getNoConditions,
+  hasPlace,
+  isClock,
+  isGroup,
+  needsValue,
+  TRIGGER_NUMBER_KEYS,
+  TRIGGER_NUMBERS,
+} from "../content";
 import { describeMissing } from "../notes";
 import { useRuleThings } from "../rule-things";
 import { ConditionsEditor } from "./conditions-editor";
@@ -29,14 +39,14 @@ import { PartCard, PartError } from "./part-card";
 
 const rulesService = new AutomationRulesService();
 
-const DEFAULT_DAYS = 2;
 const COUNT_DELAY_MS = 600;
 const ONCE = "once";
 /** Rules see what their owner sees, and someone else can make a project without them. */
 const PROJECT_CREATED = "project.created";
 const ANY_FIELD = "any";
+const MARGIN = "margin";
 /** These are said at their own field. The rest goes under the whole card. */
-const CODES_WITH_FIELD = new Set(["days", "trigger", "list_filter"]);
+const CODES_WITH_FIELD = new Set<string>([...TRIGGER_NUMBER_KEYS, "trigger", "list_filter"]);
 
 /** How many records the list has right now. */
 const ListCount = observer(function ListCount({ each }: { each: TRuleEach }) {
@@ -118,13 +128,15 @@ export const WhenCard = observer(function WhenCard() {
       .map(({ key }) => ({ value: key, label: t(`automation_rules.when.${key}`) })),
   }));
 
+  const numbersOf = ({ needs }: TRuleTriggerOption) => TRIGGER_NUMBER_KEYS.filter((name) => needs.includes(name));
+
   const pickTrigger = (key: string | null) => {
     const picked = options.triggers.find((start) => start.key === key);
     if (!picked || picked.key === trigger.key) return;
     setTrigger(
       {
         key: picked.key,
-        ...(picked.needs.includes("days") ? { days: trigger.days ?? DEFAULT_DAYS } : {}),
+        ...Object.fromEntries(numbersOf(picked).map((name) => [name, trigger[name] ?? TRIGGER_NUMBERS[name].first])),
         ...(picked.key === CLOCK ? { clock: DEFAULT_CLOCK } : {}),
         ...(picked.has_bulk ? { include_bulk: trigger.include_bulk ?? false } : {}),
       },
@@ -157,23 +169,31 @@ export const WhenCard = observer(function WhenCard() {
       {trigger.key === PROJECT_CREATED && (
         <p className="text-body-xs-regular text-tertiary">{t("automation_rules.when_card.project_created_note")}</p>
       )}
-      {option?.needs.includes("days") && (
-        <InputField
-          size="lg"
-          orientation="vertical"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_DAYS}
-          label={t("automation_rules.when_card.days")}
-          value={trigger.days ?? ""}
-          onChange={({ target }) => {
-            const days = Math.round(Number(target.value));
-            setTrigger({ ...trigger, days: days >= 1 ? Math.min(days, MAX_DAYS) : null });
-          }}
-          error={errorOf("days")}
-        />
-      )}
+      {option &&
+        numbersOf(option).map((name) => {
+          const { min, max } = TRIGGER_NUMBERS[name];
+          return (
+            <InputField
+              key={name}
+              size="lg"
+              orientation="vertical"
+              type="number"
+              // Number keyboards on phones have no minus
+              inputMode={min < 0 ? undefined : "numeric"}
+              min={min}
+              max={max}
+              label={t(`automation_rules.when_card.${name}`)}
+              hint={name === MARGIN ? t("automation_rules.when_card.margin_note") : undefined}
+              value={trigger[name] ?? ""}
+              onChange={({ target }) => {
+                const number = Math.round(Number(target.value));
+                const isNumber = target.value !== "" && number >= min;
+                setTrigger({ ...trigger, [name]: isNumber ? Math.min(number, max) : null });
+              }}
+              error={errorOf(name)}
+            />
+          );
+        })}
       {Boolean(option?.watches.length) && (
         <SelectField
           size="lg"

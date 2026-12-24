@@ -126,7 +126,8 @@
       "time_week": "Týdny s hodinami",
       "clock": "Hodiny",
       "invoice": "Faktury",
-      "proposal": "Nabídky"
+      "proposal": "Nabídky",
+      "budget": "Rozpočty"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Faktura je zaplacena",
         "payment_failed": "Platba neprojde",
         "late": "Faktura je po splatnosti"
+      },
+      "budget": {
+        "percent": "Rozpočet spotřeboval část svých hodin",
+        "margin": "Marže rozpočtu je příliš nízká",
+        "finished": "Rozpočet je dokončený",
+        "past_end": "Rozpočet je po datu ukončení"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Faktura je # den po splatnosti} few {Faktura je # dny po splatnosti} many {Faktura je # dne po splatnosti} other {Faktura je # dní po splatnosti}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Rozpočet spotřeboval {percent} plánovaných hodin",
+        "margin": "Marže rozpočtu klesne pod {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Každá kontrola, která čeká na klienta",
       "project": "Každý projekt",
       "client": "Každý klient",
-      "deal": "Každý obchodní případ"
+      "deal": "Každý obchodní případ",
+      "budget": "Každý rozpočet"
     },
     "each_list": "{each}, v jedné zprávě",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Stará se",
       "stage": "Fáze",
       "expected_close": "Očekávané uzavření",
-      "left": "Zbývá zaplatit"
+      "left": "Zbývá zaplatit",
+      "budget_kind": "Druh rozpočtu",
+      "ends_on": "Datum ukončení",
+      "left_minutes": "Zbývající hodiny",
+      "budget_state": "Stav"
     },
     "op": {
       "is": "je",
@@ -309,7 +327,11 @@
       "sent": "Odeslaná",
       "partly_paid": "Částečně zaplacená",
       "paid": "Zaplacená",
-      "credited": "Dobropisovaná"
+      "credited": "Dobropisovaná",
+      "active": "Aktivní",
+      "finished": "Dokončený",
+      "one_off": "Jednorázový",
+      "retainer": "Paušál"
     },
     "role": {
       "assigned": "Komu je to přiřazeno",
@@ -321,7 +343,8 @@
       "author": "Kdo napsal poslední aktualizaci",
       "person": "Kdo zaznamenal čas",
       "owner": "Kdo se stará o obchodní případ",
-      "invoice_owner": "Kdo za fakturu zodpovídá"
+      "invoice_owner": "Kdo za fakturu zodpovídá",
+      "budget_owner": "Kdo za rozpočet zodpovídá"
     },
     "day": {
       "ago": "{days, plural, one {před # dnem} few {před # dny} many {před # dne} other {před # dny}}",
@@ -350,7 +373,8 @@
       "change": "Změnit pracovní položku",
       "make_work_item": "Vytvořit pracovní položku",
       "comment": "Přidat komentář",
-      "ask_update": "Požádat vedoucího projektu o aktualizaci"
+      "ask_update": "Požádat vedoucího projektu o aktualizaci",
+      "finish_budget": "Dokončit rozpočet"
     },
     "then": {
       "tell": "Dát vědět: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Teď nic neodpovídá} one {Teď odpovídá #} few {Teď odpovídají #} many {Teď odpovídá #} other {Teď odpovídá #}}",
       "matches_limit": "Pokaždé se zpracuje prvních {limit}. Výběr zúžíte přidáním filtru.",
       "counting": "Počítáme",
-      "count_failed": "Nepodařilo se je spočítat. Pravidlo přesto funguje."
+      "count_failed": "Nepodařilo se je spočítat. Pravidlo přesto funguje.",
+      "percent": "Kolik plánovaných hodin je spotřebováno, v procentech",
+      "margin": "Pod jakou marží, v procentech",
+      "margin_note": "Toto pravidlo vidí a jeho zprávy dostávají jen lidé, kteří vidí všechny částky. Paušál se počítá, až uplyne čtvrtina jeho období."
     },
     "if_card": {
       "title": "Pokud",
@@ -506,7 +533,8 @@
       "comment_team": "Jen tým",
       "comment_client": "I klient",
       "ask_update_note": "Vedoucí projektu dostane zprávu a e-mail s dotazem, jak projekt pokračuje.",
-      "doesnt_fit": "Tento krok se nehodí k tomu, jak se pravidlo spouští. Odeberte ho, nebo vyberte jiné spuštění."
+      "doesnt_fit": "Tento krok se nehodí k tomu, jak se pravidlo spouští. Odeberte ho, nebo vyberte jiné spuštění.",
+      "finish_budget_note": "Rozpočet zůstane aktivní, pokud je na něm ještě něco otevřené, například běžící časovač nebo rezervace."
     },
     "word": {
       "insert": "Vložit",
@@ -545,7 +573,12 @@
       "new_item_link": "Odkaz na tuto pracovní položku",
       "number": "Číslo",
       "total": "Celkem",
-      "left": "Zbývá zaplatit"
+      "left": "Zbývá zaplatit",
+      "percent": "Kolik hodin je spotřebováno, v procentech",
+      "margin": "Marže, v procentech",
+      "budget_owner": "Kdo za rozpočet zodpovídá",
+      "ends_on": "Datum ukončení",
+      "hours_left": "Zbývající hodiny"
     },
     "preview": {
       "title": "Náhled",
@@ -629,7 +662,8 @@
       "make_work_item": "Vytvořeno: {name}",
       "make_work_item_hidden": "Vytvořena pracovní položka v projektu, který nemůžete otevřít",
       "comment": "Komentář přidán",
-      "ask_update": "Požádáno o aktualizaci: {names}"
+      "ask_update": "Požádáno o aktualizaci: {names}",
+      "finish_budget": "Rozpočet dokončen"
     },
     "reason": {
       "condition": "Přeskočeno. {field} je {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Přeskočeno, protože dřívější krok se nepovedl",
       "interrupted": "Tady se to zastavilo. Zkontrolujte, zda je to hotové.",
       "unexpected": "Něco se pokazilo na naší straně. Zkuste to znovu.",
-      "nothing_matched": "Teď nic neodpovídá, takže není co ukázat."
+      "nothing_matched": "Teď nic neodpovídá, takže není co ukázat.",
+      "no_money": "Vynecháno, protože nevidí všechny částky: {names}",
+      "already_finished": "Už byl dokončený",
+      "still_open": "Nedokončeno, protože na tomto rozpočtu je ještě něco otevřené",
+      "bookings_open": "Nedokončeno, protože na tomto rozpočtu jsou ještě rezervovaní lidé",
+      "record_gone": "To už bylo smazané"
     },
     "missing": {
       "trigger": "Vyberte, kdy se pravidlo spustí.",
@@ -696,13 +735,16 @@
       "subject": "Napište předmět.",
       "nothing_to_change": "Vyberte, co se má změnit.",
       "action": "Vyberte, co pravidlo dělá.",
-      "other": "Tady něco chybí."
+      "other": "Tady něco chybí.",
+      "percent": "Vyplňte procenta.",
+      "margin": "Vyplňte procenta."
     },
     "warning": {
       "not_on_projects": "{name} není ve všech těchto projektech a nedostane zprávy o práci v nich.",
       "new_item_hidden": "{word} zůstane prázdné pro lidi, kteří nemohou otevřít projekt, do kterého nová pracovní položka půjde.",
       "name_for_client": "{word} zůstane prázdné, protože klienti tam vidí názvy nové práce.",
-      "list_filter_soon_full": "Teď odpovídá {total, number} a pokaždé se zpracuje prvních 500. Výběr zúžíte přidáním filtru."
+      "list_filter_soon_full": "Teď odpovídá {total, number} a pokaždé se zpracuje prvních 500. Výběr zúžíte přidáním filtru.",
+      "no_money": "{name} nevidí všechny částky a nedostane zprávu."
     },
     "history": {
       "made": "{name}: vytvoření pravidla",
@@ -764,7 +806,9 @@
       "save_off": "Uložit a otevřít v editoru",
       "save_off_description": "Zůstane vypnuté, dokud ho nezapnete.",
       "saved": "Vaše pravidlo je uložené",
-      "saved_description": "Je vypnuté, abyste ho mohli nejdřív upravit."
+      "saved_description": "Je vypnuté, abyste ho mohli nejdřív upravit.",
+      "margin": "Pod jakou marží, v procentech?",
+      "margin_required": "Napište celé číslo od -100 do 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Říct odpovědné osobě o fakturách po splatnosti",
         "description": "Když je faktura několik dní po splatnosti, dát vědět tomu, kdo za ni zodpovídá.",
         "text": "Faktura '{number}' pro '{client}' byla splatná '{due_date}' a ještě není zaplacená."
+      },
+      "budget_margin": {
+        "title": "Říct správcům o nízkých maržích",
+        "description": "Když je marže rozpočtu příliš nízká, dát vědět správcům pracovního prostoru.",
+        "text": "Marže rozpočtu '{name}' pro '{client}' je '{margin}' %."
+      },
+      "budget_past_end": {
+        "title": "Říct odpovědné osobě o rozpočtu po datu ukončení",
+        "description": "Když je rozpočet po datu ukončení a stále aktivní, dát vědět tomu, kdo za něj zodpovídá.",
+        "text": "'{name}' pro '{client}' měl skončit '{ends_on}' a je stále aktivní. Dokončete ho, nebo vyberte nové datum ukončení."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Datum faktury"
+      },
+      "budget": {
+        "owner": "Zodpovídá"
       }
     }
   }

@@ -126,7 +126,8 @@
       "time_week": "Săptămâni de ore",
       "clock": "Ceas",
       "invoice": "Facturi",
-      "proposal": "Oferte"
+      "proposal": "Oferte",
+      "budget": "Bugete"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "O factură este plătită",
         "payment_failed": "O plată eșuează",
         "late": "O factură este restantă"
+      },
+      "budget": {
+        "percent": "Un buget a folosit o parte din orele sale",
+        "margin": "Marja unui buget devine prea mică",
+        "finished": "Un buget este încheiat",
+        "past_end": "Un buget a trecut de data de sfârșit"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {O factură este restantă de # zi} few {O factură este restantă de # zile} other {O factură este restantă de # de zile}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Un buget a folosit {percent} din orele planificate",
+        "margin": "Marja unui buget scade sub {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Fiecare verificare care așteaptă clientul",
       "project": "Toate proiectele",
       "client": "Fiecare client",
-      "deal": "Fiecare oportunitate"
+      "deal": "Fiecare oportunitate",
+      "budget": "Toate bugetele"
     },
     "each_list": "{each}, într-un singur mesaj",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Responsabil",
       "stage": "Etapă",
       "expected_close": "Închidere estimată",
-      "left": "Rămas de plată"
+      "left": "Rămas de plată",
+      "budget_kind": "Tipul bugetului",
+      "ends_on": "Data de sfârșit",
+      "left_minutes": "Ore rămase",
+      "budget_state": "Stare"
     },
     "op": {
       "is": "este",
@@ -309,7 +327,11 @@
       "sent": "Trimisă",
       "partly_paid": "Plătită parțial",
       "paid": "Plătită",
-      "credited": "Stornată"
+      "credited": "Stornată",
+      "active": "Activ",
+      "finished": "Încheiat",
+      "one_off": "O singură dată",
+      "retainer": "Abonament"
     },
     "role": {
       "assigned": "Persoanele atribuite",
@@ -321,7 +343,8 @@
       "author": "Cine a scris ultima actualizare",
       "person": "Cine a înregistrat timpul",
       "owner": "Persoana responsabilă de oportunitate",
-      "invoice_owner": "Responsabilul facturii"
+      "invoice_owner": "Responsabilul facturii",
+      "budget_owner": "Responsabilul bugetului"
     },
     "day": {
       "ago": "{days, plural, one {acum # zi} few {acum # zile} other {acum # de zile}}",
@@ -350,7 +373,8 @@
       "change": "Modifică activitatea",
       "make_work_item": "Creează o activitate",
       "comment": "Adaugă un comentariu",
-      "ask_update": "Cere o actualizare liderului de proiect"
+      "ask_update": "Cere o actualizare liderului de proiect",
+      "finish_budget": "Încheie bugetul"
     },
     "then": {
       "tell": "Anunță: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Acum nu se potrivește niciunul} one {Acum se potrivește #} few {Acum se potrivesc #} other {Acum se potrivesc #}}",
       "matches_limit": "De fiecare dată sunt procesate primele {limit}. Adăugați un filtru ca să restrângeți.",
       "counting": "Se numără",
-      "count_failed": "Nu am putut să le numărăm. Regula funcționează oricum."
+      "count_failed": "Nu am putut să le numărăm. Regula funcționează oricum.",
+      "percent": "Cât din orele planificate s-a folosit, în procente",
+      "margin": "Sub ce marjă, în procente",
+      "margin_note": "Doar persoanele care pot vedea toate sumele văd această regulă și îi primesc mesajele. Un abonament contează după ce a trecut un sfert din perioada lui."
     },
     "if_card": {
       "title": "Dacă",
@@ -506,7 +533,8 @@
       "comment_team": "Doar echipa",
       "comment_client": "Și clientul",
       "ask_update_note": "Liderul de proiect primește un mesaj și un e-mail care întreabă cum merge proiectul.",
-      "doesnt_fit": "Acest pas nu se potrivește cu modul în care pornește regula. Eliminați-l sau alegeți altă pornire."
+      "doesnt_fit": "Acest pas nu se potrivește cu modul în care pornește regula. Eliminați-l sau alegeți altă pornire.",
+      "finish_budget_note": "Bugetul rămâne activ dacă mai este ceva deschis în el, cum ar fi un cronometru pornit sau o rezervare."
     },
     "word": {
       "insert": "Inserează",
@@ -545,7 +573,12 @@
       "new_item_link": "Link către acea activitate",
       "number": "Număr",
       "total": "Total",
-      "left": "Rămas de plată"
+      "left": "Rămas de plată",
+      "percent": "Cât din ore s-a folosit, în procente",
+      "margin": "Marjă, în procente",
+      "budget_owner": "Responsabilul bugetului",
+      "ends_on": "Data de sfârșit",
+      "hours_left": "Ore rămase"
     },
     "preview": {
       "title": "Previzualizare",
@@ -629,7 +662,8 @@
       "make_work_item": "{name}: creată",
       "make_work_item_hidden": "S-a creat o activitate într-un proiect pe care nu îl puteți deschide",
       "comment": "Comentariu adăugat",
-      "ask_update": "Actualizare cerută de la {names}"
+      "ask_update": "Actualizare cerută de la {names}",
+      "finish_budget": "Buget încheiat"
     },
     "reason": {
       "condition": "Omis. {field} este {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Omis, pentru că un pas anterior nu a funcționat",
       "interrupted": "S-a oprit aici. Verificați dacă s-a făcut.",
       "unexpected": "Ceva nu a mers bine la noi. Încercați din nou.",
-      "nothing_matched": "Acum nu se potrivește nimic, deci nu este nimic de arătat."
+      "nothing_matched": "Acum nu se potrivește nimic, deci nu este nimic de arătat.",
+      "no_money": "Lăsați deoparte, pentru că nu pot vedea toate sumele: {names}",
+      "already_finished": "Era deja încheiat",
+      "still_open": "Nu a fost încheiat, pentru că mai este ceva deschis în acest buget",
+      "bookings_open": "Nu a fost încheiat, pentru că mai sunt persoane rezervate pe acest buget",
+      "record_gone": "Elementul era deja șters"
     },
     "missing": {
       "trigger": "Alegeți când pornește regula.",
@@ -696,13 +735,16 @@
       "subject": "Scrieți un subiect.",
       "nothing_to_change": "Alegeți ce să se modifice.",
       "action": "Alegeți ce face regula.",
-      "other": "Aici lipsește ceva."
+      "other": "Aici lipsește ceva.",
+      "percent": "Completați un procent.",
+      "margin": "Completați un procent."
     },
     "warning": {
       "not_on_projects": "{name} nu este în toate aceste proiecte și nu va fi anunțat despre activitățile de acolo.",
       "new_item_hidden": "{word} rămâne gol pentru cei care nu pot deschide proiectul în care ajunge noua activitate.",
       "name_for_client": "{word} rămâne gol, pentru că acolo clienții pot vedea numele activităților noi.",
-      "list_filter_soon_full": "Acum se potrivesc {total, number} și de fiecare dată sunt procesate primele 500. Adăugați un filtru ca să restrângeți."
+      "list_filter_soon_full": "Acum se potrivesc {total, number} și de fiecare dată sunt procesate primele 500. Adăugați un filtru ca să restrângeți.",
+      "no_money": "{name} nu poate vedea toate sumele și nu va fi anunțat."
     },
     "history": {
       "made": "{name} a creat această regulă",
@@ -764,7 +806,9 @@
       "save_off": "Salvează și deschide în editor",
       "save_off_description": "Rămâne oprită până o porniți.",
       "saved": "Regula dvs. este salvată",
-      "saved_description": "Este oprită, ca să o puteți modifica mai întâi."
+      "saved_description": "Este oprită, ca să o puteți modifica mai întâi.",
+      "margin": "Sub ce marjă, în procente?",
+      "margin_required": "Tastați un număr întreg de la -100 la 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Anunță responsabilul despre facturile restante",
         "description": "Când o factură este restantă de câteva zile, este anunțat responsabilul ei.",
         "text": "Factura '{number}' pentru '{client}' avea scadența la '{due_date}' și nu este încă plătită."
+      },
+      "budget_margin": {
+        "title": "Anunță administratorii despre marjele mici",
+        "description": "Când marja unui buget devine prea mică, sunt anunțați administratorii spațiului de lucru.",
+        "text": "Marja pentru '{name}' de la '{client}' este de '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "Anunță responsabilul când un buget a trecut de data de sfârșit",
+        "description": "Când un buget a trecut de data de sfârșit și este încă activ, este anunțat responsabilul lui.",
+        "text": "'{name}' pentru '{client}' avea data de sfârșit '{ends_on}' și este încă activ. Încheiați bugetul sau alegeți o nouă dată de sfârșit."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Data facturii"
+      },
+      "budget": {
+        "owner": "Responsabil"
       }
     }
   }

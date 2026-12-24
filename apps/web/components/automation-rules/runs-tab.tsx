@@ -44,6 +44,7 @@ const RECORD_PATHS: Record<string, ((run: TRuleRun) => string) | undefined> = {
   review: ({ record_name }) => `browse/${record_name.split(" ")[0]}/`,
   project: ({ record_id }) => `projects/${record_id}/overview/`,
   client: ({ record_id }) => `clients/${record_id}/`,
+  budget: ({ record_id }) => `budgets/${record_id}/`,
 };
 
 type RunProps = {

@@ -11,12 +11,11 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { useTranslation } from "@plane/i18n";
 import type { TRuleConditionValue, TRuleField, TRuleFieldKind } from "@plane/types";
 // local imports
-import { MAX_WORK_ITEM_NAME } from "../content";
+import { isTimeField, MAX_WORK_ITEM_NAME } from "../content";
 import { ThingPicker } from "../pickers";
 import { useRuleThings } from "../rule-things";
 import { DaysInput } from "./days-input";
 
-const MINUTES = "minutes";
 const MINUTES_IN_HOUR = 60;
 const HOUR_STEP = 0.25;
 
@@ -80,7 +79,7 @@ function NumberValue({ field, value, onChange }: Props) {
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const isTime = field.key === MINUTES;
+  const isTime = isTimeField(field.key);
   const scale = isTime ? MINUTES_IN_HOUR : 1;
 
   return (

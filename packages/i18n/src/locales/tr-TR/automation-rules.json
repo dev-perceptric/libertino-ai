@@ -126,7 +126,8 @@
       "time_week": "Saat haftaları",
       "clock": "Saat",
       "invoice": "Faturalar",
-      "proposal": "Teklifler"
+      "proposal": "Teklifler",
+      "budget": "Bütçeler"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Bir fatura ödendiğinde",
         "payment_failed": "Bir ödeme başarısız olduğunda",
         "late": "Bir fatura geciktiğinde"
+      },
+      "budget": {
+        "percent": "Bir bütçe saatlerinin bir kısmını kullandığında",
+        "margin": "Bir bütçenin kâr marjı çok düştüğünde",
+        "finished": "Bir bütçe bitirildiğinde",
+        "past_end": "Bir bütçenin bitiş tarihi geçtiğinde"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Bir fatura # gün geciktiğinde} other {Bir fatura # gün geciktiğinde}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Bir bütçe planlanan saatlerinin {percent} kadarını kullandığında",
+        "margin": "Bir bütçenin kâr marjı {margin} altına düştüğünde"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Müşteriyi bekleyen her inceleme",
       "project": "Her proje",
       "client": "Her müşteri",
-      "deal": "Her fırsat"
+      "deal": "Her fırsat",
+      "budget": "Her bütçe"
     },
     "each_list": "{each}, tek bir mesajda",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Sorumlu",
       "stage": "Aşama",
       "expected_close": "Beklenen kapanış",
-      "left": "Kalan tutar"
+      "left": "Kalan tutar",
+      "budget_kind": "Bütçe türü",
+      "ends_on": "Bitiş tarihi",
+      "left_minutes": "Kalan saat",
+      "budget_state": "Durum"
     },
     "op": {
       "is": "şu",
@@ -309,7 +327,11 @@
       "sent": "Gönderildi",
       "partly_paid": "Kısmen ödendi",
       "paid": "Ödendi",
-      "credited": "İade edildi"
+      "credited": "İade edildi",
+      "active": "Etkin",
+      "finished": "Bitmiş",
+      "one_off": "Tek seferlik",
+      "retainer": "Sabit ücretli anlaşma"
     },
     "role": {
       "assigned": "Atanan kişi",
@@ -321,7 +343,8 @@
       "author": "Son güncellemeyi yazan kişi",
       "person": "Zamanı kaydeden kişi",
       "owner": "Fırsattan sorumlu kişi",
-      "invoice_owner": "Faturanın sorumlusu"
+      "invoice_owner": "Faturanın sorumlusu",
+      "budget_owner": "Bütçenin sorumlusu"
     },
     "day": {
       "ago": "{days, plural, one {# gün önce} other {# gün önce}}",
@@ -350,7 +373,8 @@
       "change": "İş öğesini değiştir",
       "make_work_item": "İş öğesi oluştur",
       "comment": "Yorum ekle",
-      "ask_update": "Proje liderinden güncelleme iste"
+      "ask_update": "Proje liderinden güncelleme iste",
+      "finish_budget": "Bütçeyi bitir"
     },
     "then": {
       "tell": "Haber ver: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Şu anda eşleşen yok} one {Şu anda # eşleşme var} other {Şu anda # eşleşme var}}",
       "matches_limit": "Her seferinde ilk {limit} tanesi işlenir. Daraltmak için filtre ekleyin.",
       "counting": "Sayılıyor",
-      "count_failed": "Sayamadık. Kuralınız yine de çalışır."
+      "count_failed": "Sayamadık. Kuralınız yine de çalışır.",
+      "percent": "Planlanan saatlerin yüzde kaçı kullanıldı",
+      "margin": "Yüzde kaç kâr marjının altında",
+      "margin_note": "Bu kuralı yalnızca tüm tutarları görebilen kişiler görür ve mesajlarını alır. Sabit ücretli anlaşma, döneminin dörtte biri geçince hesaba katılır."
     },
     "if_card": {
       "title": "Eğer",
@@ -506,7 +533,8 @@
       "comment_team": "Yalnızca ekip",
       "comment_client": "Müşteri de",
       "ask_update_note": "Proje lideri, projenin nasıl gittiğini soran bir mesaj ve e-posta alır.",
-      "doesnt_fit": "Bu adım kuralın başlama şekline uymuyor. Kaldırın veya başka bir başlangıç seçin."
+      "doesnt_fit": "Bu adım kuralın başlama şekline uymuyor. Kaldırın veya başka bir başlangıç seçin.",
+      "finish_budget_note": "Çalışan bir zamanlayıcı veya rezervasyon gibi hâlâ açık bir şey varsa bütçe etkin kalır."
     },
     "word": {
       "insert": "Ekle",
@@ -545,7 +573,12 @@
       "new_item_link": "O iş öğesinin bağlantısı",
       "number": "Numara",
       "total": "Toplam",
-      "left": "Kalan tutar"
+      "left": "Kalan tutar",
+      "percent": "Saatlerin yüzde kaçı kullanıldı",
+      "margin": "Kâr marjı, yüzde olarak",
+      "budget_owner": "Bütçenin sorumlusu",
+      "ends_on": "Bitiş tarihi",
+      "hours_left": "Kalan saat"
     },
     "preview": {
       "title": "Önizleme",
@@ -629,7 +662,8 @@
       "make_work_item": "{name} oluşturuldu",
       "make_work_item_hidden": "Açamadığınız bir projede iş öğesi oluşturuldu",
       "comment": "Yorum eklendi",
-      "ask_update": "Güncelleme istendi: {names}"
+      "ask_update": "Güncelleme istendi: {names}",
+      "finish_budget": "Bütçe bitirildi"
     },
     "reason": {
       "condition": "Atlandı. {field}: {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Önceki bir adım işe yaramadığı için atlandı",
       "interrupted": "Burada durdu. Yapılıp yapılmadığını kontrol edin.",
       "unexpected": "Bizim tarafımızda bir sorun oldu. Yeniden deneyin.",
-      "nothing_matched": "Şu anda eşleşen bir şey yok, bu yüzden gösterilecek bir şey de yok."
+      "nothing_matched": "Şu anda eşleşen bir şey yok, bu yüzden gösterilecek bir şey de yok.",
+      "no_money": "Tüm tutarları göremedikleri için dışarıda bırakıldı: {names}",
+      "already_finished": "Zaten bitmişti",
+      "still_open": "Bu bütçede hâlâ açık bir şey olduğu için bitirilmedi",
+      "bookings_open": "Bu bütçede hâlâ rezervasyonu olan kişiler olduğu için bitirilmedi",
+      "record_gone": "Öğe zaten silinmişti"
     },
     "missing": {
       "trigger": "Kuralın ne zaman başlayacağını seçin.",
@@ -696,13 +735,16 @@
       "subject": "Bir konu yazın.",
       "nothing_to_change": "Neyin değişeceğini seçin.",
       "action": "Kuralın ne yapacağını seçin.",
-      "other": "Burada bir şey eksik."
+      "other": "Burada bir şey eksik.",
+      "percent": "Bir yüzde girin.",
+      "margin": "Bir yüzde girin."
     },
     "warning": {
       "not_on_projects": "{name} bu projelerin hepsinde değil ve oradaki işler için haber almaz.",
       "new_item_hidden": "{word}, yeni iş öğesinin gittiği projeyi açamayan kişiler için boş kalır.",
       "name_for_client": "Müşteriler orada yeni işlerin adlarını görebildiği için {word} boş kalır.",
-      "list_filter_soon_full": "Şu anda {total, number} eşleşme var ve her seferinde ilk 500 tanesi işlenir. Daraltmak için filtre ekleyin."
+      "list_filter_soon_full": "Şu anda {total, number} eşleşme var ve her seferinde ilk 500 tanesi işlenir. Daraltmak için filtre ekleyin.",
+      "no_money": "{name} tüm tutarları göremez ve haber almaz."
     },
     "history": {
       "made": "{name} bu kuralı oluşturdu",
@@ -764,7 +806,9 @@
       "save_off": "Kaydet ve düzenleyicide aç",
       "save_off_description": "Siz açana kadar kapalı kalır.",
       "saved": "Kuralınız kaydedildi",
-      "saved_description": "Önce değiştirebilmeniz için kapalı."
+      "saved_description": "Önce değiştirebilmeniz için kapalı.",
+      "margin": "Yüzde kaç kâr marjının altında?",
+      "margin_required": "-100 ile 100 arasında bir tam sayı yazın."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Geciken faturaları sorumlusuna bildir",
         "description": "Bir fatura birkaç gün geciktiğinde sorumlusuna haber ver.",
         "text": "'{client}' için '{number}' numaralı faturanın son ödeme tarihi '{due_date}' idi ve henüz ödenmedi."
+      },
+      "budget_margin": {
+        "title": "Düşük kâr marjlarını yöneticilere bildir",
+        "description": "Bir bütçenin kâr marjı çok düştüğünde çalışma alanı yöneticilerine haber ver.",
+        "text": "'{client}' için '{name}' bütçesinin kâr marjı: %'{margin}'."
+      },
+      "budget_past_end": {
+        "title": "Bitiş tarihi geçen bütçeleri sorumlusuna bildir",
+        "description": "Bir bütçenin bitiş tarihi geçtiğinde ve bütçe hâlâ etkinse sorumlusuna haber ver.",
+        "text": "'{client}' için '{name}' bütçesinin bitiş tarihi '{ends_on}' idi ve bütçe hâlâ etkin. Bütçeyi bitirin veya yeni bir bitiş tarihi seçin."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Fatura tarihi"
+      },
+      "budget": {
+        "owner": "Sorumlu"
       }
     }
   }

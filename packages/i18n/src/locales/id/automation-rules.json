@@ -126,7 +126,8 @@
       "time_week": "Minggu kerja",
       "clock": "Jam",
       "invoice": "Faktur",
-      "proposal": "Proposal"
+      "proposal": "Proposal",
+      "budget": "Anggaran"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "Faktur dibayar",
         "payment_failed": "Pembayaran gagal",
         "late": "Faktur terlambat dibayar"
+      },
+      "budget": {
+        "percent": "Anggaran sudah memakai sebagian jamnya",
+        "margin": "Margin anggaran terlalu rendah",
+        "finished": "Anggaran selesai",
+        "past_end": "Anggaran lewat tanggal berakhir"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {Faktur terlambat dibayar # hari} other {Faktur terlambat dibayar # hari}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "Anggaran sudah memakai {percent} dari jam yang direncanakan",
+        "margin": "Margin anggaran turun di bawah {margin}"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "Setiap tinjauan yang menunggu klien",
       "project": "Semua proyek",
       "client": "Setiap klien",
-      "deal": "Setiap peluang"
+      "deal": "Setiap peluang",
+      "budget": "Semua anggaran"
     },
     "each_list": "{each}, dalam satu pesan",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "Ditangani oleh",
       "stage": "Tahap",
       "expected_close": "Perkiraan penutupan",
-      "left": "Sisa yang harus dibayar"
+      "left": "Sisa yang harus dibayar",
+      "budget_kind": "Jenis anggaran",
+      "ends_on": "Tanggal berakhir",
+      "left_minutes": "Sisa jam",
+      "budget_state": "Status"
     },
     "op": {
       "is": "adalah",
@@ -309,7 +327,11 @@
       "sent": "Terkirim",
       "partly_paid": "Dibayar sebagian",
       "paid": "Lunas",
-      "credited": "Dikreditkan"
+      "credited": "Dikreditkan",
+      "active": "Aktif",
+      "finished": "Selesai",
+      "one_off": "Sekali jalan",
+      "retainer": "Langganan jasa"
     },
     "role": {
       "assigned": "Orang yang ditugaskan",
@@ -321,7 +343,8 @@
       "author": "Orang yang menulis kabar terakhir",
       "person": "Orang yang mencatat waktu",
       "owner": "Orang yang menangani peluang",
-      "invoice_owner": "Penanggung jawab faktur"
+      "invoice_owner": "Penanggung jawab faktur",
+      "budget_owner": "Penanggung jawab anggaran"
     },
     "day": {
       "ago": "{days, plural, one {# hari lalu} other {# hari lalu}}",
@@ -350,7 +373,8 @@
       "change": "Ubah item kerja",
       "make_work_item": "Buat item kerja",
       "comment": "Tambahkan komentar",
-      "ask_update": "Minta kabar dari pemimpin proyek"
+      "ask_update": "Minta kabar dari pemimpin proyek",
+      "finish_budget": "Selesaikan anggaran"
     },
     "then": {
       "tell": "Beri tahu: {people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {Tidak ada yang cocok sekarang} one {# cocok sekarang} other {# cocok sekarang}}",
       "matches_limit": "Setiap kali, {limit} yang pertama diproses. Tambahkan filter untuk mempersempit.",
       "counting": "Menghitung",
-      "count_failed": "Kami tidak bisa menghitungnya. Aturan Anda tetap berjalan."
+      "count_failed": "Kami tidak bisa menghitungnya. Aturan Anda tetap berjalan.",
+      "percent": "Berapa banyak jam yang direncanakan sudah terpakai, dalam persen",
+      "margin": "Di bawah margin berapa, dalam persen",
+      "margin_note": "Hanya orang yang bisa melihat semua jumlah uang yang melihat aturan ini dan menerima pesannya. Langganan jasa dihitung setelah seperempat periodenya lewat."
     },
     "if_card": {
       "title": "Jika",
@@ -506,7 +533,8 @@
       "comment_team": "Hanya tim",
       "comment_client": "Klien juga",
       "ask_update_note": "Pemimpin proyek menerima pesan dan email yang menanyakan perkembangan proyek.",
-      "doesnt_fit": "Langkah ini tidak cocok dengan cara aturan dimulai. Keluarkan, atau pilih awal yang lain."
+      "doesnt_fit": "Langkah ini tidak cocok dengan cara aturan dimulai. Keluarkan, atau pilih awal yang lain.",
+      "finish_budget_note": "Anggaran tetap aktif jika masih ada yang terbuka, seperti timer yang berjalan atau pemesanan."
     },
     "word": {
       "insert": "Sisipkan",
@@ -545,7 +573,12 @@
       "new_item_link": "Tautan ke item kerja itu",
       "number": "Nomor",
       "total": "Total",
-      "left": "Sisa yang harus dibayar"
+      "left": "Sisa yang harus dibayar",
+      "percent": "Berapa banyak jam yang sudah terpakai, dalam persen",
+      "margin": "Margin, dalam persen",
+      "budget_owner": "Penanggung jawab anggaran",
+      "ends_on": "Tanggal berakhir",
+      "hours_left": "Sisa jam"
     },
     "preview": {
       "title": "Pratinjau",
@@ -629,7 +662,8 @@
       "make_work_item": "{name} dibuat",
       "make_work_item_hidden": "Item kerja dibuat di proyek yang tidak bisa Anda buka",
       "comment": "Komentar ditambahkan",
-      "ask_update": "Kabar diminta dari {names}"
+      "ask_update": "Kabar diminta dari {names}",
+      "finish_budget": "Anggaran diselesaikan"
     },
     "reason": {
       "condition": "Dilewati. {field} adalah {value}.",
@@ -676,7 +710,12 @@
       "step_before_failed": "Dilewati karena langkah sebelumnya tidak berhasil",
       "interrupted": "Berhenti di sini. Periksa apakah ini sudah dikerjakan.",
       "unexpected": "Ada yang salah di pihak kami. Coba lagi.",
-      "nothing_matched": "Sekarang tidak ada yang cocok, jadi tidak ada yang bisa ditampilkan."
+      "nothing_matched": "Sekarang tidak ada yang cocok, jadi tidak ada yang bisa ditampilkan.",
+      "no_money": "Tidak disertakan karena tidak bisa melihat semua jumlah uang: {names}",
+      "already_finished": "Sudah selesai sebelumnya",
+      "still_open": "Tidak diselesaikan karena masih ada yang terbuka di anggaran ini",
+      "bookings_open": "Tidak diselesaikan karena masih ada orang yang dipesan untuk anggaran ini",
+      "record_gone": "Sudah dihapus saat itu"
     },
     "missing": {
       "trigger": "Pilih kapan aturan dimulai.",
@@ -696,13 +735,16 @@
       "subject": "Tulis subjek.",
       "nothing_to_change": "Pilih yang ingin diubah.",
       "action": "Pilih apa yang dikerjakan aturan.",
-      "other": "Ada yang kurang di sini."
+      "other": "Ada yang kurang di sini.",
+      "percent": "Isi persentase.",
+      "margin": "Isi persentase."
     },
     "warning": {
       "not_on_projects": "{name} tidak ada di semua proyek ini dan tidak akan diberi tahu tentang pekerjaan di sana.",
       "new_item_hidden": "{word} tetap kosong bagi orang yang tidak bisa membuka proyek tujuan item kerja baru.",
       "name_for_client": "{word} tetap kosong karena klien bisa melihat nama pekerjaan baru di sana.",
-      "list_filter_soon_full": "{total, number} cocok sekarang, dan setiap kali 500 yang pertama diproses. Tambahkan filter untuk mempersempit."
+      "list_filter_soon_full": "{total, number} cocok sekarang, dan setiap kali 500 yang pertama diproses. Tambahkan filter untuk mempersempit.",
+      "no_money": "{name} tidak bisa melihat semua jumlah uang dan tidak akan diberi tahu."
     },
     "history": {
       "made": "{name} membuat aturan ini",
@@ -764,7 +806,9 @@
       "save_off": "Simpan dan buka di editor",
       "save_off_description": "Aturan tetap nonaktif sampai Anda mengaktifkannya.",
       "saved": "Aturan Anda disimpan",
-      "saved_description": "Aturan nonaktif supaya Anda bisa mengubahnya dulu."
+      "saved_description": "Aturan nonaktif supaya Anda bisa mengubahnya dulu.",
+      "margin": "Di bawah margin berapa, dalam persen?",
+      "margin_required": "Ketik bilangan bulat dari -100 sampai 100."
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "Beri tahu penanggung jawab tentang faktur terlambat",
         "description": "Saat faktur terlambat dibayar beberapa hari, beri tahu penanggung jawabnya.",
         "text": "Faktur '{number}' untuk '{client}' jatuh tempo '{due_date}' dan belum dibayar."
+      },
+      "budget_margin": {
+        "title": "Beri tahu admin tentang margin rendah",
+        "description": "Saat margin anggaran terlalu rendah, beri tahu admin ruang kerja.",
+        "text": "Margin '{name}' untuk '{client}' adalah '{margin}'%."
+      },
+      "budget_past_end": {
+        "title": "Beri tahu penanggung jawab saat anggaran lewat tanggal berakhir",
+        "description": "Saat anggaran lewat tanggal berakhir dan masih aktif, beri tahu penanggung jawabnya.",
+        "text": "'{name}' untuk '{client}' berakhir pada '{ends_on}' dan masih aktif. Selesaikan, atau pilih tanggal berakhir baru."
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "Tanggal faktur"
+      },
+      "budget": {
+        "owner": "Penanggung jawab"
       }
     }
   }

@@ -22,7 +22,7 @@ import { useAutomationSettings, useRefreshRules } from "@/hooks/use-automation-r
 import { AutomationRulesService, RuleError } from "@/services/automation-rules.service";
 // local imports
 import { ClockFields, DEFAULT_CLOCK } from "./clock-fields";
-import { getBuilderPath, getOffer, MAX_DAYS, MAX_SUBJECT, MAX_TEXT } from "./content";
+import { getBuilderPath, getOffer, MAX_SUBJECT, MAX_TEXT, TRIGGER_NUMBERS } from "./content";
 import { PeoplePicker, ThingPicker } from "./pickers";
 import { fillRecipe, getFirstAnswers } from "./recipe-content";
 import { EVERYWHERE, getPlace, RecipeWhere } from "./recipe-where";
@@ -52,6 +52,8 @@ type TQuestion = {
   content: ReactNode;
   validate?: () => string | undefined;
 };
+
+type TNumberQuestion = { text: "days" | "hours" | "margin"; min: number; max: number; scale?: number };
 
 const isTextValue = (value: unknown): value is string => typeof value === "string";
 const toNumber = (value: unknown): number => (value === "" || value === null ? Number.NaN : Number(value));
@@ -85,24 +87,25 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
     setHasChanges(true);
   };
 
-  const askNumber = (key: string, limit: number, scale = 1): TQuestion => {
+  const askNumber = (key: string, { text: name, min, max, scale = 1 }: TNumberQuestion): TQuestion => {
     const value = answers[key];
     const shown = typeof value === "number" ? String(value / scale) : "";
     return {
-      title: t(`automation_rules.recipe.${key === "days" ? "days" : "hours"}`),
+      title: t(`automation_rules.recipe.${name}`),
       shortcut: "enter",
       validate: () => {
         const amount = toNumber(shown);
-        const isValid = amount >= 1 && amount <= limit && Number.isInteger(amount * scale);
-        return isValid ? undefined : t(`automation_rules.recipe.${key === "days" ? "days" : "hours"}_required`);
+        const isValid = amount >= min && amount <= max && Number.isInteger(amount * scale);
+        return isValid ? undefined : t(`automation_rules.recipe.${name}_required`);
       },
       content: (
         <WizardInput
           type="number"
-          inputMode="numeric"
+          // Number keyboards on phones have no minus
+          inputMode={min < 0 ? undefined : "numeric"}
           name={key}
-          min={1}
-          max={limit}
+          min={min}
+          max={max}
           value={shown}
           onChange={(text) => answer(key, text ? Number(text) * scale : null)}
         />
@@ -193,8 +196,9 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   });
 
   const questions: Record<string, ((key: string) => TQuestion) | undefined> = {
-    days: (key) => askNumber(key, MAX_DAYS),
-    minutes: (key) => askNumber(key, HOURS_IN_DAY, MINUTES_IN_HOUR),
+    days: (key) => askNumber(key, { text: "days", ...TRIGGER_NUMBERS.days }),
+    margin: (key) => askNumber(key, { text: "margin", ...TRIGGER_NUMBERS.margin }),
+    minutes: (key) => askNumber(key, { text: "hours", min: 1, max: HOURS_IN_DAY, scale: MINUTES_IN_HOUR }),
     people: askPeople,
     person: askPeople,
     subject: askText,

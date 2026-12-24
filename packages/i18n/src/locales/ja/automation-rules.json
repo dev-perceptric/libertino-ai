@@ -126,7 +126,8 @@
       "time_week": "週の時間",
       "clock": "時計",
       "invoice": "請求書",
-      "proposal": "提案書"
+      "proposal": "提案書",
+      "budget": "予算"
     },
     "when": {
       "proposal": {
@@ -182,6 +183,12 @@
         "paid": "請求書が支払われたとき",
         "payment_failed": "支払いが失敗したとき",
         "late": "請求書の支払期限が過ぎたとき"
+      },
+      "budget": {
+        "percent": "予算の時間が一定の割合まで使われたとき",
+        "margin": "予算の利益率が低くなりすぎたとき",
+        "finished": "予算が完了したとき",
+        "past_end": "予算の終了日が過ぎたとき"
       }
     },
     "when_days": {
@@ -196,6 +203,12 @@
       },
       "invoice": {
         "late": "{days, plural, one {請求書の支払期限を#日過ぎたとき} other {請求書の支払期限を#日過ぎたとき}}"
+      }
+    },
+    "when_number": {
+      "budget": {
+        "percent": "予算の予定時間の{percent}が使われたとき",
+        "margin": "予算の利益率が{margin}を下回ったとき"
       }
     },
     "when_field": "{when}: {field}",
@@ -219,7 +232,8 @@
       "review": "クライアントを待っている各確認",
       "project": "すべてのプロジェクト",
       "client": "各クライアント",
-      "deal": "各商談"
+      "deal": "各商談",
+      "budget": "すべての予算"
     },
     "each_list": "{each}（1通のメッセージにまとめる）",
     "each_which": "{each} ({which})",
@@ -257,7 +271,11 @@
       "owner": "商談の担当者",
       "stage": "段階",
       "expected_close": "完了予定",
-      "left": "未払い額"
+      "left": "未払い額",
+      "budget_kind": "予算の種類",
+      "ends_on": "終了日",
+      "left_minutes": "残り時間",
+      "budget_state": "ステータス"
     },
     "op": {
       "is": "が次と一致",
@@ -309,7 +327,11 @@
       "sent": "送信済み",
       "partly_paid": "一部支払い済み",
       "paid": "支払い済み",
-      "credited": "取り消し済み"
+      "credited": "取り消し済み",
+      "active": "進行中",
+      "finished": "完了",
+      "one_off": "単発",
+      "retainer": "定額契約"
     },
     "role": {
       "assigned": "担当者",
@@ -321,7 +343,8 @@
       "author": "最新の更新を書いた人",
       "person": "時間を記録した人",
       "owner": "商談の担当者",
-      "invoice_owner": "請求書の担当者"
+      "invoice_owner": "請求書の担当者",
+      "budget_owner": "予算の担当者"
     },
     "day": {
       "ago": "{days, plural, one {#日前} other {#日前}}",
@@ -350,7 +373,8 @@
       "change": "作業項目を変更する",
       "make_work_item": "作業項目を作成する",
       "comment": "コメントを追加する",
-      "ask_update": "プロジェクトリーダーに更新を頼む"
+      "ask_update": "プロジェクトリーダーに更新を頼む",
+      "finish_budget": "予算を完了する"
     },
     "then": {
       "tell": "知らせる相手：{people}",
@@ -438,7 +462,10 @@
       "matches": "{total, plural, =0 {今一致するものはありません} one {今#件が一致します} other {今#件が一致します}}",
       "matches_limit": "毎回、最初の{limit}件を処理します。絞り込むにはフィルターを追加してください。",
       "counting": "数えています",
-      "count_failed": "件数を数えられませんでした。ルールはこのまま働きます。"
+      "count_failed": "件数を数えられませんでした。ルールはこのまま働きます。",
+      "percent": "予定時間のうち使われた割合（%）",
+      "margin": "下回ったら知らせる利益率（%）",
+      "margin_note": "このルールを見たりメッセージを受け取ったりできるのは、すべての金額を見られる人だけです。定額契約は、期間の4分の1が過ぎてから対象になります。"
     },
     "if_card": {
       "title": "条件",
@@ -506,7 +533,8 @@
       "comment_team": "チームのみ",
       "comment_client": "クライアントも",
       "ask_update_note": "プロジェクトリーダーに、プロジェクトの進み具合を尋ねるメッセージとメールが届きます。",
-      "doesnt_fit": "このステップは、ルールの始まり方に合いません。外すか、別の始まり方を選択してください。"
+      "doesnt_fit": "このステップは、ルールの始まり方に合いません。外すか、別の始まり方を選択してください。",
+      "finish_budget_note": "動いているタイマーや予約など、未完了のものが残っている予算は進行中のままになります。"
     },
     "word": {
       "insert": "挿入",
@@ -545,7 +573,12 @@
       "new_item_link": "その作業項目へのリンク",
       "number": "番号",
       "total": "合計",
-      "left": "未払い額"
+      "left": "未払い額",
+      "percent": "使われた時間の割合（%）",
+      "margin": "利益率（%）",
+      "budget_owner": "予算の担当者",
+      "ends_on": "終了日",
+      "hours_left": "残り時間"
     },
     "preview": {
       "title": "プレビュー",
@@ -629,7 +662,8 @@
       "make_work_item": "{name}を作成しました",
       "make_work_item_hidden": "あなたが開けないプロジェクトに作業項目を作成しました",
       "comment": "コメントを追加しました",
-      "ask_update": "{names}に更新を頼みました"
+      "ask_update": "{names}に更新を頼みました",
+      "finish_budget": "予算を完了しました"
     },
     "reason": {
       "condition": "スキップしました。{field}は{value}です。",
@@ -676,7 +710,12 @@
       "step_before_failed": "前のステップがうまくいかなかったため、スキップしました",
       "interrupted": "ここで止まりました。行われたかどうかを確認してください。",
       "unexpected": "こちら側で問題が発生しました。もう一度試してください。",
-      "nothing_matched": "今一致するものがないため、表示するものがありません。"
+      "nothing_matched": "今一致するものがないため、表示するものがありません。",
+      "no_money": "すべての金額を見られないため、除いた人：{names}",
+      "already_finished": "すでに完了していました",
+      "still_open": "この予算に未完了のものがあるため、完了しませんでした",
+      "bookings_open": "この予算にまだ予約されている人がいるため、完了しませんでした",
+      "record_gone": "すでに削除されていました"
     },
     "missing": {
       "trigger": "ルールがいつ始まるかを選択してください。",
@@ -696,13 +735,16 @@
       "subject": "件名を書いてください。",
       "nothing_to_change": "変更する項目を選択してください。",
       "action": "ルールがすることを選択してください。",
-      "other": "足りない項目があります。"
+      "other": "足りない項目があります。",
+      "percent": "割合を入力してください。",
+      "margin": "割合を入力してください。"
     },
     "warning": {
       "not_on_projects": "{name}さんはこれらのプロジェクトの一部に参加していないため、そこでの作業は知らされません。",
       "new_item_hidden": "{word}は、新しい作業項目が入るプロジェクトを開けない人には空になります。",
       "name_for_client": "そのプロジェクトではクライアントが新しい作業の名前を見られるため、{word}は空になります。",
-      "list_filter_soon_full": "今{total, number}件が一致しています。毎回、最初の500件を処理します。絞り込むにはフィルターを追加してください。"
+      "list_filter_soon_full": "今{total, number}件が一致しています。毎回、最初の500件を処理します。絞り込むにはフィルターを追加してください。",
+      "no_money": "{name}さんはすべての金額を見られないため、知らされません。"
     },
     "history": {
       "made": "{name}さんがこのルールを作成しました",
@@ -764,7 +806,9 @@
       "save_off": "保存してエディターで開く",
       "save_off_description": "オンにするまで、オフのままです。",
       "saved": "ルールを保存しました",
-      "saved_description": "先に変更できるように、オフになっています。"
+      "saved_description": "先に変更できるように、オフになっています。",
+      "margin": "利益率が何%を下回ったときにしますか？",
+      "margin_required": "-100から100までの整数を入力してください。"
     },
     "recipes": {
       "review_waits": {
@@ -856,6 +900,16 @@
         "title": "支払いが遅れている請求書を担当者に知らせる",
         "description": "請求書の支払期限を数日過ぎたら、担当者に知らせます。",
         "text": "'{client}'への請求書'{number}'は'{due_date}'が支払期限でしたが、まだ支払われていません。"
+      },
+      "budget_margin": {
+        "title": "利益率の低下を管理者に知らせる",
+        "description": "予算の利益率が低くなりすぎたら、ワークスペースの管理者に知らせます。",
+        "text": "'{client}'の'{name}'の利益率は'{margin}'%です。"
+      },
+      "budget_past_end": {
+        "title": "終了日を過ぎた予算を担当者に知らせる",
+        "description": "予算が終了日を過ぎても進行中のままなら、担当者に知らせます。",
+        "text": "'{client}'の'{name}'は'{ends_on}'が終了日でしたが、まだ進行中です。完了するか、新しい終了日を選んでください。"
       }
     },
     "field_of": {
@@ -870,6 +924,9 @@
       },
       "invoice": {
         "date": "請求書の日付"
+      },
+      "budget": {
+        "owner": "担当者"
       }
     }
   }
