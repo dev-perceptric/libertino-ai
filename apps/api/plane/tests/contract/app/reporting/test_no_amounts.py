@@ -22,7 +22,7 @@ RATE, PRICE, EARNED = "151.37", "123.45", "740.7"
 TOTAL, SUBTOTAL = "4567.89", "3775.12"
 SECRETS = (RATE, PRICE, EARNED, TOTAL, SUBTOTAL, "4,567", "3,775")
 MEASURES = ("worth", "earned", "invoiced", "to_invoice", "unpaid", "overdue")
-WORK = ("busy", "billed", "free", "missing", "late", "waiting", "longer")
+WORK = ("longer", "client_hours", "client_work", "workload", "billed", "missing", "own_time")
 AMOUNTS = {
     "hours": ["client", "minutes", "worth"],
     "clients": ["client", "minutes", "earned", "invoiced", "to_invoice", "unpaid"],
@@ -65,27 +65,20 @@ def test_the_amounts_are_there_for_an_admin(admin, secret):
     assert EARNED in ready.content.decode() and TOTAL in owes.content.decode()
 
 
-def test_the_pages(admin, omar, secret, web):
-    item, user = f"project={web.id}&user={omar.user.id}", omar.user.id
+def test_the_pages(omar, secret, web, bakery):
+    item = f"project={web.id}&user={omar.user.id}"
+    asked = urlencode({**DECEMBER, "client": bakery.id})
+    chart = "dashboards/chart/?measure="
     pages = [
         *("left-to-plan/", f"left-to-plan/projects/?ids={web.id}", f"left-to-plan/lines/?{item}"),
-        *(f"plan/?first=2026-12-01&last=2026-12-31&user={user}", "my-plan/", "bookings/", "reports/sources/"),
-        *(
-            "reports/questions/",
-            "dashboards/",
-            "dashboards/chart/?measure=busy",
-            "dashboards/chart/?measure=hours_left",
-        ),
-        *("reports/questions/budgets/", "dashboards/chart/?measure=attention"),
-        *(f"reports/questions/{key}/?{urlencode(DECEMBER)}" for key in WORK),
+        *("plan/?first=2026-12-07&days=28", "my-plan/?first=2026-12-07", "reports/sources/"),
+        *("reports/questions/", "reports/questions/budgets/", "dashboards/", f"{chart}hours_left", f"{chart}busy"),
+        *(f"{chart}attention&split=budget", *(f"reports/questions/{key}/?{asked}" for key in WORK)),
     ]
-    seen = 0
     for page in pages:
         answer = omar.call("get", page)
-        assert answer.status_code < 500, page
-        seen += answer.status_code == 200
+        assert answer.status_code == 200, (page, answer.data)
         _clean(answer, page)
-    assert seen > 12
 
 
 def test_the_numbers_themselves(omar, secret):
