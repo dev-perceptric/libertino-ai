@@ -4,12 +4,26 @@
 
 """The workspace of the money reports. ``agency`` is the one from the plan, worked out by hand."""
 
+from datetime import date
+from types import SimpleNamespace
+
 import pytest
+from django.utils.dateparse import parse_datetime
 
 # Loaded before any test sets the clock, or throttles would keep the clock of that test
 import rest_framework.throttling  # noqa: F401
 
-from plane.db.models import WorkspaceMember
+from plane.db.models import (
+    ClientWorkItem,
+    Invoice,
+    Issue,
+    Milestone,
+    ReviewRound,
+    Service,
+    State,
+    TimeEntry,
+    WorkspaceMember,
+)
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     HOUR,
     Person,
@@ -53,3 +67,92 @@ def _today(clock):  # noqa: F811
 
 def set_money(person, access):  # noqa: F811
     WorkspaceMember.objects.filter(member=person.user).update(money_access=access)
+
+
+@pytest.fixture
+def log(ws):
+    """Straight into the database, because a day has at most 24 hours."""
+
+    def add(who, line, hours, day, project=None, **fields):
+        minutes = round(hours * HOUR)
+        project = project or line.budget.project
+        values = {"minutes": minutes, "billable_minutes": minutes, "service": line, **fields}
+        return TimeEntry.objects.create(workspace=ws, user=who.user, project=project, date=day, **values)
+
+    return add
+
+
+@pytest.fixture
+def share(ws):
+    """Work a client sees, in a state such as "completed"."""
+
+    def add(client, project, name, group, done_at=None, is_shared=True, **fields):
+        state, _ = State.objects.get_or_create(
+            workspace=ws, project=project, name=group, defaults={"group": group, "color": "#000000"}
+        )
+        issue = Issue.objects.create(workspace=ws, project=project, name=name, state=state, **fields)
+        # Saving would set the time itself
+        Issue.objects.filter(pk=issue.pk).update(completed_at=done_at and parse_datetime(done_at))
+        return ClientWorkItem.objects.create(
+            workspace=ws, issue=issue, project=project, company=client, is_shared=is_shared
+        )
+
+    return add
+
+
+@pytest.fixture
+def make_invoice(ws, admin):  # noqa: F811
+    """An invoice that went out, without everything it takes to send one."""
+
+    def add(client, number, day, total="4840.00", **fields):
+        values = {"state": "sent", "currency": "USD", "owner": admin.user, "sent_at": f"{day}T10:00:00Z", **fields}
+        amounts = {"subtotal": "4000.00", "tax": "840.00", "total": total}
+        return Invoice.objects.create(workspace=ws, client=client, number=number, date=day, **{**amounts, **values})
+
+    return add
+
+
+BUILDING = {
+    **{"name": "Building", "billing": "fixed", "quantity": "1", "price": "6000"},
+    **{"unit": "piece", "planned_minutes": 60 * HOUR},
+}
+
+
+@pytest.fixture
+def december(ws, admin, web, bakery, contact, log, share, make_invoice):  # noqa: F811
+    """Table F: what the bakery's report about December is made of."""
+    lines = [
+        {"name": "Design", "quantity": "40", "price": "100"},
+        BUILDING,
+    ]
+    fields = {"project_id": str(web.id), "starts_on": "2026-11-01", "client_sees": "money"}
+    budget = admin.make_budget(lines, **fields)
+    design, building = (Service.objects.get(name=name) for name in ("Design", "Building"))
+    for line, hours, day in ((design, 4, 11), (building, 10, 11), (design, 6, 12), (building, 20, 12)):
+        log(admin, line, hours, date(2026, day, 10))
+    done = share(bakery, web, "Homepage", "completed", "2026-12-10T10:00:00Z")
+    share(bakery, web, "Shop page", "started", target_date=date(2027, 1, 15))
+    logo = share(bakery, web, "Logo", "started")
+    review = ReviewRound.objects.create(client_item=logo, workspace=ws, project=web, version=1)
+    ReviewRound.objects.filter(pk=review.pk).update(created_at="2026-12-18T10:00:00Z")
+    Milestone.objects.create(workspace=ws, project=web, company=bakery, name="Launch", date=date(2027, 1, 20))
+    invoice = make_invoice(bakery, "INV-2026-0042", "2026-12-22", due_date=date(2027, 1, 21))
+    cleo = contact(bakery, handles_invoices=True)
+    dana = contact(bakery, name="Dana")
+    return SimpleNamespace(
+        **{"budget": budget, "design": design, "building": building, "homepage": done, "logo": logo},
+        **{"invoice": invoice, "cleo": cleo, "dana": dana},
+    )
+
+
+DAYS = {"first_day": "2026-12-01", "last_day": "2026-12-31"}
+
+
+@pytest.fixture
+def make_report(admin, bakery):  # noqa: F811
+    """A draft for the bakery about December, unless told otherwise."""
+
+    def make(who=None, client=None, **days):
+        return (who or admin).ok("post", "client-reports/", {"client_id": str((client or bakery).id), **DAYS, **days})
+
+    return make
