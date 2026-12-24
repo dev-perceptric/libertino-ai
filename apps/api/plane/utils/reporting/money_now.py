@@ -15,10 +15,11 @@ from decimal import Decimal
 
 # Module imports
 from plane.db.models import BudgetState, Invoice, InvoiceKind, InvoiceState
-from plane.utils.budget import BudgetSums, budget_sums
+from plane.utils.budget import ZERO, BudgetSums, budget_sums
 from plane.utils.invoice_sources import ReadyBudget, ready_to_invoice
 from plane.utils.invoices import follow
 from plane.utils.payments import settled
+from plane.utils.who_owes import waiting_for
 
 UNPAID = (InvoiceState.SENT, InvoiceState.PARTLY_PAID)
 # How late, and up to how many days
@@ -30,6 +31,8 @@ class OpenInvoice:
     invoice: Invoice
     left: Decimal
     days_late: int
+    # A bank payment that takes a few days. It's part of ``left`` until it's there
+    on_its_way: Decimal = ZERO
 
     @property
     def age(self) -> str:
@@ -42,9 +45,12 @@ def open_invoices(reader) -> list[OpenInvoice]:
         kind=InvoiceKind.INVOICE, state__in=UNPAID, sent_at__isnull=False
     )
     invoices = list(invoices.select_related("client").order_by("due_date", "number"))
-    stands = settled(invoices)
+    stands, (waiting, _) = settled(invoices), waiting_for(invoices)
     return [
-        OpenInvoice(invoice, stands[invoice.id].still_to_pay, _days_late(invoice, reader.today))
+        OpenInvoice(
+            *(invoice, stands[invoice.id].still_to_pay, _days_late(invoice, reader.today)),
+            on_its_way=waiting.get(invoice.id, ZERO),
+        )
         for invoice in invoices
         if stands[invoice.id].still_to_pay > 0
     ]
