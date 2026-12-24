@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Money by day: what was earned and invoiced, one row for each piece of work, fee or invoice.
+"""Money by day: what was earned, invoiced and spent, one row for each piece of work, fee, invoice or expense.
 
 How a line earns is decided in ``plane.utils.budget`` and ``plane.utils.budget_periods``. This only asks for the
 days that count, and reads no more time than those days need. Who may see the amounts is up to whoever asks.
@@ -10,7 +10,7 @@ days that count, and reads no more time than those days need. Who may see the am
 
 # Python imports
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 from itertools import groupby
@@ -21,7 +21,17 @@ from uuid import UUID
 from django.db.models import Count, Q, Sum
 
 # Module imports
-from plane.db.models import Billing, BudgetState, InvoiceTime, Service
+from plane.db.models import (
+    Billing,
+    Budget,
+    BudgetPeriod,
+    BudgetState,
+    Expense,
+    InvoiceTime,
+    PeriodState,
+    Service,
+    ServicePeriod,
+)
 from plane.utils.budget import (
     ZERO,
     Earned,
@@ -35,14 +45,17 @@ from plane.utils.budget import (
 )
 from plane.utils.budget_periods import retainer_periods
 from plane.utils.expense_sums import expense_rows
+from plane.utils.person_costs import entry_costs
+from plane.utils.profit import Profit
 from plane.utils.reporting.periods import add_months
+from plane.utils.time_tracking import ProjectClients, entries_with_client
 
 EARNING = (Billing.HOURS, Billing.FIXED)
 
 
 @dataclass(frozen=True)
 class MoneyRow:
-    # "earned" or "invoiced"
+    # "earned", "invoiced", "spent" or "worked"
     what: str
     # Which of the asked days it's in
     span: int
@@ -53,14 +66,44 @@ class MoneyRow:
     budget_id: UUID | None
     # Empty: an expense on none of the lines, and what finishing the budget did to those
     line_id: UUID | None
-    client_id: UUID
+    # Empty: work for no client
+    client_id: UUID | None
     project_id: UUID | None
     # "time", "fee", "extra", "invoice", "rest", "expense" or "finish", see ``Earned``. An invoice's own rows say
-    # "invoice"
+    # "invoice", and what was spent says "people" or "expense"
     source: str
     source_id: UUID | None
     # Of a fee, the last day it's for
     last: date | None = None
+    # From something that was bought, so it says nothing about an hour of work
+    is_bought: bool = False
+
+
+@dataclass(frozen=True)
+class Without:
+    """Time of someone who has no cost set. It counts as nothing, so people have to hear about it."""
+
+    span: int
+    user_id: UUID
+    minutes: int
+    budget_id: UUID | None
+    client_id: UUID | None
+    project_id: UUID | None
+
+
+@dataclass(frozen=True)
+class Spent:
+    """What people's hours and expenses cost. Nothing in it says what one person costs, and it may only be asked for
+    someone with ``Money.sees_all``."""
+
+    # "people" or "expense", without minutes
+    rows: list[MoneyRow] = field(default_factory=list)
+    # All the time on budgets, approved or not, without an amount. The currency is the one of the budget
+    worked: list[MoneyRow] = field(default_factory=list)
+    without: list[Without] = field(default_factory=list)
+
+    def only(self, keep) -> "Spent":
+        return Spent(*(list(filter(keep, rows)) for rows in (self.rows, self.worked, self.without)))
 
 
 def months(last: date, count: int = 6) -> list[tuple[date, date]]:
@@ -99,7 +142,7 @@ def earned_rows(budgets, spans, today: date) -> list[MoneyRow]:
         MoneyRow(
             *("earned", row.span, row.day, row.amount, budget.currency, row.minutes),
             *(budget.id, line_id, budget.client_id, budget.project_id),
-            *(row.source, row.source_id, row.last),
+            *(row.source, row.source_id, row.last, line_id is None or line_id in bought.lines),
         )
         for budget, line_id, row in found
     ]
@@ -114,7 +157,7 @@ class Bought:
         for row in sorted(expense_rows(ids), key=lambda row: (row.date, row.id)):
             self.expenses[row.budget_id, row.line_id].append(row)
         lines = dict(Service.objects.filter(budget__in=ids, billing=Billing.COST).values_list("id", "budget_id"))
-        self.lines_of = defaultdict(list)
+        self.lines, self.lines_of = lines, defaultdict(list)
         for line_id, budget_id in lines.items():
             self.lines_of[budget_id].append(line_id)
         names = ("expense__budget_id", "expense_id", "line__invoice_id", "line__invoice__date")
@@ -258,6 +301,163 @@ def _retainers(budgets, spans, today, bought):
             _, _, loose = held(sums.line.id, [], month=period.starts_on)
         for row in sums.earned_between(spans, rows, loose):
             yield sums.budget, sums.line.id, row
+
+
+# What was spent
+
+
+def spent_rows(slug, spans, today: date, budgets=None) -> Spent:
+    """What the days of the spans cost, and the time that went into it.
+
+    Without ``budgets`` it's all time and expenses of the workspace. With them it's only what's on those. Time and
+    expenses of a retainer outside its months are on none, and go to its client. It checks no access: only call it for
+    someone with ``Money.sees_all``.
+    """
+    if not spans or budgets is not None and not budgets:
+        return Spent()
+    if budgets is None:
+        known = Budget.objects.filter(workspace__slug=slug)
+    else:
+        known = Budget.objects.filter(workspace__slug=slug, id__in=[budget.id for budget in budgets])
+    known = {budget.id: budget for budget in known.exclude(state=BudgetState.PROPOSED)}
+    is_in_month = _months_with(known)
+    clients = ProjectClients(slug)
+
+    def place(budget_id, line_id, day, client_id, project_id):
+        """The budget, line, client and project it counts for."""
+        budget = known.get(budget_id)
+        if budget and is_in_month(budget, line_id, day):
+            return budget.id, line_id, budget.client_id, budget.project_id
+        return None, None, client_id, project_id
+
+    days = (spans[0][0], spans[-1][1])
+    entries = entries_with_client(slug).filter(date__range=days)
+    expenses = Expense.objects.filter(workspace__slug=slug, date__range=days).order_by("date", "id")
+    if budgets is not None:
+        entries, expenses = entries.filter(service__budget__in=known), expenses.filter(budget__in=known)
+    costs = entry_costs(entries)
+    people, worked, without = defaultdict(lambda: ZERO), defaultdict(int), defaultdict(int)
+    names = ("id", "user_id", "date", "minutes", "service_id", "service__budget_id", "item_client_id", "project_id")
+    for entry_id, user_id, day, minutes, line_id, budget_id, client_id, project_id in entries.order_by().values_list(
+        *names
+    ):
+        if (span := span_of(spans, day)) is None:
+            continue
+        client_id = clients.client_id(client_id, project_id)
+        placed = place(budget_id, line_id, day, client_id, project_id)
+        if budgets is not None and placed[0] is None:
+            continue
+        if cost := costs.get(entry_id):
+            currency, amount = cost
+            people[span, placed, currency] += amount
+        else:
+            without[span, user_id, placed] += minutes
+        if placed[0]:
+            worked[span, placed, known[placed[0]].currency] += minutes
+    rows = [
+        _spent_row("spent", span, spans[span][0], amount, currency, 0, placed, "people")
+        for (span, placed, currency), amount in people.items()
+        if amount
+    ]
+    names = ("id", "date", "net_amount", "currency", "budget_id", "service_id", "client_id")
+    about = ("budget__currency", "budget__client_id", "budget__project_id")
+    for expense_id, day, net, currency, budget_id, line_id, client_id, *of_budget in expenses.values_list(
+        *names, *about
+    ):
+        if (span := span_of(spans, day)) is None or not net:
+            continue
+        project_id = None
+        if budget_id:
+            # The amount without tax is in the currency of the budget
+            currency, client_id, project_id = of_budget
+        placed = place(budget_id, line_id, day, client_id, project_id)
+        if budgets is None or placed[0]:
+            rows.append(_spent_row("spent", span, day, net, currency, 0, placed, "expense", expense_id))
+    return Spent(
+        rows,
+        [
+            _spent_row("worked", span, spans[span][0], ZERO, currency, minutes, placed, "people")
+            for (span, placed, currency), minutes in worked.items()
+        ],
+        [
+            Without(span, user_id, minutes, budget_id, client_id, project_id)
+            for (span, user_id, (budget_id, _, client_id, project_id)), minutes in without.items()
+        ],
+    )
+
+
+def _spent_row(what, span, day, amount, currency, minutes, placed, source, source_id=None) -> MoneyRow:
+    return MoneyRow(what, span, day, amount, currency, minutes, *placed, source, source_id)
+
+
+def _months_with(budgets):
+    """A function that says whether something on this day counts on the budget. In a retainer only in a month that
+    ran, and on a line that was in it."""
+    retainers = [budget.id for budget in budgets.values() if budget.has_months]
+    months_of, lines_of = defaultdict(list), defaultdict(set)
+    if retainers:
+        live = BudgetPeriod.objects.filter(budget__in=retainers).exclude(state=PeriodState.SKIPPED)
+        for budget_id, period_id, first, last in live.values_list("budget_id", "id", "starts_on", "ends_on"):
+            months_of[budget_id].append((first, last, period_id))
+        for period_id, line_id in ServicePeriod.objects.filter(
+            period__in=live, service__deleted_at__isnull=True
+        ).values_list("period_id", "service_id"):
+            lines_of[period_id].add(line_id)
+
+    def counts(budget, line_id, day):
+        if not budget.has_months:
+            return True
+        month = next((key for first, last, key in months_of[budget.id] if first <= day <= last), None)
+        return month is not None and (line_id is None or line_id in lines_of[month])
+
+    return counts
+
+
+# Both together
+
+
+def profit_of(earned, spent: Spent, currency: str) -> Profit:
+    """The numbers of these rows, as on the Profit tab of a budget. They're sums of amounts that were rounded before,
+    so any part of the rows fits with the rest. What's in another currency is only in ``other_costs``."""
+    earned = [row for row in earned if row.currency == currency]
+    others = defaultdict(lambda: ZERO)
+    for row in spent.rows:
+        if row.currency != currency:
+            others[row.currency] += row.amount
+    people_without = defaultdict(int)
+    for row in spent.without:
+        people_without[row.user_id] += row.minutes
+
+    def cost(source):
+        return sum((row.amount for row in spent.rows if (row.source, row.currency) == (source, currency)), ZERO)
+
+    return Profit(
+        currency=currency,
+        earned=sum((row.amount for row in earned), ZERO),
+        earned_by_work=sum((row.amount for row in earned if not row.is_bought), ZERO),
+        worked=sum(row.minutes for row in spent.worked if row.currency == currency),
+        people_cost=cost("people"),
+        expense_cost=cost("expense"),
+        other_costs=dict(others),
+        people_without=dict(people_without),
+    )
+
+
+def currencies_of(earned, spent: Spent) -> set[str]:
+    """Also those of the budgets people worked on, whether they earned something or not. With more than one there's no
+    profit."""
+    return {row.currency for rows in (earned, spent.rows, spent.worked) for row in rows}
+
+
+def cells(earned, spent: Spent, key_of) -> dict:
+    """The rows for each key: what was earned, and what was spent."""
+    parts = defaultdict(lambda: ([], Spent()))
+    for row in earned:
+        parts[key_of(row)][0].append(row)
+    for name in ("rows", "worked", "without"):
+        for row in getattr(spent, name):
+            getattr(parts[key_of(row)][1], name).append(row)
+    return dict(parts)
 
 
 def _time_of(line_ids) -> dict:
