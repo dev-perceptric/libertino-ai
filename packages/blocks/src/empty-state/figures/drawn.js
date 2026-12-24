@@ -1837,17 +1837,27 @@ const FIGS = {};
     });
   }
 }
-/** Draws the figure into the element and plays it. Returns what stops and removes it. */
+/** Draws the figure into the element, at rest. */
 export function mountDrawnFigure(element, name) {
   const figure = FIGS[name];
   HL.inject(element.getRootNode());
   element.dataset.hairline = name;
   const svg = HL.mk("svg", { viewBox: "0 0 400 320" }, element);
   const handle = figure.mount({ stage: element, svg, read: { textContent: "" } }, figure.range[1]);
-  const tour = HL.tour(element, figure.tour);
-  return () => {
-    tour.stop();
-    handle.destroy();
-    svg.remove();
+  let tour;
+  const setPlaying = (isPlaying) => {
+    if (isPlaying) tour ??= HL.tour(element, figure.tour);
+    else {
+      tour?.stop();
+      tour = undefined;
+    }
+  };
+  return {
+    setPlaying,
+    remove: () => {
+      setPlaying(false);
+      handle.destroy();
+      svg.remove();
+    },
   };
 }

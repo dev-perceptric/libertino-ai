@@ -20,6 +20,31 @@ export default defineConfig(() => ({
   },
   build: {
     assetsInlineLimit: 0,
+    rolldownOptions: {
+      output: {
+        // Without groups every icon and helper that pages share gets a file of its own, more than 400 for one page.
+        // Keep whatever brings a big library, such as the text editor or the charts, out of the groups: every page
+        // loads them.
+        codeSplitting: {
+          groups: [
+            {
+              name: "blocks",
+              test: /\/packages\/(blocks\/dist\/(?!charts\/)|hooks\/dist\/)/,
+              minShareCount: 8,
+              priority: 1,
+            },
+            {
+              name: "ui",
+              test: /\/node_modules\/(@makeplane\/propel|@base-ui\/react|@floating-ui)\//,
+              minShareCount: 3,
+            },
+            { name: "core", test: /\/apps\/web\/(hooks|helpers|services|store|lib)\//, minShareCount: 8 },
+          ],
+        },
+        // The groups need each other, so every part has to run in the order of the source
+        strictExecutionOrder: true,
+      },
+    },
   },
   plugins: [reactRouter(), tsconfigPaths({ projects: [path.resolve(__dirname, "tsconfig.json")] })],
   resolve: {

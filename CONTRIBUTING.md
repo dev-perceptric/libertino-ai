@@ -141,7 +141,7 @@ This guide is designed to help contributors understand how to add or update tran
 
 #### File organization
 
-Translations are organized by language in the locales directory. Each language has its own folder with one JSON file per namespace (the namespaces are listed in `packages/i18n/src/constants/namespaces.ts`). English (`en/`) is the source of truth: every other language mirrors it file for file and key for key. Here's how it looks:
+Translations are organized by language in the locales directory. Each language has its own folder with one JSON file per namespace. The build puts them together in one file per language. English (`en/`) is the source of truth: every other language mirrors it file for file and key for key. Here's how it looks:
 
 ```
 packages/i18n/src/locales/

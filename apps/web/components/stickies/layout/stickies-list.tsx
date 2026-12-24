@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type {
   DropTargetRecord,
   DragLocationHistory,
@@ -27,8 +27,12 @@ import { useSticky } from "@/hooks/use-stickies";
 // local imports
 import { useStickyOperations } from "../sticky/use-operations";
 import { StickiesLoader } from "./stickies-loader";
-import { StickyDNDWrapper } from "./sticky-dnd-wrapper";
 import { getInstructionFromPayload } from "./sticky.helpers";
+
+// A sticky brings the text editor, which is bigger than most pages, and Home shows this list to everyone
+const StickyDNDWrapper = lazy(() =>
+  import("./sticky-dnd-wrapper").then((module) => ({ default: module.StickyDNDWrapper }))
+);
 
 type TStickiesLayout = {
   workspaceSlug: string;
@@ -139,29 +143,41 @@ export const StickiesList = observer(function StickiesList(props: TProps) {
 
   return (
     <div className="transition-opacity duration-300 ease-in-out">
-      {/* @ts-expect-error type mismatch here */}
-      <Masonry elementType="div" ref={masonryRef}>
-        {workspaceStickyIds.map((stickyId, index) => {
-          const { isInFirstRow, isInLastRow } = getRowPositions(index);
-          return (
-            <StickyDNDWrapper
-              key={stickyId}
-              stickyId={stickyId}
-              workspaceSlug={workspaceSlug.toString()}
-              itemWidth={itemWidth}
-              handleDrop={handleDrop}
-              isLastChild={index === workspaceStickyIds.length - 1}
-              isInFirstRow={isInFirstRow}
-              isInLastRow={isInLastRow}
-              handleLayout={handleLayout}
-            />
-          );
-        })}
-        {intersectionElement && <div style={{ width: itemWidth }}>{intersectionElement}</div>}
-      </Masonry>
+      <Suspense fallback={<StickiesLoader />}>
+        {/* @ts-expect-error type mismatch here */}
+        <Masonry elementType="div" ref={masonryRef}>
+          {workspaceStickyIds.map((stickyId, index) => {
+            const { isInFirstRow, isInLastRow } = getRowPositions(index);
+            return (
+              <StickyDNDWrapper
+                key={stickyId}
+                stickyId={stickyId}
+                workspaceSlug={workspaceSlug.toString()}
+                itemWidth={itemWidth}
+                handleDrop={handleDrop}
+                isLastChild={index === workspaceStickyIds.length - 1}
+                isInFirstRow={isInFirstRow}
+                isInLastRow={isInLastRow}
+                handleLayout={handleLayout}
+              />
+            );
+          })}
+          {intersectionElement && <div style={{ width: itemWidth }}>{intersectionElement}</div>}
+        </Masonry>
+      </Suspense>
     </div>
   );
 });
+
+const getColumnCount = (width: number | null): number => {
+  if (width === null) return 4;
+
+  if (width < 640) return 2; // sm
+  if (width < 850) return 3; // md
+  if (width < 1024) return 4; // lg
+  if (width < 1280) return 5; // xl
+  return 6; // 2xl and above
+};
 
 export function StickiesLayout(props: TStickiesLayout) {
   // states
@@ -184,15 +200,6 @@ export function StickiesLayout(props: TStickiesLayout) {
     return () => resizeObserver.disconnect();
   }, []);
 
-  const getColumnCount = (width: number | null): number => {
-    if (width === null) return 4;
-
-    if (width < 640) return 2; // sm
-    if (width < 850) return 3; // md
-    if (width < 1024) return 4; // lg
-    if (width < 1280) return 5; // xl
-    return 6; // 2xl and above
-  };
   const columnCount = getColumnCount(containerWidth);
 
   return (

@@ -22,5 +22,11 @@ export type DrawnFigure =
   | "stamp"
   | "tokens";
 
-/** Draws the figure into the element and plays it. Returns what stops and removes it. */
-export function mountDrawnFigure(element: HTMLElement, name: DrawnFigure): () => void;
+export type MountedFigure = {
+  setPlaying: (isPlaying: boolean) => void;
+  /** Stops the figure and removes what it added to the element */
+  remove: () => void;
+};
+
+/** Draws the figure into the element, at rest. */
+export function mountDrawnFigure(element: HTMLElement, name: DrawnFigure): MountedFigure;

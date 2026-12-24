@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -12,13 +13,19 @@ import { EIssueServiceType, EIssuesStoreType } from "@plane/types";
 // components
 import { BulkDeleteIssuesModal } from "@/components/core/modals/bulk-delete-issues-modal";
 import { DeleteIssueModal } from "@/components/issues/delete-issue-modal";
-import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
+import { CreateUpdateIssueModal, preloadCreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
+// lib
+import type { IdleTaskHandle } from "@/lib/idle-task";
+import { runIdleTask } from "@/lib/idle-task";
+
+/** Long enough for the first page to load its data and settle */
+const PRELOAD_DELAY_MS = 5_000;
 
 export type TWorkItemLevelModalsProps = {
   workItemIdentifier: string | undefined;
@@ -53,6 +60,18 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
   // derived values
   const { fetchSubIssues: fetchSubWorkItems } = useIssueDetail();
   const { fetchSubIssues: fetchEpicSubWorkItems } = useIssueDetail(EIssueServiceType.EPICS);
+
+  // The button for a new work item is on every page
+  useEffect(() => {
+    let idleTask: IdleTaskHandle | undefined;
+    const timer = setTimeout(() => {
+      idleTask = runIdleTask(preloadCreateUpdateIssueModal);
+    }, PRELOAD_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      idleTask?.cancel();
+    };
+  }, []);
 
   // oxlint-disable-next-line no-shadow
   const handleDeleteIssue = async (workspaceSlug: string, projectId: string, issueId: string) => {

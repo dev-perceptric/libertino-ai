@@ -12,18 +12,12 @@ import { TranslationProvider } from "@plane/i18n";
 import { PlaneToastProvider } from "@plane/blocks/toast";
 // mobx store provider
 import { StoreProvider } from "@/lib/store-context";
+import InstanceWrapper from "@/lib/wrappers/instance-wrapper";
+import StoreWrapper from "@/lib/wrappers/store-wrapper";
 
 // lazy imports
 const AppProgressBar = lazy(function AppProgressBar() {
   return import("@/lib/b-progress/AppProgressBar");
-});
-
-const StoreWrapper = lazy(function StoreWrapper() {
-  return import("@/lib/wrappers/store-wrapper");
-});
-
-const InstanceWrapper = lazy(function InstanceWrapper() {
-  return import("@/lib/wrappers/instance-wrapper");
 });
 
 export interface IAppProvider {

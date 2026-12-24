@@ -31,6 +31,7 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.doUnmock("./drawn");
 });
@@ -61,6 +62,25 @@ describe("empty state figures", () => {
     rerender(<EmptyStateCompact assetKey="search" title="Nothing" />);
     await waitFor(() => expect(container.querySelector('[data-hairline="loupe"]')).not.toBeNull());
     expect(container.querySelectorAll("[data-hairline]")).toHaveLength(1);
+  });
+
+  it("plays by itself, and rests after a while or once someone clicks elsewhere", async () => {
+    const setPlaying = vi.fn();
+    vi.resetModules();
+    vi.doMock("./drawn", () => ({ mountDrawnFigure: () => ({ setPlaying, remove: () => undefined }) }));
+    const { EmptyStateCompact: Fresh } = await import("../compact-empty-state");
+    vi.useFakeTimers();
+
+    const { unmount } = render(<Fresh assetKey="page" title="No pages" />);
+    await vi.waitFor(() => expect(setPlaying).toHaveBeenLastCalledWith(true));
+    vi.advanceTimersByTime(12_000);
+    expect(setPlaying).toHaveBeenLastCalledWith(false);
+    unmount();
+
+    render(<Fresh assetKey="page" title="No pages" />);
+    await vi.waitFor(() => expect(setPlaying).toHaveBeenLastCalledWith(true));
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(setPlaying).toHaveBeenLastCalledWith(false);
   });
 
   it("keeps the text and actions when a drawing fails to load", async () => {

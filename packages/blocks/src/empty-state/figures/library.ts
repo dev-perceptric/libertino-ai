@@ -27,6 +27,7 @@ import {
   turntable,
   vault,
 } from "@lucasmarkes/hairline";
+import type { MountedFigure } from "./drawn";
 
 /** Figures that come with Hairline. */
 const LIBRARY = {
@@ -55,5 +56,7 @@ const LIBRARY = {
 
 export type LibraryFigure = keyof typeof LIBRARY;
 
-export const mountLibraryFigure = (element: HTMLElement, name: LibraryFigure): (() => void) =>
-  LIBRARY[name](element, { play: true }).destroy;
+export const mountLibraryFigure = (element: HTMLElement, name: LibraryFigure): MountedFigure => {
+  const figure = LIBRARY[name](element, { play: false });
+  return { setPlaying: (isPlaying) => figure.update({ play: isPlaying }), remove: figure.destroy };
+};

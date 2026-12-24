@@ -10,13 +10,17 @@ import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
 import polyfills from "@/lib/polyfills";
+import { preloadFirstPage } from "@/lib/preload-first-page";
 import { isStaleAssetErrorMessage, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 
 void polyfills;
 
 // Production-only: in dev these errors come from the dev server itself (restarts,
-// stale optimized deps) and auto-reloading would mask them.
+// stale optimized deps) and auto-reloading would mask them. It serves no preloadable
+// files either.
 if (import.meta.env.PROD) {
+  preloadFirstPage();
+
   window.addEventListener("vite:preloadError", (event) => {
     if (recoverFromStaleAsset()) event.preventDefault();
   });
@@ -36,15 +40,17 @@ if (import.meta.env.PROD) {
 // ready would make the first client render diverge from the prerendered
 // shell, and React 19 leaves DOM it could not adopt in place instead of
 // clearing it.
-void initPromise
-  .catch(() => {})
-  .then(() => {
-    startTransition(() => {
-      hydrateRoot(
-        document,
-        <StrictMode>
-          <HydratedRouter />
-        </StrictMode>
-      );
-    });
+const start = async () => {
+  // Without its texts the app still works, it shows their names
+  await initPromise.catch(() => {});
+  startTransition(() => {
+    hydrateRoot(
+      document,
+      <StrictMode>
+        <HydratedRouter />
+      </StrictMode>
+    );
   });
+};
+
+void start();
