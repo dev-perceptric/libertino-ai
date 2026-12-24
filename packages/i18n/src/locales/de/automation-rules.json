@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Eine Rechnung wird erstellt",
         "sent": "Eine Rechnung wird gesendet",
-        "opened": "Ein Kunde öffnet eine Rechnung"
+        "opened": "Ein Kunde öffnet eine Rechnung",
+        "paid": "Eine Rechnung wird bezahlt",
+        "payment_failed": "Eine Zahlung schlägt fehl",
+        "late": "Eine Rechnung ist überfällig"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Eine Prüfung wartet seit # Tag auf den Kunden} other {Eine Prüfung wartet seit # Tagen auf den Kunden}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Eine Rechnung ist seit # Tag überfällig} other {Eine Rechnung ist seit # Tagen überfällig}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Summe",
       "owner": "Betreut von",
       "stage": "Phase",
-      "expected_close": "Voraussichtlicher Abschluss"
+      "expected_close": "Voraussichtlicher Abschluss",
+      "left": "Noch zu zahlen"
     },
     "op": {
       "is": "ist",
@@ -531,7 +538,8 @@
       "new_item": "Das Arbeitselement aus einem früheren Schritt",
       "new_item_link": "Link zu diesem Arbeitselement",
       "number": "Rechnungsnummer",
-      "total": "Summe"
+      "total": "Summe",
+      "left": "Noch zu zahlen"
     },
     "preview": {
       "title": "Vorschau",
@@ -837,6 +845,11 @@
         "title": "Erfahren, wann ein Kunde eine Rechnung öffnet",
         "description": "Wenn ein Kunde eine Rechnung öffnet, der verantwortlichen Person Bescheid geben.",
         "text": "'{client}' hat die Rechnung '{number}' geöffnet."
+      },
+      "invoice_late": {
+        "title": "Über überfällige Rechnungen informieren",
+        "description": "Wenn eine Rechnung einige Tage überfällig ist, der verantwortlichen Person Bescheid geben.",
+        "text": "Rechnung '{number}' für '{client}' war am '{due_date}' fällig und ist noch nicht bezahlt."
       }
     },
     "field_of": {

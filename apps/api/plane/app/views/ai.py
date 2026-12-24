@@ -11,10 +11,12 @@ from datetime import date
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
+from django.http import Http404
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
@@ -32,6 +34,8 @@ from plane.db.models import (
     ClientCompany,
     Issue,
     Project,
+    Proposal,
+    ProposalState,
     Workspace,
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
@@ -39,8 +43,10 @@ from plane.throttles.ai import AIRateThrottle
 from plane.utils.ai import gate, history, providers, summary, update_draft, work_items, writing
 from plane.utils.ai.providers import AIError
 from plane.utils.client_portal import client_items, companies_for_project, person_name
+from plane.utils.deals import can_change
 from plane.utils.host import base_host
-from plane.utils.modules import NeedsModule
+from plane.utils.modules import NeedsModule, module_on
+from plane.utils.proposal_sending import OWNER_ONLY, SENT_STAYS
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -345,14 +351,21 @@ class AIUsageEndpoint(AIBaseView):
 class WriteSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=writing.ACTIONS)
     html = serializers.CharField(allow_blank=True, trim_whitespace=False)
-    place = serializers.ChoiceField(choices=("comment", "description", "page", "update"))
-    project_id = serializers.UUIDField()
+    place = serializers.ChoiceField(choices=("comment", "description", "page", "update", "proposal"))
+    # Where the text is. A proposal has no project, so it has an id of its own
+    project_id = serializers.UUIDField(required=False)
+    proposal_id = serializers.UUIDField(required=False)
     work_item_id = serializers.UUIDField(required=False, allow_null=True)
     language = serializers.ChoiceField(choices=tuple(writing.LANGUAGES), required=False, allow_null=True)
 
     def validate(self, data):
         if data["action"] == writing.TRANSLATE and not data.get("language"):
             raise serializers.ValidationError({"language": "Pick a language."})
+        where = "proposal_id" if data["place"] == "proposal" else "project_id"
+        if where not in data:
+            raise serializers.ValidationError({where: "This field is required."})
+        if data["place"] == "proposal" and data["action"] == writing.ANSWER_CLIENT:
+            raise serializers.ValidationError({"action": "Pick something else for a proposal."})
         if data["action"] == writing.ANSWER_CLIENT and not data.get("work_item_id"):
             raise serializers.ValidationError({"work_item_id": "Pick a work item."})
         return data
@@ -369,6 +382,8 @@ class AIWriteEndpoint(AIQuestionView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug):
         data = checked(WriteSerializer(data=request.data))
+        if data["place"] == "proposal":
+            return self.for_proposal(request, slug, data)
         project_id = data["project_id"]
         settings = gate.check(request.user, slug, "writing", project_id=project_id)
         if data["action"] != writing.ANSWER_CLIENT:
@@ -380,6 +395,23 @@ class AIWriteEndpoint(AIQuestionView):
             raise AIError("not_shared")
         gate.check(request.user, slug, "writing", company_id=item.company_id)
         return Response(writing.answer_client(settings, request.user, item, data["html"]))
+
+    def for_proposal(self, request, slug, data):
+        """Only the text goes along: no price, no deal and no client."""
+        if not module_on(slug, "sales"):
+            raise Http404
+        proposals = Proposal.readable_by(request.user, slug).select_related("deal__workspace")
+        proposal = proposals.get(pk=data["proposal_id"])
+        if not can_change(request.user, proposal.deal):
+            raise PermissionDenied(OWNER_ONLY)
+        settings = gate.check(request.user, slug, "writing")
+        if settings.left_out_clients.filter(pk=proposal.deal.client_id).exists():
+            raise AIError("left_out_client")
+        if proposal.state != ProposalState.DRAFT:
+            raise FieldError("proposal_id", SENT_STAYS)
+        return Response(
+            writing.rewrite(settings, request.user, data["action"], data["html"], data.get("language"), None)
+        )
 
 
 class SummarySerializer(serializers.Serializer):

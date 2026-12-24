@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Writes a report as a CSV or Excel file."""
+"""Writes a report as a CSV, Excel or PDF file."""
 
 # Python imports
 import csv
 import io
 from datetime import date
+from functools import partial
 
 # Third party imports
 from openpyxl import Workbook
@@ -17,64 +18,41 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 # Module imports
 from plane.utils.csv_utils import sanitize_csv_row, sanitize_csv_value
 from plane.utils.path_validator import sanitize_filename
+from plane.utils.reporting.pdf import draw_report, report_data
 from plane.utils.reporting.query import ReportRun, all_rows
-from plane.utils.reporting.words import value_word, words_with
+from plane.utils.reporting.table import Table
+from plane.utils.reporting.words import words_with
 
 MAX_ROWS = 500_000
 
 CONTENT_TYPES = {
     "csv": "text/csv; charset=utf-8",
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pdf": "application/pdf",
 }
 EXCEL_FORMATS = {"minutes": "0.00", "share": "0.00%", "date": "yyyy-mm-dd", "time": "yyyy-mm-dd"}
 DATES = ("date", "time")
 
 
-def make_file(definition, reader, *, format, name, labels):
-    """(filename, content, content type) of a report, as this reader sees it."""
-    table = Table(ReportRun(definition, reader), words_with(labels))
-    rows = all_rows(definition, reader, MAX_ROWS)
-    content = (_csv if format == "csv" else _excel)(table, rows)
-    return file_name(name, format), content, CONTENT_TYPES[format]
+def make_file(definition, reader, *, format, name, labels, language="en"):
+    """Reads a report as this reader sees it. Gives a call that returns (filename, content, content type).
+
+    Drawing a PDF takes a while, so make that call when the database is free again.
+    """
+    run, words = ReportRun(definition, reader), words_with(labels)
+    if format == "pdf":
+        content = partial(draw_report, reader.workspace, report_data(run, name, words), language)
+    else:
+        write = _csv if format == "csv" else _excel
+        written = write(Table(run, words), all_rows(definition, reader, MAX_ROWS))
+        content = lambda: written  # noqa: E731
+    return lambda: (file_name(name, format), content(), CONTENT_TYPES[format])
 
 
 def file_name(name, format):
     # A slash would cut the name off there
     clean = sanitize_filename(name.replace("/", "-").replace("\\", "-"))
     return f"{clean or 'report'}.{format}"
-
-
-class Table:
-    """The columns of a file: first what it's split by, then the columns of the report."""
-
-    def __init__(self, run, words):
-        self.run = run
-        self.words = words
-        self.groups = [(key, run.source.fact(key).kind) for key in run.groups]
-        self.columns = [(key, run.source.column(key).kind) for key in run.visible]
-        self.kinds = [kind for _, kind in (*self.groups, *self.columns)]
-
-    def header(self):
-        return [self.words[key] for key, _ in (*self.groups, *self.columns)]
-
-    def row(self, row):
-        return [
-            *(self.group_value(*group, row, place) for place, group in enumerate(self.groups)),
-            *(value_word(self.words, kind, row["values"][key]) for key, kind in self.columns),
-        ]
-
-    def group_value(self, key, kind, row, place):
-        found = row["keys"][place]
-        if found is None:
-            return self.words.get(f"none.{kind}", self.words["none"])
-        return row["names"][place] or value_word(self.words, kind, found)
-
-    def total(self):
-        numbers = [self.run.totals.get(key) for key, _ in self.columns]
-        cells = [*(None for _ in self.groups), *numbers]
-        if cells and cells[0] is None:
-            cells[0] = self.words["total"]
-        return cells
 
 
 def _hours(minutes):

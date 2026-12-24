@@ -107,7 +107,10 @@ def _missing_hours_in(settings) -> int:
     members = {key: row for key, row in Approvers(workspace).members.items() if key not in told}
     if not members:
         return 0
-    calendar, logged = WorkCalendar(workspace, members, first, due.today), _logged(workspace, members, first, last)
+    calendar, logged = (
+        WorkCalendar(workspace, members, first, due.today),
+        logged_minutes(workspace, members, first, last),
+    )
     days = [first + timedelta(days=number) for number in range((last - first).days + 1)]
     zone, people = ZoneInfo(workspace.timezone), []
     for user_id, member in members.items():
@@ -148,7 +151,7 @@ def _missing_hours_in(settings) -> int:
     return each(people, tell)
 
 
-def _logged(workspace, user_ids, first, last) -> Counter:
+def logged_minutes(workspace, user_ids, first, last) -> Counter:
     """Minutes per person, with what still waits under To finish."""
     days = (first, last)
     entries = TimeEntry.objects.filter(

@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "Báo cáo {period} cho {client} đã sẵn sàng để kiểm tra",
+      "no_pdf": "Chưa tạo được PDF của báo cáo cho {client}",
+      "not_delivered": "Báo cáo cho {client} chưa đến được {email}{more, plural, =0 {} other { và # địa chỉ khác}}"
+    }
+  }
+}

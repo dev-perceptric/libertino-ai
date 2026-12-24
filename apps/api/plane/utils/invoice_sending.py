@@ -33,6 +33,7 @@ from plane.db.models import (
     InvoiceState,
     InvoiceTime,
     PaymentKind,
+    RefundAnswer,
     TaxRate,
     TimeEntry,
 )
@@ -43,7 +44,7 @@ from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import day_name, today_in
 from plane.utils.client_portal import person_name
 from plane.utils.documents import DocumentError, UnsupportedLetters, render_pdf
-from plane.utils.invoice_content import draft_content, frozen_content
+from plane.utils.invoice_content import credit_for, draft_content, frozen_content
 from plane.utils.invoice_credits import pair_of
 from plane.utils.invoice_sources import Ledger
 from plane.utils.invoices import (
@@ -60,7 +61,8 @@ from plane.utils.invoices import (
     save_names,
 )
 from plane.utils.numbers import lock_series, next_number
-from plane.utils.payments import add_payment, settle
+from plane.utils.payments import add_payment, rebalance, settle, use_credit, way_back
+from plane.utils.reminders import plan_reminders
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
 NAME_GONE = "A name on it isn't for this client anymore"
@@ -302,9 +304,15 @@ def _send(held, live, plan, by) -> Invoice:
     for row, found in going:
         row.date = sent_on
         row.number = next_number(draft.workspace, row.kind, on=sent_on)
-        row.content = frozen_content(row, found, row.number, row.date, row.due_date, settings)
+        # The client is locked, so nobody uses this credit in between
+        credit = credit_for(row, found.total)
+        row.content = frozen_content(row, found, row.number, row.date, row.due_date, settings, credit)
         _save_sent(row, found, by)
+        if credit:
+            use_credit(row, credit, by=by)
+            rebalance(row)
     _move_money(held, plan, by)
+    plan_reminders(draft)
     budget_changed(*{line.line.budget_id for _, found in going for line in found.lines})
     transaction.on_commit(lambda: deliver_invoice.delay(str(draft.id)), robust=True)
     return draft
@@ -326,13 +334,18 @@ def _move_money(held, plan, by) -> None:
         text = f"{draft.client.name} paid {amount} too much then. Send it back, or keep it for a next invoice?"
         raise InvoiceConflict("money_over", text, amount=str(round_money(left, draft.currency)))
     kept = used + (left if plan.money_over == "credit" else ZERO)
-    for invoice, kind, amount in (
-        (about, PaymentKind.MOVED_TO_CREDIT, kept),
-        (about, PaymentKind.REFUND, over - kept),
-        (draft, PaymentKind.CREDIT_USED, used),
+    # Paid online, someone gives it back in Stripe. That refund is matched with this one
+    refund = {"answer": RefundAnswer.CREDIT, "how": way_back(about)}
+    for invoice, kind, amount, more in (
+        (about, PaymentKind.MOVED_TO_CREDIT, kept, {}),
+        (about, PaymentKind.REFUND, over - kept, refund),
+        (draft, PaymentKind.CREDIT_USED, used, {}),
     ):
         if amount:
-            add_payment(invoice, kind=kind, amount=amount, date=today, by=by)
+            add_payment(invoice, kind=kind, amount=amount, date=today, by=by, **more)
+    for invoice in (about, draft):
+        if not invoice.is_credit:
+            rebalance(invoice)
 
 
 def _due(client, settings, sent_on) -> date:

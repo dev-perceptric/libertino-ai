@@ -20,6 +20,30 @@ const letterWidth = (letter: string): number => {
 
 const widthOf = (text: string): number => [...text].reduce((sum, letter) => sum + letterWidth(letter), 0);
 
+/** Cuts words that are wider than a line, which would run into the next column. `mark` goes where one is cut. */
+export const cutWords = (text: string, width: number, mark = ""): string =>
+  text
+    .split("\n")
+    .map((paragraph) =>
+      paragraph
+        .split(" ")
+        .map((word) => cutWord(word, width, mark))
+        .join(" ")
+    )
+    .join("\n");
+
+const cutWord = (word: string, width: number, mark: string): string => {
+  // Wide letters can end a line anywhere
+  if (widthOf(word) <= width || WIDE.test(word)) return word;
+  const pieces = [""];
+  for (const letter of word) {
+    const piece = pieces[pieces.length - 1];
+    if (piece && widthOf(piece + letter + mark) > width) pieces.push(letter);
+    else pieces[pieces.length - 1] = piece + letter;
+  }
+  return pieces.join(`${mark}\n`);
+};
+
 const linesOf = (paragraph: string, width: number): number => {
   let lines = 1;
   let used = 0;

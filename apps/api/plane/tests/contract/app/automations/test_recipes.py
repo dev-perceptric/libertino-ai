@@ -142,9 +142,9 @@ def scene(ws, tess, omar, web, acme):
 
 def test_all_sixteen(tess, ws):
     assert sorted(recipe["key"] for recipe in recipes_for(tess).json()["recipes"]) == sorted(KEYS)
-    # The one about invoices is only there with Billing on
+    # The ones about invoices are only there with Billing on
     keys = [recipe.key for recipe in recipes()]
-    assert set(keys) == {*KEYS, "invoice_opened"} and len(keys) == len(KEYS) + 1
+    assert set(keys) == {*KEYS, "invoice_opened", "invoice_late"} and len(keys) == len(KEYS) + 2
 
 
 @pytest.mark.parametrize("key", KEYS)

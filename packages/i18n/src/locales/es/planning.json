@@ -255,6 +255,7 @@
       "person": "Persona",
       "project": "Proyecto",
       "work_item": "Elemento de trabajo",
+      "line": "Línea del presupuesto",
       "first_day": "Primer día",
       "last_day": "Último día",
       "divide": "Reparto de las horas",

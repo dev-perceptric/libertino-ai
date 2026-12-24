@@ -159,7 +159,7 @@ class TestFiles:
         # A private report of someone else
         assert _export(member, f"{report.id}/export/").status_code == 404
 
-    @pytest.mark.parametrize("body", [{"format": "pdf"}, {"definition": None}, {"name": "x" * 101}, {"labels": "x"}])
+    @pytest.mark.parametrize("body", [{"format": "docx"}, {"definition": None}, {"name": "x" * 101}, {"labels": "x"}])
     def test_refuses(self, admin, body):
         assert _export(admin, **{"definition": BY_CLIENT, **body}).status_code == 400
 

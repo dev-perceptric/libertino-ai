@@ -31,7 +31,8 @@
       "cancelled": "{name}: zrušeno",
       "opened": "{name}: otevřeno",
       "credited": "{name}: dobropisováno",
-      "scheduled": "{name}: odeslání naplánováno"
+      "scheduled": "{name}: odeslání naplánováno",
+      "published": "{name}: zveřejněno"
     },
     "types": {
       "work_item": "Pracovní položky",
@@ -55,7 +56,8 @@
       "budget": "Rozpočty",
       "expense": "Výdaje",
       "time_entry": "Záznamy času",
-      "time_week": "Týdny"
+      "time_week": "Týdny",
+      "client_report": "Reporty pro klienty"
     },
     "webhooks": {
       "title": "Další záznamy",
@@ -63,7 +65,8 @@
       "review": "Odeslání klientovi nebo odpověď",
       "client_contact": "Připojení k portálu",
       "invoice": "Vytvoření, odeslání nebo otevření klientem",
-      "time_week": "Odeslané, schválené nebo vrácené"
+      "time_week": "Odeslané, schválené nebo vrácené",
+      "client_report": "Vytvoření, změna nebo zveřejnění"
     }
   }
 }

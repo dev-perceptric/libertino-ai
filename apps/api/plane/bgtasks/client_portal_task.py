@@ -46,8 +46,13 @@ from plane.utils.modules import module_on
 logger = logging.getLogger("plane.worker")
 
 
-def _send(emails, workspace, path, subject, heading, body, button, quote="", reply_to=None, attachments=()):
-    """Send one message, on its own, to each address. ``attachments`` are a name, the bytes and their type."""
+def _send(
+    emails, workspace, path, subject, heading, body, button, quote="", reply_to=None, attachments=(), timeout=None
+):
+    """Send one message, on its own, to each address. ``attachments`` are a name, the bytes and their type.
+
+    ``timeout`` is how many seconds the mail server gets, for whoever can't wait.
+    """
     if not emails:
         return
     portal = portal_settings_data(workspace)
@@ -74,6 +79,7 @@ def _send(emails, workspace, path, subject, heading, body, button, quote="", rep
         password=password,
         use_tls=use_tls == "1",
         use_ssl=use_ssl == "1",
+        timeout=timeout,
     )
     # The client reads the agency's name, sent from the instance's own address
     from_email = formataddr((portal["name"], parseaddr(sender)[1]))

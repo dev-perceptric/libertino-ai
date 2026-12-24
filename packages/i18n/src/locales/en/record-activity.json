@@ -31,7 +31,8 @@
       "cancelled": "{name} canceled this",
       "opened": "{name} opened this",
       "credited": "{name} credited this",
-      "scheduled": "{name} planned when this goes out"
+      "scheduled": "{name} planned when this goes out",
+      "published": "{name} published this"
     },
     "types": {
       "work_item": "Work items",
@@ -55,7 +56,8 @@
       "budget": "Budgets",
       "expense": "Expenses",
       "time_entry": "Time entries",
-      "time_week": "Weeks"
+      "time_week": "Weeks",
+      "client_report": "Client reports"
     },
     "webhooks": {
       "title": "More records",
@@ -63,7 +65,8 @@
       "review": "Sent to a client, or answered",
       "client_contact": "Joined the portal",
       "invoice": "Made, sent or opened by a client",
-      "time_week": "Sent, approved or sent back"
+      "time_week": "Sent, approved or sent back",
+      "client_report": "Made, changed or published"
     }
   }
 }

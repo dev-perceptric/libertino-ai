@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "{client} 的 {period} 報告可以檢查了",
+      "no_pdf": "{client} 的報告沒有產生 PDF",
+      "not_delivered": "{client} 的報告未能送達 {email}{more, plural, =0 {} other { 及另外 # 個地址}}"
+    }
+  }
+}

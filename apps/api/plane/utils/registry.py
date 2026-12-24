@@ -11,7 +11,10 @@ APPROVAL_KINDS = [  # ApprovalKind classes
     "plane.utils.time_approval.TimeWeekKind",
     "plane.utils.time_off.approval.TimeOffApproval",
 ]
-EVENT_LISTENERS = ["plane.utils.automations.engine.on_event"]  # fn(event: dict) -> None
+EVENT_LISTENERS = [  # fn(event: dict) -> None
+    "plane.utils.automations.engine.on_event",
+    "plane.utils.payment_plans.on_milestone",
+]
 ABSENCES = ["plane.utils.time_off.away.absences"]  # See working_time
 CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenWork",
@@ -31,10 +34,13 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
     "plane.utils.portal_invoices.invoices_section",
+    "plane.utils.portal_proposals.proposals_section",
+    "plane.utils.portal_reports.client_reports_section",
 ]
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
     "plane.utils.invoice_sources.FixedPrice",
+    "plane.utils.payment_plans.PlanParts",
     "plane.utils.invoice_sources.Month",
     "plane.utils.invoice_sources.Expenses",
 ]
@@ -53,9 +59,11 @@ PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.DecisionData",
     "plane.utils.person_data.FileData",
     "plane.utils.person_data.ReportData",
+    "plane.utils.client_reports.ClientReportData",
     "plane.utils.person_data.DocumentData",
     "plane.utils.person_data.InvoiceData",
     "plane.utils.person_data.TraceData",
+    "plane.utils.proposal_data.ProposalData",
 ]
 FINISH_CHECKS = [  # FinishCheck classes: what's still open when a budget is finished
     "plane.utils.finishing.RunningTimers",

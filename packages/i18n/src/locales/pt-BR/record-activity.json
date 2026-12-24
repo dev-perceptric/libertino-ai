@@ -31,7 +31,8 @@
       "cancelled": "{name} cancelou isto",
       "opened": "{name} abriu isto",
       "credited": "{name} creditou isto",
-      "scheduled": "{name} programou o envio"
+      "scheduled": "{name} programou o envio",
+      "published": "{name} publicou isto"
     },
     "types": {
       "work_item": "Itens de trabalho",
@@ -55,7 +56,8 @@
       "budget": "Orçamentos",
       "expense": "Despesas",
       "time_entry": "Registros de tempo",
-      "time_week": "Semanas"
+      "time_week": "Semanas",
+      "client_report": "Relatórios para clientes"
     },
     "webhooks": {
       "title": "Mais registros",
@@ -63,7 +65,8 @@
       "review": "Envio a um cliente ou resposta",
       "client_contact": "Entrada no portal",
       "invoice": "Criada, enviada ou aberta por um cliente",
-      "time_week": "Enviadas, aprovadas ou devolvidas"
+      "time_week": "Enviadas, aprovadas ou devolvidas",
+      "client_report": "Criado, alterado ou publicado"
     }
   }
 }

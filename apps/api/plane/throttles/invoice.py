@@ -32,3 +32,12 @@ class InvoiceQuestionThrottle(SimpleRateThrottle):
         # The link opens the invoice, so it's never kept as it is
         link = hashlib.sha256(request.headers.get(LINK_HEADER, "").encode()).hexdigest()
         return f"throttle_invoice_question_{self.get_ident(request)}_{link}"
+
+
+class InvoicePayThrottle(InvoiceQuestionThrottle):
+    """Limits how often one reader presses Pay on one invoice."""
+
+    scope = "invoice_pay"
+
+    def get_cache_key(self, request, view):
+        return super().get_cache_key(request, view).replace("invoice_question", self.scope)

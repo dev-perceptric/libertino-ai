@@ -8,6 +8,8 @@ from .asset import FileAsset
 from .base import BaseModel
 from .budget import (
     Billing,
+    BillsAs,
+    BillsAt,
     Budget,
     BudgetKind,
     BudgetSection,
@@ -25,7 +27,7 @@ from .budget import (
     WorkItemService,
 )
 from .cycle import Cycle, CycleIssue, CycleUserProperties
-from .dashboard import Dashboard
+from .dashboard import Dashboard, ReadyMade
 from .deploy_board import DeployBoard
 from .draft import (
     DraftIssue,
@@ -175,6 +177,14 @@ from .deal import (
     LostReason,
     StageKind,
 )
+from .proposal import (
+    AnswerKind,
+    PriceShows,
+    Proposal,
+    ProposalAnswer,
+    ProposalRecipient,
+    ProposalState,
+)
 from .team_note import TEAM_NOTE_FILE, TeamNote
 from .billing import BillingSettings, TaxRate
 from .invoice import (
@@ -190,6 +200,14 @@ from .invoice import (
     PaymentHow,
     PaymentKind,
     PaymentState,
+    RefundAnswer,
+    RemindersPaused,
 )
 from .expense import Expense, Payer
 from .person_cost import CostSettings, PersonCost
+from .client_report import ClientReport, ClientReportSettings, ClientReportState
+from .reporting_settings import ReportingSettings
+from .payment_account import AccountKeys, AccountState, PageState, PaymentAccount, PaymentPage, StripeMessage
+from .reminder import InvoiceReminder, ReminderPlan, ReminderReason, ReminderState
+from .payment_plan import PartTold, PartWhen, PaymentPlanPart
+from .invoice_export import ExportState, InvoiceExport

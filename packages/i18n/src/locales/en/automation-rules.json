@@ -172,7 +172,10 @@
       "invoice": {
         "created": "An invoice is made",
         "sent": "An invoice is sent",
-        "opened": "A client opens an invoice"
+        "opened": "A client opens an invoice",
+        "paid": "An invoice is paid",
+        "payment_failed": "A payment doesn't go through",
+        "late": "An invoice is late"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {A review waits for the client for # day} other {A review waits for the client for # days}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {An invoice is late by # day} other {An invoice is late by # days}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Total",
       "owner": "Looked after by",
       "stage": "Stage",
-      "expected_close": "Expected to close"
+      "expected_close": "Expected to close",
+      "left": "Left to pay"
     },
     "op": {
       "is": "is",
@@ -531,7 +538,8 @@
       "new_item": "The work item an earlier step made",
       "new_item_link": "Link to that work item",
       "number": "Invoice number",
-      "total": "Total"
+      "total": "Total",
+      "left": "Left to pay"
     },
     "preview": {
       "title": "Preview",
@@ -837,6 +845,11 @@
         "title": "Know when a client opens an invoice",
         "description": "When a client opens an invoice, tell its owner.",
         "text": "'{client}' opened invoice '{number}'."
+      },
+      "invoice_late": {
+        "title": "Tell the owner about late invoices",
+        "description": "When an invoice is late by a few days, tell its owner.",
+        "text": "Invoice '{number}' for '{client}' was due on '{due_date}' and isn't paid yet."
       }
     },
     "field_of": {

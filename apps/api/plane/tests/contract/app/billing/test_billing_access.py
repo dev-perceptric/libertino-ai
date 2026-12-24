@@ -5,6 +5,7 @@
 """Every address of billing, for everyone who shouldn't get in, and every id a body takes, from somewhere else."""
 
 import json
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -17,10 +18,15 @@ from plane.db.models import (
     ClientContact,
     Invoice,
     InvoiceEmail,
+    InvoiceExport,
     InvoiceLine,
+    InvoiceReminder,
     InvoiceTime,
     Payment,
+    PaymentAccount,
+    PaymentPlanPart,
     RecordActivity,
+    ReminderPlan,
     TaxRate,
 )
 from plane.tests.contract.app.billing.conftest import HOUR, IBAN, sent
@@ -36,6 +42,7 @@ from plane.tests.factories import (
     WorkspaceMemberFactory,
 )
 from plane.utils.modules import turn_on
+from plane.utils.payments import add_payment
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -43,8 +50,8 @@ MONEY = ("4321.00", "43.21", IBAN, "Northside BV")
 
 
 @pytest.fixture
-def scene(admin, item, bakery, ready, ws):
-    """A draft, one that was sent, and a tax rate."""
+def scene(admin, item, bakery, ready, ws, account):
+    """A draft, one that was sent, a tax rate, and a Stripe account."""
     books = Books(admin, item)
     books.budget({**HOURS, "price": "43.21"}).work(100 * HOUR)
     first = sent(admin, make(admin, bakery, pick(books)))
@@ -53,7 +60,23 @@ def scene(admin, item, bakery, ready, ws):
     books.work(HOUR, day=3)
     rate = TaxRate.objects.create(workspace=ws, name="High", percent=21)
     file = attach(draft, ws)
-    return {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    paid = add_payment(
+        Invoice.objects.get(pk=first["id"]),
+        **{"kind": "payment", "amount": 50, "date": date(2026, 12, 22), "how": "transfer", "by": admin.user},
+    )
+    found = {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    days = {"first_day": date(2026, 12, 1), "last_day": date(2026, 12, 22)}
+    export = InvoiceExport.objects.create(workspace=ws, made_by=admin.user, state="ready", asset=file, **days)
+    web = str(item.project_id)
+    site = admin.make_budget([{"name": "Website", "billing": "fixed", "price": "43.21"}], name="Site", project_id=web)
+    plan = f"budgets/{site['id']}/lines/{site['lines'][0]['id']}/payment-plan/"
+    part = admin.ok("put", plan, {"equal": 2})["parts"][0]["id"]
+    planned = {"plan": plan, "click": f"budgets/{site['id']}/payment-plan-parts/{part}/draft/"}
+    planned["firm"] = ReminderPlan.objects.create(workspace=ws, name="Firm", steps=[])
+    planned["reminder"] = InvoiceReminder.objects.filter(invoice=first["id"]).latest("on")
+    care = admin.make_retainer([{**HOURS, "price": "43.21"}], project_id=web, starts_on="2026-12-01")
+    planned |= {"invoicing": f"budgets/{care['id']}/invoicing/", "period": care["period"]["id"]}
+    return {**found, "paid": paid, "export": export, **planned}
 
 
 def calls(scene):
@@ -65,6 +88,10 @@ def calls(scene):
     send = {**version, "total": draft["total"], "emails": ["books@bakery.test"]}
     row = {"client_id": client, "currency": "USD", "budget_ids": [str(books.line.budget_id)]}
     upload = {"name": "Terms.pdf", "type": "application/pdf", "size": 10}
+    typed = {"kind": "payment", "amount": "1.00", "date": "2026-12-22", "how": "cash"}
+    payment = f"{out}payments/{scene['paid'].id}/"
+    step = {"days": 2, "subject": "Mine", "text": "Mine"}
+    bank_line = {"date": "2026-12-22", "amount": "4321.00", "text": scene["sent"]["number"]}
     return [
         ("get", "billing-settings/", None),
         ("patch", "billing-settings/", {"legal_name": "Mine"}),
@@ -102,10 +129,51 @@ def calls(scene):
         ("post", f"{out}credit/", {"lines": [credited]}),
         ("post", f"{out}fix/", None),
         ("post", f"{base}seen/", version),
+        ("get", f"{out}payments/", None),
+        ("post", f"{out}payments/", typed),
+        ("patch", payment, {"amount": "1.00"}),
+        ("delete", payment, None),
+        ("post", f"{payment}answer/", {"answer": "to_pay"}),
+        ("post", f"{out}use-credit/", {"amount": "1.00"}),
+        ("get", "invoices/totals/", None),
+        ("post", "invoice-exports/", {"from": "2026-12-01", "to": "2026-12-31"}),
+        ("get", f"invoice-exports/{scene['export'].id}/", None),
+        ("get", f"invoice-exports/{scene['export'].id}/file/", None),
+        ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
+        ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", "reminder-plans/", None),
+        ("post", "reminder-plans/", {"name": "Mine", "steps": [step]}),
+        ("patch", f"reminder-plans/{scene['firm'].id}/", {"name": "Mine"}),
+        ("delete", f"reminder-plans/{scene['firm'].id}/", None),
+        ("get", "reminders/waiting/", None),
+        ("get", f"clients/{client}/reminders/", None),
+        ("patch", f"clients/{client}/reminders/", {"gets_reminders": False}),
+        ("get", f"{out}reminders/", None),
+        ("post", f"{out}reminders/", {"action": "pause"}),
+        ("post", f"{out}reminders/{scene['reminder'].id}/", {"action": "skip"}),
+        ("get", scene["invoicing"], None),
+        ("patch", scene["invoicing"], {"bills_at": "end", "bills_from": "2026-12-01"}),
+        ("post", f"{scene['invoicing']}draft/", {"period_id": scene["period"]}),
+        ("get", scene["plan"], None),
+        ("put", scene["plan"], {"parts": [{"text": "All of it", "share": "100"}]}),
+        ("delete", scene["plan"], None),
+        ("post", scene["click"], None),
+        ("get", "payment-account/", None),
+        ("post", "payment-account/", None),
+        ("patch", "payment-account/", {"allows_part": True}),
+        ("delete", "payment-account/", None),
+        ("post", "payment-account/check/", None),
     ]
 
 
-TABLES = (Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity)
+TABLES = (
+    *(Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity),
+    PaymentAccount,
+    InvoiceExport,
+    PaymentPlanPart,
+    ReminderPlan,
+    InvoiceReminder,
+)
 
 
 def everything(slug="northside"):
@@ -122,11 +190,18 @@ def test_the_bodies_are_right(scene, admin):
     """An admin can do each of these, so whoever is refused below is refused for who they are."""
     base = f"invoices/{scene['draft']['id']}/"
     # The file is there already, and no hours are over a ceiling
-    not_now = {("patch", f"{base}files/{scene['file'].id}/"): 404, ("post", f"{base}over/"): 400}
+    out = f"invoices/{scene['sent']['id']}/"
+    not_now = {
+        ("patch", f"{base}files/{scene['file'].id}/"): 404,
+        ("post", f"{base}over/"): 400,
+        # It's money that came in, and the client has no credit
+        ("post", f"{out}payments/{scene['paid'].id}/answer/"): 400,
+        ("post", f"{out}use-credit/"): 400,
+    }
     for method, path, data in calls(scene):
         with transaction.atomic():
             answer = admin.call(method, path, data)
-            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 204, 302]
+            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 202, 204, 302]
             assert answer.status_code in expected, (method, path, answer.data)
             transaction.set_rollback(True)
 
@@ -161,8 +236,12 @@ def test_someone_with_budgets_of_their_own(scene, person, web, admin):
         "billing-settings/",
         "tax-rates/",
         f"clients/{scene['client'].id}/billing/",
+        f"clients/{scene['client'].id}/reminders/",
+        "reminder-plans/",
+        "reminders/waiting/",
         "invoices/",
         "invoices/ready/",
+        "invoices/totals/",
     }
     for method, path, data in calls(scene):
         answer = own.call(method, path, data)
@@ -190,14 +269,19 @@ def elsewhere(scene):
 
 def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
     before = everything()
-    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/"}
+    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "invoices/totals/", "payment-account/"}
+    lists |= {"reminder-plans/", "reminders/waiting/"}
     for method, path, data in calls(scene):
         ours = Person(elsewhere.user).call(method, path, data)
         assert ours.status_code == 403, (method, path, ours.status_code)
         if path in lists and method != "post":
             continue
         theirs = elsewhere.call(method, path, data)
-        if path == "tax-rates/":
+        if path in ("tax-rates/", "reminder-plans/", "invoice-exports/") or path.startswith("payment-account/"):
+            continue
+        if path in ("payments/match/", "payments/bulk/"):
+            # A line of theirs that fits nothing
+            assert scene["sent"]["id"] not in str(theirs.data) and not theirs.data.get("recorded"), path
             continue
         assert theirs.status_code in (400, 404), (method, path, theirs.status_code)
     assert everything() == before
@@ -227,6 +311,7 @@ def test_ids_in_a_body_from_another_workspace(scene, elsewhere, admin, person):
         ("post", "invoices/", {**theirs, "client_id": our_client}),
         ("post", "invoices/", {**theirs, "budgets": [{"budget_id": our_budget, "choices": hours}]}),
         ("patch", f"clients/{client.id}/billing/", {"tax_rate_id": our_rate}),
+        ("patch", f"clients/{client.id}/reminders/", {"plan_id": str(scene["firm"].id)}),
         ("patch", base, {**version, "owner_id": member}),
         ("post", f"{base}lines/", {**version, **typed, "tax_rate_id": our_rate}),
         ("patch", line, {**version, "tax_rate_id": our_rate}),

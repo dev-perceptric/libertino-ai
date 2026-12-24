@@ -255,6 +255,7 @@
       "person": "人员",
       "project": "项目",
       "work_item": "工作项",
+      "line": "预算条目",
       "first_day": "第一天",
       "last_day": "最后一天",
       "divide": "小时分配",

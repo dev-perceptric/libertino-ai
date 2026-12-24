@@ -35,6 +35,22 @@ from plane.app.views.portal.invoice import (
     PortalInvoiceQuestionsEndpoint,
     PortalInvoicesEndpoint,
 )
+from plane.app.views.portal.pay import InvoiceLinkPayEndpoint, PortalPayEndpoint, PortalPaymentPlansEndpoint
+from plane.app.views.portal.proposal import (
+    PortalProposalAnswerEndpoint,
+    PortalProposalAskAgainEndpoint,
+    PortalProposalEndpoint,
+    PortalProposalOpenedEndpoint,
+    PortalProposalPdfEndpoint,
+    PortalProposalsEndpoint,
+    ProposalLinkAnswerEndpoint,
+    ProposalLinkAskAgainEndpoint,
+    ProposalLinkCodeEndpoint,
+    ProposalLinkEndpoint,
+    ProposalLinkOpenedEndpoint,
+    ProposalLinkPdfEndpoint,
+)
+from plane.app.views.portal.report import PortalReportEndpoint, PortalReportPdfEndpoint, PortalReportsEndpoint
 from plane.app.views.portal.team import (
     ClientContactEndpoint,
     ClientContactsEndpoint,
@@ -55,6 +71,7 @@ from plane.app.views.portal.team import (
 )
 
 INVOICE, INVOICE_LINK = "portal/<str:slug>/invoices/<uuid:invoice_id>/", "portal/<str:slug>/invoice-link/"
+PROPOSAL, PROPOSAL_LINK = "portal/<str:slug>/proposals/<uuid:proposal_id>/", "portal/<str:slug>/proposal-link/"
 WORK_ITEM = "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/client/"
 
 urlpatterns = [
@@ -79,11 +96,31 @@ urlpatterns = [
     path(f"{INVOICE}files/<uuid:asset_id>/", PortalInvoiceFileEndpoint.as_view(), name="portal-invoice-file"),
     path(f"{INVOICE}opened/", PortalInvoiceOpenedEndpoint.as_view(), name="portal-invoice-opened"),
     path(f"{INVOICE}questions/", PortalInvoiceQuestionsEndpoint.as_view(), name="portal-invoice-questions"),
+    path(f"{INVOICE}pay/", PortalPayEndpoint.as_view(), name="portal-invoice-pay"),
     path(INVOICE_LINK, InvoiceLinkEndpoint.as_view(), name="invoice-by-link"),
     path(f"{INVOICE_LINK}pdf/", InvoiceLinkPdfEndpoint.as_view(), name="invoice-by-link-pdf"),
     path(f"{INVOICE_LINK}files/<uuid:asset_id>/", InvoiceLinkFileEndpoint.as_view(), name="invoice-by-link-file"),
     path(f"{INVOICE_LINK}opened/", InvoiceLinkOpenedEndpoint.as_view(), name="invoice-by-link-opened"),
     path(f"{INVOICE_LINK}questions/", InvoiceLinkQuestionsEndpoint.as_view(), name="invoice-by-link-questions"),
+    path("portal/<str:slug>/proposals/", PortalProposalsEndpoint.as_view(), name="portal-proposals"),
+    path(PROPOSAL, PortalProposalEndpoint.as_view(), name="portal-proposal"),
+    path(f"{PROPOSAL}opened/", PortalProposalOpenedEndpoint.as_view(), name="portal-proposal-opened"),
+    path(f"{PROPOSAL}answer/", PortalProposalAnswerEndpoint.as_view(), name="portal-proposal-answer"),
+    path(f"{PROPOSAL}ask-again/", PortalProposalAskAgainEndpoint.as_view(), name="portal-proposal-ask-again"),
+    path(f"{PROPOSAL}pdf/", PortalProposalPdfEndpoint.as_view(), name="portal-proposal-pdf"),
+    path(PROPOSAL_LINK, ProposalLinkEndpoint.as_view(), name="proposal-by-link"),
+    path(f"{PROPOSAL_LINK}opened/", ProposalLinkOpenedEndpoint.as_view(), name="proposal-by-link-opened"),
+    path(f"{PROPOSAL_LINK}code/", ProposalLinkCodeEndpoint.as_view(), name="proposal-by-link-code"),
+    path(f"{PROPOSAL_LINK}answer/", ProposalLinkAnswerEndpoint.as_view(), name="proposal-by-link-answer"),
+    path(f"{PROPOSAL_LINK}ask-again/", ProposalLinkAskAgainEndpoint.as_view(), name="proposal-by-link-ask-again"),
+    path(f"{PROPOSAL_LINK}pdf/", ProposalLinkPdfEndpoint.as_view(), name="proposal-by-link-pdf"),
+    path("portal/<str:slug>/reports/", PortalReportsEndpoint.as_view(), name="portal-reports"),
+    path("portal/<str:slug>/reports/<uuid:report_id>/", PortalReportEndpoint.as_view(), name="portal-report"),
+    path(
+        "portal/<str:slug>/reports/<uuid:report_id>/pdf/", PortalReportPdfEndpoint.as_view(), name="portal-report-pdf"
+    ),
+    path(f"{INVOICE_LINK}pay/", InvoiceLinkPayEndpoint.as_view(), name="invoice-by-link-pay"),
+    path("portal/<str:slug>/payment-plans/", PortalPaymentPlansEndpoint.as_view(), name="portal-payment-plans"),
     path("portal/<str:slug>/budgets/", PortalBudgetsEndpoint.as_view(), name="portal-budgets"),
     path("portal/<str:slug>/budgets/<uuid:budget_id>/", PortalBudgetEndpoint.as_view(), name="portal-budget"),
     path(

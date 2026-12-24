@@ -22,6 +22,7 @@ PARTS = [
     "plane.utils.automations.parts.time",
     "plane.utils.automations.parts.time_weeks",
     "plane.utils.automations.parts.deals",
+    "plane.utils.automations.parts.proposals",
     "plane.utils.automations.parts.invoices",
 ]
 # The trigger that isn't about a record: a day and a time

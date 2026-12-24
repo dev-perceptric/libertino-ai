@@ -11,6 +11,7 @@ from .automations import urlpatterns as automation_urls
 from .cycle import urlpatterns as cycle_urls
 from .contact import urlpatterns as contact_urls
 from .deal import urlpatterns as deal_urls
+from .proposal import urlpatterns as proposal_urls
 from .team_note import urlpatterns as team_note_urls
 from .dashboard import urlpatterns as dashboard_urls
 from .estimate import urlpatterns as estimate_urls
@@ -27,6 +28,7 @@ from .time_weeks import urlpatterns as time_weeks_urls
 from .project import urlpatterns as project_urls
 from .search import urlpatterns as search_urls
 from .state import urlpatterns as state_urls
+from .stripe import urlpatterns as stripe_urls
 from .user import urlpatterns as user_urls
 from .views import urlpatterns as view_urls
 from .webhook import urlpatterns as webhook_urls
@@ -53,6 +55,9 @@ from .time_off import urlpatterns as time_off_urls
 from .person_cost import urlpatterns as person_cost_urls
 from .expense import urlpatterns as expense_urls
 from .planned_hours import urlpatterns as planned_hours_urls
+from .client_reports import urlpatterns as client_report_urls
+from .left_to_plan import urlpatterns as left_to_plan_urls
+from .report_questions import urlpatterns as report_question_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -63,6 +68,7 @@ urlpatterns = [
     *cycle_urls,
     *contact_urls,
     *deal_urls,
+    *proposal_urls,
     *team_note_urls,
     *dashboard_urls,
     *estimate_urls,
@@ -79,6 +85,7 @@ urlpatterns = [
     *project_urls,
     *search_urls,
     *state_urls,
+    *stripe_urls,
     *user_urls,
     *view_urls,
     *workspace_urls,
@@ -106,4 +113,7 @@ urlpatterns = [
     *person_cost_urls,
     *expense_urls,
     *planned_hours_urls,
+    *left_to_plan_urls,
+    *report_question_urls,
+    *client_report_urls,
 ]

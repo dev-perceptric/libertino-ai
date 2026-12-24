@@ -6,7 +6,7 @@
 
 # Django imports
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Q
 
 # Third party imports
 from rest_framework import serializers, status
@@ -24,6 +24,7 @@ from plane.utils.invoice_credits import pair_of
 from plane.utils.invoice_files import files_of, remove_files
 from plane.utils.invoice_sources import choices_of, work_of
 from plane.utils.invoices import GROUPS, amount_of, make_draft, share_amounts
+from plane.utils.who_owes import AGES, OPEN, OVERDUE, filter_invoices
 
 AMOUNTS = {"amount", "over_amount", "agreed", "left", "fee", "extra_amount"}
 
@@ -42,6 +43,8 @@ class ChoicesSerializer(serializers.Serializer):
 
 def choice_data(choice, currency):
     data = {key: amount_text(value, currency) if key in AMOUNTS else value for key, value in choice.items()}
+    if "part_id" in data:
+        data["part_id"] = str(data["part_id"])
     return {**data, "month": data["month"].isoformat()} if "month" in data else data
 
 
@@ -89,10 +92,12 @@ class InvoiceChoicesEndpoint(BillingBaseView):
 
 
 class ChoiceSerializer(serializers.Serializer):
-    key = serializers.ChoiceField(choices=["hours", "part", "rest", "month", "expenses"])
+    key = serializers.ChoiceField(choices=["hours", "part", "rest", "month", "expenses", "plan_part"])
     until = serializers.DateField(required=False)
     percent = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, max_value=100)
     amount = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    # Of a payment plan
+    part_id = serializers.UUIDField(required=False)
     # Of a retainer: the first day of the period, and what to bill of it
     month = serializers.DateField(required=False)
     parts = serializers.MultipleChoiceField(choices=["fee", "extra"], allow_empty=False, required=False)
@@ -103,6 +108,8 @@ class ChoiceSerializer(serializers.Serializer):
             raise serializers.ValidationError({"amount": "Say how much of it: a percentage or an amount."})
         if data["key"] == "month" and "month" not in data:
             raise serializers.ValidationError({"month": "Pick a month."})
+        if data["key"] == "plan_part" and "part_id" not in data:
+            raise serializers.ValidationError({"part_id": "Pick a part of the payment plan."})
         if any(value <= 0 for value in given):
             raise serializers.ValidationError({"amount": "Use a number above zero."})
         return data
@@ -114,10 +121,10 @@ class PickSerializer(serializers.Serializer):
     choices = ChoiceSerializer(many=True, allow_empty=False)
 
     def validate_choices(self, choices):
-        keys = [(choice["key"], choice.get("month")) for choice in choices]
+        keys = [(choice["key"], choice.get("month"), choice.get("part_id")) for choice in choices]
         if len(set(keys)) != len(keys):
             raise serializers.ValidationError("Pick each of these once.")
-        if any(key == "rest" for key, _ in keys) and len(keys) > 1:
+        if any(key == "rest" for key, *_ in keys) and len(keys) > 1:
             raise serializers.ValidationError("The rest has everything already. Pick only that.")
         return choices
 
@@ -140,40 +147,38 @@ class FiltersSerializer(serializers.Serializer):
     client = serializers.UUIDField(required=False)
     budget = serializers.UUIDField(required=False)
     search = serializers.CharField(required=False, max_length=100)
+    # By how long ago it was due. Only what's unpaid has one
+    age = serializers.ChoiceField(choices=AGES, required=False)
+
+    def get_fields(self):
+        # The first is a word of Python, so it can't be written as a field
+        days = {name: serializers.DateField(required=False) for name in ("from", "to")}
+        return {**super().get_fields(), **days}
 
     def validate_state(self, value):
         states = value.split(",")
-        if set(states) - {*InvoiceState.values, "overdue"}:
+        if set(states) - {*InvoiceState.values, OPEN, OVERDUE}:
             raise serializers.ValidationError("Pick a state from the list.")
         return states
 
+    def validate(self, data):
+        if "from" in data and "to" in data and data["to"] < data["from"]:
+            raise serializers.ValidationError({"to": "Pick a last day that's after the first."})
+        return data
 
-def filtered(invoices, asked, today):
-    if "client" in asked:
-        invoices = invoices.filter(client=asked["client"])
-    if "budget" in asked:
-        lines = InvoiceLine.objects.filter(invoice=OuterRef("pk"), budget=asked["budget"])
-        invoices = invoices.filter(Exists(lines))
-    if "state" in asked:
-        unpaid = (InvoiceState.SENT, InvoiceState.PARTLY_PAID)
-        overdue = Q(state__in=unpaid, due_date__lt=today, kind="invoice") if "overdue" in asked["state"] else Q(pk=None)
-        invoices = invoices.filter(Q(state__in=asked["state"]) | overdue)
-    if "search" in asked:
-        text = asked["search"]
-        names = ("number", "client__name", "reference", "po_number")
-        found = Q()
-        for name in names:
-            found |= Q(**{f"{name}__icontains": text})
-        invoices = invoices.filter(found)
-    return invoices
+
+def asked_filters(asked) -> dict:
+    """What someone asked for, as ``filter_invoices`` wants it."""
+    names = {"state": "states", "client": "client_id", "budget": "budget_id", "from": "first_day", "to": "last_day"}
+    return {names.get(name, name): value for name, value in asked.items()}
 
 
 class InvoicesEndpoint(BillingBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
         self.check_sees_some()
-        asked = checked(FiltersSerializer, request.query_params)
-        invoices = filtered(self.invoices(), asked, self.today)
+        asked = asked_filters(checked(FiltersSerializer, request.query_params))
+        invoices = filter_invoices(self.invoices(), today=self.today, **asked)
         page = with_related(invoices).order_by("-created_at", "id")[asked_page(request)]
         return Response({"results": rows_data(page, self.money, self.today), "total": invoices.count()})
 
@@ -206,11 +211,12 @@ class DraftSerializer(VersionSerializer):
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False)
     # Empty: as the budgets say
     shows_hours = serializers.BooleanField(allow_null=True, required=False)
+    uses_credit = serializers.BooleanField(required=False)
     # Goes on every line, so the tax of each rate stays right
     discount = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100, required=False)
 
 
-DETAILS = ("date", "due_date", "reference", "po_number", "note", "shows_hours")
+DETAILS = ("date", "due_date", "reference", "po_number", "note", "shows_hours", "uses_credit")
 
 
 class InvoiceEndpoint(BillingBaseView):

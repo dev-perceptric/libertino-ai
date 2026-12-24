@@ -9,7 +9,7 @@ import {
   ArchiveOutline,
   BuildingOutline,
   CalendarOutline,
-  CardOutline,
+  BillingsOutline,
   MembersOutline,
   CyclesOutline,
   DollarOutline,
@@ -49,7 +49,7 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
     case "budgets":
       return <PieOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "expenses":
-      return <CardOutline className={cn("size-4 flex-shrink-0", className)} />;
+      return <BillingsOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "planning":
       return <TimelineOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "time_off":

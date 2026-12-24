@@ -172,7 +172,10 @@
       "invoice": {
         "created": "创建发票时",
         "sent": "发送发票时",
-        "opened": "客户打开发票时"
+        "opened": "客户打开发票时",
+        "paid": "发票付清时",
+        "payment_failed": "付款失败时",
+        "late": "发票逾期时"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {审阅等待客户 # 天时} other {审阅等待客户 # 天时}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {发票逾期 # 天时} other {发票逾期 # 天时}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "总计",
       "owner": "商机负责人",
       "stage": "阶段",
-      "expected_close": "预计成交"
+      "expected_close": "预计成交",
+      "left": "待付金额"
     },
     "op": {
       "is": "是",
@@ -531,7 +538,8 @@
       "new_item": "前面步骤中创建的工作项",
       "new_item_link": "该工作项的链接",
       "number": "发票编号",
-      "total": "总计"
+      "total": "总计",
+      "left": "待付金额"
     },
     "preview": {
       "title": "预览",
@@ -837,6 +845,11 @@
         "title": "了解客户何时打开发票",
         "description": "客户打开发票时，通知负责人。",
         "text": "'{client}' 打开了发票 '{number}'。"
+      },
+      "invoice_late": {
+        "title": "通知负责人发票逾期",
+        "description": "发票逾期数天后，通知负责人。",
+        "text": "'{client}' 的发票 '{number}' 应于 '{due_date}' 前付款，目前尚未付清。"
       }
     },
     "field_of": {

@@ -30,6 +30,8 @@ class BudgetPeriod(BaseModel):
     starts_on = models.DateField()
     ends_on = models.DateField()
     state = models.CharField(max_length=10, choices=PeriodState.choices, default=PeriodState.OPEN)
+    # Invoiced as extra hours that aren't extra anymore, when the owner last heard about it
+    told_too_much = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
 
     class Meta:
         constraints = [

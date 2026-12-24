@@ -14,7 +14,7 @@ from uuid import UUID
 from django.db import transaction
 
 # Module imports
-from plane.db.models import ClientCompany, Invoice, InvoiceKind, InvoiceLine, InvoiceTime
+from plane.db.models import ClientCompany, Invoice, InvoiceKind, InvoiceLine, InvoiceTime, PaymentPlanPart
 from plane.utils.activity import record_activity
 from plane.utils.budget import ZERO
 from plane.utils.invoice_files import add_files
@@ -228,3 +228,5 @@ def _copy_line(draft, line, rows):
         )
         for row in rows
     )
+    # Its part of a payment plan goes along. Without this draft it's on the old line again
+    PaymentPlanPart.objects.filter(invoice_line=line).update(invoice_line=made, earlier_line=line)

@@ -152,7 +152,7 @@
                   </h1>
 
                   <!-- Intro copy -->
-                  {% if body %}<p style="margin: 0 0 16px;">{{body}}</p>{% endif %}
+                  {% if body %}<p style="margin: 0 0 16px; white-space: pre-line;">{{body}}</p>{% endif %}
 
                   {% if quote %}<p
                     style="
@@ -164,7 +164,7 @@
                     "
                   >{{quote}}</p>{% endif %}
 
-                  <!-- Primary button -->
+                  {% if button %}<!-- Primary button -->
                   <table
                     role="presentation"
                     cellspacing="0"
@@ -230,7 +230,7 @@
                       "
                       >{{url}}</span
                     >
-                  </p>
+                  </p>{% endif %}
                 </td>
               </tr>
             </table>

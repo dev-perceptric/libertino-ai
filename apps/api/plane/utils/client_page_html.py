@@ -6,11 +6,13 @@
 
 The team writes pages for each other, so the text can name people, link to work the client can't
 see and hold pictures from anywhere. All of that is taken out each time a client reads the page.
+Other texts that go to clients, such as a proposal, go through ``clean_for_client`` too.
 """
 
 # Python imports
 import posixpath
 import re
+from functools import partial
 from urllib.parse import quote, unquote, urlsplit
 from uuid import UUID
 
@@ -46,9 +48,9 @@ def _clean(html, tags):
     )
 
 
-def _text_of(page, only=None):
+def _text_of(html, only=None):
     # Cleaned first: that ends comments and broken tags where a browser would
-    html = _clean(page.description_html or "", ALLOWED_TAGS)
+    html = _clean(html or "", ALLOWED_TAGS)
     return BeautifulSoup(html, "html.parser", parse_only=only and SoupStrainer(only))
 
 
@@ -65,18 +67,31 @@ def _own_pictures(page, soup):
 
 def page_file_ids(page):
     # Asked for each picture in a page, so the rest of a long text is skipped
-    return _own_pictures(page, _text_of(page, only="image-component"))
+    return _own_pictures(page, _text_of(page.description_html, only="image-component"))
 
 
 def client_page_html(page, *, company_ids, slug):
     """The page as clients of these companies read it."""
-    soup = _text_of(page)
-    _name_people(soup, page.workspace_id)
-    _close_links(soup, company_ids, slug)
-    pictures = _own_pictures(page, soup)
+    return clean_for_client(
+        page.description_html,
+        workspace_id=page.workspace_id,
+        picture_ids=page_file_ids(page),
+        link_to=partial(_portal_addresses, company_ids=company_ids, slug=slug),
+    )
+
+
+def clean_for_client(html, *, workspace_id, picture_ids=frozenset(), link_to=None) -> str:
+    """Text the team wrote, as a client reads it.
+
+    Only pictures with their id in ``picture_ids`` stay. ``link_to`` gets the paths of all links into the app and
+    answers where the ones that stay lead to, by path. Without it, they all become plain text.
+    """
+    soup = _text_of(html)
+    _name_people(soup, workspace_id)
+    _close_links(soup, link_to)
     for tag in soup.find_all("image-component"):
         source = _as_uuids([tag.get("src")])
-        if source and str(source[0]) in pictures:
+        if source and str(source[0]) in picture_ids:
             tag["src"] = str(source[0])
         else:
             tag.unwrap()
@@ -118,27 +133,35 @@ def _path_in_app(href, hosts):
     return posixpath.normpath(f"/{path.lstrip('/')}")
 
 
-def _close_links(soup, company_ids, slug):
-    """Links into the app become plain text, except to public pages, the portal and the client's own requests."""
-    hosts, portal = _app_hosts(), f"/portal/{slug}"
-    inside = []
+def _close_links(soup, link_to):
+    """Links into the app become plain text, except to public pages and where ``link_to`` says."""
+    hosts, inside = _app_hosts(), []
     for tag in soup.find_all("a"):
         path = _path_in_app(tag.get("href", ""), hosts)
-        if path is None or path.startswith("/spaces/"):
-            continue
+        if path is not None and not path.startswith("/spaces/"):
+            inside.append((tag, path))
+    addresses = link_to({path for _, path in inside}) if inside and link_to else {}
+    for tag, path in inside:
+        if path in addresses:
+            tag["href"] = addresses[path]
+        else:
+            tag.unwrap()
+
+
+def _portal_addresses(paths, *, company_ids, slug) -> dict:
+    """Where links to the portal and to the client's own requests lead."""
+    portal, found, work_items = f"/portal/{slug}", {}, {}
+    for path in paths:
         if work_item := _work_item_of(path, slug):
-            inside.append((tag, work_item))
+            work_items[path] = work_item
         elif path == portal or path.startswith(f"{portal}/"):
             # Only the path: a link copied from "View as client" names a client behind it
-            tag["href"] = quote(path)
-        else:
-            tag.unwrap()
-    requests = _requests_of({work_item for _, work_item in inside}, company_ids, slug)
-    for tag, work_item in inside:
+            found[path] = quote(path)
+    requests = _requests_of(set(work_items.values()), company_ids, slug)
+    for path, work_item in work_items.items():
         if work_item in requests:
-            tag["href"] = f"{portal}/requests/{requests[work_item]}"
-        else:
-            tag.unwrap()
+            found[path] = f"{portal}/requests/{requests[work_item]}"
+    return found
 
 
 def _work_item_of(path, slug):
