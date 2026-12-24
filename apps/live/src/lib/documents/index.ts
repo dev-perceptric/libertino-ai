@@ -6,6 +6,7 @@
 
 import { clientReport } from "./client-report";
 import { invoice } from "./invoice";
+import { report } from "./report";
 import { sample } from "./sample";
 import type { TDocumentTemplate } from "./types";
 
@@ -15,4 +16,5 @@ export const TEMPLATES: Record<string, TDocumentTemplate<any>> = {
   sample,
   invoice,
   client_report: clientReport,
+  report,
 };
