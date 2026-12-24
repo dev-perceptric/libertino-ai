@@ -9,9 +9,11 @@ import { useState } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import type { TProposal } from "@plane/types";
+import { copyTextToClipboard } from "@plane/utils";
 // components
 import { htmlToText } from "@/components/ai/text";
 // local imports
+import { useProposalProblem } from "../helper";
 import type { TProposalDraft } from "./use-proposal-draft";
 
 /** Everything someone wrote, as plain text to paste somewhere. */
@@ -42,6 +44,7 @@ export function SaveProblem({ draft }: { draft: TProposalDraft }) {
   const [isCopied, setIsCopied] = useState(false);
   // hooks
   const { t } = useTranslation();
+  const showProblem = useProposalProblem();
 
   if (state.status === "failed")
     return (
@@ -62,13 +65,21 @@ export function SaveProblem({ draft }: { draft: TProposalDraft }) {
 
   const handleLoad = async (): Promise<void> => {
     setIsLoading(true);
-    await loadTheirs();
+    try {
+      await loadTheirs();
+    } catch (problem) {
+      showProblem(problem);
+    }
     setIsLoading(false);
   };
 
   const handleCopy = async (): Promise<void> => {
-    await navigator.clipboard.writeText(getOwnText(proposal, (id) => t(`proposals.parts.${id}`)));
-    setIsCopied(true);
+    try {
+      await copyTextToClipboard(getOwnText(proposal, (id) => t(`proposals.parts.${id}`)));
+      setIsCopied(true);
+    } catch (problem) {
+      showProblem(problem);
+    }
   };
 
   return (
