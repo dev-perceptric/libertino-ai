@@ -26,6 +26,14 @@ from plane.app.views.billing.payment import (
 from plane.app.views.billing.payment_plan import PaymentPlanDraftEndpoint, PaymentPlanEndpoint
 from plane.app.views.billing.payment_account import PaymentAccountCheckEndpoint, PaymentAccountEndpoint
 from plane.app.views.billing.planned_invoice import InvoicingEndpoint, RetainerDraftEndpoint
+from plane.app.views.billing.reminder import (
+    ClientRemindersEndpoint,
+    InvoiceReminderEndpoint,
+    InvoiceRemindersEndpoint,
+    ReminderPlanEndpoint,
+    ReminderPlansEndpoint,
+    WaitingRemindersEndpoint,
+)
 from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
 from plane.app.views.billing.send import (
     InvoiceEmailsEndpoint,
@@ -90,6 +98,20 @@ urlpatterns = [
     path(f"{WORKSPACE}payments/match/", MatchEndpoint.as_view(), name="payments-match"),
     path(f"{WORKSPACE}payments/bulk/", BulkPaymentsEndpoint.as_view(), name="payments-bulk"),
     path(f"{WORKSPACE}payment-account/", PaymentAccountEndpoint.as_view(), name="payment-account"),
+    path(f"{WORKSPACE}reminder-plans/", ReminderPlansEndpoint.as_view(), name="reminder-plans"),
+    path(f"{WORKSPACE}reminder-plans/<uuid:plan_id>/", ReminderPlanEndpoint.as_view(), name="reminder-plan"),
+    path(f"{WORKSPACE}reminders/waiting/", WaitingRemindersEndpoint.as_view(), name="reminders-waiting"),
+    path(
+        f"{WORKSPACE}clients/<uuid:company_id>/reminders/",
+        ClientRemindersEndpoint.as_view(),
+        name="client-reminders",
+    ),
+    path(f"{INVOICE}reminders/", InvoiceRemindersEndpoint.as_view(), name="invoice-reminders"),
+    path(
+        f"{INVOICE}reminders/<uuid:reminder_id>/",
+        InvoiceReminderEndpoint.as_view(),
+        name="invoice-reminder",
+    ),
     path(f"{BUDGET}invoicing/", InvoicingEndpoint.as_view(), name="budget-invoicing"),
     path(f"{BUDGET}invoicing/draft/", RetainerDraftEndpoint.as_view(), name="budget-invoicing-draft"),
     path(f"{BUDGET}lines/<uuid:line_id>/payment-plan/", PaymentPlanEndpoint.as_view(), name="payment-plan"),

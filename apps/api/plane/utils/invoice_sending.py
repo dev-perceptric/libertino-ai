@@ -62,6 +62,7 @@ from plane.utils.invoices import (
 )
 from plane.utils.numbers import lock_series, next_number
 from plane.utils.payments import add_payment, rebalance, settle, use_credit, way_back
+from plane.utils.reminders import plan_reminders
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
 NAME_GONE = "A name on it isn't for this client anymore"
@@ -311,6 +312,7 @@ def _send(held, live, plan, by) -> Invoice:
             use_credit(row, credit, by=by)
             rebalance(row)
     _move_money(held, plan, by)
+    plan_reminders(draft)
     budget_changed(*{line.line.budget_id for _, found in going for line in found.lines})
     transaction.on_commit(lambda: deliver_invoice.delay(str(draft.id)), robust=True)
     return draft
