@@ -410,6 +410,77 @@ class TestRecordedYes:
         assert mia.refused("get", url(draft, "pdf"))[0] == "Send this version first."
 
 
+def test_what_webhooks_hear(admin, mia, deal, link, sent, cleo, django_capture_on_commit_callbacks):
+    """Never a draft, an amount, a name or a text."""
+    with mock.patch("plane.utils.activity.publish_event.delay") as published:
+        proposal = sent(deal, [cleo])
+        with django_capture_on_commit_callbacks(execute=True):
+            link(proposal).call("post", "opened/")
+            assert link(proposal, cleo.user).call("post", "answer/", said("declined")).status_code == 200
+        found = [call.args[0] for call in published.call_args_list if call.args[0]["record_type"] == "proposal"]
+    assert [event["verb"] for event in found] == ["sent", "opened", "declined"]
+    assert "Cleo" not in str(found) and cleo.email not in str(found)
+    proposal.refresh_from_db()
+    data = proposal.webhook_data()
+    assert data == {"deal_id": str(deal.id), "number": "PRO-0001", "version": 1, "state": "declined"}
+
+
+class TestBeingForgotten:
+    """People at a client can ask what's kept about them, and to be forgotten."""
+
+    def remove(self, admin, contact):
+        path = f"contacts/{contact.id}/remove/"
+        said_first = admin.ok("get", path)["stays"]
+        assert admin.call("post", path, {"email": contact.email}).status_code == 204
+        return said_first
+
+    def test_someone_who_never_answered(self, admin, link, proposal, reply, ada, cleo):
+        reply(proposal)
+        assert self.remove(admin, ada) == []
+        kept = {row.name: row.email for row in proposal.recipients.all()}
+        assert kept == {"Cleo Park": cleo.email, "": ""}
+        assert link(proposal).call("get").status_code == 200
+
+    def test_an_answer_stays(self, admin, link, proposal, reply, cleo):
+        given = reply(proposal)
+        before = document_bytes(given.signed_document)
+        # The signed copy has their address on it, and it's counted with the documents
+        assert self.remove(admin, cleo) == [{"kind": "document", "count": 1}, {"kind": "proposal", "count": 1}]
+        given.refresh_from_db()
+        assert (given.name, given.email, given.contact) == ("Cleo Park", cleo.email, None)
+        assert document_bytes(given.signed_document) == before
+        assert proposal.recipients.filter(name="Cleo Park").exists()
+        assert link(proposal).call("get").data["answer"]["name"] == "Cleo Park"
+
+    def test_what_they_get(self, admin, proposal, reply, cleo, ada):
+        reply(proposal, "changes")
+
+        def export(contact):
+            answer = admin.call("get", f"contacts/{contact.id}/export/")
+            assert answer.status_code == 200
+            return json.loads(answer.content)["proposal"]
+
+        [theirs] = export(cleo)
+        assert (theirs["title"], theirs["number"], theirs["email"]) == ("New website", "PRO-0001", cleo.email)
+        assert (theirs["answer"]["answer"], theirs["answer"]["note"]) == ("changes", "Can we start in March?")
+        [other] = export(ada)
+        assert other["answer"] is None and "Cleo" not in str(other)
+
+    def test_another_workspace_keeps_theirs(self, admin, other_ws, proposal, cleo, ada, make_contact):
+        elsewhere = type(ada.company).objects.create(workspace=other_ws, name="Riverside Coffee", currency="USD")
+        there = make_contact(elsewhere, "Ada Lind", email=ada.email)
+        theirs = Proposal.objects.get(pk=proposal.pk)
+        theirs.pk, theirs.workspace, theirs.link_token = None, other_ws, "other"
+        theirs.deal = Deal.objects.get(pk=proposal.deal_id)
+        theirs.version, theirs.state = 9, "closed"
+        theirs._state.adding = True
+        theirs.save()
+        row = theirs.recipients.create(contact=there, name="Ada Lind", email=ada.email)
+        self.remove(admin, ada)
+        row.refresh_from_db()
+        assert (row.name, row.contact) == ("Ada Lind", there)
+
+
 def test_the_history_holds_no_name_or_note(admin, proposal, record):
     record(admin, proposal)
     text = json.dumps([[row.old_value, row.new_value] for row in RecordActivity.objects.all()])

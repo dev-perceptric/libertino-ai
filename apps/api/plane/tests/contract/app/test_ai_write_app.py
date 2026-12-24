@@ -14,18 +14,25 @@ from django.utils import timezone
 from plane.bgtasks.ai_task import clear_old_suggestions
 from plane.db.models import (
     AIAction,
+    Budget,
     ClientWorkItem,
+    Deal,
+    DealMember,
     IssueActivity,
     IssueComment,
     Page,
     ProjectPage,
     ProjectUpdate,
+    Proposal,
     TimeEntry,
 )
 from plane.tests.contract.app.ai_fixtures import *  # noqa: F403
 from plane.tests.contract.app.ai_fixtures import AI, client_of, comment, make_issue, share, turn_on
 from plane.utils.ai.gate import RULES
 from plane.utils.ai.providers import AIError
+from plane.utils.deals import stages_of
+from plane.utils.modules import turn_off
+from plane.utils.modules import turn_on as turn_on_module
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -306,6 +313,82 @@ class TestAnswerTheClient:
         before = IssueComment.objects.count()
         answer()
         assert IssueComment.objects.count() == before and mail.outbox == []
+
+
+class TestProposals:
+    """A draft goes out to the client, and nothing of its deal goes along to the model."""
+
+    @pytest.fixture
+    def draft(self, ws, admin, web, make_client):
+        turn_on_module(ws, "sales")
+        company, _ = make_client("Riverside", web)
+        budget = Budget.objects.create(
+            **{"workspace": ws, "client": company, "owner": ws.owner, "name": "Secret pitch", "number": "BUD-1"},
+            **{"state": "proposed", "currency": "USD", "kind": "one_off"},
+        )
+        deal = Deal.objects.create(
+            **{"workspace": ws, "client": company, "budget": budget, "owner": ws.owner, "name": "Secret pitch"},
+            **{"stage": stages_of(ws)[0], "opened_on": date(2026, 12, 1)},
+        )
+        return Proposal.objects.create(workspace=ws, deal=deal, version=1, language="en", title="Secret title")
+
+    @pytest.fixture
+    def write_it(self, admin, draft):
+        def post(status=200, reader=admin, **data):
+            data = {"action": "clearer", "html": TEXT, "place": "proposal", "proposal_id": str(draft.id), **data}
+            response = reader.post(WRITE, data, format="json")
+            assert response.status_code == status, response.data
+            return response.json()
+
+        return post
+
+    def test_only_the_text_goes_along(self, ai_on, write_it, model):
+        model.says = {"html": "<p>Ready on 12 March, says Ana Ruiz.</p>", "names": []}
+        data = write_it()
+        assert data["html"] == "<p>Ready on 12 March, says Ana Ruiz.</p>" and data["changed"] == []
+        [call] = model.calls
+        assert call["data"] == {"html": TEXT}
+        assert "Secret" not in str(call) and "Riverside" not in str(call)
+        assert AIAction.objects.get(pk=data["id"]).project is None
+
+    def test_what_has_to_be_there(self, ai_on, write_it, model):
+        assert write_it(400, proposal_id=None)["field"] == "proposal_id"
+        assert write_it(400, place="comment")["field"] == "project_id"
+        assert write_it(400, action="answer_client", work_item_id=str(uuid4()))["field"] == "action"
+        assert model.calls == []
+
+    def test_a_sent_one_stays_as_it_is(self, ai_on, write_it, model, draft):
+        Proposal.objects.update(state="sent")
+        assert write_it(400)["error"].startswith("This version was sent, so it stays as it is.")
+        assert model.calls == []
+
+    def test_a_left_out_client(self, ai_on, write_it, model, draft):
+        ai_on.left_out_clients.add(draft.deal.client)
+        assert write_it(403)["code"] == "left_out_client"
+        assert model.calls == []
+
+    def test_the_switches(self, ws, ai_on, write_it, model):
+        ai_on.features = ["summary"]
+        ai_on.save()
+        assert write_it(403)["code"] == "feature_off"
+        turn_off(ws, "sales")
+        write_it(404)
+        assert model.calls == []
+
+    def test_who_may(self, ws, ai_on, write_it, model, draft, web, add_person, make_workspace):
+        omar, mia = add_person("Omar Reed", web), add_person("Mia Diaz", web)
+        ws.workspace_member.filter(member__in=[omar, mia]).update(money_access="own")
+        DealMember.objects.create(deal=draft.deal, user=mia)
+        write_it(404, reader=client_of(omar))
+        write_it(403, reader=client_of(mia))
+        write_it(403, reader=client_of(make_workspace("Elsewhere").owner))
+        assert model.calls == []
+
+    def test_one_of_another_workspace(self, ws, ai_on, write_it, model, draft, make_workspace):
+        Proposal.objects.update(workspace=(elsewhere := make_workspace("Elsewhere")))
+        Deal.objects.update(workspace=elsewhere)
+        write_it(404)
+        assert model.calls == []
 
 
 @pytest.fixture

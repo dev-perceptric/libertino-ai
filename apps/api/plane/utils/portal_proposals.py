@@ -40,6 +40,8 @@ LEFT_OUT = (ProposalState.DRAFT, ProposalState.CLOSED, ProposalState.REPLACED)
 def _with_related(proposals):
     return (
         proposals.filter(sent_at__isnull=False)
+        # The services with their costs. No page for a client reads them
+        .defer("snapshot", "parts")
         .select_related("workspace", "sent_by", "deal__owner", "deal__client")
         .prefetch_related(
             Prefetch("recipients", queryset=ProposalRecipient.objects.select_related("contact")),

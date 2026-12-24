@@ -121,6 +121,11 @@ class Proposal(BaseModel):
         return self.title
 
     @property
+    def owner_id(self):
+        """Whoever looks after its deal."""
+        return self.deal.owner_id
+
+    @property
     def PUBLISHES_EVENTS(self):
         """Nobody outside hears about a draft. Its history is kept."""
         return self.state != ProposalState.DRAFT

@@ -118,7 +118,12 @@ def rewrite(settings, user, action, html, language, project_id):
 
 
 def _known_names(workspace, project_id, text):
-    """People, clients and the project itself, if the text names them. The model may have missed one."""
+    """People, clients and the project itself, if the text names them. The model may have missed one.
+
+    A proposal has no project. Nothing of its deal is read for this either.
+    """
+    if project_id is None:
+        return []
     companies = companies_for_project(project_id)
     contacts = ClientContact.objects.filter(company__in=companies).select_related("user")
     team = User.objects.filter(member_project__project_id=project_id, member_project__deleted_at__isnull=True)
