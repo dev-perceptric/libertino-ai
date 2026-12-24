@@ -97,7 +97,8 @@ def test_one_account_per_workspace(ws, account):
 
 
 def test_one_default_plan_and_one_reminder_for_a_day(ws, invoice):
-    ReminderPlan.objects.create(workspace=ws, name="Everyone", is_default=True)
+    # Sending the invoice made the first one
+    assert ReminderPlan.objects.get(workspace=ws).is_default
     refused(lambda: ReminderPlan.objects.create(workspace=ws, name="Other", is_default=True))
     ReminderPlan.objects.create(workspace=ws, name="Other")
     asked = {"workspace": ws, "invoice": invoice, "on": DAY, "subject": "x", "text": "x"}
