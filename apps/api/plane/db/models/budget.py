@@ -135,6 +135,8 @@ class Budget(BaseModel):
     bills_as = models.CharField(max_length=10, choices=BillsAs.choices, default=BillsAs.DRAFT)
     # The first day of the first period that's billed by itself
     bills_from = models.DateField(null=True, blank=True)
+    # The last day it made one. Someone who deletes that gets another one the next morning, and not right away
+    billed_on = models.DateField(null=True, blank=True)
     # How long an invoice with extra hours waits until they're approved
     approval_wait_days = models.PositiveSmallIntegerField(default=5, validators=[MaxValueValidator(30)])
 
