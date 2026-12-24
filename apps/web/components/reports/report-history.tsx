@@ -124,7 +124,7 @@ export function ReportHistory(props: Props) {
 
   /** Only that it changed, when there's nothing to say about from what to what. */
   const tidyRow = (row: TRecordActivity): TRecordActivity => {
-    const isSwap = row.field.endsWith("people_count") || row.field.endsWith("emails_count");
+    const isSwap = row.field.endsWith("_count");
     const isUnknown =
       row.field === "project_id" ? [row.old, row.new].some((id) => id && !getProject(id)) : !isKnown(row.field);
     return (isSwap && row.old === row.new) || isUnknown ? { ...row, old: null, new: null } : row;
@@ -134,7 +134,9 @@ export function ReportHistory(props: Props) {
     const every = event.find(({ field }) => field === `${SCHEDULE}every`);
     const rhythm = (every?.new ?? every?.old) as TReportEvery | undefined;
     const unused = new Set(rhythm ? UNUSED_DAYS[rhythm]?.map((day) => `${SCHEDULE}${day}`) : []);
-    return event.filter(({ field }) => !unused.has(field)).map(tidyRow);
+    const isEmpty = ({ field, old, new: next }: TRecordActivity) => field.endsWith("_count") && !old && !next;
+    const rows = event.filter((row) => !unused.has(row.field) && !isEmpty(row));
+    return (rows.length ? rows : event).map(tidyRow);
   };
 
   return (

@@ -34,7 +34,7 @@ const NAME_KINDS: Record<TReportSourceKey, TReportFieldKind> = {
 };
 
 const NUMBER_CLASS_NAME =
-  "rounded-xs tabular-nums outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong";
+  "rounded-xs text-end tabular-nums outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong";
 
 type Props = {
   source: TReportSource;
