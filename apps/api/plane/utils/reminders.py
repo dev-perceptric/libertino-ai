@@ -516,9 +516,14 @@ def _tell_no_address(client, rows) -> None:
             _tell_owner(row.invoice, "reminder_no_address", {}, subject, body)
 
 
+def _said_late(workspace, invoice):
+    history = RecordActivity.objects.filter(workspace=workspace, record_type=Invoice.RECORD_TYPE, record_id=invoice)
+    return history.filter(verb="late")
+
+
 def tell_late() -> None:
     """Write once in the history of an invoice that its due date passed. Automations listen to it."""
-    said = RecordActivity.objects.filter(record_type=Invoice.RECORD_TYPE, record_id=OuterRef("pk"), verb="late")
+    said = _said_late(OuterRef("workspace"), OuterRef("pk"))
     today = timezone.now().date()
     late = Invoice.objects.filter(
         **{"kind": InvoiceKind.INVOICE, "state__in": (InvoiceState.SENT, InvoiceState.PARTLY_PAID)},
@@ -538,7 +543,7 @@ def tell_late() -> None:
 
 def _tell_late(invoice) -> None:
     with money_lock(invoice.client_id):
-        said = RecordActivity.objects.filter(record_type=Invoice.RECORD_TYPE, record_id=invoice.id, verb="late")
+        said = _said_late(invoice.workspace_id, invoice.id)
         # Money that's on its way was sent in time, as far as anyone knows
         if why_not(invoice) in ("", ReminderReason.PAUSED) and not said.exists():
             record_activity(invoice, "late", actor=None)

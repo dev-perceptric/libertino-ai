@@ -172,7 +172,10 @@
       "invoice": {
         "created": "請求書が作成されたとき",
         "sent": "請求書が送信されたとき",
-        "opened": "クライアントが請求書を開いたとき"
+        "opened": "クライアントが請求書を開いたとき",
+        "paid": "請求書が支払われたとき",
+        "payment_failed": "支払いが失敗したとき",
+        "late": "請求書の支払期限が過ぎたとき"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {確認がクライアントを#日待っているとき} other {確認がクライアントを#日待っているとき}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {請求書の支払期限を#日過ぎたとき} other {請求書の支払期限を#日過ぎたとき}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "合計",
       "owner": "商談の担当者",
       "stage": "段階",
-      "expected_close": "完了予定"
+      "expected_close": "完了予定",
+      "left": "未払い額"
     },
     "op": {
       "is": "が次と一致",
@@ -531,7 +538,8 @@
       "new_item": "前のステップで作成した作業項目",
       "new_item_link": "その作業項目へのリンク",
       "number": "請求書番号",
-      "total": "合計"
+      "total": "合計",
+      "left": "未払い額"
     },
     "preview": {
       "title": "プレビュー",
@@ -837,6 +845,11 @@
         "title": "クライアントが請求書を開いたことを知る",
         "description": "クライアントが請求書を開いたら、担当者に知らせます。",
         "text": "'{client}'が請求書'{number}'を開きました。"
+      },
+      "invoice_late": {
+        "title": "支払いが遅れている請求書を担当者に知らせる",
+        "description": "請求書の支払期限を数日過ぎたら、担当者に知らせます。",
+        "text": "'{client}'への請求書'{number}'は'{due_date}'が支払期限でしたが、まだ支払われていません。"
       }
     },
     "field_of": {

@@ -172,7 +172,10 @@
       "invoice": {
         "created": "청구서가 생성될 때",
         "sent": "청구서가 전송될 때",
-        "opened": "고객사가 청구서를 열 때"
+        "opened": "고객사가 청구서를 열 때",
+        "paid": "청구서가 결제될 때",
+        "payment_failed": "결제가 실패할 때",
+        "late": "청구서가 연체될 때"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {검토가 #일 동안 고객사를 기다릴 때} other {검토가 #일 동안 고객사를 기다릴 때}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {청구서가 #일 연체될 때} other {청구서가 #일 연체될 때}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "합계",
       "owner": "거래 담당자",
       "stage": "단계",
-      "expected_close": "예상 종료"
+      "expected_close": "예상 종료",
+      "left": "남은 금액"
     },
     "op": {
       "is": "다음과 같음",
@@ -531,7 +538,8 @@
       "new_item": "이전 단계에서 만든 작업 항목",
       "new_item_link": "그 작업 항목의 링크",
       "number": "청구서 번호",
-      "total": "합계"
+      "total": "합계",
+      "left": "남은 금액"
     },
     "preview": {
       "title": "미리 보기",
@@ -837,6 +845,11 @@
         "title": "고객사가 청구서를 열면 알기",
         "description": "고객사가 청구서를 열면 담당자에게 알립니다.",
         "text": "'{client}'에서 청구서 '{number}'을(를) 열었습니다."
+      },
+      "invoice_late": {
+        "title": "연체된 청구서를 담당자에게 알리기",
+        "description": "청구서가 며칠 연체되면 담당자에게 알립니다.",
+        "text": "'{client}'의 청구서 '{number}'은(는) 납부 기한이 '{due_date}'이었고 아직 결제되지 않았습니다."
       }
     },
     "field_of": {

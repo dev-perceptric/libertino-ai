@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Viene creata una fattura",
         "sent": "Viene inviata una fattura",
-        "opened": "Un cliente apre una fattura"
+        "opened": "Un cliente apre una fattura",
+        "paid": "Una fattura viene pagata",
+        "payment_failed": "Un pagamento non va a buon fine",
+        "late": "Una fattura è scaduta"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Una revisione attende il cliente da # giorno} many {Una revisione attende il cliente da # giorni} other {Una revisione attende il cliente da # giorni}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Una fattura è scaduta da # giorno} many {Una fattura è scaduta da # giorni} other {Una fattura è scaduta da # giorni}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Totale",
       "owner": "Seguita da",
       "stage": "Fase",
-      "expected_close": "Chiusura prevista"
+      "expected_close": "Chiusura prevista",
+      "left": "Da pagare"
     },
     "op": {
       "is": "è",
@@ -531,7 +538,8 @@
       "new_item": "L’elemento di lavoro creato in un passaggio precedente",
       "new_item_link": "Link a quell’elemento di lavoro",
       "number": "Numero della fattura",
-      "total": "Totale"
+      "total": "Totale",
+      "left": "Da pagare"
     },
     "preview": {
       "title": "Anteprima",
@@ -837,6 +845,11 @@
         "title": "Sapere quando un cliente apre una fattura",
         "description": "Quando un cliente apre una fattura, avvisare il responsabile.",
         "text": "'{client}' ha aperto la fattura '{number}'."
+      },
+      "invoice_late": {
+        "title": "Avvisa il responsabile delle fatture scadute",
+        "description": "Quando una fattura è scaduta da qualche giorno, avvisare il responsabile.",
+        "text": "La fattura '{number}' per '{client}' scadeva il '{due_date}' e non è ancora stata pagata."
       }
     },
     "field_of": {
