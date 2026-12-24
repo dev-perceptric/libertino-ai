@@ -67,12 +67,15 @@ const FIELDS: ReadonlySet<string> = new Set([
 /** What a client does with a proposal. Nobody on the team did it, so there's no name with it. */
 const BY_CLIENT: ReadonlySet<string> = new Set(["opened", "accepted", "declined", "changes_asked"]);
 
-/** Changes of a proposal that have a sentence of their own, by what the field became. */
+/** Events of a proposal that have a sentence of their own. For the link it's by what the field became. */
 const PROPOSAL = "proposal";
 const LINK_EVENTS: Readonly<Record<string, string>> = { off: "link_off", on: "link_on", new: "link_new" };
 
-const getProposalEvent = ({ record_type, verb, changes }: TTimelineEvent): string | undefined => {
-  if (record_type !== PROPOSAL || verb !== "updated") return undefined;
+const getProposalEvent = ({ record_type, verb, changes, by }: TTimelineEvent): string | undefined => {
+  if (record_type !== PROPOSAL) return undefined;
+  // The client has no name here, so this is someone on the team who wrote it down
+  if (verb === "accepted" && by) return "yes_recorded";
+  if (verb !== "updated") return undefined;
   const link = changes.find(({ field }) => field === "link");
   if (link) return LINK_EVENTS[String(link.new)];
   return changes.some(({ field }) => field === "contact") ? "sent_to_another" : undefined;
@@ -100,13 +103,17 @@ const getName = (value: TActivityValue): string | undefined =>
     ? value.name
     : undefined;
 
-type RowProps = { by: TTimelineEvent["by"]; at: string; children: ReactNode; details?: ReactNode };
+type RowProps = {
+  by: TTimelineEvent["by"];
+  /** What the sentence starts with. Its first letter is there when there's no picture */
+  name: string;
+  at: string;
+  children: ReactNode;
+  details?: ReactNode;
+};
 
 function Row(props: RowProps) {
-  const { by, at, children, details } = props;
-  // hooks
-  const { t } = useTranslation();
-  const name = by?.name ?? t("record_activity.someone");
+  const { by, name, at, children, details } = props;
   return (
     <li className="flex gap-3 py-3">
       <span aria-hidden="true" className="shrink-0">
@@ -174,6 +181,7 @@ export function EventRow(props: { row: TTimelineEvent }) {
   return (
     <Row
       by={row.by}
+      name={name}
       at={row.at}
       details={withValues.map(({ field, old, new: next }) => {
         const values = { old: format(field, old), new: format(field, next) };
@@ -207,11 +215,12 @@ export function MoveRow(props: MoveProps) {
   const { workspaceSlug, row, showsDeal, nameStage } = props;
   // hooks
   const { t } = useTranslation();
-  const name = row.by?.name ?? t("record_activity.someone");
+  const stages = { from: nameStage(row.from), to: nameStage(row.to) };
 
   return (
     <Row
       by={row.by}
+      name={row.by?.name ?? row.deal.name}
       at={row.at}
       details={
         showsDeal && (
@@ -224,7 +233,10 @@ export function MoveRow(props: MoveProps) {
         )
       }
     >
-      {t("team_notes.events.moved", { name, from: nameStage(row.from), to: nameStage(row.to) })}
+      {/* The answer of a client moves the deal too, and the row about that says who it was */}
+      {row.by
+        ? t("team_notes.events.moved", { name: row.by.name, ...stages })
+        : t("team_notes.events.moved_itself", stages)}
     </Row>
   );
 }

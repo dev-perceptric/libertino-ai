@@ -26,7 +26,8 @@ import { EditablePart } from "./editable-part";
 import type { TProposalDraft } from "./use-proposal-draft";
 
 const MAX_TITLE = 200;
-export const TITLE_ID = "proposal-title";
+const TITLE_ID = "proposal-title";
+export const findTitle = (): HTMLElement | null => document.getElementById(TITLE_ID);
 
 type TPartOf<TId extends TProposalPartId> = Extract<TProposalPagePart, { id: TId }>;
 

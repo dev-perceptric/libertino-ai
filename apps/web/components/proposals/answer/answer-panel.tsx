@@ -77,8 +77,13 @@ function Answered({ page, isMine }: { page: TProposalPage; isMine: boolean }) {
   );
 }
 
+type TEndedProps = Pick<Props, "page" | "source"> & {
+  /** The button is gone after this */
+  onAsked: () => void;
+};
+
 /** After the last day there's nothing to answer, and they can ask for a new one. */
-function Ended({ page, source }: Pick<Props, "page" | "source">) {
+function Ended({ page, source, onAsked }: TEndedProps) {
   // states
   const [state, setState] = useState<"idle" | "busy" | "asked">("idle");
   const [error, setError] = useState("");
@@ -93,6 +98,7 @@ function Ended({ page, source }: Pick<Props, "page" | "source">) {
     try {
       await portalProposalService.askAgain(source);
       setState("asked");
+      onAsked();
     } catch (problem) {
       setError(getProblem(problem));
       setState("idle");
@@ -144,6 +150,7 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
   const isPreview = you?.why_not === "preview";
   const asksEmail = isByLink && (isSomeoneElse || !you?.can_answer);
   const canAnswer = state === "sent" && !answer;
+  const hasEnded = state === "expired" && !answer;
   const isMine = hasAnswered || Boolean(you?.can_answer && you.name && you.name === answer?.name);
   const facts = { agency: page.style.name, client: page.client_name };
 
@@ -223,13 +230,13 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
   const renderContent = () => {
     if (answer) return <Answered page={page} isMine={isMine} />;
     if (canAnswer) return renderAnswers();
-    if (state === "expired") return <Ended page={page} source={source} />;
+    if (hasEnded) return <Ended page={page} source={source} onAsked={showResult} />;
     return <Box title={t("proposals.answer.closed")} />;
   };
 
   return (
-    // Always in view while there's something to answer. The page around it has room below, so it goes a bit lower
-    <div className={cn("flex flex-col gap-3", canAnswer && "sticky -bottom-6 z-10 sm:-bottom-3")}>
+    // Always in view while there's something to do. The pages around it have this much room below, so it goes over it
+    <div className={cn("flex flex-col gap-3", (canAnswer || hasEnded) && "sticky -bottom-6 z-10")}>
       {!canAnswer && notice}
       <div ref={resultRef} tabIndex={-1} className="outline-none">
         {renderContent()}

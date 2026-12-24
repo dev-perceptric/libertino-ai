@@ -85,7 +85,7 @@ export function ProposalLinkPage({ slug, token }: { slug: string; token: string 
   );
 
   return (
-    <main className="size-full overflow-y-auto bg-canvas px-4 py-6 sm:px-6 sm:py-10">
+    <main className="size-full overflow-y-auto bg-canvas px-4 py-6 sm:px-6 sm:pt-10">
       {data ? (
         // Whoever opens it can be new here, so it reads like the PDF and the email they got
         <InLanguage language={data.language} fallback={waiting}>

@@ -18,6 +18,7 @@ import { useDay } from "@/components/budgets/helper";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { dayOf } from "@/components/time-tracking/helper";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useDealProposals, useProposal } from "@/hooks/use-proposals";
 // local imports
@@ -152,6 +153,8 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
   // states
   const [sending, setSending] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
+  // refs
+  const listRef = useRef<HTMLDivElement>(null);
   // hooks
   const { data: list, error, mutate } = useDealProposals(workspaceSlug, deal.id);
   // derived values
@@ -195,7 +198,7 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
     );
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div ref={listRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-6 outline-none">
       {failed && loadError(() => void failed.mutate())}
       {!failed && ((draftRow && !draft.data) || (sentRow && !sent.data)) && <RowsLoader />}
       {draftRow && draft.data && (
@@ -233,6 +236,8 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
           isOpen={isSending}
           onClose={() => setIsSending(false)}
           onDone={() => setIsSending(false)}
+          // The draft with the button is gone once it's sent
+          onClosed={() => keepFocus(() => listRef.current)}
         />
       )}
     </div>

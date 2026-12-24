@@ -23,7 +23,13 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 # Module imports
-from plane.bgtasks.proposal_task import TEMPLATE, deliver_proposal, proposal_email, proposal_reminder_email
+from plane.bgtasks.proposal_task import (
+    TEMPLATE,
+    deliver_proposal,
+    proposal_email,
+    proposal_reminder_email,
+    still_there,
+)
 from plane.db.models import BudgetSection, ClientContact, Proposal, ProposalRecipient, ProposalState, Service, StageKind
 from plane.utils.activity import Change, record_activity
 from plane.utils.budget_periods import today_in
@@ -272,6 +278,8 @@ def email_again(proposal, recipient_id) -> None:
 
 def remind(proposal, *, by) -> None:
     _check_open(proposal)
+    if not still_there(proposal):
+        raise DealError("Nobody it was sent to is at the client with that address anymore. Add someone first.")
     now, since = timezone.now(), can_remind_from(proposal)
     if now < since:
         zone = ZoneInfo(proposal.workspace.timezone)

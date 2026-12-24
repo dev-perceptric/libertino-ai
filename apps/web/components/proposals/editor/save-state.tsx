@@ -12,8 +12,11 @@ import type { TProposal } from "@plane/types";
 import { copyTextToClipboard } from "@plane/utils";
 // components
 import { htmlToText } from "@/components/ai/text";
+// hooks
+import { keepFocus } from "@/hooks/keep-focus";
 // local imports
 import { useProposalProblem } from "../helper";
+import { findTitle } from "./editable-page";
 import type { TProposalDraft } from "./use-proposal-draft";
 
 /** Everything someone wrote, as plain text to paste somewhere. */
@@ -57,7 +60,10 @@ export function SaveProblem({ draft }: { draft: TProposalDraft }) {
           size="sm"
           stretch="auto"
           label={t("client_portal.common.retry")}
-          onClick={() => void flush()}
+          onClick={() => {
+            void flush();
+            keepFocus(findTitle);
+          }}
         />
       </div>
     );
@@ -67,6 +73,7 @@ export function SaveProblem({ draft }: { draft: TProposalDraft }) {
     setIsLoading(true);
     try {
       await loadTheirs();
+      keepFocus(findTitle);
     } catch (problem) {
       showProblem(problem);
     }

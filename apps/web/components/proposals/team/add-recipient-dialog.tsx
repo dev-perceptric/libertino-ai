@@ -32,7 +32,10 @@ function AddForm({ workspaceSlug, proposal, onAdded, onClose }: Omit<Props, "isO
   // hooks
   const { t } = useTranslation();
   // derived values
-  const others = contacts.filter(({ id }) => !recipients.some(({ contact_id }) => contact_id === id));
+  // Whoever has a new address since doesn't have it yet
+  const others = contacts.filter(
+    ({ id, email }) => !recipients.some((one) => one.contact_id === id && one.email === email.trim().toLowerCase())
+  );
 
   const handleSubmit = async (): Promise<void> => {
     const contact = others.find(({ id }) => id === contactId);

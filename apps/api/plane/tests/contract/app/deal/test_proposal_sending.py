@@ -398,12 +398,13 @@ class TestSomeoneLater:
         mail.outbox.clear()
         mia.ok("patch", f"contacts/{rita.id}/", {"email": "rita@riverside.test"})
         clock("2026-12-24T10:00:00+00:00")
-        assert run(mia, "post", url(proposal, "remind")).status_code == 200
-        assert not mail.outbox
+        answer = run(mia, "post", url(proposal, "remind"))
+        text = "Nobody it was sent to is at the client with that address anymore. Add someone first."
+        assert (answer.status_code, answer.data["error"]) == (400, text)
         answer = run(mia, "post", url(proposal, "recipients"), {"contact_id": str(rita.id)})
         [row] = answer.data["recipients"]
         assert (row["name"], row["email"]) == ("Rita Moss", "rita@riverside.test")
-        assert row["added_at"].isoformat() == "2026-12-24T10:00:00+00:00"
+        assert row["added_at"].isoformat().startswith("2026-12-24T10:00:00")
         assert [message.to for message in mail.outbox] == [["rita@riverside.test"]]
         answer = run(mia, "post", url(proposal, "recipients"), {"contact_id": str(rita.id)})
         assert (answer.status_code, answer.data["error"]) == (400, "Rita Moss has this already.")

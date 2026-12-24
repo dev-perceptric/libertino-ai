@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 // plane imports
@@ -28,6 +28,7 @@ import type { TProposal, TProposalRecipient } from "@plane/types";
 import { useDay } from "@/components/budgets/helper";
 import { dayOf } from "@/components/time-tracking/helper";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { isMailLate, proposalService } from "@/hooks/use-proposals";
 // local imports
 import {
@@ -100,6 +101,8 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
   // states
   const [busy, setBusy] = useState<string | undefined>();
   const [dialog, setDialog] = useState<"add" | "record" | TLinkChange | undefined>();
+  // refs
+  const actionsRef = useRef<HTMLSpanElement>(null);
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -116,7 +119,7 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
   const isLinkOff = link?.is_on === false;
   const canRemindFrom = proposal.can_remind_from;
   const canRemind = isWaiting && !isLinkOff && canRemindFrom !== null && new Date(canRemindFrom) <= new Date();
-  const late = isWaiting && isMailLate(proposal) ? recipients.filter(({ emailed_at }) => !emailed_at) : [];
+  const late = isWaiting ? recipients.filter(isMailLate) : [];
   // Someone can call after the last day too
   const canRecord = canEdit && (isWaiting || state === "expired");
   const close = (): void => setDialog(undefined);
@@ -125,6 +128,8 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
     setBusy(name);
     try {
       show(await change());
+      // The button can be gone with what it was for. The one with more actions is always there
+      keepFocus(() => actionsRef.current?.querySelector("button"));
       setToast({ type: "success", title: done });
     } catch (problem) {
       showProblem(problem);
@@ -192,10 +197,12 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
       )}
       {proposal.has_changed && proposal.deal_total !== null && (
         <Notice action={newVersionButton}>
-          {t("proposals.team.deal_changed", {
-            shown: formatTotal(proposal, proposal.total),
-            now: formatTotal(proposal, proposal.deal_total),
-          })}
+          {proposal.deal_total === proposal.total
+            ? t("proposals.team.services_changed")
+            : t("proposals.team.deal_changed", {
+                shown: formatTotal(proposal, proposal.total),
+                now: formatTotal(proposal, proposal.deal_total),
+              })}
         </Notice>
       )}
       {state === "expired" && validUntil && (
@@ -255,17 +262,19 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
         />
       )}
       <Menu>
-        <MenuTrigger
-          render={
-            <IconButton
-              variant="ghost"
-              size="md"
-              aria-label={t("aria_labels.common.more_actions")}
-              loading={pdf.isLoading}
-              icon={<Icon icon={MoreHorizontalOutline} />}
-            />
-          }
-        />
+        <span ref={actionsRef}>
+          <MenuTrigger
+            render={
+              <IconButton
+                variant="ghost"
+                size="md"
+                aria-label={t("aria_labels.common.more_actions")}
+                loading={pdf.isLoading}
+                icon={<Icon icon={MoreHorizontalOutline} />}
+              />
+            }
+          />
+        </span>
         <MenuContent side="bottom" align="start">
           {canRecord && (
             <MenuItem

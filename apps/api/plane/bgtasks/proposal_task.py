@@ -143,7 +143,7 @@ def long_day(iso: str) -> str:
     return f"{day_name(day)}, {day.year}"
 
 
-def _there(proposal) -> list:
+def still_there(proposal) -> list:
     """Everyone it was sent to who's still at this client with that address."""
     rows = proposal.recipients.select_related("contact")
     return [row for row in rows if row.person_at(proposal.deal.client_id)]
@@ -208,7 +208,7 @@ def _deliver(task, proposal, is_for):
     try:
         document_of(proposal)
         # Drawing takes seconds, and by now someone can be gone
-        is_done = all([_mail_first(proposal, recipient) for recipient in _there(proposal) if is_for(recipient)])
+        is_done = all([_mail_first(proposal, recipient) for recipient in still_there(proposal) if is_for(recipient)])
     except Exception as error:
         log_exception(error)
         is_done = False
@@ -271,7 +271,7 @@ def proposal_reminder_email(proposal_id):
     if proposal is None or proposal.state != ProposalState.SENT:
         return
     until = proposal.content["valid_until"]
-    for recipient in _there(proposal):
+    for recipient in still_there(proposal):
         try:
             _mail(
                 proposal,
@@ -376,7 +376,7 @@ def answer_given(self, answer_id, tells_client=True):
 
     done = [_once(answer, "team_emailed_at", lambda _: _mail_team(answer, files))]
     if tells_client:
-        recipients = _there(answer.proposal)
+        recipients = still_there(answer.proposal)
         for recipient in recipients:
             done.append(_once(recipient, "answer_emailed_at", lambda held: mail_client(held.email, held.contact_id)))
         if contact := _told_apart(answer, recipients):

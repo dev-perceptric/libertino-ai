@@ -7,7 +7,7 @@
 import { useCallback } from "react";
 import useSWR from "swr";
 // plane imports
-import type { TProposal, TProposalProblem } from "@plane/types";
+import type { TProposal, TProposalProblem, TProposalRecipient } from "@plane/types";
 // hooks
 import { useCanSeeDeals, useReloadDeals } from "@/hooks/use-deals";
 import { usePagedList } from "@/hooks/use-paged-list";
@@ -26,14 +26,12 @@ const MAILING_TAKES_MS = 10 * 60_000;
 
 const getKey = (proposalId: string): string => `${PROPOSALS_KEY}_ONE_${proposalId}`;
 
-/** An email should be out by now, and isn't. */
-export const isMailLate = ({ sent_at }: Pick<TProposal, "sent_at">): boolean =>
-  sent_at !== null && Date.now() - new Date(sent_at).getTime() > MAILING_TAKES_MS;
+/** Their email should be out by now, and isn't. Someone can be added long after the first ones. */
+export const isMailLate = ({ added_at, emailed_at }: TProposalRecipient): boolean =>
+  !emailed_at && Date.now() - new Date(added_at).getTime() > MAILING_TAKES_MS;
 
 const isMailing = (proposal: TProposal | undefined): boolean =>
-  Boolean(
-    proposal?.state === "sent" && !isMailLate(proposal) && proposal.recipients.some(({ emailed_at }) => !emailed_at)
-  );
+  Boolean(proposal?.state === "sent" && proposal.recipients.some((one) => !one.emailed_at && !isMailLate(one)));
 
 /** All versions of a proposal for one deal, the newest first. */
 export const useDealProposals = (workspaceSlug: string, dealId: string) => {
