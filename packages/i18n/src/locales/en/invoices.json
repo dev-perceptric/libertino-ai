@@ -222,6 +222,7 @@
       "no_agreed": "No fixed total",
       "invoiced": "Invoiced before",
       "this_invoice": "This invoice",
+      "extra": "On top of what was agreed",
       "left": "Left after this",
       "left_over": "Over what was agreed",
       "waiting": "{hours} still wait for approval, so they aren't here.",

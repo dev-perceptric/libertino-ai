@@ -62,6 +62,7 @@ def send(invoice_id):
     """Out it goes, without the checks on addresses."""
     invoice = Invoice.objects.get(pk=invoice_id)
     invoice.sent_at, invoice.state = "2026-12-22T12:00:00Z", "sent"
+    invoice.total = sum(line.amount for line in invoice.lines.all())
     invoice.save()
     return invoice
 
@@ -185,3 +186,17 @@ def test_hours_and_expenses_together(books, admin, item, buy):
     path = f"invoices/{made['id']}/group/"
     data = {"budget_id": budget["id"], "by": "week", "version": made["version"]}
     assert [line["amount"] for line in admin.ok("post", path, data)["lines"]] == ["200.00", "120.00"]
+
+
+def test_whats_left_of_what_was_agreed(books, admin, item, buy):
+    """What nobody agreed on comes on top, so it takes nothing off."""
+    budget = admin.make_budget([FIXED, PHOTOS], project_id=str(item.project_id))
+    buy(budget, 120)
+    buy(budget, 200, budget["lines"][1]["id"])
+    made = draft(admin, budget)
+    facts = ("agreed", "invoiced", "this_invoice", "extra", "left")
+    assert [made["budgets"][0][name] for name in facts] == ["6500.00", "0.00", "320.00", "120.00", "6300.00"]
+    send(made["id"])
+    after = admin.ok("get", f"invoices/{made['id']}/")["budgets"][0]
+    assert [after[name] for name in facts] == ["6500.00", "0.00", "320.00", "120.00", "6300.00"]
+    assert admin.budget(budget)["left"] == "6300.00"

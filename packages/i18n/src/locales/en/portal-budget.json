@@ -21,6 +21,7 @@
     "agreed_for": "What was agreed for {period}",
     "total": "Total",
     "extra_amount": "Extra hours",
+    "extra_expenses": "Extra expenses",
     "fixed": "Fixed price",
     "line_left": "{hours} left",
     "line_used_up": "Used up",

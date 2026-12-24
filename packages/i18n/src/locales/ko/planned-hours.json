@@ -3,6 +3,7 @@
     "title": "계획된 시간",
     "of": "{planned} 중 {worked}",
     "worked": "{worked} 작업함",
+    "sums": "계획 {planned}, 작업 {worked}",
     "over": "{hours} 초과",
     "split": "여기 {own}, 하위 작업 항목 {rest}",
     "over_sold": "작업 항목의 계획 시간이 판매한 시간보다 {hours} 많습니다",

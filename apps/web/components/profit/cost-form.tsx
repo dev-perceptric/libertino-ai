@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
+import type { FormEvent, Ref } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -21,9 +21,17 @@ import { useUserProfile } from "@/hooks/store/user";
 // services
 import type { TRequestError } from "@/services/read-answer";
 // local imports
+import type { TCostCalculatorHandle } from "./cost-calculator";
 import { CostCalculator } from "./cost-calculator";
 
+export type TCostFormHandle = {
+  /** False when something is typed that couldn't be saved. The form says why. */
+  saveIfTyped: () => Promise<boolean>;
+  focus: () => void;
+};
+
 type Props = {
+  ref?: Ref<TCostFormHandle>;
   currency: string;
   weeklyHours: number;
   /** The one to change. Without it, a new one is added */
@@ -36,7 +44,7 @@ type Props = {
 
 /** What an hour costs, and from which day. */
 export function CostForm(props: Props) {
-  const { currency, weeklyHours, cost, isFirst, onSave, onCancel } = props;
+  const { ref, currency, weeklyHours, cost, isFirst, onSave, onCancel } = props;
   // hooks
   const { data: userProfile } = useUserProfile();
   const { read, edit } = useNumbers();
@@ -50,27 +58,63 @@ export function CostForm(props: Props) {
   const [errors, setErrors] = useState<{ amount?: string; starts_on?: string }>({});
   const [isWorkingOut, setIsWorkingOut] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // refs
+  const formRef = useRef<HTMLFormElement>(null);
+  const calculatorRef = useRef<TCostCalculatorHandle>(null);
+  // derived values
+  const isTyped = cost ? amount !== edit(cost.amount) || startsOn !== cost.starts_on : amount.trim() !== "";
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const focus = () => formRef.current?.querySelector<HTMLInputElement>('input[name="amount"]')?.focus();
+
+  const save = async () => {
     const typed = read(amount);
     if (typed === undefined) {
       setErrors({ amount: t("profit.costs.invalid") });
-      return;
+      focus();
+      return false;
     }
     setIsSaving(true);
+    let isSaved = false;
     try {
       await onSave({ amount: typed, starts_on: startsOn });
+      isSaved = true;
     } catch (error) {
       const { field, error: message } = error as TRequestError;
       if (message && (field === "amount" || field === "starts_on")) setErrors({ [field]: message });
       else showTimeError(t("budgets.failed"), error, t("client_portal.common.try_again"));
     }
     setIsSaving(false);
+    return isSaved;
+  };
+
+  const pickWorkedOut = (value: string) => {
+    setAmount(edit(value));
+    setErrors({});
+    setIsWorkingOut(false);
+    // The button they pressed is gone now
+    focus();
+  };
+
+  const saveIfTyped = async () => {
+    if (isSaving) return false;
+    // Worked out and never picked: it goes in the field first, so they see what they're about to save
+    const workedOut = calculatorRef.current?.getResult();
+    if (workedOut) {
+      pickWorkedOut(workedOut);
+      return false;
+    }
+    return !isTyped || save();
+  };
+
+  useImperativeHandle(ref, () => ({ saveIfTyped, focus }));
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!isSaving) void save();
   };
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-3">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <InputField
           size="lg"
@@ -110,13 +154,10 @@ export function CostForm(props: Props) {
       </div>
       {isWorkingOut && (
         <CostCalculator
+          ref={calculatorRef}
           currency={cost?.currency ?? currency}
           weeklyHours={weeklyHours}
-          onUse={(value) => {
-            setAmount(edit(value));
-            setErrors({});
-            setIsWorkingOut(false);
-          }}
+          onUse={pickWorkedOut}
         />
       )}
       <div className="flex flex-wrap items-center gap-2">

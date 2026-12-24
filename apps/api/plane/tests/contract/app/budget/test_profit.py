@@ -20,7 +20,7 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 DESIGN = {"name": "Design", "quantity": "40", "price": "100"}
 BUILDING = {"name": "Building", "billing": "fixed", "price": "6000", "planned_minutes": 60 * 60}
 PHOTOS = {"name": "Photos", "billing": "cost", "price": "800"}
-COLUMNS = {"cost", "profit", "margin", "other_costs"}
+COLUMNS = {"cost", "profit", "margin", "other_costs", "people_without_cost"}
 
 
 @pytest.fixture
@@ -176,8 +176,15 @@ class TestWhoReadsIt:
         assert not COLUMNS & set(admin.ok("get", "budgets/")["budgets"][0])
         row = admin.ok("get", "budgets/?with_profit=true")["budgets"][0]
         assert {name: row[name] for name in COLUMNS} == {
-            **{"cost": "1800.00", "profit": "2200.00", "margin": "55.0", "other_costs": []}
+            **{"cost": "1800.00", "profit": "2200.00", "margin": "55.0", "other_costs": []},
+            "people_without_cost": 0,
         }
+
+    def test_the_list_counts_who_has_no_cost(self, admin, website, worked, person, web):
+        omar = person(projects=[web])
+        for hours in (1, 2):
+            worked(website["lines"][0]["id"], hours, omar)
+        assert admin.ok("get", "budgets/?with_profit=true")["budgets"][0]["people_without_cost"] == 1
 
     def test_the_budget_of_another_workspace(self, admin, website):
         stranger = UserFactory()

@@ -222,6 +222,7 @@
       "no_agreed": "Nessun totale fisso",
       "invoiced": "Fatturato prima",
       "this_invoice": "Questa fattura",
+      "extra": "In aggiunta a quanto concordato",
       "left": "Resta dopo questa",
       "left_over": "Oltre quanto concordato",
       "waiting": "{hours} in attesa di approvazione, quindi non sono qui.",

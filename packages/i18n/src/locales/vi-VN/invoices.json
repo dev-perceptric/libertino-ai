@@ -222,6 +222,7 @@
       "no_agreed": "Không có tổng cố định",
       "invoiced": "Đã xuất hóa đơn trước đó",
       "this_invoice": "Hóa đơn này",
+      "extra": "Ngoài thỏa thuận",
       "left": "Còn lại sau đó",
       "left_over": "Vượt thỏa thuận",
       "waiting": "{hours} vẫn đang chờ duyệt nên không có ở đây.",

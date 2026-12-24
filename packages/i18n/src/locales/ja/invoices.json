@@ -222,6 +222,7 @@
       "no_agreed": "決まった合計なし",
       "invoiced": "請求済み",
       "this_invoice": "この請求書",
+      "extra": "合意とは別の額",
       "left": "この後の残り",
       "left_over": "合意を超えた額",
       "waiting": "{hours}は承認待ちのため、ここには含まれていません。",

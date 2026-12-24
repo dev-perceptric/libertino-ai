@@ -211,8 +211,9 @@ export type TPortalBudget = {
   hours: TPortalHours | null;
   lines: TPortalBudgetLine[];
   currency?: string;
-  /** The total also has what lines without a number of hours came to so far */
-  money?: { agreed: string | null; extra: string | null; total: string | null };
+  /** On top of what was agreed there can be extra hours and expenses. The total also has what lines without a number of
+   * hours came to so far */
+  money?: { agreed: string | null; extra: string | null; expenses: string | null; total: string | null };
   /** Up to twelve months, the oldest first */
   periods?: Pick<TRetainerMonth, "id" | "starts_on" | "ends_on" | "used_minutes" | "available_minutes">[];
   /** Receipts the team shares. Only for people who handle invoices */

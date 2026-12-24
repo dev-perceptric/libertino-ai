@@ -38,9 +38,19 @@ from plane.utils.invoiced import invoiced_expenses, knows_invoices
 
 CENT = Decimal("0.01")
 ABOVE_ZERO = "Type an amount above zero."
+TOO_BIG = "This amount is too big. Check the number."
+DECIMALS = "Use up to two decimals."
 MARKUP = "Type a markup between 0 and 1,000 percent."
 MAX_PLACED = 200
 STATES = ("unplaced", "to_bill", "invoiced", "not_billed")
+
+
+def amount_texts(message):
+    return {
+        **texts(message),
+        **dict.fromkeys(("max_digits", "max_whole_digits", "max_string_length"), TOO_BIG),
+        "max_decimal_places": DECIMALS,
+    }
 
 
 class ExpenseSerializer(serializers.Serializer):
@@ -60,9 +70,11 @@ class ExpenseSerializer(serializers.Serializer):
         max_length=500, error_messages={**texts("Say what it was."), "max_length": "Use up to 500 characters."}
     )
     payer = serializers.ChoiceField(choices=Payer.choices, error_messages=texts("Say who pays for it."))
-    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=CENT, error_messages=texts(ABOVE_ZERO))
+    amount = serializers.DecimalField(
+        max_digits=12, decimal_places=2, min_value=CENT, error_messages=amount_texts(ABOVE_ZERO)
+    )
     tax = serializers.DecimalField(
-        max_digits=12, decimal_places=2, min_value=0, required=False, error_messages=texts("Type the tax, or 0.")
+        max_digits=12, decimal_places=2, min_value=0, required=False, error_messages=amount_texts("Type the tax, or 0.")
     )
     # Left out: the budget's, or the workspace's without a budget
     currency = serializers.RegexField(
@@ -75,7 +87,7 @@ class ExpenseSerializer(serializers.Serializer):
         min_value=CENT,
         allow_null=True,
         required=False,
-        error_messages=texts(ABOVE_ZERO),
+        error_messages=amount_texts(ABOVE_ZERO),
     )
     markup = serializers.DecimalField(
         max_digits=6, decimal_places=2, min_value=0, max_value=1000, required=False, error_messages=texts(MARKUP)

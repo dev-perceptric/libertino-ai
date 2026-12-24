@@ -222,6 +222,7 @@
       "no_agreed": "Bez stałej kwoty",
       "invoiced": "Zafakturowano wcześniej",
       "this_invoice": "Ta faktura",
+      "extra": "Poza ustaleniami",
       "left": "Zostanie potem",
       "left_over": "Ponad ustalenia",
       "waiting": "{hours} czeka jeszcze na zatwierdzenie, więc nie ma tego tutaj.",

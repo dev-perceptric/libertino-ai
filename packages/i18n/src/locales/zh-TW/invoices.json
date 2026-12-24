@@ -222,6 +222,7 @@
       "no_agreed": "沒有固定總額",
       "invoiced": "先前已開立",
       "this_invoice": "此發票",
+      "extra": "約定之外",
       "left": "之後剩餘",
       "left_over": "超出約定",
       "waiting": "{hours} 仍在等待核准，因此不在此處。",

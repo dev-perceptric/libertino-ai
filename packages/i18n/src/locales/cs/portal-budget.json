@@ -21,6 +21,7 @@
     "agreed_for": "Co je dohodnuto: {period}",
     "total": "Celkem",
     "extra_amount": "Hodiny navíc",
+    "extra_expenses": "Výdaje navíc",
     "fixed": "Pevná cena",
     "line_left": "Zbývá {hours}",
     "line_used_up": "Vyčerpáno",

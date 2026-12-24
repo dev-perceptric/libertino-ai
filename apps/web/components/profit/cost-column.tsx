@@ -30,6 +30,7 @@ export const CostColumn = observer(function CostColumn(props: { workspaceSlug: s
   if (!data || !person) return null;
   const { current } = person;
   const amount = current ? formatMoney(current.amount, current.currency) : undefined;
+  const shown = amount ?? (data.can_edit ? t("profit.costs.add") : undefined);
   const label = data.can_edit ? t("profit.costs.title", { name: person.name }) : t("profit.costs.mine");
 
   return (
@@ -38,8 +39,8 @@ export const CostColumn = observer(function CostColumn(props: { workspaceSlug: s
         variant="ghost"
         size="md"
         stretch="auto"
-        label={amount ?? (data.can_edit ? t("profit.costs.add") : "–")}
-        aria-label={amount ? `${label}: ${amount}` : label}
+        label={shown ?? "–"}
+        aria-label={shown ? `${shown}: ${label}` : label}
         onClick={() => setIsOpen(true)}
       />
       <CostDialog

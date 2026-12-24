@@ -131,6 +131,8 @@ export type TInvoiceBudget = {
   agreed: string | null;
   invoiced: string;
   this_invoice: string;
+  /** How much of those two is on top of what was agreed */
+  extra: string;
   left: string | null;
   /** Hours past a ceiling that nobody bills yet */
   over_minutes: number;

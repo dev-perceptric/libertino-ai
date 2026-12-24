@@ -50,7 +50,7 @@ GONE = "This expense isn't here anymore. Load the page again."
 COUNTS = ("budget_id", "service_id", "date", "payer", "amount", "tax", "currency", "net_amount", "markup")
 MONEY_FACTS = {"amount", "tax", "net_amount", "markup", "billable_amount"}
 # What stays between the people who see the money of the budget
-BILLING_FACTS = ("markup", "billable_amount")
+BILLING_FACTS = ("markup", "billable_amount", "show_client")
 
 
 def on_a_draft(draft) -> str:
@@ -136,10 +136,44 @@ def hold_budgets(budget_ids) -> dict:
 
 
 class ExpenseHistory:
-    """For someone who added an expense and doesn't see the money of its budget."""
+    """For someone who doesn't see all money. What a client paid while an expense was on a budget of someone else stays
+    out of it, also after it left that budget."""
+
+    def __init__(self, money, expense):
+        self.money, self.expense = money, expense
 
     def visible(self, rows):
-        return rows.exclude(field__in=(*BILLING_FACTS, "show_client"))
+        return rows.exclude(Q(field__in=BILLING_FACTS) & ~Q(event_id__in=self.readable(rows)))
+
+    def readable(self, rows) -> list:
+        """The changes during which it was on no budget, or on their own ones, before as well as after."""
+        if not self.money.sees_some:
+            return []
+        # For each change the budget before and after it, as far as the change says so itself
+        places = {}
+        for event_id, field, old, new in rows.order_by("created_at").values_list(
+            "event_id", "field", "old_value", "new_value"
+        ):
+            places.setdefault(event_id, None)
+            if field == "budget":
+                places[event_id] = (old and old["id"], new and new["id"])
+        # A deleted budget and a moved line leave no trace here, so what comes later has to agree with it
+        around = {event_id: set(place or ()) for event_id, place in places.items()}
+        now = None
+        for event_id, place in places.items():
+            if place:
+                now = place[1]
+            else:
+                around[event_id].add(now)
+        now = self.expense.budget_id and str(self.expense.budget_id)
+        for event_id, place in reversed(places.items()):
+            if place:
+                now = place[0]
+            else:
+                around[event_id].add(now)
+        owned = Budget.all_objects.filter(workspace__slug=self.money.slug, owner=self.money.user)
+        fine = {None, *map(str, owned.values_list("id", flat=True))}
+        return [event_id for event_id, budget_ids in around.items() if budget_ids <= fine]
 
     def clean(self, rows) -> None:
         """Every value that's left is theirs to read."""
@@ -151,8 +185,11 @@ class ExpenseSaver:
     def __init__(self, money):
         self.money = money
 
-    def save(self, expense, data) -> Expense:
-        """Call it inside a transaction. ``data`` has the fields that were sent, checked one by one already."""
+    def save(self, expense, data, *, keeps_client=False) -> Expense:
+        """Call it inside a transaction. ``data`` has the fields that were sent, checked one by one already.
+
+        With ``keeps_client`` an expense that's for one client doesn't go to the budget of another.
+        """
         is_new = expense._state.adding
         budget_id = data.get("budget_id", expense.budget_id)
         day = data.get("date", expense.date)
@@ -166,7 +203,19 @@ class ExpenseSaver:
         if not is_new:
             self.check_open(expense)
         if "budget_id" in data and budget_id != expense.budget_id:
+            saw_billing = sees_billing(self.money, expense)
+            old_client = expense.budget.client if expense.budget else expense.client
             self.set_budget(expense, budget_id, budgets)
+            if keeps_client and old_client and client_of(expense) != old_client.id:
+                raise CantSave(
+                    f"This expense is for {old_client.name}. Pick one of their budgets, or open the expense to change "
+                    "who it's for.",
+                    reason="client",
+                )
+            if budget_id is None or not (saw_billing and sees_billing(self.money, expense)):
+                # A price belongs to the budget it was set for. Going along, it would show up for someone who may not
+                # read it, or count on a budget where they may not set one
+                expense.markup, expense.show_client = 0, False
         elif is_new and budget_id is None:
             expense.budget = None
         # Who may set these depends on the budget it ends up on
@@ -179,7 +228,8 @@ class ExpenseSaver:
         expense.currency = data.get("currency") or expense.currency or self.usual_currency(expense)
         self.set_line(expense, data)
         self.set_amounts(expense, data, old)
-        if expense.payer != Payer.CLIENT:
+        if expense.payer != Payer.CLIENT and sees_billing(self.money, expense):
+            # Someone who can't see them doesn't know what they'd throw away. They count for nothing until then
             expense.markup, expense.show_client = 0, False
         if expense.budget is None or (old_client_id and client_of(expense) != old_client_id):
             # Whoever ticked it meant the first client
@@ -207,7 +257,7 @@ class ExpenseSaver:
         for expense in expenses:
             try:
                 with transaction.atomic():
-                    self.save(expense, data)
+                    self.save(expense, data, keeps_client=True)
             except CantSave as error:
                 reason = "currency" if error.field == "net_amount" else error.reason
                 refused.append({"id": str(expense.id), "reason": reason, "error": error.text})
@@ -230,11 +280,15 @@ class ExpenseSaver:
         """Give it another receipt, or none. The one before it is gone."""
         expense = self.hold(expense, hold_budgets([expense.budget_id]))
         self.check_open(expense)
-        change = Change("receipt", expense.receipt_id is not None, asset is not None)
+        changes = [Change("receipt", expense.receipt_id is not None, asset is not None)]
         remove_file(expense.receipt_id)
         expense.receipt = asset
-        expense.save(update_fields=["receipt", "updated_at", "updated_by"])
-        record_activity(expense, "updated", actor=self.money.user, changes=[change])
+        if asset and expense.show_client and not sees_billing(self.money, expense):
+            # It was ticked for another file, by someone who may
+            expense.show_client = False
+            changes.append(Change("show_client", True, False))
+        expense.save(update_fields=["receipt", "show_client", "updated_at", "updated_by"])
+        record_activity(expense, "updated", actor=self.money.user, changes=changes)
 
     def hold(self, expense, budgets) -> Expense:
         """Read it again with a lock. Someone else can have moved or deleted it since."""
@@ -405,7 +459,8 @@ def check_cents(amount, currency, field) -> None:
 
 
 def let_go(budget) -> None:
-    """Before a budget is deleted: its expenses stay with the client, and wait for another budget."""
+    """Before a budget is deleted: its expenses stay with the client, and wait for another budget. The markup was for
+    this one."""
     # The ones that were deleted before it go nowhere, but a line without its budget can't be stored
     Expense.all_objects.filter(budget=budget, deleted_at__isnull=False).update(budget=None, service=None)
     expenses = list(Expense.objects.select_for_update().filter(budget=budget))
@@ -413,6 +468,7 @@ def let_go(budget) -> None:
         expense.budget = expense.service = None
         expense.client_id = budget.client_id
         expense.net_amount = net_of(expense.amount, expense.tax, expense.currency)
-        expense.billable_amount, expense.show_client, expense.updated_at = 0, False, timezone.now()
-    fields = ["budget", "service", "client", "net_amount", "billable_amount", "show_client", "updated_at"]
+        expense.markup = expense.billable_amount = 0
+        expense.show_client, expense.updated_at = False, timezone.now()
+    fields = ["budget", "service", "client", "net_amount", "markup", "billable_amount", "show_client", "updated_at"]
     Expense.objects.bulk_update(expenses, fields, batch_size=500)

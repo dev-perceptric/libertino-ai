@@ -400,7 +400,7 @@ class MoveToProject(ToProject):
         intakes = self.move_requests(by_id)
         bring_along(self.ids, self.target)
         for issue_id, line_id in leave_lines(self.ids, self.target.id):
-            by_id[issue_id]["line"] = str(line_id)
+            by_id[issue_id]["left_line"] = str(line_id)
         for intake_id, issue_id in intakes:
             by_id[issue_id]["intake_id"] = plain(intake_id)
         self.add_labels(planned, by_id)
@@ -548,9 +548,13 @@ class MoveToProject(ToProject):
 
 
 def foreign_lines(issue_ids, project_id):
-    """Rows of these work items with a line of a budget that's for another project."""
-    rows = WorkItemService.objects.filter(issue_id__in=issue_ids, service__budget__project__isnull=False)
-    return rows.exclude(service__budget__project_id=project_id)
+    """Rows of these work items with a line of a budget that's for another project, or for a client who isn't in this
+    one."""
+    clients = ClientCompanyProject.objects.filter(project_id=project_id).values("company_id")
+    fits = Q(service__budget__project_id=project_id) | Q(
+        service__budget__project__isnull=True, service__budget__client_id__in=clients
+    )
+    return WorkItemService.objects.filter(issue_id__in=issue_ids, service__isnull=False).exclude(fits)
 
 
 def leave_lines(issue_ids, project_id):
@@ -811,7 +815,11 @@ class MoveBack:
         return lost
 
     def bring_back_lines(self, moved):
-        lines = {issue_id: self.results[issue_id]["line"] for issue_id in moved if self.results[issue_id].get("line")}
+        lines = {
+            issue_id: self.results[issue_id]["left_line"]
+            for issue_id in moved
+            if self.results[issue_id].get("left_line")
+        }
         there = set(
             Service.objects.filter(id__in=lines.values(), budget__deleted_at__isnull=True).values_list("id", flat=True)
         )

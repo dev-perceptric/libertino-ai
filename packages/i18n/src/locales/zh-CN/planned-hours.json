@@ -3,6 +3,7 @@
     "title": "计划工时",
     "of": "{worked} / {planned}",
     "worked": "已工作 {worked}",
+    "sums": "计划 {planned}，已工作 {worked}",
     "over": "超出 {hours}",
     "split": "此处 {own}，子工作项 {rest}",
     "over_sold": "工作项的计划工时比售出的多 {hours}",

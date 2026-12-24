@@ -3,6 +3,7 @@
     "title": "Heures prévues",
     "of": "{worked} sur {planned}",
     "worked": "{worked} de travail",
+    "sums": "{planned} prévues, {worked} de travail",
     "over": "{hours} de trop",
     "split": "{own} ici, {rest} dans les sous-éléments de travail",
     "over_sold": "Les éléments de travail prévoient {hours} de plus que ce qui est vendu",

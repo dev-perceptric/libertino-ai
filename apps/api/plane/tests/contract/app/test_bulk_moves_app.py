@@ -711,7 +711,8 @@ class TestPlannedHoursAndTheLine:
         rows = WorkItemService.objects.filter(issue__project=project).order_by("issue__name")
         return [(row.issue.name, row.service_id, row.planned_minutes) for row in rows]
 
-    def test_moving_and_back(self, admin, send, undo, web, ops, line_of):
+    def test_moving_and_back(self, admin, send, undo, web, ops, bakery, line_of):
+        ClientCompanyProject.objects.create(company=bakery, project=ops)
         there, anywhere = line_of(web), line_of(None)
         items = [add_item(web, name) for name in ("A", "B", "C", "D")]
         self._plan(items[0], there)
@@ -722,6 +723,17 @@ class TestPlannedHoursAndTheLine:
         moved = send(admin, "move", items, ops)
         assert self._rows(ops) == [("A", None, 240), ("B", anywhere.id, 240), ("D", None, 240)]
         assert undo(admin, moved).data["change"]["kept"] == 0
+        assert self._rows(web) == before
+
+    @pytest.mark.parametrize("kind", ["move", "copy"])
+    def test_a_line_for_a_client_who_isnt_there(self, admin, send, undo, web, brand, line_of, kind):
+        """A budget without a project is still for one client, and the other project is Lumen's."""
+        issue, anywhere = add_item(web), line_of(None)
+        self._plan(issue, anywhere)
+        before = self._rows(web)
+        sent = send(admin, kind, [issue], brand)
+        assert [row[1:] for row in self._rows(brand)] == [(None, 240)]
+        undo(admin, sent)
         assert self._rows(web) == before
 
     def test_a_line_that_is_gone_stays_gone(self, admin, send, undo, web, ops, line_of):
@@ -739,7 +751,8 @@ class TestPlannedHoursAndTheLine:
         undo(admin, moved)
         assert [row[1:] for row in self._rows(web)] == [(None, 240)]
 
-    def test_copying_and_back(self, admin, send, undo, web, ops, line_of):
+    def test_copying_and_back(self, admin, send, undo, web, ops, bakery, line_of):
+        ClientCompanyProject.objects.create(company=bakery, project=ops)
         there, anywhere = line_of(web), line_of(None)
         items = [add_item(web, name) for name in ("A", "B", "C")]
         self._plan(items[0], there)

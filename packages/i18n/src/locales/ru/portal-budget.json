@@ -21,6 +21,7 @@
     "agreed_for": "Что согласовано: {period}",
     "total": "Итого",
     "extra_amount": "Дополнительные часы",
+    "extra_expenses": "Дополнительные расходы",
     "fixed": "Фиксированная цена",
     "line_left": "Осталось {hours}",
     "line_used_up": "Израсходовано",

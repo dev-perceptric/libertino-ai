@@ -222,6 +222,7 @@
       "no_agreed": "정해진 합계 없음",
       "invoiced": "이전에 청구함",
       "this_invoice": "이 청구서",
+      "extra": "합의와 별도인 금액",
       "left": "이후 남은 금액",
       "left_over": "합의를 넘은 금액",
       "waiting": "{hours}은 아직 승인을 기다리고 있어 여기에 없습니다.",
