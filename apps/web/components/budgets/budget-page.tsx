@@ -43,6 +43,8 @@ import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { BudgetInvoices } from "@/components/invoices/budget-invoices";
 import { NewInvoiceWizard } from "@/components/invoices/new-invoice-wizard";
+import { InvoicingCard } from "@/components/planned-invoices/invoicing-card";
+import { PlanList } from "@/components/planned-invoices/plan-list";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
@@ -414,7 +416,21 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                     </TabsPanel>
                     {canInvoice && (
                       <TabsPanel value="invoices">
-                        <div className="pt-6">
+                        <div className="flex flex-col gap-8 pt-6">
+                          {isRetainer ? (
+                            <InvoicingCard
+                              workspaceSlug={workspaceSlug}
+                              budget={budget}
+                              canEdit={budget.can_edit && isActive}
+                            />
+                          ) : (
+                            <PlanList
+                              workspaceSlug={workspaceSlug}
+                              budget={budget}
+                              canEdit={budget.can_edit && isActive}
+                              canInvoice
+                            />
+                          )}
                           <BudgetInvoices
                             workspaceSlug={workspaceSlug}
                             budgetId={budgetId}

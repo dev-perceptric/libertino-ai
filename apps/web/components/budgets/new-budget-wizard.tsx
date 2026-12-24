@@ -15,7 +15,7 @@ import type { TWizardStep } from "@plane/blocks/wizard";
 import { useWizardRun, Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
 import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetDetail, TBudgetLinePayload, TEvery, TNewBudgetPayload } from "@plane/types";
+import type { TBillsAt, TBudgetDetail, TBudgetLinePayload, TEvery, TNewBudgetPayload } from "@plane/types";
 // components
 import { parseDay, today, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
 // hooks
@@ -25,7 +25,9 @@ import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudgetReader, useBudgets } from "@/hooks/use-budgets";
 import { useClients } from "@/hooks/use-clients";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { useMoneyAccess } from "@/hooks/use-money-access";
+import { plannedInvoicesService } from "@/hooks/use-planned-invoices";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -38,6 +40,8 @@ const budgetService = new BudgetService();
 const NO_PROJECT = "none";
 
 const EVERY: TEvery[] = ["month", "week", "quarter", "year"];
+
+const BY_HAND = "by_hand";
 
 type TStart = "fixed" | "retainer" | "open";
 const STARTS = { agreed: "retainer", worked: "open" } as const satisfies Record<string, TStart>;
@@ -64,6 +68,8 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const [rate, setRate] = useState<string | undefined>();
   const [startsOn, setStartsOn] = useState<string | null>(() => getPeriodOf(today(), "month").starts_on);
   const [isByDay, setIsByDay] = useState(false);
+  const [billsAt, setBillsAt] = useState<TBillsAt>("");
+  const [isPlanMissed, setIsPlanMissed] = useState(false);
   const [ownName, setOwnName] = useState<string | undefined>();
   const [budget, setBudget] = useState<TBudgetDetail | undefined>();
   // router
@@ -75,6 +81,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { data: clients } = useClients(workspaceSlug);
   const { seesAll } = useMoneyAccess(workspaceSlug);
   const { data: list } = useBudgets(workspaceSlug);
+  const { canView: canInvoice } = useInvoiceAccess(workspaceSlug);
   const reader = useBudgetReader();
   const { mutate } = useSWRConfig();
   const { data: userProfile } = useUserProfile();
@@ -190,6 +197,34 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             shortcut: "mod-enter" as const,
             isBusy: amounts.isLoading,
             content: <FirstMonthStep amounts={amounts} currency={currency} isByDay={isByDay} onChange={setIsByDay} />,
+          },
+        ]
+      : []),
+    ...(canInvoice
+      ? [
+          {
+            id: "invoices",
+            title: t("planned_invoices.retainer.wizard_question"),
+            description: t("planned_invoices.retainer.wizard_description"),
+            shortcut: "mod-enter" as const,
+            content: (
+              <WizardChoices
+                options={[
+                  {
+                    value: BY_HAND,
+                    label: t("planned_invoices.retainer.myself"),
+                    description: t("planned_invoices.retainer.myself_hint"),
+                  },
+                  ...(["start", "end"] as const).map((value) => ({
+                    value,
+                    label: t(`planned_invoices.retainer.at_${value}`, { every }),
+                    description: t(`planned_invoices.retainer.at_${value}_hint`),
+                  })),
+                ]}
+                value={billsAt || BY_HAND}
+                onChange={(value) => setBillsAt(value === "start" || value === "end" ? value : "")}
+              />
+            ),
           },
         ]
       : []),
@@ -337,6 +372,16 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
     },
   ];
 
+  /** The budget is there by now, so it only says that this part didn't work. */
+  const planInvoices = async (budgetId: string) => {
+    const bills_from = getPeriodOf(startsOn ?? today(), every).starts_on;
+    try {
+      await plannedInvoicesService.updateInvoicing(workspaceSlug, budgetId, { bills_at: billsAt, bills_from }, today());
+    } catch {
+      setIsPlanMissed(true);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!client) return { message: t("budgets.wizard.pick_client"), stepId: "client_id" };
     const plannedHours = read(hours);
@@ -367,7 +412,9 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
         }),
         ...(initial && { from_monthly_hours: true }),
       };
-      setBudget(await budgetService.createBudget(workspaceSlug, data, reader));
+      const made = await budgetService.createBudget(workspaceSlug, data, reader);
+      setBudget(made);
+      if (start === "retainer" && canInvoice && billsAt) await planInvoices(made.id);
       void mutate((key) => typeof key === "string" && key.startsWith("TIME_TRACKING"));
       onCreated?.();
       return undefined;
@@ -393,7 +440,13 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
       done={{
         title: t("budgets.wizard.done_title"),
         description:
-          budget && t(budget.gets_time_by_itself ? "budgets.wizard.done_description" : "budgets.wizard.done_pick"),
+          budget &&
+          [
+            t(budget.gets_time_by_itself ? "budgets.wizard.done_description" : "budgets.wizard.done_pick"),
+            isPlanMissed && t("planned_invoices.retainer.wizard_not_saved"),
+          ]
+            .filter(Boolean)
+            .join(" "),
         primaryAction: {
           label: t("budgets.wizard.open_budget"),
           onClick: () => {

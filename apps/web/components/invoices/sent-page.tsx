@@ -12,7 +12,10 @@ import { useTranslation } from "@plane/i18n";
 import type { TInvoice, TInvoiceQuestion, TInvoiceRef } from "@plane/types";
 // components
 import { useMoney } from "@/components/budgets/helper";
+import { PaymentsCard } from "@/components/payments/payments-card";
+import { RefundQuestion } from "@/components/payments/refund-question";
 import { useDates } from "@/components/project-overview/helper";
+import { InvoiceReminders } from "@/components/reminders/invoice-reminders";
 // local imports
 import { InvoiceDocument } from "./invoice-document";
 import { InvoiceHistory } from "./invoice-history";
@@ -63,45 +66,50 @@ export function SentPage({ workspaceSlug, invoice, show }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
-      <aside aria-label={t("invoices.sent.progress")} className="flex w-full flex-col gap-7 lg:w-72 lg:shrink-0">
-        <section className="flex flex-col items-start gap-4">
-          <InvoiceStateBadge invoice={invoice} />
-          <InvoiceTimeline invoice={invoice} />
-        </section>
-        {questions.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className={HEADING}>{t("invoices.sent.questions")}</h2>
-            <ul className="flex flex-col gap-4">{questions.map(renderQuestion)}</ul>
+    <div className="flex flex-col gap-6">
+      <RefundQuestion workspaceSlug={workspaceSlug} invoice={invoice} />
+      <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
+        <aside aria-label={t("invoices.sent.progress")} className="flex w-full flex-col gap-7 lg:w-72 lg:shrink-0">
+          <section className="flex flex-col items-start gap-4">
+            <InvoiceStateBadge invoice={invoice} />
+            <InvoiceTimeline invoice={invoice} />
           </section>
-        )}
-        <SentEmails workspaceSlug={workspaceSlug} invoice={invoice} show={show} />
-        <SentLink workspaceSlug={workspaceSlug} invoice={invoice} show={show} />
-        {(credits || replaces) && (
-          <section className="flex flex-col gap-1">
-            {credits && renderRef({ ...credits, number: t("invoices.list.for_invoice", { number: credits.number }) })}
-            {replaces && renderRef({ ...replaces, number: t("invoices.sent.replaces", { number: replaces.number }) })}
-          </section>
-        )}
-        {credit_notes.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className={HEADING}>{t("invoices.sent.credit_notes")}</h2>
-            <ul className="flex flex-col gap-1.5">
-              {credit_notes.map((note) => (
-                <li key={note.id}>
-                  {renderRef(
-                    { id: note.id, number: note.number || t("invoices.draft") },
-                    <span className="tabular-nums">{formatMoney(note.total, currency)}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <InvoiceHistory workspaceSlug={workspaceSlug} invoiceId={invoice.id} currency={currency} />
-      </aside>
-      <div className="w-full max-w-4xl min-w-0 flex-1">
-        <InvoiceDocument content={invoice.content} style={invoice.style} />
+          <PaymentsCard workspaceSlug={workspaceSlug} invoice={invoice} />
+          <InvoiceReminders workspaceSlug={workspaceSlug} invoice={invoice} />
+          {questions.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className={HEADING}>{t("invoices.sent.questions")}</h2>
+              <ul className="flex flex-col gap-4">{questions.map(renderQuestion)}</ul>
+            </section>
+          )}
+          <SentEmails workspaceSlug={workspaceSlug} invoice={invoice} show={show} />
+          <SentLink workspaceSlug={workspaceSlug} invoice={invoice} show={show} />
+          {(credits || replaces) && (
+            <section className="flex flex-col gap-1">
+              {credits && renderRef({ ...credits, number: t("invoices.list.for_invoice", { number: credits.number }) })}
+              {replaces && renderRef({ ...replaces, number: t("invoices.sent.replaces", { number: replaces.number }) })}
+            </section>
+          )}
+          {credit_notes.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className={HEADING}>{t("invoices.sent.credit_notes")}</h2>
+              <ul className="flex flex-col gap-1.5">
+                {credit_notes.map((note) => (
+                  <li key={note.id}>
+                    {renderRef(
+                      { id: note.id, number: note.number || t("invoices.draft") },
+                      <span className="tabular-nums">{formatMoney(note.total, currency)}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <InvoiceHistory workspaceSlug={workspaceSlug} invoiceId={invoice.id} currency={currency} />
+        </aside>
+        <div className="w-full max-w-4xl min-w-0 flex-1">
+          <InvoiceDocument content={invoice.content} style={invoice.style} />
+        </div>
       </div>
     </div>
   );

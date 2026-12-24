@@ -30,7 +30,9 @@ export type TWorkspaceSettingsTabs =
   | "automations"
   | "ai"
   | "time-off"
-  | "billing";
+  | "billing"
+  | "online-payments"
+  | "reminders";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

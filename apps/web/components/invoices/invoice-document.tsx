@@ -199,7 +199,7 @@ function Totals({ content }: { content: TInvoiceContent }) {
   const formatMoney = useMoney();
   const formatPercent = usePercent();
   // derived values
-  const { subtotal, taxes, total, currency, kind } = content;
+  const { subtotal, taxes, total, currency, kind, credit_used, to_pay } = content;
 
   return (
     <dl className="ml-auto flex w-full max-w-88 flex-col gap-1.5 text-body-xs-regular text-secondary tabular-nums">
@@ -219,9 +219,21 @@ function Totals({ content }: { content: TInvoiceContent }) {
           <dd>{formatMoney(tax.amount, currency)}</dd>
         </div>
       ))}
+      {credit_used && (
+        <>
+          <div className="flex justify-between gap-4">
+            <dt>{t("payments.document.total_before")}</dt>
+            <dd>{formatMoney(total, currency)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt>{t("payments.document.credit_used")}</dt>
+            <dd>{formatMoney(`-${credit_used}`, currency)}</dd>
+          </div>
+        </>
+      )}
       <div className="flex justify-between gap-4 border-t-2 border-(--invoice-accent) pt-2 text-body-md-semibold text-primary">
         <dt>{t(kind === "invoice" ? "invoices.document.total" : "invoices.document.credit_total")}</dt>
-        <dd>{formatMoney(total, currency)}</dd>
+        <dd>{formatMoney(to_pay ?? total, currency)}</dd>
       </div>
     </dl>
   );
