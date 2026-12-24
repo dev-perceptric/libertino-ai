@@ -98,7 +98,8 @@ class LongerThanPlanned(Question):
             .select_related("client__workspace", "workspace", "project")
         )
         budgets = list(budgets)
-        done = [budget.id for budget in budgets if budget.state == BudgetState.FINISHED and not budget.ends_on]
+        finished = [budget for budget in budgets if budget.state == BudgetState.FINISHED]
+        done = [budget.id for budget in finished if not (budget.finished_on or budget.ends_on)]
         last_days = dict(
             live_time()
             .filter(service__budget__in=done)
@@ -109,7 +110,8 @@ class LongerThanPlanned(Question):
         for budget in budgets:
             budget.ended = None
             if budget.state == BudgetState.FINISHED:
-                budget.ended = budget.ends_on or last_days.get(budget.id) or budget.created_at.date()
+                days = (budget.finished_on, budget.ends_on, last_days.get(budget.id), budget.created_at.date())
+                budget.ended = next(filter(None, days))
         return [row for row in budgets if not row.ended or row.ended >= reader.today - STILL_COMPARED]
 
     def behind(self, reader, first, last, client, row, column, currency):
