@@ -9,10 +9,11 @@ from collections import defaultdict
 from copy import copy
 from datetime import date, timedelta
 from decimal import Decimal
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 # Django imports
-from django.db.models import Case, CharField, Count, Max, Min, Q, Sum, Value, When
+from django.db.models import Case, CharField, Count, Max, Q, Sum, Value, When
 
 # Module imports
 from plane.db.models import Billing, BudgetKind, BudgetState, MilestoneState, TimeEntry
@@ -23,7 +24,8 @@ from plane.utils.left_to_plan import sees_every_maybe
 from plane.utils.milestones import visible_milestones
 from plane.utils.planning.access import PlanAccess
 from plane.utils.planning.days import load, team_members
-from plane.utils.reporting.periods import Period
+from plane.utils.reporting.behind import NO_LIST, entries_behind, hours_behind, not_there
+from plane.utils.reporting.periods import Period, ReportError
 from plane.utils.reporting.query import HoursRows, WorkItemRows
 from plane.utils.reporting.questions import (
     Action,
@@ -66,11 +68,12 @@ class LongerThanPlanned(Question):
     key, group = "longer", "clients"
     needs = ("budgets",)
     has_period = False
+    records = ("worked",)
 
     def answer(self, reader, first, last, client=None):
         rows = self.rows(reader)
         columns = [Column("project", "text"), Column("client", "text")]
-        columns += [Column("planned"), Column("worked", has_records=True), Column("over"), Column("finished", "date")]
+        columns += [Column("planned"), Column("worked"), Column("over"), Column("finished", "date")]
         over = [row for row in rows if "over" in row.cells]
         if over:
             params = {"count": len(over), "name": over[0].cells["project"], "hours": over[0].cells["over"]}
@@ -101,8 +104,15 @@ class LongerThanPlanned(Question):
                 budget.ended = budget.ends_on or last_days.get(budget.id) or budget.created_at.date()
         return [row for row in budgets if not row.ended or row.ended >= reader.today - STILL_COMPARED]
 
-    def rows(self, reader):
-        """By project. Lines without planned hours have nothing to compare with."""
+    def behind(self, reader, first, last, client, row, column, currency):
+        projects = self.planned_lines(reader)
+        if row and row not in map(str, projects):
+            raise not_there()
+        lines = [line for key, found in projects.items() if row in ("", str(key)) for _, lines in found for line in lines]
+        return entries_behind(reader, live_time().filter(service__in=[line.line for line in lines]))
+
+    def planned_lines(self, reader) -> dict:
+        """By project, its budgets with their lines. Those without planned hours have nothing to compare with."""
         projects = defaultdict(list)
         for sums in budget_sums(self.budgets(reader), reader.today).values():
             planned = [line for line in sums.lines if line.planned_minutes and line.line.billing != Billing.COST]
@@ -110,13 +120,14 @@ class LongerThanPlanned(Question):
                 budget = sums.budget
                 # Work for a client that's in no project stands on its own
                 key = budget.project_id or budget.id
-                projects[key].append(
-                    (budget, sum(line.planned_minutes for line in planned), sum(line.worked for line in planned))
-                )
+                projects[key].append((budget, planned))
+        return projects
+
+    def rows(self, reader):
         rows = []
-        for key, found in projects.items():
-            budgets = [budget for budget, *_ in found]
-            planned, worked = sum(row[1] for row in found), sum(row[2] for row in found)
+        for key, found in self.planned_lines(reader).items():
+            budgets, lines = [budget for budget, _ in found], [line for _, lines in found for line in lines]
+            planned, worked = sum(line.planned_minutes for line in lines), sum(line.worked for line in lines)
             cells = {
                 "project": budgets[0].project.name if budgets[0].project_id else budgets[0].name,
                 "client": ", ".join(sorted({budget.client.name for budget in budgets})),
@@ -138,6 +149,7 @@ class ClientHours(Question):
     key, group = "client_hours", "clients"
     needs = ("clients", "time")
     needs_client = True
+    records = ("minutes", "billable_minutes")
 
     def answer(self, reader, first, last, client=None):
         period = Period(first, last)
@@ -149,8 +161,8 @@ class ClientHours(Question):
             most = rows[0].cells
             params = {"client": client.name, "hours": total["minutes"], "name": most["work"], "most": most["minutes"]}
             sentence = Sentence("some", params)
-        columns = [Column("project", "text"), Column("work", "text"), Column("minutes", has_records=True)]
-        columns += [Column("billable_minutes", has_records=True), Column("people", "number")]
+        columns = [Column("project", "text"), Column("work", "text"), Column("minutes")]
+        columns += [Column("billable_minutes"), Column("people", "number")]
         return Answer(
             sentence,
             columns,
@@ -160,6 +172,10 @@ class ClientHours(Question):
             actions=[Action("make_client_report", f"/{reader.workspace.slug}/clients/{client.id}/?make=report")],
             builder=hours_report(period, client.id),
         )
+
+    def behind(self, reader, first, last, client, row, column, currency):
+        hours = HoursRows(reader, "date", Period(first, last), [is_client(client.id)])
+        return hours_behind(only_work(hours, row, has_lines=True), column)
 
     @staticmethod
     def counted(hours):
@@ -213,12 +229,36 @@ def work_key(project_id, line_id, item) -> str:
     return f"{project_id}:line:{line_id}" if line_id else f"{project_id}:item:{item or ''}"
 
 
+def only_work(hours, key: str, has_lines=False):
+    """Only the time of one row, see ``work_key``."""
+    if not key:
+        return hours
+    try:
+        project_id, kind, item = key.split(":", 2)
+        rows = hours.rows.filter(project_id=UUID(project_id))
+        if kind == "line" and has_lines:
+            rows = rows.filter(service_id=UUID(item))
+        elif kind == "item":
+            rows = rows.annotate(item=hours.expression("work_item"))
+            rows = rows.filter(item=item) if item else rows.filter(item__isnull=True)
+            rows = rows.filter(service__isnull=True) if has_lines else rows
+        else:
+            raise not_there()
+    except ValueError:
+        raise not_there()
+    if not rows.exists():
+        raise not_there()
+    hours.rows = rows
+    return hours
+
+
 class ClientWork(Question):
     """What was finished. Only work from projects this person is on, as in every report about work."""
 
     key, group = "client_work", "clients"
     needs = ("clients",)
     needs_client = True
+    records = ("minutes",)
 
     def scope(self, reader):
         return reader.scope(reader.work_projects)
@@ -231,7 +271,7 @@ class ClientWork(Question):
             params = {"count": len(rows), **params, "hours": minutes}
         columns = [Column("work", "text"), Column("project", "text"), Column("date", "date")]
         if "time" in reader.modules:
-            columns.append(Column("minutes", has_records=True))
+            columns.append(Column("minutes"))
         return Answer(
             Sentence("some" if rows else "none", params),
             columns,
@@ -244,9 +284,25 @@ class ClientWork(Question):
             },
         )
 
-    def rows(self, reader, period, client):
+    def behind(self, reader, first, last, client, row, column, currency):
+        if "time" not in reader.modules:
+            raise ReportError(NO_LIST, "column")
+        issues = self.finished(reader, Period(first, last), client).order_by()
+        if row:
+            issues = [issue_id for issue_id in issues.values_list("id", flat=True) if str(issue_id) == row]
+            if not issues:
+                raise not_there()
+        else:
+            issues = issues.values("id")
+        return entries_behind(reader, TimeEntry.objects.filter(issue_id__in=issues))
+
+    @staticmethod
+    def finished(reader, period, client):
         work = WorkItemRows(reader, "completed_at", period, [is_client(client.id)])
-        issues = work.rows.filter(state__group="completed").annotate(day=work.day_expression)
+        return work.rows.filter(state__group="completed").annotate(day=work.day_expression)
+
+    def rows(self, reader, period, client):
+        issues = self.finished(reader, period, client)
         found = list(
             issues.order_by("-completed_at", "id").values(
                 *("id", "name", "day", "project_id", "sequence_id", "project__identifier")
@@ -358,11 +414,12 @@ class Billed(Question):
 
     key, group = "billed", "team"
     needs = ("time",)
+    records = ("minutes", "billable_minutes")
 
     def answer(self, reader, first, last, client=None):
         rows, room, billed = self.rows(reader, first, min(last, reader.today))
-        columns = [Column("person", "text"), Column("room"), Column("minutes", has_records=True)]
-        columns += [Column("billable_minutes", has_records=True), Column("share", "percent")]
+        columns = [Column("person", "text"), Column("room"), Column("minutes")]
+        columns += [Column("billable_minutes"), Column("share", "percent")]
         params = {"billed": billed, "room": room, "percent": whole_percent(billed, room)}
         key = "team" if reader.is_admin else "own"
         totals = {
@@ -381,33 +438,54 @@ class Billed(Question):
             actions=[Action("see_time", f"/{reader.workspace.slug}/time/?tab=everyone")] if reader.is_admin else [],
         )
 
+    def behind(self, reader, first, last, client, row, column, currency):
+        last = min(last, reader.today)
+        if row and row not in map(str, self.days(reader, first, last)):
+            raise not_there()
+        return self.time_of(reader, first, last, [row] if row else None, column)
+
+    def time_of(self, reader, first, last, people, column="billable_minutes"):
+        hours = self.hours(reader, first, last)
+        if people is not None:
+            hours.rows = hours.rows.filter(user__in=people)
+        return hours_behind(hours, column)
+
     def rows(self, reader, first, last):
         """The rows, and the room and billed hours of the people who have any working hours."""
-        if last < first:
-            return [], 0, 0
-        people, logged = self.people(reader), self.logged(reader, first, last)
-        workspace = reader.workspace
-        ids = set(people) | set(logged)
-        calendar = WorkCalendar(workspace, ids, first, last)
         names = reader.names("person")
         rows, all_room, all_billed = [], 0, 0
-        for user_id in ids:
-            row = logged.get(user_id) or {"minutes": 0, "billable": 0, "first": people[user_id]}
-            # They can have filled in time from before they came. Of someone who left, only what they worked counts
-            since = min(people.get(user_id, row["first"]), row["first"])
-            until = last if user_id in people else row["last"]
-            days = [day for day in each_day(max(first, since), until) if calendar.row(user_id, day)]
-            room = sum(calendar.room(user_id, day) for day in days)
-            if not room and not row["minutes"]:
-                continue
-            cells = {"person": names.get(user_id, ""), "room": room, "minutes": row["minutes"]}
-            cells["billable_minutes"] = row["billable"]
+        for user_id, days in self.days(reader, first, last).items():
+            room, worked, billed = (sum(numbers) for numbers in zip(*days.values()))
+            cells = {"person": names.get(user_id, ""), "room": room, "minutes": worked, "billable_minutes": billed}
             if room:
-                cells["share"] = percent_text(row["billable"], room)
-                all_room, all_billed = all_room + room, all_billed + row["billable"]
+                cells["share"] = percent_text(billed, room)
+                all_room, all_billed = all_room + room, all_billed + billed
             rows.append(Row(str(user_id), cells))
         rows.sort(key=lambda row: (-Decimal(row.cells.get("share", -1)), row.cells["person"].casefold()))
         return rows, all_room, all_billed
+
+    def days(self, reader, first, last) -> dict:
+        """The room, the worked and the billed minutes of everyone on each day. Left out: who had none of them."""
+        if last < first:
+            return {}
+        people, logged = self.people(reader), self.logged(reader, first, last)
+        calendar = WorkCalendar(reader.workspace, set(people) | set(logged), first, last)
+        found = {}
+        for user_id in {**people, **logged}:
+            worked = logged.get(user_id, {})
+            # They can have filled in time from before they came. Of someone who left, only what they worked counts
+            since = min([*worked, *([people[user_id]] if user_id in people else [])])
+            until = last if user_id in people else max(worked)
+            days = {}
+            for day in each_day(first, last):
+                minutes, billed = worked.get(day, (0, 0))
+                has_hours = since <= day <= until and calendar.row(user_id, day)
+                room = calendar.room(user_id, day) if has_hours else 0
+                if room or minutes:
+                    days[day] = (room, minutes, billed)
+            if days:
+                found[user_id] = days
+        return found
 
     @staticmethod
     def people(reader):
@@ -421,21 +499,23 @@ class Billed(Question):
         if not reader.is_admin:
             reader = copy(reader)
             reader.hours_projects = None
+            # Those of the projects they're on now
+            reader.__dict__.pop("projects", None)
         hours = HoursRows(reader, "date", Period(first, last))
         if not reader.is_admin:
             hours.rows = hours.rows.filter(user=reader.user)
         return hours
 
     def logged(self, reader, first, last):
+        """Of each person, the worked and billed minutes of the days they worked."""
         hours = self.hours(reader, first, last)
-        found = hours.rows.order_by().values("user_id")
-        rows = found.annotate(
-            total=Sum("minutes"),
-            billable=Sum(hours.numbers["billable_minutes"](hours)),
-            first=Min("date"),
-            last=Max("date"),
-        )
-        return {row["user_id"]: {**row, "minutes": row["total"]} for row in rows}
+        found = hours.rows.order_by().values_list("user_id", "date")
+        logged = defaultdict(dict)
+        for user_id, day, *minutes in found.annotate(
+            total=Sum("minutes"), billable=Sum(hours.numbers["billable_minutes"](hours))
+        ):
+            logged[user_id][day] = tuple(minutes)
+        return logged
 
 
 class MissingHours(Question):
@@ -485,6 +565,10 @@ class OwnTime(Question):
 
     key, group = "own_time", "team"
     needs = ("time",)
+    records = ("minutes",)
+
+    def behind(self, reader, first, last, client, row, column, currency):
+        return hours_behind(only_work(HoursRows(reader, "date", Period(first, last), [is_client(None)]), row))
 
     def answer(self, reader, first, last, client=None):
         period = Period(first, last)
@@ -509,7 +593,7 @@ class OwnTime(Question):
         if own:
             name = min(projects, key=lambda name: (-projects[name], name.casefold()))
             sentence = Sentence("some", {"hours": own, "percent": whole_percent(own, everything), "name": name})
-        columns = [Column("project", "text"), Column("work", "text"), Column("minutes", has_records=True)]
+        columns = [Column("project", "text"), Column("work", "text"), Column("minutes")]
         return Answer(
             sentence,
             [*columns, Column("share", "percent")],

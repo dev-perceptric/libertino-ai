@@ -46,6 +46,8 @@ class MoneyRow:
     # See ``Earned``. An invoice's own rows say "invoice"
     source: str
     source_id: UUID | None
+    # Of a fee, the last day it's for
+    last: date | None = None
 
 
 def months(last: date, count: int = 6) -> list[tuple[date, date]]:
@@ -82,7 +84,7 @@ def earned_rows(budgets, spans, today: date) -> list[MoneyRow]:
     return [
         MoneyRow(
             *("earned", row.span, row.day, row.amount, line.budget.currency, row.minutes),
-            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id, row.source, row.source_id),
+            *(line.budget_id, line.id, line.budget.client_id, line.budget.project_id, row.source, row.source_id, row.last),
         )
         for line, row in found
     ]

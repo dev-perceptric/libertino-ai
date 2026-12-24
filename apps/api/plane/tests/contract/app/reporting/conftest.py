@@ -5,9 +5,11 @@
 """The workspace of the money reports. ``agency`` is the one from the plan, worked out by hand."""
 
 from datetime import date
+from threading import Thread
 from types import SimpleNamespace
 
 import pytest
+from django.db import connection
 from django.utils.dateparse import parse_datetime
 
 # Loaded before any test sets the clock, or throttles would keep the clock of that test
@@ -63,6 +65,24 @@ def stranger(other_ws):
 @pytest.fixture(autouse=True)
 def _today(clock):  # noqa: F811
     clock("2026-12-31T12:00")
+
+
+def together(*calls):
+    """Do these at the same moment, each with its own connection. For a test with ``transaction=True``."""
+    answers = []
+
+    def run(call):
+        try:
+            answers.append(call())
+        finally:
+            connection.close()
+
+    threads = [Thread(target=run, args=(call,)) for call in calls]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return answers
 
 
 def set_money(person, access):  # noqa: F811

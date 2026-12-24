@@ -224,7 +224,8 @@ class PeriodSums(LineSums):
         of this period. Whatever was invoiced on them is in what's extra already."""
         if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
             return []
-        rows = list(fee_rows(spans, self.period.starts_on, self._reached_by_the_day))
+        ends_on = min(self.period.ends_on, self.today)
+        rows = list(fee_rows(spans, self.period.starts_on, ends_on, self._reached_by_the_day))
         if not self.extra:
             return rows
         left, extra = self.hours.available, []

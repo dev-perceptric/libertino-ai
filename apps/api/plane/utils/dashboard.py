@@ -8,6 +8,7 @@
 from collections import defaultdict
 from datetime import datetime, time, timedelta
 from decimal import Decimal
+from functools import cached_property
 
 # Django imports
 from django.db import models
@@ -19,6 +20,8 @@ from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User,
 from plane.utils.budget import entry_worths
 from plane.utils.client_portal import ClientStatus, client_items, client_status, person_name
 from plane.utils.reporting.clients import with_client
+from plane.utils.reporting.measures import MEASURES, picked
+from plane.utils.reporting.money_rows import months
 from plane.utils.reporting.periods import ReportError, period_before, week_of
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
@@ -35,6 +38,16 @@ class Measure(models.TextChoices):
     LATE = "late"
     HOURS = "hours"
     WORTH = "worth"
+    # About money and the team, see plane.utils.reporting.measures
+    EARNED = "earned"
+    INVOICED = "invoiced"
+    TO_INVOICE = "to_invoice"
+    UNPAID = "unpaid"
+    OVERDUE = "overdue"
+    BUSY = "busy"
+    HOURS_LEFT = "hours_left"
+    ATTENTION = "attention"
+    OPEN_DEALS = "open_deals"
 
 
 class Split(models.TextChoices):
@@ -43,19 +56,23 @@ class Split(models.TextChoices):
     PROJECT = "project"
     STATUS = "status"
     WEEK = "week"
+    BUDGET = "budget"
+    MONTH = "month"
 
 
 TIME_MEASURES = {Measure.HOURS, Measure.WORTH}
 # These are about now, whatever the period
-NOW_MEASURES = {Measure.OPEN, Measure.WAITING, Measure.LATE}
+NOW_MEASURES = {Measure.OPEN, Measure.WAITING, Measure.LATE, *(key for key, row in MEASURES.items() if row.is_now)}
 
 
 def can_split(measure, split):
+    if measure in MEASURES:
+        return not split or split in MEASURES[measure].splits
     if split == Split.STATUS:
         return measure == Measure.OPEN
     if split == Split.WEEK:
         return measure in {Measure.DONE, *TIME_MEASURES}
-    return True
+    return split not in {Split.BUDGET, Split.MONTH}
 
 
 def ready_made_charts():
@@ -105,12 +122,13 @@ class ChartData:
 
     def answer(self, measure, split, period_key="", compare=""):
         """What ``get`` gives, with the real dates, another period to compare with, and what a chart can't follow."""
+        ignored = [name for name, ids in self.filters.items() if ids and not can_filter(measure, name)]
         if measure in NOW_MEASURES or not self.period:
-            ignored = [name for name, asked in (("period", self.period), ("compare", compare)) if asked]
+            ignored = [*(name for name, asked in (("period", self.period), ("compare", compare)) if asked), *ignored]
             return {**self.get(measure, split), **({"ignored": ignored} if ignored else {})}
         if split == Split.WEEK and len(self.weeks) > MAX_WEEKS:
             raise ReportError("Pick a period of up to a year for charts by week.", "period")
-        answer = {**self.get(measure, split), "period": self.period_data()}
+        answer = {**self.get(measure, split), "period": self.period_data(), **({"ignored": ignored} if ignored else {})}
         if compare:
             before = period_before(self.period, period_key, self.today, compare)
             other = ChartData(self.user, self.slug, self.today, self.week_start, before, self.filters)
@@ -122,18 +140,25 @@ class ChartData:
 
     def get(self, measure, split):
         """The total, and a row for each part. A row without a key has no client, or nobody assigned."""
+        if measure in MEASURES:
+            return {**MEASURES[measure].chart(self, split), "is_now": MEASURES[measure].is_now}
         if measure == Measure.WORTH:
             return self.count_worth(split)
         count = self.count_time if measure == Measure.HOURS else self.count_work
         total, parts = count(measure, split)
         return {"total": total, "rows": self.rows(split, parts) if split else []}
 
-    def rows(self, split, parts):
+    def rows(self, split, parts, names=None):
+        if split == Split.MONTH:
+            return [
+                {"key": first.replace(day=1).isoformat(), "name": None, "value": parts.get(first.replace(day=1), 0)}
+                for first, _ in self.months
+            ]
         if split == Split.WEEK:
             return [{"key": day.isoformat(), "name": None, "value": parts.get(day, 0)} for day in self.weeks]
         if split == Split.STATUS:
             return [{"key": key, "name": None, "value": parts[key]} for key in ("todo", "started", "waiting")]
-        names = self.names(split, [key for key in parts if key])
+        names = self.names(split, [key for key in parts if key]) if names is None else names
         rows = [
             {"key": str(key) if key else None, "name": names.get(key), "value": value}
             for key, value in parts.items()
@@ -154,6 +179,30 @@ class ChartData:
             self._clients = ProjectClients(self.slug)
         return self._clients
 
+    @property
+    def client_names(self):
+        return self.names(Split.CLIENT, ())
+
+    @cached_property
+    def reader(self):
+        # The reports count what waits for a client with this class
+        from plane.utils.reporting.query import Reader
+
+        return Reader(self.user, Workspace.objects.get(slug=self.slug), self.today, self.week_start)
+
+    @cached_property
+    def months(self):
+        """The months of a chart by month: those of the period, or else the last six."""
+        if not self.period:
+            return months(self.today)
+        first, last = self.period.start, max(self.period.start, min(self.period.end, self.today))
+        count = (last.year - first.year) * 12 + last.month - first.month + 1
+        return [(max(start, first), min(end, self.period.end)) for start, end in months(last, count)]
+
+    def spans(self, split):
+        """The days to count, cut into months for a chart by month."""
+        return self.months if split == Split.MONTH else [(self.first_day(split), self.last_day)]
+
     def first_day(self, split):
         if self.period:
             return self.period.start
@@ -167,9 +216,9 @@ class ChartData:
         """Only work for the picked clients, projects and people. None stands for nobody."""
         if self.filters.get("client"):
             of_client = with_client(rows.model.objects.filter(workspace__slug=self.slug), self.clients, path)
-            rows = rows.filter(id__in=of_client.filter(_picked("client_key", self.filters["client"])).values("id"))
+            rows = rows.filter(id__in=of_client.filter(picked("client_key", self.filters["client"])).values("id"))
         if self.filters.get("project"):
-            rows = rows.filter(_picked("project_id", self.filters["project"]))
+            rows = rows.filter(picked("project_id", self.filters["project"]))
         if self.filters.get("person"):
             rows = rows.filter(has_person(self.filters["person"]))
         return rows
@@ -250,7 +299,7 @@ class ChartData:
         entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.last_day)
         if not is_workspace_admin(self.user, self.slug):
             entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
-        return self.filtered(entries, "issue__client_items", lambda people: _picked("user_id", people))
+        return self.filtered(entries, "issue__client_items", lambda people: picked("user_id", people))
 
     def time_key(self, split, row):
         if split == Split.CLIENT:
@@ -280,9 +329,8 @@ class ChartData:
         }
 
 
-def _picked(field, ids):
-    found = Q(**{f"{field}__in": [id for id in ids if id]})
-    return found | Q(**{f"{field}__isnull": True}) if None in ids else found
+def can_filter(measure, name):
+    return measure not in MEASURES or name in MEASURES[measure].filters
 
 
 def _assigned_to(people):
