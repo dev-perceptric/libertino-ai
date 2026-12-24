@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {대기 중인 검토 #건} other {대기 중인 검토 #건}}",
       "left": "이번 달 {left} 남음",
       "left_and_over": "이번 달 {left} 남음, {over} 초과",
+      "unpaid": "미결제 {amount}",
       "stage": "단계",
       "owner": "담당자",
       "website": "웹사이트",

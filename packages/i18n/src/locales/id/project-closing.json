@@ -100,6 +100,7 @@
       "action": "Arsipkan klien",
       "title": "Arsipkan {client}?",
       "description": "Orang-orang mereka tidak bisa membuka portal lagi. Proyek, jam, dan file tetap ada pada Anda.",
+      "unpaid": "Mereka masih harus membayar {amount}.",
       "submit": "Arsipkan klien",
       "done_title": "Klien diarsipkan",
       "done": "Anda bisa menemukan {client} di klien yang diarsipkan.",

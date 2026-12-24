@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# beoordeling wacht} other {# beoordelingen wachten}}",
       "left": "Nog {left} over deze maand",
       "left_and_over": "Nog {left} over deze maand, {over} te veel",
+      "unpaid": "{amount} onbetaald",
       "stage": "Fase",
       "owner": "Wie is verantwoordelijk",
       "website": "Website",

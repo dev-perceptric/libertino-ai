@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# validation en attente} many {# validations en attente} other {# validations en attente}}",
       "left": "Il reste {left} ce mois-ci",
       "left_and_over": "Il reste {left} ce mois-ci, {over} de dépassement",
+      "unpaid": "{amount} impayés",
       "stage": "Étape",
       "owner": "Qui s’en occupe",
       "website": "Site web",

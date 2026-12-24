@@ -5,6 +5,7 @@
 """Who owes what: the tabs, filters and totals of the invoice list."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from django.db import connection
@@ -15,6 +16,7 @@ from plane.tests.contract.app.billing.conftest import draft_with, send_draft, wi
 from plane.tests.contract.app.billing.test_payment_account import southside  # noqa: F401
 from plane.tests.contract.app.billing.test_payments import typed
 from plane.utils.invoice_credits import CreditPick, make_credit
+from plane.utils.modules import turn_off
 from plane.utils.who_owes import age_of
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -182,4 +184,35 @@ class TestTotals:
         assert totals(own)["USD"]["open"] == {"count": 1, "amount": "40.00"}
         assert totals(admin)["USD"]["open"] == {"count": 2, "amount": "1040.00"}
         assert totals(southside) == {}
-        assert person(money="none").call("get", "invoices/totals/").status_code == 403
+        assert person(projects=[web]).call("get", "invoices/totals/").status_code == 403
+
+
+class TestOnThePageOfTheClient:
+    """How much is still to pay, on top of every tab."""
+
+    @staticmethod
+    def unpaid(person, client):
+        return person.ok("get", f"clients/{client.id}/summary/").get("unpaid")
+
+    def test_what_is_left_in_each_currency(self, admin, bakery, sent_invoice):
+        assert self.unpaid(admin, bakery) is None
+        first = sent_invoice()
+        pay(admin, first, "400")
+        due(sent_invoice(total="50.00"), "2026-12-01")
+        sent_invoice(total="70.00", currency="EUR")
+        draft_with(bakery, "999.00", by=admin.user)
+        assert self.unpaid(admin, bakery) == [
+            {"currency": "EUR", "amount": "70.00"},
+            {"currency": "USD", "amount": "650.00"},
+        ]
+
+    def test_paid_and_credited(self, admin, bakery, sent_invoice):
+        pay(admin, sent_invoice(), "1000")
+        credit(admin, sent_invoice(), Decimal("1000.00"))
+        assert self.unpaid(admin, bakery) is None
+
+    def test_who_reads_it(self, admin, bakery, sent_invoice, person, ws, web):
+        sent_invoice()
+        assert self.unpaid(person(projects=[web]), bakery) is None
+        turn_off(ws, "billing")
+        assert self.unpaid(admin, bakery) is None

@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# განხილვა ელოდება} other {# განხილვა ელოდება}}",
       "left": "ამ თვეში დარჩა {left}",
       "left_and_over": "ამ თვეში დარჩა {left}, გადაჭარბებულია {over}",
+      "unpaid": "{amount} გადაუხდელი",
       "stage": "ეტაპი",
       "owner": "ვინ არის პასუხისმგებელი",
       "website": "ვებსაიტი",

@@ -302,6 +302,8 @@ export type TClientSummary = {
   waiting_reviews: number;
   /** Missing when there's nothing to say */
   left_this_month?: { left_minutes: number; over_minutes: number };
+  /** What's still to pay, for each currency. Missing when it's nothing, or for someone who doesn't see invoices */
+  unpaid?: { currency: string; amount: string }[];
 };
 
 export type TClientCompanyPayload = {

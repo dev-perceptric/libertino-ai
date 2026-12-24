@@ -38,6 +38,7 @@ import type { TClientCompany, TDeleteRefusal } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
 import { CatchUpButton } from "@/components/ai/catch-up-button";
+import { useMoney } from "@/components/budgets/helper";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
@@ -67,7 +68,7 @@ import { ClientBilling } from "./client-billing";
 import { ClientBudgets } from "./client-budgets";
 import { ClientDeals } from "./client-deals";
 import { ClientDetails } from "./client-details";
-import { ClientHeaderNumbers } from "./client-header-numbers";
+import { ClientHeaderNumbers, useClientSummary } from "./client-header-numbers";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
@@ -143,6 +144,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   // hooks
   const { data: clients, error, mutate } = useClients(workspaceSlug);
   const { canView: hasBilling } = useInvoiceAccess(workspaceSlug);
+  const { data: summary } = useClientSummary(workspaceSlug, clientId);
+  const formatMoney = useMoney();
   const { mutate: mutateKey } = useSWRConfig();
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
@@ -168,6 +171,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const setTab = (next: TClientTab): void => router.replace(`/${workspaceSlug}/clients/${clientId}/?tab=${next}`);
 
   const isArchived = !!client?.archived_at;
+  const unpaid = summary?.unpaid?.map(({ amount, currency }) => formatMoney(amount, currency)).join(" + ");
   const isLead = client?.stage === "lead";
   const isNobodyInvited = client?.contacts.every(({ invited_at, joined_at }) => !invited_at && !joined_at);
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
@@ -299,7 +303,10 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             handleSubmit={handleArchive}
             isSubmitting={isSubmitting}
             title={t("project_closing.archive_client.title", { client: client.name })}
-            content={t("project_closing.archive_client.description")}
+            content={[
+              t("project_closing.archive_client.description"),
+              ...(unpaid ? [t("project_closing.archive_client.unpaid", { amount: unpaid })] : []),
+            ].join(" ")}
             primaryButtonText={{
               loading: t("project_closing.archive_client.submit"),
               default: t("project_closing.archive_client.submit"),
@@ -457,6 +464,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                       clientId={clientId}
                       onRequests={() => setTab("requests")}
                       onBudgets={isHidden.budgets ? undefined : () => setTab("budgets")}
+                      onBilling={isHidden.billing ? undefined : () => setTab("billing")}
                     />
                   </>
                 )}

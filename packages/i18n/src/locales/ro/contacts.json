@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# aprobare în așteptare} few {# aprobări în așteptare} other {# de aprobări în așteptare}}",
       "left": "Au rămas {left} luna aceasta",
       "left_and_over": "Au rămas {left} luna aceasta, {over} în plus",
+      "unpaid": "{amount} neachitat",
       "stage": "Etapă",
       "owner": "Cine se ocupă de client",
       "website": "Site web",

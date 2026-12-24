@@ -100,6 +100,7 @@
       "action": "Klant archiveren",
       "title": "{client} archiveren?",
       "description": "Hun mensen kunnen het portaal niet meer openen. Projecten, uren en bestanden blijven bij jou.",
+      "unpaid": "Ze moeten nog {amount} betalen.",
       "submit": "Klant archiveren",
       "done_title": "Klant gearchiveerd",
       "done": "Je vindt {client} bij de gearchiveerde klanten.",

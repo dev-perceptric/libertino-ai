@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# 個待審核} other {# 個待審核}}",
       "left": "本月剩餘 {left}",
       "left_and_over": "本月剩餘 {left}，超出 {over}",
+      "unpaid": "{amount} 未付",
       "stage": "階段",
       "owner": "負責人",
       "website": "網站",

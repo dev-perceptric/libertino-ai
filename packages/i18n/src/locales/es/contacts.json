@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# revisión pendiente} other {# revisiones pendientes}}",
       "left": "Quedan {left} este mes",
       "left_and_over": "Quedan {left} este mes, {over} de más",
+      "unpaid": "{amount} sin pagar",
       "stage": "Etapa",
       "owner": "Quién se encarga",
       "website": "Sitio web",

@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# review waiting} other {# reviews waiting}}",
       "left": "{left} left this month",
       "left_and_over": "{left} left this month, {over} over",
+      "unpaid": "{amount} unpaid",
       "stage": "Stage",
       "owner": "Who looks after them",
       "website": "Website",

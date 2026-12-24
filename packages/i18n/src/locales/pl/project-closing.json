@@ -100,6 +100,7 @@
       "action": "Archiwizuj klienta",
       "title": "Zarchiwizować klienta {client}?",
       "description": "Osoby po stronie klienta nie otworzą już portalu. Projekty, godziny i pliki zostają u Ciebie.",
+      "unpaid": "Mają jeszcze do zapłaty {amount}.",
       "submit": "Archiwizuj klienta",
       "done_title": "Klient zarchiwizowany",
       "done": "{client} jest teraz wśród zarchiwizowanych klientów.",

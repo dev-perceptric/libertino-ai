@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# tinjauan menunggu} other {# tinjauan menunggu}}",
       "left": "Tersisa {left} bulan ini",
       "left_and_over": "Tersisa {left} bulan ini, lebih {over}",
+      "unpaid": "{amount} belum dibayar",
       "stage": "Tahap",
       "owner": "Siapa yang menangani",
       "website": "Situs web",

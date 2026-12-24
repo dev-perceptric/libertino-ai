@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# aprovação pendente} many {# aprovações pendentes} other {# aprovações pendentes}}",
       "left": "Restam {left} este mês",
       "left_and_over": "Restam {left} este mês, {over} a mais",
+      "unpaid": "{amount} em aberto",
       "stage": "Etapa",
       "owner": "Quem cuida deste cliente",
       "website": "Site",

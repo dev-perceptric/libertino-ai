@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# onay bekliyor} other {# onay bekliyor}}",
       "left": "Bu ay {left} kaldı",
       "left_and_over": "Bu ay {left} kaldı, {over} aşıldı",
+      "unpaid": "{amount} ödenmedi",
       "stage": "Aşama",
       "owner": "Kim ilgileniyor",
       "website": "Web sitesi",

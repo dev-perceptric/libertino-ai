@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# akceptacja czeka} few {# akceptacje czekają} many {# akceptacji czeka} other {# akceptacji czeka}}",
       "left": "Zostało {left} w tym miesiącu",
       "left_and_over": "Zostało {left} w tym miesiącu, {over} ponad limit",
+      "unpaid": "{amount} do zapłaty",
       "stage": "Etap",
       "owner": "Kto się nim zajmuje",
       "website": "Strona internetowa",

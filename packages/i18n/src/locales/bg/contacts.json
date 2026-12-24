@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# чакащ преглед} other {# чакащи прегледа}}",
       "left": "Остават {left} този месец",
       "left_and_over": "Остават {left} този месец, {over} в повече",
+      "unpaid": "{amount} неплатени",
       "stage": "Етап",
       "owner": "Кой се грижи за клиента",
       "website": "Уебсайт",

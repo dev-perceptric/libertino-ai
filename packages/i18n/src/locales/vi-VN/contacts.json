@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# mục chờ duyệt} other {# mục chờ duyệt}}",
       "left": "Tháng này còn {left}",
       "left_and_over": "Tháng này còn {left}, vượt {over}",
+      "unpaid": "{amount} chưa thanh toán",
       "stage": "Giai đoạn",
       "owner": "Người phụ trách khách hàng",
       "website": "Trang web",

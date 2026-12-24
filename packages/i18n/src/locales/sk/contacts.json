@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# schválenie čaká} few {# schválenia čakajú} many {# schválenia čaká} other {# schválení čaká}}",
       "left": "Tento mesiac zostáva {left}",
       "left_and_over": "Tento mesiac zostáva {left}, {over} navyše",
+      "unpaid": "{amount} nezaplatené",
       "stage": "Fáza",
       "owner": "Kto sa oň stará",
       "website": "Web",

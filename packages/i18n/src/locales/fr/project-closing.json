@@ -100,6 +100,7 @@
       "action": "Archiver le client",
       "title": "Archiver {client} ?",
       "description": "Leurs contacts ne pourront plus ouvrir le portail. Les projets, les heures et les fichiers restent chez vous.",
+      "unpaid": "Il leur reste {amount} à payer.",
       "submit": "Archiver le client",
       "done_title": "Client archivé",
       "done": "Vous trouverez {client} dans les clients archivés.",

@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {承認待ち # 件} other {承認待ち # 件}}",
       "left": "今月の残り {left}",
       "left_and_over": "今月の残り {left}、超過 {over}",
+      "unpaid": "未払い {amount}",
       "stage": "段階",
       "owner": "担当者",
       "website": "ウェブサイト",

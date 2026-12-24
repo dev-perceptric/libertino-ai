@@ -87,6 +87,7 @@
       "reviews": "{count, plural, one {# Freigabe ausstehend} other {# Freigaben ausstehend}}",
       "left": "Noch {left} in diesem Monat",
       "left_and_over": "Noch {left} in diesem Monat, {over} zu viel",
+      "unpaid": "{amount} offen",
       "stage": "Phase",
       "owner": "Wer kümmert sich darum",
       "website": "Website",
