@@ -31,7 +31,8 @@
       "cancelled": "{name} đã hủy mục này",
       "opened": "{name} đã mở mục này",
       "credited": "{name} đã ghi có mục này",
-      "scheduled": "{name} đã đặt lịch gửi"
+      "scheduled": "{name} đã đặt lịch gửi",
+      "published": "{name} đã xuất bản mục này"
     },
     "types": {
       "work_item": "Mục công việc",
@@ -54,7 +55,8 @@
       "deal": "Cơ hội",
       "budget": "Ngân sách",
       "time_entry": "Bản ghi thời gian",
-      "time_week": "Tuần"
+      "time_week": "Tuần",
+      "client_report": "Báo cáo cho khách hàng"
     },
     "webhooks": {
       "title": "Các bản ghi khác",
@@ -62,7 +64,8 @@
       "review": "Được gửi cho khách hàng hoặc được trả lời",
       "client_contact": "Tham gia cổng khách hàng",
       "invoice": "Được tạo, gửi hoặc được khách hàng mở",
-      "time_week": "Đã gửi, đã duyệt hoặc bị trả lại"
+      "time_week": "Đã gửi, đã duyệt hoặc bị trả lại",
+      "client_report": "Được tạo, thay đổi hoặc xuất bản"
     }
   }
 }

@@ -31,7 +31,8 @@
       "cancelled": "{name} membatalkan ini",
       "opened": "{name} membuka ini",
       "credited": "{name} mengkreditkan ini",
-      "scheduled": "{name} menjadwalkan pengiriman"
+      "scheduled": "{name} menjadwalkan pengiriman",
+      "published": "{name} menerbitkan ini"
     },
     "types": {
       "work_item": "Item kerja",
@@ -54,7 +55,8 @@
       "deal": "Peluang",
       "budget": "Anggaran",
       "time_entry": "Entri waktu",
-      "time_week": "Minggu"
+      "time_week": "Minggu",
+      "client_report": "Laporan klien"
     },
     "webhooks": {
       "title": "Catatan lainnya",
@@ -62,7 +64,8 @@
       "review": "Dikirim ke klien, atau dijawab",
       "client_contact": "Bergabung ke portal",
       "invoice": "Dibuat, dikirim, atau dibuka oleh klien",
-      "time_week": "Dikirim, disetujui, atau dikembalikan"
+      "time_week": "Dikirim, disetujui, atau dikembalikan",
+      "client_report": "Dibuat, diubah, atau diterbitkan"
     }
   }
 }

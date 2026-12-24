@@ -23,6 +23,7 @@ export const WEBHOOK_RECORDS = [
   "invoice",
   "time_entry",
   "time_week",
+  "client_report",
 ] as const;
 
 /** Every record, also the ones a later version adds. */

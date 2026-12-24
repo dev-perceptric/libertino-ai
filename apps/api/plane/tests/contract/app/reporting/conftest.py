@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""The workspace of the money reports. ``agency`` is the one from the plan, with numbers that were worked out by hand."""
+"""The workspace of the money reports. ``agency`` is the one from the plan, worked out by hand."""
 
 import pytest
 

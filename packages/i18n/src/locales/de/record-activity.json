@@ -31,7 +31,8 @@
       "cancelled": "{name} hat das storniert",
       "opened": "{name} hat das geöffnet",
       "credited": "{name} hat das gutgeschrieben",
-      "scheduled": "{name} hat den Versand geplant"
+      "scheduled": "{name} hat den Versand geplant",
+      "published": "{name} hat das veröffentlicht"
     },
     "types": {
       "work_item": "Arbeitselemente",
@@ -54,7 +55,8 @@
       "deal": "Verkaufschancen",
       "budget": "Budgets",
       "time_entry": "Zeiteinträge",
-      "time_week": "Wochen"
+      "time_week": "Wochen",
+      "client_report": "Kundenberichte"
     },
     "webhooks": {
       "title": "Mehr Einträge",
@@ -62,7 +64,8 @@
       "review": "An Kunden gesendet oder beantwortet",
       "client_contact": "Dem Portal beigetreten",
       "invoice": "Erstellt, gesendet oder von einem Kunden geöffnet",
-      "time_week": "Gesendet, genehmigt oder zurückgegeben"
+      "time_week": "Gesendet, genehmigt oder zurückgegeben",
+      "client_report": "Erstellt, geändert oder veröffentlicht"
     }
   }
 }

@@ -23,6 +23,7 @@ from plane.utils.planning.saver import (
     SPLIT_DAY,
     TOO_LONG_A_DAY,
     TOO_MANY,
+    WRONG_LINE,
     WRONG_WORK_ITEM,
 )
 
@@ -69,6 +70,8 @@ class BookingValuesSerializer(serializers.Serializer):
         error_messages=same_error("Keep the note under 500 characters.", "max_length"),
     )
     issue_id = serializers.UUIDField(required=False, allow_null=True, error_messages=same_error(WRONG_WORK_ITEM))
+    # Left out, a new booking gets the only line there is
+    service_id = serializers.UUIDField(required=False, allow_null=True, error_messages=same_error(WRONG_LINE))
 
 
 class RepeatSerializer(serializers.Serializer):

@@ -28,9 +28,7 @@ class ClientReport(BaseModel):
     first_day = models.DateField()
     last_day = models.DateField()
     version = models.PositiveSmallIntegerField(default=1)
-    replaces = models.ForeignKey(
-        "self", on_delete=models.SET_NULL, related_name="replaced_by", null=True, blank=True
-    )
+    replaces = models.ForeignKey("self", on_delete=models.SET_NULL, related_name="replaced_by", null=True, blank=True)
     # Everything of this client. Otherwise only the budgets below, and an empty list of those means nothing
     is_whole_client = models.BooleanField(default=False)
     budget_ids = models.JSONField(default=list, blank=True)

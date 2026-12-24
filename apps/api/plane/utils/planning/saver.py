@@ -27,6 +27,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.planning.access import PlanAccess
 from plane.utils.planning.days import booking_days, calendar_for, team_members
 from plane.utils.planning.errors import BookingError
+from plane.utils.planning.lines import BookingLines, still_open
 from plane.utils.planning.undo import is_same, keep_change, restore, snapshot
 from plane.utils.planning.repeats import occurrences
 from plane.utils.planning.writer import CONTENT, Writer, differs
@@ -36,6 +37,7 @@ from plane.utils.time_tracking import MAX_MINUTES
 NO_PERSON = "Pick who you're booking."
 NOT_ON_THE_TEAM = "Pick someone from your team."
 WRONG_WORK_ITEM = "Pick a work item from this project."
+WRONG_LINE = "Pick a line that's still open for this client."
 CLOSED = "This project is closed. Pick another one."
 NO_HOURS = "Fill in the hours."
 TOO_LONG_A_DAY = "A day has at most 24 hours."
@@ -47,7 +49,7 @@ TOO_MANY = f"Pick up to {MAX_BOOKINGS} bookings at a time."
 # Which ones of a repeat change
 SCOPES = ONE, LATER, ALL = "one", "later", "all"
 # When one of these changes on a booking, the others of its repeat get all of the group. Each other field is on its own
-GROUPS = (("user_id", "placeholder_id"), ("project_id", "issue_id"), ("divide", "minutes"))
+GROUPS = (("user_id", "placeholder_id"), ("project_id", "issue_id", "service_id"), ("divide", "minutes"))
 TOGETHER = (
     *GROUPS,
     *(
@@ -88,6 +90,7 @@ class BookingSaver:
         self.user, self.workspace = user, workspace
         self.access = PlanAccess(user, workspace)
         self.writer = Writer(workspace, user, source=source, depth=depth)
+        self.lines = BookingLines(user, workspace.slug)
 
     # What people do
 
@@ -104,6 +107,7 @@ class BookingSaver:
         bookings = [Booking(workspace=self.workspace) for _ in who]
         for booking, person in zip(bookings, who):
             self._set(booking, {**values, **person})
+        self._give_line(bookings, is_picked="service_id" not in values)
         self._check(bookings, add_people)
         if not repeat:
             return self._write("book", bookings)
@@ -119,8 +123,12 @@ class BookingSaver:
         self._allow(rows)
         if repeat and target.series:
             raise BookingError("This booking repeats already.")
+        if values.get("service_id", target.service_id) == target.service_id:
+            # Nothing new, also when this person can't open the budget
+            values = {name: value for name, value in values.items() if name != "service_id"}
         self._look_up(values)
         self._set(target, values)
+        self._check_line(target)
         if not repeat and not differs(self.writer.before(target), target):
             return Saved([target])
         self._follow(target, others)
@@ -290,6 +298,11 @@ class BookingSaver:
                 raise BookingError("This project isn't there anymore, so this can't be undone.", 409)
             if row.project.archived_at:
                 raise BookingError(CLOSED)
+        back = [row for row in bookings if row.service_id and row.service_id != self.writer.before(row).service_id]
+        there = still_open({row.service_id for row in back})
+        for row in back:
+            if row.service_id not in there:
+                row.service_id = None
 
     def _pick(self, picked: list[tuple[UUID, UUID]]) -> list[Booking]:
         """The bookings someone picked, locked, in their order. They have to be what that person saw."""
@@ -346,6 +359,11 @@ class BookingSaver:
             if issue is None:
                 raise BookingError("There's no work item here that you can open.", 404)
             self.writer.remember(issue)
+        if line_id := values.get("service_id"):
+            line = self.lines.find(line_id)
+            if line is None:
+                raise BookingError("There's no budget line here that you can open.", 404)
+            self.writer.remember(line)
         placeholder_ids = set(filter(None, [values.get("placeholder_id"), *values.get("placeholder_ids", ())]))
         if not placeholder_ids:
             return []
@@ -373,11 +391,37 @@ class BookingSaver:
                     raise BookingError(NO_PERSON)
                 values = {**values, other: None}
         if values.get("project_id", booking.project_id) != booking.project_id:
-            values = {"issue_id": None, **values}
+            values = {"issue_id": None, "service_id": None, **values}
         for name, value in values.items():
             setattr(booking, name, value)
         if booking.divide == BookingDivide.FULL:
             booking.minutes = None
+
+    def _give_line(self, bookings, is_picked) -> None:
+        """New bookings are all for the same work. Nobody said which line: they get the only one there is."""
+        first = bookings[0]
+        self.writer.attach([first])
+        if not is_picked:
+            if first.service_id and not self.lines.is_open(first.service, first.project_id, first.issue):
+                raise BookingError(WRONG_LINE)
+            return
+        clients = self.lines.clients(first.project_id, first.issue) if self.lines.is_on else []
+        line = self.lines.pick(first.project_id, clients, first.first_day)
+        if line:
+            self.writer.remember(line)
+            for row in bookings:
+                row.service_id = line.id
+
+    def _check_line(self, booking) -> None:
+        """A line that closed since can stay, as long as the work is still for the same client."""
+        before = self.writer.before(booking)
+        if not booking.service_id or not differs(before, booking, ["service_id", "project_id", "issue_id"]):
+            return
+        self.writer.attach([booking])
+        is_new = differs(before, booking, ["service_id", "project_id"])
+        fits = self.lines.is_open if is_new else self.lines.fits
+        if not fits(booking.service, booking.project_id, booking.issue):
+            raise BookingError(WRONG_LINE)
 
     def _follow(self, target, others) -> None:
         """Change the others of a repeat the way the target changed: moved by as many days, and what's new on it."""
