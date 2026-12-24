@@ -86,7 +86,9 @@ class TestBudgets:
         answer = ask(nothing, "budgets")
         assert "total" not in {column["key"] for column in answer["columns"]}
         assert len(answer["rows"]) == 3
-        assert not re.search(r"USD|4400|500", json.dumps(answer))
+        # An id can have any number in it
+        shown = re.sub(r"[0-9a-f]{8}-[0-9a-f-]{27}", "", json.dumps(answer))
+        assert not re.search(r"USD|4400|500", shown)
 
     def test_their_budgets(self, person, shop, agency):
         """Amounts of their own one, hours of the others in their projects, and nothing of the rest."""
