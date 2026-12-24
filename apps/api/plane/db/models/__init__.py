@@ -25,7 +25,7 @@ from .budget import (
     WorkItemService,
 )
 from .cycle import Cycle, CycleIssue, CycleUserProperties
-from .dashboard import Dashboard
+from .dashboard import Dashboard, ReadyMade
 from .deploy_board import DeployBoard
 from .draft import (
     DraftIssue,
@@ -191,3 +191,5 @@ from .invoice import (
     PaymentKind,
     PaymentState,
 )
+from .client_report import ClientReport, ClientReportSettings, ClientReportState
+from .reporting_settings import ReportingSettings
