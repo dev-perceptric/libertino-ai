@@ -108,6 +108,8 @@ class ExpenseFilterSerializer(serializers.Serializer):
     client = serializers.UUIDField(required=False)
     person = serializers.UUIDField(required=False)
     state = serializers.ChoiceField(choices=STATES, required=False)
+    since = serializers.DateField(required=False)
+    until = serializers.DateField(required=False)
 
 
 def state_of(expense, invoiced) -> str:
@@ -219,6 +221,10 @@ class ExpensesEndpoint(ExpenseBaseView):
             expenses = expenses.filter(Q(client=asked["client"]) | Q(budget__client=asked["client"]))
         if "person" in asked:
             expenses = expenses.filter(person=asked["person"])
+        if "since" in asked:
+            expenses = expenses.filter(date__gte=asked["since"])
+        if "until" in asked:
+            expenses = expenses.filter(date__lte=asked["until"])
         if "state" in asked:
             expenses = in_state(expenses, asked["state"])
         page = expenses.order_by("-date", "-created_at", "id")[asked_page(request)]
