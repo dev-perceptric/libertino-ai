@@ -16,6 +16,7 @@ from plane.tests.contract.app.deal.conftest import (  # noqa: F401
     admin,
     bakery,
     budget_ws,
+    calm,
     clock,
     deal,
     cleo,
