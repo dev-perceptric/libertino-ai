@@ -375,8 +375,8 @@ class TestLookFirst:
                     **{"id": str(row.id), "invoice_id": str(waits.id), "number": "INV-0001", "client_name": "Bakery"},
                     **{"left": "1000.00", "currency": "USD", "days": 1},
                     "subject": "Invoice INV-0001 was due on January 15",
-                    "text": "Invoice INV-0001 was due on January 15, and $1,000.00 is still open. Could you have a look? "
-                    "If something's not right, reply to this email.",
+                    "text": "Invoice INV-0001 was due on January 15, and $1,000.00 is still open. "
+                    "Could you have a look? If something's not right, reply to this email.",
                 }
             ],
             "total": 1,
