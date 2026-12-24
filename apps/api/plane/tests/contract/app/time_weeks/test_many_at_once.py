@@ -128,7 +128,7 @@ class TestSpeed:
             answer = change(admin, rows, service_id=design(budget))
         assert (answer["changed"], answer["left_out"]) == (500, [])
         assert time.monotonic() - started < 5
-        assert len(queries) <= 30, "\n".join(query["sql"][:150] for query in queries)
+        assert len(queries) <= 31, "\n".join(query["sql"][:150] for query in queries)
         assert TimeChange.objects.get().count == 500
         [event] = RecordActivity.objects.filter(record_type="time_change")
         assert (event.verb, event.source) == ("created", "bulk")

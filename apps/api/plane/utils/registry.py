@@ -52,6 +52,7 @@ PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.FileData",
     "plane.utils.person_data.ReportData",
     "plane.utils.person_data.DocumentData",
+    "plane.utils.person_data.InvoiceData",
     "plane.utils.person_data.TraceData",
 ]
 

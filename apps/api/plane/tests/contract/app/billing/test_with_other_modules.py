@@ -4,7 +4,6 @@
 
 """Invoices next to approved hours, changing many hours at once, months by the day and deals."""
 
-from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -98,10 +97,12 @@ class TestTheFirstMonth:
         care = Retainer(admin, item).start(HOSTING, starts_on="2026-06-15", is_first_by_day=True)
         [line] = admin.budget(care.data)["lines"]
         assert line["month"]["fee"] == "26.67"
-        assert care.choices()[date(2026, 6, 1)]["fee"] == "26.67"
-        out(make(admin, bakery, care.pick("06")))
+        assert care.choices()["2026-06-15"]["fee"] == "26.67"
+        choice = {"key": "month", "month": "2026-06-15"}
+        out(make(admin, bakery, {"budget_id": care.id, "choices": [choice]}))
         assert Invoice.objects.get().lines.get().amount == Decimal("26.67")
-        assert care.money("06") == ("26.67", "0.00", "26.67")
+        sums = admin.budget(care.data)
+        assert (sums["invoiced"], sums["to_invoice"], sums["total"]) == ("26.67", "0.00", "26.67")
 
 
 class TestDeals:

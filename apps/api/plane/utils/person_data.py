@@ -29,6 +29,8 @@ from plane.db.models import (
     Deal,
     EmailNotificationLog,
     FileAsset,
+    InvoiceEmail,
+    InvoiceQuestion,
     Issue,
     IssueComment,
     IssueDescriptionVersion,
@@ -255,6 +257,43 @@ class DocumentData(PersonData):
 
     def stays(self, person):
         return len(self.rows(person))
+
+
+class InvoiceData(PersonData):
+    """Invoices that were emailed to them, and what they asked about one. The invoices themselves name their company."""
+
+    key = "invoice"
+
+    def rows(self, model, person):
+        return model.all_objects.filter(invoice__workspace=person.workspace).order_by("created_at")
+
+    def emails(self, person):
+        return self.rows(InvoiceEmail, person).filter(email__iexact=person.email)
+
+    def questions(self, person):
+        return self.rows(InvoiceQuestion, person).filter(Q(email__iexact=person.email) | Q(contact__in=person.contacts))
+
+    def collect(self, person):
+        emails = self.emails(person).filter(sent_at__isnull=False).select_related("invoice")
+        return [
+            *({"number": row.invoice.number, "sent_at": row.sent_at} for row in emails),
+            *(
+                {"number": row.invoice.number, "question": row.text, "sent_at": row.created_at}
+                for row in self.questions(person).select_related("invoice")
+            ),
+        ]
+
+    def erase(self, person):
+        # One that's still on its way has nowhere to go anymore
+        QuerySet(InvoiceEmail).filter(pk__in=self.emails(person).filter(sent_at__isnull=True).values("pk")).delete()
+        for row in self.questions(person):
+            row.text = _without(row.text, person.names)
+            row.name, row.email, row.contact = FORMER_CONTACT, "", None
+            row.save(update_fields=["text", "name", "email", "contact", "updated_at"])
+        for row in self.emails(person):
+            row.message = _without(row.message, person.names)
+            row.name, row.email = FORMER_CONTACT, ""
+            row.save(update_fields=["message", "name", "email", "updated_at"])
 
 
 class TraceData(PersonData):

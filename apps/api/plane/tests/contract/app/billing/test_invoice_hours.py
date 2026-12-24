@@ -72,7 +72,7 @@ def test_names_notes_and_other_work(books, admin, bakery, ready, item, make_item
     TimeEntry.objects.filter(pk=first.pk).update(note="Client is slow", work_item="WEB-1 Secret plan")
     second = books.work(HOUR, day=2)
     sees(books)
-    TimeEntry.objects.filter(pk=second.pk).update(issue=shared, note="Drew it")
+    TimeEntry.objects.filter(pk=second.pk).update(issue=shared, note="Drew it", note_shared_with=bakery)
     draft = make(admin, bakery, pick(books))
     assert hours(draft) == [
         {"date": "2026-12-01", "text": "Other work", "minutes": 60},
@@ -83,6 +83,9 @@ def test_names_notes_and_other_work(books, admin, bakery, ready, item, make_item
     # The first note was written before notes were shared
     assert (old["person"], old["note"], new["person"], new["note"]) == ("Tess Hill", "", "Tess Hill", "Drew it")
     assert "Secret plan" not in json.dumps(hours(get(admin, draft)))
+    # Whoever wrote this one didn't know that the client reads it
+    TimeEntry.objects.filter(pk=second.pk).update(note_shared_with=None)
+    assert hours(get(admin, draft))[1]["note"] == ""
 
 
 def test_two_budgets_one_shares(books, admin, bakery, ready, item):
@@ -112,7 +115,7 @@ def test_switched_off(books, admin, bakery, ready):
 def test_frozen_with_the_invoice(books, admin, bakery, ready):
     entry = books.budget(HOURS).work(HOUR)
     sees(books, client_sees_names=True, notes_shared_since=entry.created_at)
-    TimeEntry.objects.filter(pk=entry.pk).update(note="Drew it")
+    TimeEntry.objects.filter(pk=entry.pk).update(note="Drew it", note_shared_with=bakery)
     invoice = sent(admin, make(admin, bakery, pick(books)))
     before = hours(invoice)
     assert before[0]["note"] == "Drew it"

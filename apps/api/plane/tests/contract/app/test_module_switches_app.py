@@ -92,8 +92,8 @@ class TestSwitches:
         with pytest.raises(ValueError):
             turn_off(ws, "projects")
 
-    @pytest.mark.parametrize("key", ["x", "billing", "", None, ["time"]])
-    def test_unknown_or_unbuilt_module_is_refused(self, admin, key):
+    @pytest.mark.parametrize("key", ["x", "invoices", "", None, ["time"]])
+    def test_unknown_module_is_refused(self, admin, key):
         response = _switch(admin, key, True)
         assert (response.status_code, response.data) == (400, {"error": "There's no module with that name here."})
 

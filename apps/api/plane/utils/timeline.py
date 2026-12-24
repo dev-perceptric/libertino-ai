@@ -21,6 +21,7 @@ from plane.db.models import (
     ClientContact,
     Deal,
     DealMove,
+    Invoice,
     RecordActivity,
     TeamNote,
 )
@@ -86,6 +87,8 @@ def _sources(reader, deals, client):
         yield ClientCompany, ClientCompany.objects.filter(pk=client.pk), reader.is_admin
         # The ones who left too: what they did is still there
         yield ClientContact, ClientContact.all_objects.filter(company=client), reader.is_admin
+    invoices = Invoice.readable_by(reader.user, reader.slug).filter(sent_at__isnull=False)
+    yield Invoice, invoices.filter(Q(client=client) if client else Q(lines__budget__deal__in=deals)), True
 
 
 def _part(rows, at, row_id, kind):
@@ -106,6 +109,9 @@ def _events(reader, deals, model, records, with_money):
         # It's made along with its deal, which says so already
         rows = rows.exclude(WITH_ITS_DEAL)
         rows = rows.exclude(verb="created", record_id__in=deals.order_by().values("budget_id"))
+    if model is Invoice:
+        # How a draft came about is in the history of the invoice
+        rows = rows.filter(verb="sent")
     # The fields of one change are one row in the list
     events = rows.order_by().values("event_id", "record_id", "record_type").annotate(at=Max("created_at"))
     kind = Value(MONEY_EVENT if with_money else EVENT, output_field=CharField())
@@ -165,7 +171,7 @@ def _event_rows(reader, events, ids, money_ids):
         if change.field:
             row["changes"].append({"field": change.field, "old": change.old_value, "new": change.new_value})
     titles = {
-        str(record.pk): record.name or getattr(record, "email", "")
+        str(record.pk): str(record) if isinstance(record, Invoice) else record.name or getattr(record, "email", "")
         for record_type, record_ids in records.items()
         for record in record_model(record_type).all_objects.filter(pk__in=record_ids)
     }
