@@ -114,6 +114,8 @@
       "archived": "Arhivați",
       "filter": "Ce clienți să fie afișați",
       "none_active": "Toți sunt arhivați. Invitați un client ca să începeți din nou sau aduceți unul înapoi.",
+      "refused_invoices": "Există facturi pentru acest client. Arhivați-l în schimb: facturile rămân, iar persoanele lor pierd accesul.",
+      "refused_invoices_archived": "Există facturi pentru acest client. Rămân alături de clienții arhivați.",
       "refused_deals": "Există oportunități cu acest client. Arhivați-l în schimb: oportunitățile rămân, iar persoanele lui pierd accesul.",
       "refused_deals_archived": "Există oportunități cu acest client. Rămâne printre clienții arhivați."
     }

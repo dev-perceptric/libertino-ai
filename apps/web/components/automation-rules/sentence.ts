@@ -33,7 +33,7 @@ const ROOT = "automation_rules";
 const LAST_DAY_OF_MONTH = 31;
 const MINUTES = "minutes";
 /** Fields whose values are texts of ours. */
-const FIELDS_WITH_CHOICES = new Set(["priority", "health", "state_group"]);
+const FIELDS_WITH_CHOICES = new Set(["priority", "health", "state_group", "invoice_kind", "invoice_state"]);
 /** Fields whose values are days. The server sends them as "2026-12-23". */
 const DATE_FIELDS = new Set([
   "start_date",

@@ -4,6 +4,7 @@
 
 """The numbers in a report: the same as elsewhere in the app, and the same as the list behind them."""
 
+import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
@@ -700,7 +701,9 @@ class TestAccess:
             "clients": "minutes",
         }.items():
             text = str(_run(_define(source, [column]), tess, agency))
-            assert "THEIRS" not in text and "Theirs" not in text and "600" not in text
+            assert "THEIRS" not in text and "Theirs" not in text
+            # As a word of its own: a random id can have these digits in it
+            assert not re.search(r"\b600\b", text)
 
     def test_a_hidden_number_never_shapes_the_answer(self, agency, tess, monkeypatch):
         """Money comes later. The rule that hides it is here already."""

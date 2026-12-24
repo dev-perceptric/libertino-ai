@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Jeśli są błędne, budżet może ponownie otworzyć administrator.",
       "closed_month": "{period}: okres zamknięty, więc godziny pozostają bez zmian.",
       "ask_to_change": "Zmienić je może administrator.",
-      "line_can_change": "Nadal można zmienić projekt, element pracy i pozycję."
+      "line_can_change": "Nadal można zmienić projekt, element pracy i pozycję.",
+      "invoiced_number": "Ten czas jest na {number}, więc można zmienić tylko notatkę.",
+      "credit_first": "Jeśli godziny są błędne, najpierw skoryguj fakturę.",
+      "invoiced": "Ten czas jest na fakturze, którą ma klient, więc można zmienić tylko notatkę.",
+      "ask_if_wrong": "Jeśli godziny są błędne, zwróć się do administratora."
     },
     "timer": {
       "what": "Nad czym trwa praca?",

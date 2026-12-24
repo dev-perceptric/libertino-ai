@@ -124,7 +124,8 @@
       "deal": "Oportunități",
       "time_entry": "Timp",
       "time_week": "Săptămâni de ore",
-      "clock": "Ceas"
+      "clock": "Ceas",
+      "invoice": "Facturi"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Cineva își trimite săptămâna spre aprobare",
         "approved": "O săptămână de ore este aprobată"
       },
-      "clock": "La o oră fixă"
+      "clock": "La o oră fixă",
+      "invoice": {
+        "created": "Este creată o factură",
+        "sent": "Este trimisă o factură",
+        "opened": "Un client deschide o factură"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Prima zi a săptămânii",
       "is_billable": "Facturabil",
       "text": "Text",
+      "invoice_kind": "Tipul documentului",
+      "invoice_state": "Stare",
+      "total": "Total",
       "owner": "Responsabil",
       "stage": "Etapă",
       "expected_close": "Închidere estimată"
@@ -279,7 +288,15 @@
       "cancelled": "Anulată",
       "on_track": "Pe drumul cel bun",
       "at_risk": "Cu riscuri",
-      "off_track": "Cu probleme"
+      "off_track": "Cu probleme",
+      "invoice": "Factură",
+      "credit_note": "Notă de credit",
+      "draft": "Ciornă",
+      "scheduled": "Programată",
+      "sent": "Trimisă",
+      "partly_paid": "Plătită parțial",
+      "paid": "Plătită",
+      "credited": "Stornată"
     },
     "role": {
       "assigned": "Persoanele atribuite",
@@ -290,7 +307,8 @@
       "sent_by": "Cine a trimis verificarea",
       "author": "Cine a scris ultima actualizare",
       "person": "Cine a înregistrat timpul",
-      "owner": "Persoana responsabilă de oportunitate"
+      "owner": "Persoana responsabilă de oportunitate",
+      "invoice_owner": "Responsabilul facturii"
     },
     "day": {
       "ago": "{days, plural, one {acum # zi} few {acum # zile} other {acum # de zile}}",
@@ -511,7 +529,9 @@
       "list": "Toată lista",
       "count": "Câte sunt",
       "new_item": "Activitatea creată la un pas anterior",
-      "new_item_link": "Link către acea activitate"
+      "new_item_link": "Link către acea activitate",
+      "number": "Numărul facturii",
+      "total": "Total"
     },
     "preview": {
       "title": "Previzualizare",
@@ -812,6 +832,11 @@
         "title": "Verifică zilele lungi",
         "description": "Când cineva înregistrează multe ore deodată, i se cere să verifice.",
         "text": "Ați înregistrat '{minutes}' minute deodată pentru '{name}'. Este corect?"
+      },
+      "invoice_opened": {
+        "title": "Află când un client deschide o factură",
+        "description": "Când un client deschide o factură, este anunțat responsabilul ei.",
+        "text": "'{client}' a deschis factura '{number}'."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Numele persoanei"
+      },
+      "invoice": {
+        "date": "Data facturii"
       }
     }
   }

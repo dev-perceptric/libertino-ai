@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Ask an admin to reopen the budget if they're wrong.",
       "closed_month": "{period} is closed, so its hours stay as they are.",
       "ask_to_change": "Ask an admin to change them.",
-      "line_can_change": "You can still change the project, the work item and the line."
+      "line_can_change": "You can still change the project, the work item and the line.",
+      "invoiced_number": "This time is on {number}, so only the note can change.",
+      "credit_first": "Credit the invoice first if the hours are wrong.",
+      "invoiced": "This time is on an invoice your client has, so only the note can change.",
+      "ask_if_wrong": "Ask an admin if the hours are wrong."
     },
     "timer": {
       "what": "What are you working on?",

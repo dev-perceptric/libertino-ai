@@ -28,7 +28,10 @@
       "approved": "{name} bunu onayladı",
       "sent_back": "{name} bunu geri gönderdi",
       "withdrawn": "{name} bunu geri çekti",
-      "cancelled": "{name} bunu iptal etti"
+      "cancelled": "{name} bunu iptal etti",
+      "opened": "{name} bunu açtı",
+      "credited": "{name} bunu alacaklandırdı",
+      "scheduled": "{name} gönderim tarihini planladı"
     },
     "types": {
       "work_item": "İş öğeleri",
@@ -47,6 +50,7 @@
       "time_off": "İzinler",
       "report": "Raporlar",
       "automation": "Otomasyonlar",
+      "invoice": "Faturalar",
       "deal": "Fırsatlar",
       "budget": "Bütçeler",
       "time_entry": "Süre kayıtları",
@@ -57,6 +61,7 @@
       "default": "Oluşturuldu, değiştirildi veya silindi",
       "review": "Müşteriye gönderildi veya yanıtlandı",
       "client_contact": "Portala katıldı",
+      "invoice": "Oluşturuldu, gönderildi veya müşteri tarafından açıldı",
       "time_week": "Gönderildi, onaylandı veya geri gönderildi"
     }
   }

@@ -6,6 +6,7 @@
 
 // Components
 export { TranslationProvider } from "./provider";
+export { InLanguage } from "./provider/in-language";
 
 // Hooks
 export { useTranslation } from "./hooks/use-translation";

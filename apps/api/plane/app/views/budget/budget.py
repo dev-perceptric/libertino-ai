@@ -64,6 +64,7 @@ from plane.utils.budget_periods import (
 )
 from plane.utils.budget_repricing import Repricing
 from plane.utils.clients import clients_for
+from plane.utils.invoice_locks import check_can_change_client, check_can_delete_budget, invoiced_months
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_locks import check_locks, locks_for
@@ -243,6 +244,8 @@ class BudgetSaver:
         currency = data.get("currency", usual)
         if has_lines and currency != budget.currency:
             refuse("The currency can't change once there are lines.", field="currency")
+        if not budget._state.adding and (client.id, currency) != (budget.client_id, budget.currency):
+            check_can_change_client(budget, "currency" if client.id == budget.client_id else "client_id")
 
         def change():
             budget.client, budget.project_id, budget.currency = client, project_id, currency
@@ -334,6 +337,7 @@ class RetainerDates:
         self.moved = moved
         self.every = budget.every
         self.today = today_in(budget.workspace)
+        self.invoiced = {} if budget._state.adding else invoiced_months(budget)
 
     def check(self):
         budget = self.budget
@@ -353,13 +357,25 @@ class RetainerDates:
 
     def check_start(self):
         budget = self.budget
+        field = "starts_on" if "starts_on" in self.moved else "is_first_by_day"
+        for month in budget.periods.order_by("starts_on") if not budget._state.adding else ():
+            self.check_invoiced(month, field)
         if not budget._state.adding and live_time().filter(service__budget=budget).exists():
-            field = "starts_on" if "starts_on" in self.moved else "is_first_by_day"
             refuse("This retainer has already started, so its first day stays as it is.", field=field)
         # Another year may have no February 29
         day = 28 if (self.today.month, self.today.day) == (2, 29) else self.today.day
         if budget.starts_on and budget.starts_on < self.today.replace(year=self.today.year - MAX_YEARS_BACK, day=day):
             refuse("Pick a first day within the last three years.", field="starts_on")
+
+    def check_invoiced(self, period, field):
+        """A month that's on an invoice can't go away."""
+        is_sent = self.invoiced.get(period.starts_on)
+        if is_sent is None:
+            return
+        name = at_the_start(period_name(period.starts_on, self.every))
+        if is_sent:
+            refuse(f"{name} is invoiced, so it stays. Credit the invoice first.", field=field)
+        refuse(f"{name} is on a draft invoice, so it stays. Delete the draft first.", field=field)
 
     def check_pause(self):
         budget = self.budget
@@ -395,13 +411,15 @@ class RetainerDates:
             is_stopped = "ends_on" in self.moved and budget.ends_on and period.starts_on > budget.ends_on
             if not is_stopped and not (period.ends_on >= self.today and is_paused(budget, period.starts_on)):
                 continue
+            field = "ends_on" if is_stopped else "paused_from"
+            self.check_invoiced(period, field)
             time = live_time().filter(service__budget=budget, date__range=(period.starts_on, period.ends_on))
             minutes = sum(time.values_list("minutes", flat=True))
             if minutes:
                 refuse(
                     f"{at_the_start(period_name(period.starts_on, self.every))} has {duration(minutes)} on it. "
                     f"Move that time first, or pick a later {self.every}.",
-                    field="ends_on" if is_stopped else "paused_from",
+                    field=field,
                 )
 
 
@@ -468,6 +486,7 @@ class BudgetEndpoint(BudgetDetailView):
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
             refuse_proposed(budget)
             self.refuse_from_deal(budget)
+            check_can_delete_budget(budget)
             # Only the line goes. Approved hours stay approved, so nobody has to look at them again
             TimeEntry.objects.filter(service__budget=budget).update(service=None, updated_at=timezone.now())
             record_activity(budget, "deleted", actor=request.user)

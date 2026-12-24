@@ -19,6 +19,7 @@ import {
   MultipleStickyOutline,
   PieOutline,
   ProjectsOutline,
+  ReceiptOutline,
   TimelineOutline,
   TimeTrackingOutline,
   ViewsOutline,
@@ -50,6 +51,8 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <TimelineOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "time_off":
       return <CalendarOutline className={cn("size-4 flex-shrink-0", className)} />;
+    case "invoices":
+      return <ReceiptOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "views":
       return <ViewsOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "active_cycles":

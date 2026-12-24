@@ -1,0 +1,45 @@
+{
+  "portal_invoices": {
+    "title": "Factures",
+    "due_title": "À payer",
+    "empty_title": "Aucune facture pour l’instant",
+    "empty_description": "Vous les verrez ici dès que {name} vous en enverra une.",
+    "pay_by": "À payer avant le {date}",
+    "to_pay_by": "{amount}, à payer avant le {date}",
+    "to_pay": "{amount} à payer",
+    "late_by": "{amount}, à payer depuis le {date}",
+    "states": {
+      "to_pay": "À payer",
+      "partly_paid": "Payée en partie",
+      "paid": "Payée",
+      "credited": "Créditée",
+      "late": "En retard"
+    },
+    "paid": "Payée. Merci.",
+    "credited": "Créditée, il n’y a donc rien à payer.",
+    "credit_of": "Avoir de {amount}",
+    "how_to_pay": "Les coordonnées bancaires figurent sur la facture.",
+    "credit_note": "Avoir {number}",
+    "for_invoice": "Pour la facture {number}",
+    "credit_notes": "Avoirs liés à cette facture",
+    "file_failed": "Impossible d’ouvrir ce fichier",
+    "missing_title": "Impossible de trouver cette facture",
+    "missing_description": "Revenez à vos factures pour les voir toutes.",
+    "missing_action": "Aller aux factures",
+    "link_missing_title": "Ce lien ne fonctionne plus",
+    "link_missing": "Demandez-en un nouveau à la personne qui vous l’a envoyé.",
+    "ask": {
+      "title": "Poser une question",
+      "description": "Nous la transmettrons à {name}. La réponse arrivera par e-mail.",
+      "question": "Votre question",
+      "question_required": "Écrivez votre question.",
+      "name": "Votre nom",
+      "email": "Votre adresse e-mail",
+      "email_required": "Indiquez votre adresse e-mail pour recevoir une réponse.",
+      "send": "Envoyer la question",
+      "failed": "Votre question n’a pas été envoyée",
+      "sent_title": "Votre question est en route",
+      "sent": "{name} vous répondra par e-mail."
+    }
+  }
+}

@@ -17,6 +17,8 @@ import type { TReportDefinition, TReportFormat } from "@plane/types";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useReportReader } from "@/hooks/use-reports";
+// helpers
+import { saveFile } from "@/helpers/save-file.helper";
 // services
 import { ReportsService } from "@/services/reports.service";
 // local imports
@@ -25,15 +27,6 @@ import { useFileWords } from "./helper";
 const reportsService = new ReportsService();
 
 export const FORMATS: TReportFormat[] = ["xlsx", "csv"];
-
-const saveFile = (file: Blob, name: string) => {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-};
 
 type Props = {
   workspaceSlug: string;

@@ -114,6 +114,8 @@
       "archived": "Gearchiveerd",
       "filter": "Welke klanten je ziet",
       "none_active": "Iedereen is gearchiveerd. Nodig een klant uit om opnieuw te beginnen, of haal er een terug.",
+      "refused_invoices": "Er zijn facturen voor deze klant. Archiveer de klant in plaats daarvan: de facturen blijven en hun mensen verliezen de toegang.",
+      "refused_invoices_archived": "Er zijn facturen voor deze klant. Ze blijven bij je gearchiveerde klanten.",
       "refused_deals": "Er zijn deals met deze klant. Archiveer de klant in plaats daarvan: de deals blijven en hun mensen verliezen de toegang.",
       "refused_deals_archived": "Er zijn deals met deze klant. De klant blijft bij je gearchiveerde klanten."
     }

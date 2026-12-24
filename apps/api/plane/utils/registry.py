@@ -23,17 +23,26 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.planning.closing.PlannedBookings",
     "plane.utils.budget_closing.ClientBudgets",
     "plane.utils.closing.ClientDeals",
+    "plane.utils.invoice_closing.ClientInvoices",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
+    "plane.utils.portal_invoices.invoices_section",
 ]
-# fn(period) -> bool: whether this month of a retainer may close
-PERIOD_CLOSE_CHECKS = ["plane.utils.time_approval.month_is_approved"]
+INVOICE_SOURCES = [  # InvoiceSource classes
+    "plane.utils.invoice_sources.Hours",
+    "plane.utils.invoice_sources.FixedPrice",
+    "plane.utils.invoice_sources.Month",
+]
+PERIOD_CLOSE_CHECKS = [  # fn(period) -> bool: whether this month of a retainer may close
+    "plane.utils.time_approval.month_is_approved",
+    "plane.utils.invoice_closing.fee_is_invoiced",
+]
 
 # fn(entries, user) -> dict[entry id, plane.utils.time_locks.Lock]: what keeps time as it is, such as an invoice
-TIME_LOCKS = []
+TIME_LOCKS = ["plane.utils.invoiced_time.invoiced_locks"]
 
 PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.ContactData",

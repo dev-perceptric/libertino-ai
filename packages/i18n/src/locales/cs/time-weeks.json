@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Pokud nesedí, požádejte správce, aby rozpočet znovu otevřel.",
       "closed_month": "{period}: období je uzavřené, takže hodiny zůstávají beze změny.",
       "ask_to_change": "Požádejte správce, aby je změnil.",
-      "line_can_change": "Projekt, pracovní položku a položku rozpočtu můžete stále změnit."
+      "line_can_change": "Projekt, pracovní položku a položku rozpočtu můžete stále změnit.",
+      "invoiced_number": "Tento čas je na {number}, takže můžete změnit jen poznámku.",
+      "credit_first": "Pokud hodiny nesedí, nejdřív fakturu dobropisujte.",
+      "invoiced": "Tento čas je na faktuře, kterou klient má, takže můžete změnit jen poznámku.",
+      "ask_if_wrong": "Pokud hodiny nesedí, obraťte se na správce."
     },
     "timer": {
       "what": "Na čem pracujete?",

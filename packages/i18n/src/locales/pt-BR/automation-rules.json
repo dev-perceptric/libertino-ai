@@ -124,7 +124,8 @@
       "deal": "Negociações",
       "time_entry": "Tempo",
       "time_week": "Semanas de horas",
-      "clock": "Relógio"
+      "clock": "Relógio",
+      "invoice": "Faturas"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Alguém envia a semana para aprovação",
         "approved": "Uma semana de horas é aprovada"
       },
-      "clock": "Em um horário definido"
+      "clock": "Em um horário definido",
+      "invoice": {
+        "created": "Uma fatura é criada",
+        "sent": "Uma fatura é enviada",
+        "opened": "Um cliente abre uma fatura"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Primeiro dia da semana",
       "is_billable": "Faturável",
       "text": "Texto",
+      "invoice_kind": "Tipo de documento",
+      "invoice_state": "Estado",
+      "total": "Total",
       "owner": "Responsável",
       "stage": "Etapa",
       "expected_close": "Fechamento previsto"
@@ -279,7 +288,15 @@
       "cancelled": "Cancelado",
       "on_track": "No caminho certo",
       "at_risk": "Em risco",
-      "off_track": "Com problemas"
+      "off_track": "Com problemas",
+      "invoice": "Fatura",
+      "credit_note": "Nota de crédito",
+      "draft": "Rascunho",
+      "scheduled": "Agendada",
+      "sent": "Enviada",
+      "partly_paid": "Paga em parte",
+      "paid": "Paga",
+      "credited": "Creditada"
     },
     "role": {
       "assigned": "Quem está atribuído",
@@ -290,7 +307,8 @@
       "sent_by": "Quem enviou a revisão",
       "author": "Quem escreveu a última atualização",
       "person": "Quem registrou o tempo",
-      "owner": "Responsável pela negociação"
+      "owner": "Responsável pela negociação",
+      "invoice_owner": "Responsável pela fatura"
     },
     "day": {
       "ago": "{days, plural, one {há # dia} many {há # dias} other {há # dias}}",
@@ -511,7 +529,9 @@
       "list": "A lista inteira",
       "count": "Quantos são",
       "new_item": "O item de trabalho criado em uma etapa anterior",
-      "new_item_link": "Link para esse item de trabalho"
+      "new_item_link": "Link para esse item de trabalho",
+      "number": "Número da fatura",
+      "total": "Total"
     },
     "preview": {
       "title": "Prévia",
@@ -812,6 +832,11 @@
         "title": "Verificar dias longos",
         "description": "Quando alguém registra muitas horas de uma vez, pedir que verifique.",
         "text": "Você registrou '{minutes}' minutos de uma vez em '{name}'. Está certo?"
+      },
+      "invoice_opened": {
+        "title": "Saber quando um cliente abre uma fatura",
+        "description": "Quando um cliente abre uma fatura, avisar o responsável.",
+        "text": "'{client}' abriu a fatura '{number}'."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Nome da pessoa"
+      },
+      "invoice": {
+        "date": "Data da fatura"
       }
     }
   }

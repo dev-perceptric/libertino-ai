@@ -16,6 +16,7 @@ import { PageHead } from "@/components/core/page-title";
 // local imports
 import { PortalBudgetCards } from "./budget-card";
 import { usePortal, usePortalItems, usePortalMilestones } from "./context";
+import { DueInvoices } from "./due-invoices";
 import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
 import { PortalListLoader, PortalLoadError } from "./load-states";
@@ -84,6 +85,7 @@ export function PortalHome() {
               {portal.welcome_message || t("client_portal.home.default_message", { portal: portal.name })}
             </p>
           </div>
+          <DueInvoices />
           <PortalUpdates />
           {isLoading ? (
             <PortalListLoader />

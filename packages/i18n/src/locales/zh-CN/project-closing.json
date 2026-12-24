@@ -114,6 +114,8 @@
       "archived": "已归档",
       "filter": "显示哪些客户",
       "none_active": "所有客户都已归档。您可以邀请新客户，或恢复一个客户。",
+      "refused_invoices": "此客户有发票。请改为归档：发票会保留，其联系人将失去访问权限。",
+      "refused_invoices_archived": "此客户有发票。它们会与已归档的客户一起保留。",
       "refused_deals": "此客户有商机。请改为归档：商机会保留，客户方人员将失去访问权限。",
       "refused_deals_archived": "此客户有商机。它会留在您已归档的客户中。"
     }

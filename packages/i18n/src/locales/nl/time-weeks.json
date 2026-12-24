@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Vraag een beheerder om het budget te heropenen als ze niet kloppen.",
       "closed_month": "{period} is afgesloten, dus de uren blijven zoals ze zijn.",
       "ask_to_change": "Vraag een beheerder om ze te wijzigen.",
-      "line_can_change": "U kunt het project, het werkitem en de regel nog wijzigen."
+      "line_can_change": "U kunt het project, het werkitem en de regel nog wijzigen.",
+      "invoiced_number": "Deze tijd staat op {number}, dus alleen de notitie kan nog wijzigen.",
+      "credit_first": "Crediteer eerst de factuur als de uren niet kloppen.",
+      "invoiced": "Deze tijd staat op een factuur die je klant heeft, dus alleen de notitie kan nog wijzigen.",
+      "ask_if_wrong": "Vraag een beheerder als de uren niet kloppen."
     },
     "timer": {
       "what": "Waar werkt u aan?",

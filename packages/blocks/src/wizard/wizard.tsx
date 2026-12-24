@@ -34,6 +34,8 @@ export type TWizardStep = {
   content: ReactNode;
   /** What's wrong with the answer, if anything. Runs before moving on. */
   validate?: () => string | undefined;
+  /** Saves this answer before the next question comes. Resolves with an error to stay here. Not for the last question. */
+  onContinue?: () => Promise<string | undefined>;
   /** The question is optional and has no answer yet, so the button says "Skip". */
   canSkip?: boolean;
   /** Something is still running, such as an upload, so moving on has to wait. */
@@ -155,6 +157,19 @@ function WizardContent(
     if (target >= 0 && target !== index) moveTo(target);
   };
 
+  const saveAndMove = async (save: () => Promise<string | undefined>) => {
+    setIsSubmitting(true);
+    const message = await save();
+    setIsSubmitting(false);
+    if (!message) {
+      // An answer can add or remove later questions, not the ones before it
+      moveTo(index + 1);
+      return;
+    }
+    setSubmitError({ stepId: step.id, message });
+    focusStep(stepRef.current);
+  };
+
   const next = () => {
     if (isBlocked) return;
     if (step.validate?.()) {
@@ -164,6 +179,7 @@ function WizardContent(
     }
     setSubmitError(undefined);
     if (isLast) void submit();
+    else if (step.onContinue) void saveAndMove(step.onContinue);
     else moveTo(index + 1);
   };
 

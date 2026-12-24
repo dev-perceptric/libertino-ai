@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "如果工時有誤，請管理員重新開啟預算。",
       "closed_month": "{period}已關閉，因此工時維持不變。",
       "ask_to_change": "請管理員變更。",
-      "line_can_change": "您仍然可以變更專案、工作事項和預算項目。"
+      "line_can_change": "您仍然可以變更專案、工作事項和預算項目。",
+      "invoiced_number": "此工時已在 {number} 上，因此只能變更備註。",
+      "credit_first": "如果工時有誤，請先沖銷發票。",
+      "invoiced": "此工時已在客戶收到的發票上，因此只能變更備註。",
+      "ask_if_wrong": "如果工時有誤，請聯絡管理員。"
     },
     "timer": {
       "what": "您在做什麼工作？",

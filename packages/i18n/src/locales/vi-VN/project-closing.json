@@ -114,6 +114,8 @@
       "archived": "Đã lưu trữ",
       "filter": "Hiển thị khách hàng nào",
       "none_active": "Tất cả đều đã được lưu trữ. Hãy mời một khách hàng để bắt đầu lại hoặc đưa một khách hàng trở lại.",
+      "refused_invoices": "Khách hàng này có hóa đơn. Hãy lưu trữ thay vì xóa: hóa đơn vẫn còn, và người liên hệ của họ mất quyền truy cập.",
+      "refused_invoices_archived": "Khách hàng này có hóa đơn. Chúng được giữ cùng các khách hàng đã lưu trữ.",
       "refused_deals": "Có cơ hội với khách hàng này. Hãy lưu trữ thay vì xóa: các cơ hội vẫn còn, còn người của họ mất quyền truy cập.",
       "refused_deals_archived": "Có cơ hội với khách hàng này. Khách hàng vẫn nằm trong mục khách hàng đã lưu trữ."
     }

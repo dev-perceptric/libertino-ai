@@ -124,7 +124,8 @@
       "deal": "Verkaufschancen",
       "time_entry": "Zeit",
       "time_week": "Wochen mit Stunden",
-      "clock": "Uhr"
+      "clock": "Uhr",
+      "invoice": "Rechnungen"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Jemand reicht seine Woche zur Genehmigung ein",
         "approved": "Eine Woche mit Stunden wird genehmigt"
       },
-      "clock": "Zu einer festen Zeit"
+      "clock": "Zu einer festen Zeit",
+      "invoice": {
+        "created": "Eine Rechnung wird erstellt",
+        "sent": "Eine Rechnung wird gesendet",
+        "opened": "Ein Kunde öffnet eine Rechnung"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Erster Tag der Woche",
       "is_billable": "Abrechenbar",
       "text": "Text",
+      "invoice_kind": "Art des Dokuments",
+      "invoice_state": "Status",
+      "total": "Summe",
       "owner": "Betreut von",
       "stage": "Phase",
       "expected_close": "Voraussichtlicher Abschluss"
@@ -279,7 +288,15 @@
       "cancelled": "Abgebrochen",
       "on_track": "Im Plan",
       "at_risk": "Gefährdet",
-      "off_track": "Nicht im Plan"
+      "off_track": "Nicht im Plan",
+      "invoice": "Rechnung",
+      "credit_note": "Gutschrift",
+      "draft": "Entwurf",
+      "scheduled": "Geplant",
+      "sent": "Gesendet",
+      "partly_paid": "Teilweise bezahlt",
+      "paid": "Bezahlt",
+      "credited": "Gutgeschrieben"
     },
     "role": {
       "assigned": "Wem es zugewiesen ist",
@@ -290,7 +307,8 @@
       "sent_by": "Wer die Prüfung gesendet hat",
       "author": "Wer das letzte Update geschrieben hat",
       "person": "Wer die Zeit erfasst hat",
-      "owner": "Wer die Verkaufschance betreut"
+      "owner": "Wer die Verkaufschance betreut",
+      "invoice_owner": "Wer für die Rechnung verantwortlich ist"
     },
     "day": {
       "ago": "{days, plural, one {vor # Tag} other {vor # Tagen}}",
@@ -511,7 +529,9 @@
       "list": "Die ganze Liste",
       "count": "Wie viele es sind",
       "new_item": "Das Arbeitselement aus einem früheren Schritt",
-      "new_item_link": "Link zu diesem Arbeitselement"
+      "new_item_link": "Link zu diesem Arbeitselement",
+      "number": "Rechnungsnummer",
+      "total": "Summe"
     },
     "preview": {
       "title": "Vorschau",
@@ -812,6 +832,11 @@
         "title": "Lange Tage prüfen",
         "description": "Wenn jemand viele Stunden auf einmal erfasst, um eine Prüfung bitten.",
         "text": "Sie haben auf einmal '{minutes}' Minuten für '{name}' erfasst. Stimmt das?"
+      },
+      "invoice_opened": {
+        "title": "Erfahren, wann ein Kunde eine Rechnung öffnet",
+        "description": "Wenn ein Kunde eine Rechnung öffnet, der verantwortlichen Person Bescheid geben.",
+        "text": "'{client}' hat die Rechnung '{number}' geöffnet."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Name der Person"
+      },
+      "invoice": {
+        "date": "Rechnungsdatum"
       }
     }
   }

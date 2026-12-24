@@ -24,6 +24,7 @@ NOTIFYING = (
     "planning",
     "time_off",
     "budgets",
+    "billing",
     "sales",
     "reports",
     "automations",

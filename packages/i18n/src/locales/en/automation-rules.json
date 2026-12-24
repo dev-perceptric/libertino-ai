@@ -124,7 +124,8 @@
       "deal": "Deals",
       "time_entry": "Time",
       "time_week": "Weeks of hours",
-      "clock": "Clock"
+      "clock": "Clock",
+      "invoice": "Invoices"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Someone sends their week for approval",
         "approved": "A week of hours is approved"
       },
-      "clock": "At a set time"
+      "clock": "At a set time",
+      "invoice": {
+        "created": "An invoice is made",
+        "sent": "An invoice is sent",
+        "opened": "A client opens an invoice"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "First day of the week",
       "is_billable": "Billable",
       "text": "Text",
+      "invoice_kind": "Kind of document",
+      "invoice_state": "State",
+      "total": "Total",
       "owner": "Looked after by",
       "stage": "Stage",
       "expected_close": "Expected to close"
@@ -279,7 +288,15 @@
       "cancelled": "Cancelled",
       "on_track": "On track",
       "at_risk": "At risk",
-      "off_track": "Off track"
+      "off_track": "Off track",
+      "invoice": "Invoice",
+      "credit_note": "Credit note",
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sent": "Sent",
+      "partly_paid": "Partly paid",
+      "paid": "Paid",
+      "credited": "Credited"
     },
     "role": {
       "assigned": "Whoever is assigned",
@@ -290,7 +307,8 @@
       "sent_by": "Whoever sent the review",
       "author": "Whoever wrote the last update",
       "person": "Whoever logged the time",
-      "owner": "Whoever looks after the deal"
+      "owner": "Whoever looks after the deal",
+      "invoice_owner": "Whoever owns the invoice"
     },
     "day": {
       "ago": "{days, plural, one {# day ago} other {# days ago}}",
@@ -511,7 +529,9 @@
       "list": "The whole list",
       "count": "How many there are",
       "new_item": "The work item an earlier step made",
-      "new_item_link": "Link to that work item"
+      "new_item_link": "Link to that work item",
+      "number": "Invoice number",
+      "total": "Total"
     },
     "preview": {
       "title": "Preview",
@@ -812,6 +832,11 @@
         "title": "Check long days",
         "description": "When someone logs many hours at once, ask them to check it.",
         "text": "You logged '{minutes}' minutes at once for '{name}'. Is that right?"
+      },
+      "invoice_opened": {
+        "title": "Know when a client opens an invoice",
+        "description": "When a client opens an invoice, tell its owner.",
+        "text": "'{client}' opened invoice '{number}'."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Name of the person"
+      },
+      "invoice": {
+        "date": "Invoice date"
       }
     }
   }

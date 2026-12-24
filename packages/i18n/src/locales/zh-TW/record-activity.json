@@ -28,7 +28,10 @@
       "approved": "{name} 核准了此項",
       "sent_back": "{name} 退回了此項",
       "withdrawn": "{name} 收回了此項",
-      "cancelled": "{name} 取消了此項"
+      "cancelled": "{name} 取消了此項",
+      "opened": "{name} 開啟了此項",
+      "credited": "{name} 沖銷了此項",
+      "scheduled": "{name} 安排了寄送日期"
     },
     "types": {
       "work_item": "工作事項",
@@ -47,6 +50,7 @@
       "time_off": "休假",
       "report": "報告",
       "automation": "自動化",
+      "invoice": "發票",
       "deal": "商機",
       "budget": "預算",
       "time_entry": "工時紀錄",
@@ -57,6 +61,7 @@
       "default": "建立、變更或刪除",
       "review": "傳送給客戶，或客戶已答覆",
       "client_contact": "加入入口網站",
+      "invoice": "已建立、已寄出或由客戶開啟",
       "time_week": "已送出、已核准或已退回"
     }
   }

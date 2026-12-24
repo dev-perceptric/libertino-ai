@@ -28,7 +28,10 @@
       "approved": "{name} lo ha aprobado",
       "sent_back": "{name} lo ha devuelto",
       "withdrawn": "{name} lo ha retirado",
-      "cancelled": "{name} lo ha cancelado"
+      "cancelled": "{name} lo ha cancelado",
+      "opened": "{name} lo ha abierto",
+      "credited": "{name} lo ha abonado",
+      "scheduled": "{name} ha programado el envío"
     },
     "types": {
       "work_item": "Elementos de trabajo",
@@ -47,6 +50,7 @@
       "time_off": "Ausencias",
       "report": "Informes",
       "automation": "Automatizaciones",
+      "invoice": "Facturas",
       "deal": "Oportunidades",
       "budget": "Presupuestos",
       "time_entry": "Registros de tiempo",
@@ -57,6 +61,7 @@
       "default": "Creación, cambio o eliminación",
       "review": "Envío a un cliente o respuesta",
       "client_contact": "Se ha unido al portal",
+      "invoice": "Creada, enviada o abierta por un cliente",
       "time_week": "Enviadas, aprobadas o devueltas"
     }
   }

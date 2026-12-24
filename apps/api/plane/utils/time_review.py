@@ -135,8 +135,11 @@ def needed(note) -> str:
 
 
 def on_an_invoice(entries, user) -> dict:
-    """What a module like billing holds on to. Those hours stay approved."""
+    """What a module like billing holds on to. Those hours stay approved, and the others can't be billed meanwhile."""
     entries, found = list(entries), {}
+    held = TimeEntry.objects.select_for_update(no_key=True, of=("self",)).filter(id__in=[one.id for one in entries])
+    # Reading them is what takes the locks
+    list(held.order_by("id").values_list("id", flat=True))
     for find in registry.load(registry.TIME_LOCKS):
         found = {**find(entries, user), **found}
     return found

@@ -31,6 +31,7 @@ export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = {
   reports: "reports",
   planning: "planning",
   time_off: "time_off",
+  invoices: "billing",
 };
 
 /** Which parts of the app this workspace uses. */

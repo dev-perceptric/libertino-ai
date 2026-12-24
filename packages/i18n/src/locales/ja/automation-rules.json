@@ -124,7 +124,8 @@
       "deal": "商談",
       "time_entry": "時間",
       "time_week": "週の時間",
-      "clock": "時計"
+      "clock": "時計",
+      "invoice": "請求書"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "だれかが週の時間を承認に送ったとき",
         "approved": "週の時間が承認されたとき"
       },
-      "clock": "決まった時刻"
+      "clock": "決まった時刻",
+      "invoice": {
+        "created": "請求書が作成されたとき",
+        "sent": "請求書が送信されたとき",
+        "opened": "クライアントが請求書を開いたとき"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "週の最初の日",
       "is_billable": "請求対象",
       "text": "テキスト",
+      "invoice_kind": "書類の種類",
+      "invoice_state": "ステータス",
+      "total": "合計",
       "owner": "商談の担当者",
       "stage": "段階",
       "expected_close": "完了予定"
@@ -279,7 +288,15 @@
       "cancelled": "キャンセル",
       "on_track": "順調",
       "at_risk": "リスクあり",
-      "off_track": "難航中"
+      "off_track": "難航中",
+      "invoice": "請求書",
+      "credit_note": "クレジットノート",
+      "draft": "下書き",
+      "scheduled": "送信予定",
+      "sent": "送信済み",
+      "partly_paid": "一部支払い済み",
+      "paid": "支払い済み",
+      "credited": "取り消し済み"
     },
     "role": {
       "assigned": "担当者",
@@ -290,7 +307,8 @@
       "sent_by": "確認を送った人",
       "author": "最新の更新を書いた人",
       "person": "時間を記録した人",
-      "owner": "商談の担当者"
+      "owner": "商談の担当者",
+      "invoice_owner": "請求書の担当者"
     },
     "day": {
       "ago": "{days, plural, one {#日前} other {#日前}}",
@@ -511,7 +529,9 @@
       "list": "一覧全体",
       "count": "件数",
       "new_item": "前のステップで作成した作業項目",
-      "new_item_link": "その作業項目へのリンク"
+      "new_item_link": "その作業項目へのリンク",
+      "number": "請求書番号",
+      "total": "合計"
     },
     "preview": {
       "title": "プレビュー",
@@ -812,6 +832,11 @@
         "title": "長い1日を確認する",
         "description": "一度に長い時間が記録されたら、本人に確認を頼みます。",
         "text": "'{name}'に一度に'{minutes}'分を記録しました。正しいですか？"
+      },
+      "invoice_opened": {
+        "title": "クライアントが請求書を開いたことを知る",
+        "description": "クライアントが請求書を開いたら、担当者に知らせます。",
+        "text": "'{client}'が請求書'{number}'を開きました。"
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "担当者の名前"
+      },
+      "invoice": {
+        "date": "請求書の日付"
       }
     }
   }

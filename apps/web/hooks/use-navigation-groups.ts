@@ -15,6 +15,9 @@ import { MODULE_OF_PAGE, useModules } from "@/hooks/use-modules";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 
+/** Pages that would only say someone can't see amounts. */
+const ABOUT_MONEY: ReadonlySet<string> = new Set(["deals", "invoices"]);
+
 /** Whether a page has something for this person: its module is on, and they see the amounts it's about. */
 export const useIsPageOn = (workspaceSlug: string): ((key: string) => boolean) => {
   const { isOn } = useModules(workspaceSlug);
@@ -22,7 +25,7 @@ export const useIsPageOn = (workspaceSlug: string): ((key: string) => boolean) =
   return useCallback(
     (key: string) => {
       const pageModule = MODULE_OF_PAGE[key];
-      return (!pageModule || isOn(pageModule)) && (key !== "deals" || seesSome);
+      return (!pageModule || isOn(pageModule)) && (!ABOUT_MONEY.has(key) || seesSome);
     },
     [isOn, seesSome]
   );

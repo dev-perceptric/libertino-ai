@@ -54,7 +54,8 @@ class TestSwitches:
             {"key": "time", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "planning", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "time_off", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
-            {"key": "budgets", "is_on": False, "can_switch": True, "needs": None, "needed_by": ["sales"]},
+            {"key": "budgets", "is_on": False, "can_switch": True, "needs": None, "needed_by": ["billing", "sales"]},
+            {"key": "billing", "is_on": False, "can_switch": True, "needs": "budgets", "needed_by": []},
             {"key": "sales", "is_on": False, "can_switch": True, "needs": "budgets", "needed_by": []},
             {"key": "reports", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "automations", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
@@ -91,8 +92,8 @@ class TestSwitches:
         with pytest.raises(ValueError):
             turn_off(ws, "projects")
 
-    @pytest.mark.parametrize("key", ["x", "billing", "", None, ["time"]])
-    def test_unknown_or_unbuilt_module_is_refused(self, admin, key):
+    @pytest.mark.parametrize("key", ["x", "invoices", "", None, ["time"]])
+    def test_unknown_module_is_refused(self, admin, key):
         response = _switch(admin, key, True)
         assert (response.status_code, response.data) == (400, {"error": "There's no module with that name here."})
 

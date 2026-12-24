@@ -60,7 +60,7 @@ from plane.utils.time_entries import (
     told_values,
 )
 from plane.utils.time_errors import Conflict, refuse
-from plane.utils.time_locks import all_locks, approval_is_on, check_locks, check_unlocked, lock_data, locks_for
+from plane.utils.time_locks import COUNTS, all_locks, approval_is_on, check_locks, check_unlocked, lock_data, locks_for
 from plane.utils.time_tracking import (
     IS_BILLED,
     MAX_MINUTES,
@@ -168,6 +168,19 @@ class StopTimerSerializer(EntrySerializer):
 CANT_TAKE_IT = "This line can't take this time. Pick another line, or save the time without one."
 
 
+class EntryMoved(Conflict):
+    """Someone changed this entry between looking at it and saving it."""
+
+    def __init__(self):
+        super().__init__("Someone changed these hours just now. Look again.", code="changed")
+
+
+def lock_entry(entry):
+    """The entry as it is now. Nobody changes or invoices it until this is saved."""
+    entries = TimeEntry.objects.select_for_update(no_key=True, of=("self",)).select_related(*ENTRY_PARTS)
+    return entries.get(pk=entry.pk)
+
+
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
@@ -193,6 +206,14 @@ class EntrySaver:
 
         Answers the minutes that ended up without a line because their line was full.
         """
+        try:
+            return self._save(entry, data)
+        except EntryMoved:
+            # What was checked was about the old numbers, so all of it starts again
+            entry = TimeEntry.objects.select_related(*ENTRY_PARTS).get(pk=entry.pk)
+            return self._save(entry, data)
+
+    def _save(self, entry, data):
         with transaction.atomic():
             is_new = entry._state.adding
             goes_to = (data.get("user_id") or entry.user_id, data.get("date", entry.date))
@@ -237,6 +258,8 @@ class EntrySaver:
                 is_shared = self.has_lines and line and is_note_shared(line)
                 entry.note_shared_with_id = line.budget.client_id if is_shared else None
             rest = check_room(entry, before, data) if self.has_lines else None
+            if not is_new:
+                self.hold(entry, before, changed)
             self.write(entry, is_new)
             is_other = record_entry(
                 entry, old_values, actor=self.money.user, is_other_note=not is_new and "note" in changed
@@ -263,6 +286,7 @@ class EntrySaver:
             held = Held(self.workspace, [entry], [], by=user)
             if held:
                 read_again(entry, held)
+            entry = lock_entry(entry)
             check_unlocked(entry, {"delete"}, user)
             record_activity(entry, "deleted", actor=user)
             tell_person(entry, "removed", actor=user)
@@ -304,6 +328,14 @@ class EntrySaver:
                 tell_person(entry, "removed", actor=actor, person=old_user, values=was)
         elif is_other:
             tell_person(entry, "changed", actor=actor)
+
+    def hold(self, entry, before, changed):
+        """Nobody changes or invoices it from here on. It may have gone out since the first look."""
+        stored = lock_entry(entry)
+        if self.what_counts(stored) != before:
+            raise EntryMoved()
+        if changed & COUNTS:
+            check_locks(self.locks_on(stored), changed)
 
     def is_for_them(self, entry):
         """Whether the line it's on is still for this client and this project."""
