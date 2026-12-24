@@ -15,7 +15,7 @@ from plane.app.views.planning.bookings import PICK_DAYS, PICK_PROJECT
 from plane.db.models import Booking, BookingDivide, ClientCompany, Issue, Placeholder, WorkspaceMember
 from plane.utils.api import asked_page
 from plane.utils.approvals import today_of
-from plane.utils.left_to_plan import Bookings, not_planned, project_bars, rooms_for_booking
+from plane.utils.left_to_plan import Bookings, not_planned, project_bars, rooms_for_booking, sees_every_maybe
 from plane.utils.modules import module_is_off, module_on
 from plane.utils.money import Money
 from plane.utils.planning.errors import BookingError
@@ -88,11 +88,6 @@ def room_data(room, bookings, sees_maybe) -> dict:
     if not sees_maybe:
         del data["maybe_minutes"]
     return data
-
-
-def sees_every_maybe(access) -> bool:
-    """An admin can hide bookings that aren't certain. A sum over some of them would be wrong, so it's left out."""
-    return access.settings.shows_maybe or access.is_admin
 
 
 class BookingLinesEndpoint(LeftBaseView):
