@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "已刪除的內容",
+    "description": "誤刪了內容？您可以在限定時間內從這裡還原。",
+    "kind": "類型",
+    "all_kinds": "所有類型",
+    "deleted_by": "由 {name} 於 {date} 刪除",
+    "deleted_on": "於 {date} 刪除",
+    "until": "可在 {date} 前還原",
+    "restore": "還原",
+    "restore_name": "還原 {name}",
+    "restoring": "正在還原",
+    "open": "開啟",
+    "restored": "已還原：{name}",
+    "failed": "未能還原 {name}",
+    "none_of_kind": "沒有此類型的已刪除內容。",
+    "ask": {
+      "title": "要還原 {name} 嗎？",
+      "description": "以下人員將可以再次開啟客戶入口網站：{people}。"
+    },
+    "empty": {
+      "title": "沒有可還原的內容",
+      "description": "您刪除客戶或預算等內容後，可以在這裡找到。"
+    },
+    "left_out": "{count, plural, one {有 # 項相關內容未能一併還原。} other {有 # 項相關內容未能一併還原。}}"
+  }
+}

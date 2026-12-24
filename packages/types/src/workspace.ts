@@ -161,6 +161,32 @@ export interface IWorkspaceProjectSearchResult {
   workspace__slug: string;
 }
 
+/** A client, a deal, an invoice and so on. Without access to them, or with their module off, there's no list. */
+export type TRecordSearchResult = {
+  id: string;
+  name: string;
+  detail: string;
+  workspace__slug: string;
+  /** Of a proposal */
+  deal_id?: string;
+  /** Of a booking and of time off, as YYYY-MM-DD. Someone who is ill may have no last day yet. */
+  first_day?: string;
+  last_day?: string | null;
+  /** Empty for a booking of a placeholder */
+  person_id?: string | null;
+};
+
+export type TRecordSearchKey =
+  | "client"
+  | "contact"
+  | "deal"
+  | "proposal"
+  | "budget"
+  | "expense"
+  | "invoice"
+  | "booking"
+  | "time_off";
+
 export interface IWorkspaceSearchResults {
   results: {
     workspace: IWorkspaceSearchResult[];
@@ -170,7 +196,7 @@ export interface IWorkspaceSearchResults {
     module: IWorkspaceDefaultSearchResult[];
     issue_view: IWorkspaceDefaultSearchResult[];
     page: IWorkspacePageSearchResult[];
-  };
+  } & Partial<Record<TRecordSearchKey, TRecordSearchResult[]>>;
 }
 
 export interface IProductUpdateResponse {

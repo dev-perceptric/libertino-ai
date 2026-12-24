@@ -8,6 +8,7 @@ import { Command } from "cmdk";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceSearchResults } from "@plane/types";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -18,13 +19,17 @@ import { POWER_K_SEARCH_RESULTS_GROUPS_MAP } from "./search-results-map";
 type Props = {
   closePalette: () => void;
   results: IWorkspaceSearchResults;
+  /** What these are the results of. */
+  query: string;
 };
 
 export const PowerKModalSearchResults = observer(function PowerKModalSearchResults(props: Props) {
-  const { closePalette, results } = props;
+  const { closePalette, results, query } = props;
   // router
   const router = useAppRouter();
   const { projectId: routerProjectId } = useParams();
+  // hooks
+  const { t } = useTranslation();
   // derived values
   const projectId = routerProjectId?.toString();
 
@@ -35,10 +40,13 @@ export const PowerKModalSearchResults = observer(function PowerKModalSearchResul
         const currentSection = POWER_K_SEARCH_RESULTS_GROUPS_MAP[key as keyof typeof POWER_K_SEARCH_RESULTS_GROUPS_MAP];
 
         if (!currentSection) return null;
-        if (section.length <= 0) return null;
+        if (!section || section.length <= 0) return null;
 
         return (
-          <Command.Group key={key} heading={currentSection.title}>
+          <Command.Group
+            key={key}
+            heading={currentSection.i18n_title ? t(currentSection.i18n_title) : currentSection.title}
+          >
             {section.map((item) => {
               let value = `${key}-${item?.id}-${item.name}`;
 
@@ -48,6 +56,12 @@ export const PowerKModalSearchResults = observer(function PowerKModalSearchResul
 
               if ("sequence_id" in item) {
                 value = `${value}-${item.sequence_id}`;
+              }
+
+              // The server also looks at what isn't on screen, such as an email address. Without the words in here, the
+              // list would hide what it found that way
+              if ("detail" in item) {
+                value = `${key}-${query}-${item.id}-${item.name}`;
               }
 
               return (

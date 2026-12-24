@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Elemente șterse",
+    "description": "Ați șters ceva din greșeală? Îl puteți restaura aici pentru o perioadă limitată.",
+    "kind": "Tip",
+    "all_kinds": "Toate tipurile",
+    "deleted_by": "Șters de {name} pe {date}",
+    "deleted_on": "Șters pe {date}",
+    "until": "Îl puteți restaura până pe {date}",
+    "restore": "Restaurați",
+    "restore_name": "Restaurați {name}",
+    "restoring": "Se restaurează",
+    "open": "Deschideți",
+    "restored": "Restaurat: {name}",
+    "failed": "{name} nu a fost restaurat",
+    "none_of_kind": "Nu există elemente șterse de acest tip.",
+    "ask": {
+      "title": "Restaurați {name}?",
+      "description": "Aceste persoane vor putea deschide din nou portalul pentru clienți: {people}."
+    },
+    "empty": {
+      "title": "Nimic de restaurat",
+      "description": "Când ștergeți ceva, cum ar fi un client sau un buget, îl găsiți aici."
+    },
+    "left_out": "{count, plural, one {# element asociat nu a putut fi restaurat.} few {# elemente asociate nu au putut fi restaurate.} other {# de elemente asociate nu au putut fi restaurate.}}"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Mục đã xóa",
+    "description": "Bạn đã xóa nhầm? Bạn có thể khôi phục tại đây trong một thời gian giới hạn.",
+    "kind": "Loại",
+    "all_kinds": "Tất cả các loại",
+    "deleted_by": "{name} đã xóa vào {date}",
+    "deleted_on": "Đã xóa vào {date}",
+    "until": "Bạn có thể khôi phục đến {date}",
+    "restore": "Khôi phục",
+    "restore_name": "Khôi phục {name}",
+    "restoring": "Đang khôi phục",
+    "open": "Mở",
+    "restored": "Đã khôi phục: {name}",
+    "failed": "Chưa khôi phục được {name}",
+    "none_of_kind": "Không có mục đã xóa nào thuộc loại này.",
+    "ask": {
+      "title": "Khôi phục {name}?",
+      "description": "Những người này sẽ có thể mở lại cổng khách hàng: {people}."
+    },
+    "empty": {
+      "title": "Không có gì để khôi phục",
+      "description": "Khi bạn xóa một mục, chẳng hạn khách hàng hoặc ngân sách, bạn sẽ thấy mục đó ở đây."
+    },
+    "left_out": "{count, plural, one {Không thể khôi phục # mục đi kèm.} other {Không thể khôi phục # mục đi kèm.}}"
+  }
+}

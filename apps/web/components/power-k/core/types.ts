@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// plane imports
+import type { TRecordSearchKey } from "@plane/types";
 import type { useRouter } from "next/navigation";
 
 export type TPowerKContextType = "work-item" | "page" | "cycle" | "module";
@@ -126,4 +128,12 @@ export type TSelectionPageProps<T = any> = {
   onClose: () => void;
 };
 
-export type TPowerKSearchResultsKeys = "workspace" | "project" | "issue" | "cycle" | "module" | "issue_view" | "page";
+export type TPowerKSearchResultsKeys =
+  | "workspace"
+  | "project"
+  | "issue"
+  | "cycle"
+  | "module"
+  | "issue_view"
+  | "page"
+  | TRecordSearchKey;

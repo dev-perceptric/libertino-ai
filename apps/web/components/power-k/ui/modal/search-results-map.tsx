@@ -19,11 +19,15 @@ import type {
   IWorkspacePageSearchResult,
   IWorkspaceProjectSearchResult,
   IWorkspaceSearchResult,
+  TRecordSearchKey,
+  TRecordSearchResult,
 } from "@plane/types";
 import { generateWorkItemLink } from "@plane/utils";
 // components
+import { RECORD_KINDS } from "@/components/common/record-kinds";
 import type { TPowerKSearchResultsKeys } from "@/components/power-k/core/types";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { useDays } from "@/components/time-off/helper";
 
 export type TPowerKSearchResultGroupDetails = {
   icon?: React.ComponentType<{ className?: string }>;
@@ -32,6 +36,31 @@ export type TPowerKSearchResultGroupDetails = {
   itemName: (item: any) => React.ReactNode;
   path: (item: any, projectId: string | undefined) => string;
   title: string;
+  /** Used in place of the title, in the language of the reader. */
+  i18n_title?: string;
+};
+
+function RecordName({ record }: { record: TRecordSearchResult }) {
+  const { formatDays } = useDays();
+  const { name, detail, first_day: firstDay, last_day: lastDay = null } = record;
+  const about = firstDay ? formatDays({ first_day: firstDay, last_day: lastDay }) : detail;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span className="truncate">{name}</span>
+      {about && <span className="max-w-1/2 shrink-0 truncate text-caption-sm-regular text-tertiary">{about}</span>}
+    </span>
+  );
+}
+
+const getRecordGroup = (key: TRecordSearchKey): TPowerKSearchResultGroupDetails => {
+  const { icon, label, path } = RECORD_KINDS[key];
+  return {
+    icon,
+    itemName: (record: TRecordSearchResult) => <RecordName record={record} />,
+    path: (record: TRecordSearchResult) => `/${record.workspace__slug}/${path(record)}`,
+    title: "",
+    i18n_title: label,
+  };
 };
 
 export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys, TPowerKSearchResultGroupDetails> = {
@@ -121,4 +150,13 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
     path: (workspace: IWorkspaceSearchResult) => `/${workspace?.slug}/`,
     title: "Workspaces",
   },
+  client: getRecordGroup("client"),
+  contact: getRecordGroup("contact"),
+  deal: getRecordGroup("deal"),
+  proposal: getRecordGroup("proposal"),
+  budget: getRecordGroup("budget"),
+  expense: getRecordGroup("expense"),
+  invoice: getRecordGroup("invoice"),
+  booking: getRecordGroup("booking"),
+  time_off: getRecordGroup("time_off"),
 };

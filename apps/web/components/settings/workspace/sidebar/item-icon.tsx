@@ -23,6 +23,7 @@ import {
   NumberedListOutline,
   ReceiptOutline,
   ReleaseTagOutline,
+  RestoreOutline,
   RequestOutline,
   TemplatesOutline,
   TriggerOutline,
@@ -54,4 +55,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   billing: ReceiptOutline,
   "online-payments": CardOutline,
   reminders: AutoReminderOutline,
+  "deleted-items": RestoreOutline,
 };

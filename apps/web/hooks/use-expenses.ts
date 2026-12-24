@@ -27,6 +27,19 @@ export const useExpenses = (workspaceSlug: string, filters: TExpenseFilters, cou
   return { ...expenses, canView };
 };
 
+/** The one a link points to. */
+export const useExpense = (workspaceSlug: string, expenseId: string | undefined, onError: (error: unknown) => void) => {
+  const canView = useCanViewBudgets(workspaceSlug);
+  const { data, isValidating } = useSWR(
+    // On its own, or it would load again while the page is still open on one that was just deleted
+    canView && expenseId ? `LINKED_EXPENSE_${expenseId}` : null,
+    () => expenseService.expense(workspaceSlug, expenseId ?? ""),
+    { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false, onError }
+  );
+  // The form keeps what it starts with, so an older copy won't do
+  return isValidating ? undefined : data;
+};
+
 /** `totals` are of the whole list, also when only a part of the rows was asked for. */
 export const loadExpenses = async (workspaceSlug: string, filters: TExpenseFilters, count: number) => {
   let totals: Awaited<ReturnType<typeof expenseService.list>>["totals"];

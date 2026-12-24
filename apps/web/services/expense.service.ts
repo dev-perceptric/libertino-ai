@@ -38,6 +38,10 @@ export class ExpenseService extends APIService {
     return readAnswer(this.get(this.url(workspaceSlug), { params }));
   }
 
+  expense(workspaceSlug: string, expenseId: string): Promise<TExpense> {
+    return readAnswer(this.get(this.url(workspaceSlug, `${expenseId}/`)));
+  }
+
   create(workspaceSlug: string, data: TExpensePayload): Promise<TExpense> {
     return readAnswer(this.post(this.url(workspaceSlug), data));
   }

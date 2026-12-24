@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Verwijderde items",
+    "description": "Iets per ongeluk verwijderd? Hier kunt u het nog een beperkte tijd terugzetten.",
+    "kind": "Soort",
+    "all_kinds": "Alle soorten",
+    "deleted_by": "Verwijderd door {name} op {date}",
+    "deleted_on": "Verwijderd op {date}",
+    "until": "U kunt dit terugzetten tot en met {date}",
+    "restore": "Terugzetten",
+    "restore_name": "{name} terugzetten",
+    "restoring": "Bezig met terugzetten",
+    "open": "Openen",
+    "restored": "Teruggezet: {name}",
+    "failed": "{name} is niet teruggezet",
+    "none_of_kind": "Er zijn geen verwijderde items van deze soort.",
+    "ask": {
+      "title": "{name} terugzetten?",
+      "description": "Deze mensen kunnen het klantenportaal dan weer openen: {people}."
+    },
+    "empty": {
+      "title": "Niets om terug te zetten",
+      "description": "Als u iets verwijdert, zoals een klant of een budget, vindt u het hier terug."
+    },
+    "left_out": "{count, plural, one {# onderdeel dat erbij hoorde, kon niet mee terug.} other {# onderdelen die erbij hoorden, konden niet mee terug.}}"
+  }
+}

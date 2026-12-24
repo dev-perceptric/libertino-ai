@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Éléments supprimés",
+    "description": "Vous avez supprimé quelque chose par erreur ? Vous pouvez le restaurer ici pendant un temps limité.",
+    "kind": "Type",
+    "all_kinds": "Tous les types",
+    "deleted_by": "Supprimé par {name} le {date}",
+    "deleted_on": "Supprimé le {date}",
+    "until": "Vous pouvez le restaurer jusqu’au {date}",
+    "restore": "Restaurer",
+    "restore_name": "Restaurer {name}",
+    "restoring": "Restauration en cours",
+    "open": "Ouvrir",
+    "restored": "Élément restauré : {name}",
+    "failed": "{name} n’a pas été restauré",
+    "none_of_kind": "Il n’y a aucun élément supprimé de ce type.",
+    "ask": {
+      "title": "Restaurer {name} ?",
+      "description": "Ces personnes pourront de nouveau ouvrir le portail client : {people}."
+    },
+    "empty": {
+      "title": "Rien à restaurer",
+      "description": "Lorsque vous supprimez quelque chose, comme un client ou un budget, vous le retrouvez ici."
+    },
+    "left_out": "{count, plural, one {# élément qui en faisait partie n’a pas pu être restauré.} many {# éléments qui en faisaient partie n’ont pas pu être restaurés.} other {# éléments qui en faisaient partie n’ont pas pu être restaurés.}}"
+  }
+}

@@ -32,7 +32,8 @@ export type TWorkspaceSettingsTabs =
   | "time-off"
   | "billing"
   | "online-payments"
-  | "reminders";
+  | "reminders"
+  | "deleted-items";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

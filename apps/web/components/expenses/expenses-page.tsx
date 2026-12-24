@@ -37,7 +37,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useBudgets } from "@/hooks/use-budgets";
 import { useClients } from "@/hooks/use-clients";
-import { loadExpenses, useExpenses } from "@/hooks/use-expenses";
+import { loadExpenses, useExpense, useExpenses } from "@/hooks/use-expenses";
 import { useIsModuleOn } from "@/hooks/use-modules";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 // local imports
@@ -66,7 +66,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
   const { workspaceUserInfo } = useUserPermissions();
   const { workspace, getUserDetails } = useMember();
   // hooks
-  const { filters, show, isAsking } = useExpensesAddress(workspaceSlug);
+  const { filters, show, isAsking, expenseId } = useExpensesAddress(workspaceSlug);
   const { data, canView } = useExpenses(workspaceSlug, filters, FIRST_PAGE);
   const { data: budgetList } = useBudgets(workspaceSlug);
   const { data: clients } = useClients(workspaceSlug);
@@ -74,6 +74,10 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
   const isBillingOn = useIsModuleOn(workspaceSlug, "billing");
   const { t } = useTranslation();
   const formatMoney = useMoney();
+  const linked = useExpense(workspaceSlug, expenseId, (error) => {
+    showTimeError(t("client_portal.common.load_failed"), error, t("client_portal.common.try_again"));
+    show(filters);
+  });
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const hasFilters = Object.keys(filters).length > 0;
@@ -90,7 +94,10 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
       ? [{ value: id, label: `${details.first_name ?? ""} ${details.last_name ?? ""}`.trim() || details.display_name }]
       : [];
   });
-  const open = isAsking ? { place: { budget_id: filters.budget ?? null, client_id: filters.client ?? null } } : opened;
+  const getOpen = (): TOpenExpense | undefined => {
+    if (isAsking) return { place: { budget_id: filters.budget ?? null, client_id: filters.client ?? null } };
+    return linked ? { expense: linked } : opened;
+  };
 
   const showFilters = (change: Record<keyof TExpenseFilters, string | null> | Partial<TExpenseFilters>) => {
     setSelected([]);
@@ -100,7 +107,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
   const add = () => show(filters, true);
   const close = () => {
     setOpened(undefined);
-    if (isAsking) show(filters);
+    if (isAsking || expenseId) show(filters);
   };
 
   const renderFilter = (
@@ -284,7 +291,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
           </div>
         )}
       </ContentWrapper>
-      <ExpenseDialog workspaceSlug={workspaceSlug} open={open} onClose={close} />
+      <ExpenseDialog workspaceSlug={workspaceSlug} open={getOpen()} onClose={close} />
       <PlaceDialog
         workspaceSlug={workspaceSlug}
         expenseIds={selected}
