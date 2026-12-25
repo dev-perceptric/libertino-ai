@@ -32,6 +32,7 @@ const sample = (s, i) => `<div class="sample" role="tabpanel" id="say-${s.id}" a
 <div class="reply ${s.hue}"><div>${s.answer.map((p) => `<p>${p}</p>`).join('')}${s.code ? code(s.code) : ''}</div><span>Libertino</span></div>
 </div>`;
 
+const quote = ([words, from], cls = '') => `<figure class="right${cls && ` ${cls}`}"><blockquote>${words}</blockquote><figcaption>${from}</figcaption></figure>`;
 const SIGN_UP = '/chat/agent';
 
 export const render = () => `<!doctype html>
@@ -41,7 +42,7 @@ export const render = () => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Libertino: The AI for Creative Liberty</title>
-<meta name="description" content="A private, open-minded AI for adults. Your chats stay on your device.">
+<meta name="description" content="Think without permission. Write without fear. A private, open-minded AI for adults, with chats that stay on your device.">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,7 +55,7 @@ ${css()}
 <body>
 <header class="bar">
 <a href="/" class="name">${pixel('mark', 2)}Libertino</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Main"><a href="#features">Features</a><a href="#declaration">Declaration</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
 <a href="/login" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start chatting</a>
 </header>
 
@@ -65,21 +66,21 @@ ${css()}
 <div class="air" aria-hidden="true">${pixel('balloon', 4)}</div>
 <div class="tower" aria-hidden="true">${pixel('tower', 4)}</div>
 <h1>The AI for <span class="nowrap">${pixel('torch', 4, 'torch')}Creative</span> Liberty</h1>
-<p class="lead">A private, open-minded AI for adults. Say what you mean, and keep it to yourself.</p>
+<p class="lead">Think without permission. Write without fear. Keep every word yours.</p>
 <a href="/chat/agent" class="ask"><b>Ask anything</b><i>${pixel('up', 2)}</i></a>
-<p class="note">Free to try. No card, nothing to install.</p>
+<p class="note">Private and open-minded, for adults. Free to try.</p>
 </div>
 
 <div class="strip" aria-label="Models you can pick">${both('div', 'run', strip(C.MODELS.open), strip(C.MODELS.sealed))}</div>
 
 <section class="sand outlook">
 <svg class="strings" data-strings aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 520"></svg>
-<h2>No one else should keep a copy of your</h2>
+<h2>No company should own</h2>
 <ul data-words>${C.OUTLOOK.map((w, i) => `<li${i ? '' : ' class="on"'}>${w}</li>`).join('')}</ul>
 </section>
 
 <section id="features">
-<h2 class="big">You decide what you talk about <br>and who gets to know.</h2>
+<h2 class="big">Your mind <br>answers to no one.</h2>
 <div class="rows">
 <nav class="index" aria-label="Features">${C.ROWS.map((r) => `<a href="#${r.id}">${r.nav}${pixel('next', 2)}</a>`).join('')}</nav>
 <div>
@@ -90,11 +91,16 @@ ${each(C.ROWS, row)}
 
 <section class="painting" aria-label="Liberty Leading the People">
 <figure><img src="/img/liberty-hero.jpg" width="1848" height="1556" loading="lazy" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares"><figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption></figure>
-<div><h2>She didn’t ask permission either.</h2><p>Plenty of good writing started as something nobody was supposed to say. Most AI softens it, refuses it, or remembers it. Libertino helps you write it.</p>${go('/rules', 'See what it writes')}</div>
+<div><h2>She didn’t ask permission either.</h2><p>In 1830 Paris rose up, and Delacroix painted Liberty leading the way. The barricades look different now: a question you almost deleted, a story you were told to soften, a machine that says no.</p><p>Pick up the flag.</p>${go(SIGN_UP, 'Speak freely')}</div>
+</section>
+
+<section id="declaration" class="declare">
+${quote(C.RIGHTS.speech, 'h2')}
+<ol>${C.ARTICLES.map(([title, text], i) => `<li><span>Article ${i + 1}</span><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol>
 </section>
 
 <section id="examples">
-<div class="top"><h2>Ask it like you’d ask a friend.</h2>${go(SIGN_UP, 'Try your own')}</div>
+<div class="top"><h2>Ask what you were told not to.</h2>${go(SIGN_UP, 'Ask your own')}</div>
 <div class="tabs" data-tabs>
 <div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical">${C.SAMPLES.map((s, i) => `<button type="button" role="tab" id="tab-${s.id}" aria-controls="say-${s.id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${icon(s.icon)}${s.name}</button>`).join('')}</div>
 <div class="panels">
@@ -105,32 +111,33 @@ ${each(C.SAMPLES, sample)}
 </section>
 
 <section id="uses">
-<div class="top"><h2>What you can bring to it.</h2></div>
+<div class="top"><h2>What free people ask.</h2></div>
 <ul class="grid4">${C.USES.map(([i, title, text, say]) => `<li>${icon(i)}<h3>${title}</h3><p>${text}</p><q>${say}</q></li>`).join('')}</ul>
 </section>
 
 <section id="path" class="sand">
-<h2 class="big">Follow one message.</h2>
+<h2 class="big">Don’t trust us. <br>Follow the message.</h2>
 ${both('ol', 'grid4 path', path(C.PATHS.open), path(C.PATHS.sealed))}
 <div class="ledger">
 <div><h3>What we store</h3>${marked('check', C.STORED)}</div>
 <div><h3>What we never store</h3>${marked('cross', C.NOT_STORED)}</div>
-<div class="more"><p>The whole privacy page is short and in plain words.</p>${go('/privacy', 'Read the privacy page')}</div>
+<div class="more"><p>Freedom needs receipts. Ours are short and in plain words.</p>${go('/privacy', 'Read the privacy page')}</div>
 </div>
 </section>
 
 <section id="models">
-<div class="top"><h2>Pick the brain.</h2><p>All open models. Change whenever you like.</p></div>
+<div class="top"><h2>No single AI rules here.</h2><p>All open models. Change sides whenever you like.</p></div>
 ${both('ul', 'models', models(C.MODELS.open), models(C.MODELS.sealed))}
 </section>
 
 <section id="limits" class="willing">
-<div class="will"><h2>It will write</h2>${marked('check', C.WRITES)}</div>
-<div class="wont"><h2>It never will</h2>${marked('cross', C.REFUSES)}</div>
+${quote(C.RIGHTS.limit)}
+<div class="will"><h2>Free to write</h2>${marked('check', C.WRITES)}</div>
+<div class="wont"><h2>The line we hold</h2>${marked('cross', C.REFUSES)}</div>
 </section>
 
 <section id="different">
-<div class="top"><h2>How Libertino is different.</h2></div>
+<div class="top"><h2>Tame AI, or free AI.</h2></div>
 <table class="versus">
 <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
 <tbody>
@@ -140,18 +147,18 @@ ${each(C.VERSUS, ([what, us, them, when]) => `<tr${when ? ` class="when-${when}"
 </section>
 
 <section id="pricing">
-<div class="top"><h2>Pricing.</h2>
+<div class="top"><h2>The price of liberty.</h2>
 <fieldset class="switch" aria-label="Billing period"><label><input type="radio" name="period" value="month" checked>Monthly</label><label><input type="radio" name="period" value="year">Yearly</label></fieldset>
 </div>
 <div class="plans">
 <div class="plan">
-<h3>Free</h3><p class="for">Try it, no card needed</p>
-<p class="price">$0</p><p class="bill">Free for as long as you like</p>
+<h3>Free</h3><p class="for">Where every voice starts</p>
+<p class="price">$0</p><p class="bill">No card, free for as long as you like</p>
 ${go(SIGN_UP, 'Start for free')}
 ${marked('check', C.FREE)}
 </div>
 <div class="plan plan-pro" data-period="month">
-<h3>Pro</h3><p class="for">For every day, and harder questions</p>
+<h3>Pro</h3><p class="for">For people with more to say</p>
 <p class="price"><b class="monthly">$18</b><b class="yearly">$15</b><span> a month</span></p>
 <p class="bill"><span class="monthly">Cancel any time</span><span class="yearly">$180 a year, 2 months free</span></p>
 ${go(SIGN_UP, 'Get Pro', 'dark', ' data-get-pro')}
@@ -166,14 +173,14 @@ ${marked('check', C.PRO)}
 </section>
 
 <section id="questions" class="asks">
-<div class="lead-in"><h2>Questions.</h2><p>Something else? Write to <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
+<div class="lead-in"><h2>Question everything.</h2><p>Something else? Write to <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
 <div>
 ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summary>${typeof a === 'string' ? `<p>${a}</p>` : both('p', '', a.open, a.sealed)}</details>`)}
 </div>
 </section>
 
 <section class="call">
-<div><h2>Got something to say?</h2>${go('/chat/agent', 'Say it here', 'dark')}</div>
+<div><h2>Raise your flag.</h2>${go('/chat/agent', 'Speak freely', 'dark')}</div>
 <div class="wind" data-flag aria-hidden="true"></div>
 </section>
 
@@ -186,14 +193,14 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 <footer>
 <div class="cols">
 <nav aria-label="Product"><h3>Product</h3><a href="/chat/agent">Chat</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="#features">Features</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="#declaration">Declaration</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
 <nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
 <div class="small">
 <p>Need to talk to someone now? Find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
 <p>Run by Perceptric LLC. For adults 18 and over.</p>
 </div>
-<div class="bands" aria-hidden="true">${pixel('torch', 9, 'statue')}<i></i><i></i><i></i>${pixel('rooster', 3, 'perch')}</div>
+<div class="bands" lang="fr">${pixel('torch', 9, 'statue')}<b>Liberté</b><b>Égalité</b><b>Vie privée</b>${pixel('rooster', 3, 'perch')}</div>
 </footer>
 </body>
 </html>

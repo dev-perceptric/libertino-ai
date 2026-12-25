@@ -479,13 +479,13 @@ test('the yearly price on the homepage is the one the chat opens Pro on', async 
 
 test('the homepage examples change by click and by arrow key', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('The rain hid the blood on my coat')).toBeVisible();
+  await expect(page.getByText('I was given a crown before I was given a name')).toBeVisible();
   await page.getByRole('tab', { name: 'Law' }).click();
-  await expect(page.getByText('Can my landlord walk in without asking?')).toBeVisible();
-  await expect(page.getByText('The rain hid the blood on my coat')).toBeHidden();
+  await expect(page.getByText('What do I have to tell the police if they stop me?')).toBeVisible();
+  await expect(page.getByText('I was given a crown before I was given a name')).toBeHidden();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'Code' })).toBeFocused();
-  await expect(page.getByRole('tabpanel')).toContainText('Wrap the object in parentheses');
+  await expect(page.getByRole('tabpanel')).toContainText('exiftool -all= *.jpg');
 });
 test('a homepage question opens its answer', async ({ page }) => {
   await page.goto('/');

@@ -122,6 +122,18 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .painting figcaption{position:absolute;left:0;bottom:0;padding:7px 12px;background:var(--night);color:#c6c7d6;font-size:13px}
 .painting>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:clamp(40px,5vw,80px) clamp(24px,4.4vw,64px)}
 .painting p{font-size:18px;color:#d6d7e2;text-wrap:pretty}
+.painting>div p+p{margin-top:-6px;font:500 clamp(22px,2vw,28px)/1.2 var(--head);color:#fff}
+.right{display:grid;gap:26px;padding:var(--air) var(--side)}
+.right blockquote{margin:0;max-width:19em;font:500 clamp(32px,4.9vw,72px)/1.08 var(--head);letter-spacing:-.025em;text-wrap:balance}
+.right blockquote::before{content:"“";margin-left:-.42em}.right blockquote::after{content:"”"}
+.right figcaption{font-size:16px}
+.declare{background:var(--blue);color:#fff;border:0}
+.declare ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 var(--side);border:1px solid rgba(255,255,255,.28);border-width:1px 0 0 1px}
+.declare{padding-bottom:var(--air)}.declare .right{padding-bottom:clamp(48px,6vw,90px)}
+.declare li{display:flex;flex-direction:column;min-height:clamp(240px,23vw,330px);padding:var(--pad) clamp(18px,2vw,30px);border:1px solid rgba(255,255,255,.28);border-width:0 1px 1px 0}
+.declare span{font:500 16px var(--head);color:#ffd36b}
+.declare h3{margin-top:auto;padding-top:32px}
+.declare p{margin-top:10px;font-size:17px;color:#e6ecff;text-wrap:pretty}
 .painting .btn{background:#fff;color:var(--ink)}
 
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:clamp(48px,5.6vw,84px) var(--side) clamp(28px,3vw,44px)}
@@ -174,6 +186,7 @@ code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,
 .models .pro{background:var(--yellow)}
 
 .willing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.willing .right{grid-column:1/-1;justify-items:center;text-align:center}.willing .right figcaption{color:var(--muted)}
 .willing>div{padding:clamp(48px,6vw,90px) var(--side)}
 .will{background:var(--yellow)}
 .wont{background:var(--night);color:#fff}
@@ -253,8 +266,8 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 .cols a{padding:4px 0;font:500 16px/1.4 var(--head);overflow-wrap:anywhere}
 .small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;padding:32px var(--side) 230px;font-size:14px;color:var(--muted)}
 .bands{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
-.bands i{height:clamp(120px,14vw,200px);background:#2456e6}
-.bands i:nth-of-type(2){background:#fff}.bands i:nth-of-type(3){background:#e5322d}
+.bands b{display:grid;place-items:center;height:clamp(120px,14vw,200px);background:var(--blue);color:#fff;font:500 clamp(20px,4vw,60px)/1 var(--head);letter-spacing:-.025em}
+.bands b:nth-of-type(2){background:#fff;color:var(--ink)}.bands b:nth-of-type(3){background:var(--red)}
 .statue{position:absolute;left:50%;bottom:100%;translate:-50% 0}
 .perch{position:absolute;left:14%;bottom:100%}
 
@@ -304,11 +317,12 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .bar nav{display:none}.bar .name{margin-right:auto}
   .row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
   .row:nth-child(even) .words{order:0}
-  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid4,.declare ol{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-pro{border-right:0}
   .limits{grid-column:1/-1;border-top:1px solid var(--line)}
 }
 @media (max-width:760px){
+  .right blockquote::before{margin-left:0}
   .rows,.tabs,.asks,.painting,.willing,.call,.ledger,.night>div,.plans{grid-template-columns:minmax(0,1fr)}
   .bar .name{border:0}
   .hero{--sq:64px;min-height:0;padding:112px 20px 212px}
@@ -351,7 +365,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .cols nav{padding-bottom:28px}.cols nav:nth-child(2){border-right:0}.cols nav:last-child{grid-column:1/-1;border-top:1px solid var(--line)}
 }
 @media (max-width:480px){
-  .grid4{grid-template-columns:minmax(0,1fr)}
+  .grid4,.declare ol{grid-template-columns:minmax(0,1fr)}.declare li{min-height:0}.declare h3{padding-top:20px}
   .desk{gap:12px}
   .bar .in{padding-inline:12px}
 }
