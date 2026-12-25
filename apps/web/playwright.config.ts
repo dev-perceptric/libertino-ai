@@ -14,6 +14,7 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_GATEWAY_URL: 'http://localhost:3999',
       NEXT_PUBLIC_E2E_FAKE_AUTH: '1',
+      NEXT_PUBLIC_E2E_FAKE_SEAL: '1',
     },
   },
 });

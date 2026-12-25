@@ -2,30 +2,13 @@
 //   pnpm --filter @libertino/gateway check:sealed
 // Without TINFOIL_API_KEY it checks the proof only: that a Tinfoil router verifies through our relay. With the key it
 // also talks to every model. Prints check names, sizes and pass or fail. Never a key, message or reply.
-import { serve } from '@hono/node-server';
-import type { AddressInfo } from 'node:net';
 import { SEALED_CHECK_MODEL, SEALED_MODELS, type ProviderMessage, type SafetyAction, type SealedModelId, type SseEvent } from '@libertino/contracts';
-import { createSealedUpstream } from '../src/sealedUpstream.js';
-import { TEST_TOKEN, fakePlans, fakeUsage, makeTestApp } from '../test/fakes.js';
+import { TEST_TOKEN } from '../test/fakes.js';
+import { startSealedGateway } from './sealedTestGateway.js';
 
 const PAGE = '../../web/src/lib';
-const key = process.env.TINFOIL_API_KEY ?? '';
-const usage = fakeUsage();
-const hosts = new Set<string>();
-let spent = 0;
-
-const app = makeTestApp({
-  plans: fakePlans('pro'),
-  usage,
-  sealed: {
-    upstream: createSealedUpstream({ apiKey: key || 'no-key' }),
-    hosts: { remember: async (h) => void hosts.add(h), known: async (h) => h === 'inference.tinfoil.sh' || hosts.has(h) },
-    spend: { today: async () => spent, add: async (_user, usd) => void (spent += usd) },
-  },
-});
-const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
-await new Promise<void>((ready) => server.once('listening', ready));
-process.env.NEXT_PUBLIC_GATEWAY_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+const { app, usage, hosts, spend, url } = await startSealedGateway();
+process.env.NEXT_PUBLIC_GATEWAY_URL = url;
 
 const { sealedClient, sealedFetch } = await import(`${PAGE}/seal.ts`);
 const { createSealedGuard } = await import(`${PAGE}/sealedGuard.ts`);
@@ -106,8 +89,8 @@ const live: Check[] = [
   {
     name: 'usage: Tinfoil reports tokens and cost for sealed streams',
     run: async () => {
-      if (!usage.records.some((r) => r.delta.messages === 1 && r.delta.inputTokens > 0) || spent <= 0) throw new Error('no report');
-      return `this run cost $${spent.toFixed(4)}`;
+      if (!usage.records.some((r) => r.delta.messages === 1 && r.delta.inputTokens > 0) || spend.usd <= 0) throw new Error('no report');
+      return `this run cost $${spend.usd.toFixed(4)}`;
     },
   },
 ];
@@ -126,7 +109,7 @@ const run = async ({ name, run: go }: Check) => {
 };
 
 for (const check of proof) await run(check);
-if (key) {
+if (process.env.TINFOIL_API_KEY) {
   // The usage check reads what the others recorded, so it goes last.
   await Promise.all(live.slice(0, -2).map(run));
   for (const check of live.slice(-2)) await run(check);

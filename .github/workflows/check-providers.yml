@@ -35,3 +35,6 @@ jobs:
       - run: pnpm --filter @libertino/gateway check:sealed
         env:
           TINFOIL_API_KEY: ${{ secrets.TINFOIL_API_KEY }}
+      # The same proof, checked by a real browser on the real chat page.
+      - run: pnpm --filter @libertino/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @libertino/web e2e:seal

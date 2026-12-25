@@ -24,6 +24,11 @@ const setup = async (page: Page, events: Ev[] | (() => Ev[]), opts: { ageOk?: bo
   });
 };
 
+// Sealed chat has its own tests in sealed.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/sealed/status', (route) => route.fulfill({ status: 200, headers: CORS, json: { enabled: false, country: null } }));
+});
+
 const FREE_BILLING = { plan: 'free', card: true, crypto: true };
 const PRO_BILLING = { plan: 'pro', source: 'stripe', periodEnd: '2027-01-16T00:00:00.000Z', renews: true, card: true, crypto: true };
 
@@ -437,6 +442,24 @@ test('new chats start on the model with the fewest refusals', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Model: Mistral Small 3.2' })).toBeVisible();
   await send(page, 'hi');
   await expect.poll(() => body.model).toBe('open');
+});
+
+test('the homepage draws its four figures and promises sealed chats only when they are on', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  for (const name of ['shelf', 'shred', 'letter', 'shift']) {
+    const figure = page.locator(`[data-figure=${name}]`);
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure.locator('path[d]').first()).toBeVisible();
+  }
+  await expect(page.getByRole('heading', { name: 'No name on the envelope' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeHidden();
+  await page.route('**/sealed/status', (route) => route.fulfill({ status: 200, headers: CORS, json: { enabled: true, country: null } }));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No name on the envelope' })).toBeHidden();
+  expect(errors).toEqual([]);
 });
 
 test('the homepage shows at / and leads to the chat', async ({ page }) => {

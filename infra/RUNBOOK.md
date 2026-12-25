@@ -24,6 +24,7 @@ Secrets (Settings → Secrets and variables → Actions):
 | `LIBERTINO_DEPLOY_KEY` | Private SSH key. Its public half is in `/home/ubuntu/.ssh/authorized_keys`, locked to `/home/ubuntu/libertino/deploy.sh` |
 | `DEEPINFRA_API_KEY` | DeepInfra key with the `inference` scope only |
 | `RESEND_API_KEY` | Resend key with sending access for `libertino.chat` |
+| `TINFOIL_API_KEY` | Turns on sealed chat (tinfoil.sh). Once set, chat and voice run on Tinfoil only and the unsealed chat routes close. DeepInfra still makes pictures. Delete it and redeploy to go back |
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
 | `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | Optional. OVH Object Storage S3 keys for off-server backup copies |
 | `ALERT_EMAIL` | Secret or Variable. Where alerts go: site down, back up, backup late. Without it the checks run and only log |

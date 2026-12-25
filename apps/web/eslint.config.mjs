@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The figure engine is someone else's file, and home.js is built.
+    "homepage/**",
+    "public/**",
   ]),
 ]);
 
