@@ -47,24 +47,17 @@ make_jwt() {
   printf '%s.%s.%s' "$header" "$payload" "$sig"
 }
 
-# 0. Retire the Plane version that ran at /docker/libertino from 20 Dec 2026. Its database is dumped first, and the
-# deploy stops if that fails. Its containers go away in step 6 (--remove-orphans); its volumes are kept.
-if docker inspect libertino-plane-db-1 >/dev/null 2>&1; then
-  keep=/var/backups/libertino
-  install -d -m 700 "$keep"
-  # That container sets PGHOST, so Postgres asks for the password even from inside it.
-  dump="$keep/plane-final-$(date -u +%Y%m%d-%H%M%S).sql.gz"
-  log "saving the Plane database to $dump"
-  ( umask 077; docker exec libertino-plane-db-1 sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec pg_dump -U plane -d plane' | gzip > "$dump" )
-  gunzip -c "$dump" | tail -n 12 | grep -q 'PostgreSQL database dump complete' || { log "the Plane dump is not complete; nothing was changed" >&2; exit 1; }
-  log "Plane dump: $(du -h "$dump" | cut -f1)"
-  log "Plane accounts: $(docker exec libertino-plane-db-1 sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec psql -X -tA -U plane -d plane -c "$1"' sh "select count(*) || ' users, ' || (select count(*) from workspaces where deleted_at is null) || ' workspaces' from users where not is_bot" 2>/dev/null || echo unknown)"
-  for f in secrets.env docker-compose.yml admin-login.txt; do
-    if [ -f "$APP/$f" ]; then install -m 600 "$APP/$f" "$keep/plane-$f"; fi
-  done
-  systemctl disable --now libertino-plane-backup.timer >/dev/null 2>&1 || true
-fi
-rm -f "$SB/.no-autodeploy"
+# 0. TEMPORARY, read-only: list what the Plane version and the scribe left behind. Names and counts only.
+inv() { echo "inventory: $*"; }
+docker volume ls -q | grep -i libertino | while read -r v; do inv "volume $v $(docker system df -v --format '{{range .Volumes}}{{if eq .Name "'"$v"'"}}{{.Size}} links={{.Links}}{{end}}{{end}}')"; done || true
+docker ps -a --format '{{.Names}} {{.Image}}' | grep -i libertino | sed 's/^/inventory: container /' || true
+docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep -i 'libertino' | sed 's/^/inventory: image /' || true
+find /var/backups/libertino -type f -printf 'inventory: backup %P %s bytes %TY-%Tm-%Td\n' | sort || true
+find "$APP" "$SB" -maxdepth 1 -printf 'inventory: file %p\n' || true
+ls /etc/systemd/system /usr/local/sbin | grep -i libertino | sed 's/^/inventory: system /' || true
+docker exec sb-libertino-db-1 psql -X -tA -h localhost -U supabase_admin -d postgres -c "select 'inventory: table ' || schemaname || '.' || relname || ' rows=' || (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', schemaname, relname), false, true, '')))[1]::text from pg_stat_user_tables where schemaname in ('scribe','public','libertino_meta') order by 1" || true
+docker exec sb-libertino-db-1 psql -X -tA -h localhost -U supabase_admin -d postgres -c "select 'inventory: migration ' || name from libertino_meta.migrations order by 1" || true
+exit 0
 
 # 1. Files.
 install -d -m 755 "$SB" "$APP"
