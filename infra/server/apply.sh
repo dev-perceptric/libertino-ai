@@ -47,31 +47,6 @@ make_jwt() {
   printf '%s.%s.%s' "$header" "$payload" "$sig"
 }
 
-# 0. TEMPORARY, runs once: delete what the Plane version and the scribe left on this server, each by its exact name.
-# The chat's own database, volumes and backups are not touched.
-wipe() { echo "wipe: $*"; }
-[ "$(docker inspect -f '{{.State.Running}}' libertino-gateway-1)" = true ] || { wipe "the chat is not running; nothing was deleted"; exit 1; }
-for v in pgdata redisdata rabbitmq_data uploads logs_api logs_worker logs_beat logs_migrator; do
-  docker volume rm "libertino_$v" >/dev/null && wipe "volume libertino_$v deleted"
-done
-docker exec sb-libertino-db-1 psql -X -q -v ON_ERROR_STOP=1 -h localhost -U supabase_admin -d postgres \
-  -c "begin; drop schema if exists scribe cascade; delete from libertino_meta.migrations where name in ('20261219000005_scribe_accounts.sql','20261219000006_scribe_note_counts.sql','20261219000007_scribe_billing.sql'); commit;" 2>&1 | grep -v NOTICE || true
-wipe "scribe tables left: $(docker exec sb-libertino-db-1 psql -X -tA -h localhost -U supabase_admin -d postgres -c "select count(*) from pg_tables where schemaname = 'scribe'")"
-rm -fv /var/backups/libertino/plane-2026122[1-5].sql.gz /var/backups/libertino/plane-final-20261225-031532.sql.gz \
-  /var/backups/libertino/plane-final-20261225-031651.sql.gz /var/backups/libertino/plane-admin-login.txt \
-  /var/backups/libertino/plane-docker-compose.yml /var/backups/libertino/plane-secrets.env \
-  /var/backups/libertino/scribe-docker-compose.yml /var/backups/libertino/scribe-final-20261220-131816.sql.gz \
-  /var/backups/libertino/scribe-libertino.env "$APP/secrets.env" "$APP/admin-login.txt" | sed 's/^/wipe: /'
-systemctl disable --now libertino-plane-backup.timer >/dev/null 2>&1 || true
-rm -fv /etc/systemd/system/libertino-plane-backup.service /etc/systemd/system/libertino-plane-backup.timer \
-  /usr/local/sbin/libertino-plane-backup | sed 's/^/wipe: /'
-systemctl daemon-reload
-sed -i '/^BETTER_AUTH_SECRET=/d' "$SB/.env"
-for i in web space admin live api proxy; do
-  docker image rm "ghcr.io/dev-perceptric/libertino-plane-$i:latest" >/dev/null && wipe "image libertino-plane-$i deleted"
-done
-wipe "left over: $( { docker volume ls -q; docker images --format '{{.Repository}}'; ls /var/backups/libertino /etc/systemd/system /usr/local/sbin "$APP"; } | grep -iE 'plane|scribe|^libertino_|secrets.env|admin-login' | tr '\n' ' ')"
-
 # 1. Files.
 install -d -m 755 "$SB" "$APP"
 install -m 644 "$SRC/sb-libertino/docker-compose.yml" "$SB/docker-compose.yml"
