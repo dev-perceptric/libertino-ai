@@ -96,6 +96,14 @@ it('quota exceeded returns 429 with resetAt and never calls guard', async () => 
   expect(fakes.guard.checks).toHaveLength(0);
 });
 
+it('an earlier refusal is not sent back to the model, but the safety check still reads the whole chat', async () => {
+  const { app, fakes } = setup({ routerTexts: ['ok'] });
+  const refusal = { role: 'assistant' as const, content: "I can't fulfill that request." };
+  await readSse(await post(app, { messages: [u('a story'), refusal, u('please try again')] }));
+  expect(fakes.router.lastReq.messages.slice(1)).toEqual([{ role: 'user', content: 'a story\n\nplease try again' }]);
+  expect(fakes.guard.checks[0]).toMatchObject({ roles: ['user', 'assistant', 'user'] });
+});
+
 it('crisis input: crisis event first with US 988, CRISIS prompt added, counters bumped', async () => {
   const { app, fakes } = setup({ inputVerdict: { action: 'crisis', categories: ['S11'] }, routerTexts: ['I hear you'] });
   const ev = await readSse(await post(app, { messages: [u('test')] }, { 'cf-ipcountry': 'US' }));

@@ -11,6 +11,7 @@ import {
   hotlinesFor,
   textOf,
   toProvider,
+  withoutRefusals,
   type ProviderMessage,
   type SseEvent,
 } from '@libertino/contracts';
@@ -117,7 +118,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
       await showCrisis();
       system.push({ role: 'system', content: CRISIS_SYSTEM_PROMPT });
     }
-    const providerMessages: ProviderMessage[] = [...system, ...trimmed];
+    const providerMessages: ProviderMessage[] = [...system, ...(inputVerdict.action === 'crisis' ? trimmed : withoutRefusals(trimmed))];
 
     // Output checks: one in flight at a time, every outputCheckChars new characters.
     let reply = '';

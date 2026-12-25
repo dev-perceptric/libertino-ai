@@ -46,7 +46,7 @@ export const parseGuardOutput = (text: string): GuardVerdict => {
 const asParts = (content: ProviderMessage['content']): ContentPart[] =>
   typeof content === 'string' ? [{ type: 'text', text: content }] : content;
 
-const merge = (a: ProviderMessage['content'], b: ProviderMessage['content']): ProviderMessage['content'] =>
+export const mergeContent = (a: ProviderMessage['content'], b: ProviderMessage['content']): ProviderMessage['content'] =>
   typeof a === 'string' && typeof b === 'string' ? `${a}\n\n${b}` : [...asParts(a), ...asParts(b)];
 
 export const guardWindow = (conversation: ProviderMessage[]): ProviderMessage[] => {
@@ -54,7 +54,7 @@ export const guardWindow = (conversation: ProviderMessage[]): ProviderMessage[] 
   for (const m of conversation) {
     if (m.role === 'system') continue;
     const last = merged.at(-1);
-    if (last && last.role === m.role) last.content = merge(last.content, m.content);
+    if (last && last.role === m.role) last.content = mergeContent(last.content, m.content);
     else merged.push({ role: m.role, content: m.content });
   }
   let window = merged.slice(-GUARD_WINDOW);

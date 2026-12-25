@@ -8,6 +8,7 @@ import {
   fitContext,
   hotlinesFor,
   toProvider,
+  withoutRefusals,
   type ChatMessage,
   type GuardVerdict,
   type Plan,
@@ -81,7 +82,7 @@ export const streamSealedChat = async (
     res = await call({
       path: 'v1/chat/completions',
       model: provider,
-      body: JSON.stringify({ model: provider, messages: [...system, ...conversation], stream: true, max_tokens: limits.maxOutputTokens }),
+      body: JSON.stringify({ model: provider, messages: [...system, ...(input.action === 'crisis' ? conversation : withoutRefusals(conversation))], stream: true, max_tokens: limits.maxOutputTokens }),
       accessToken,
       signal: upstream.signal,
     });
