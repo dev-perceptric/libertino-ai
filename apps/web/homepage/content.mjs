@@ -66,9 +66,9 @@ export const NOT_STORED = ['Your messages, or the replies', 'Your photos, files 
 
 export const MODELS = {
   open: [
+    ['GLM 5.3 Flash', 'Fast and good at writing', false],
     ['Mistral Small 3.2', 'Relaxed and open-minded, lovely for fiction', false],
     ['DeepSeek V4 Flash', 'Quick, sharp answers', false],
-    ['GLM 5.3 Flash', 'Fast and good at writing', false],
     ['GPT-OSS 120B', 'Open model from OpenAI', false],
     ['DeepSeek V4 Pro', 'Deeper thinking, longer replies', true],
     ['GLM 5.3', 'Strong at code and long tasks', true],

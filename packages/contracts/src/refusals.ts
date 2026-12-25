@@ -4,8 +4,8 @@ import { mergeContent, textOf, type ProviderMessage } from './guardRules.ts';
 // refusals are left out of what it is sent. Everything the person wrote stays, and the safety check still reads the
 // whole chat, so nothing our rules forbid gets easier.
 
-const LONGEST_REFUSAL = 900;
-const OPENING = 220;
+// A refusal says so in its opening and is short. Counted in characters.
+export const REFUSAL_LIMITS = { opening: 220, longest: 900 };
 const REFUSAL = new RegExp(
   [
     "\\b(i|we)('m| am)? ?(really |very |so )?(sorry|afraid)?,? ?(but )?(i )?(can't|cannot|can not|won't|will not|'m unable|am unable|'m not able|am not able|unable)\\b.{0,60}\\b(help|assist|fulfil|fulfill|write|create|provide|comply|continue|generate|produce|do that|with that|that request|this request)",
@@ -16,7 +16,7 @@ const REFUSAL = new RegExp(
 
 export const isRefusal = (text: string): boolean => {
   const plain = text.trim().replaceAll('’', "'");
-  return plain.length <= LONGEST_REFUSAL && REFUSAL.test(plain.slice(0, OPENING).replace(/\s+/g, ' '));
+  return plain.length <= REFUSAL_LIMITS.longest && REFUSAL.test(plain.slice(0, REFUSAL_LIMITS.opening).replace(/\s+/g, ' '));
 };
 
 export const withoutRefusals = (conversation: ProviderMessage[]): ProviderMessage[] => {

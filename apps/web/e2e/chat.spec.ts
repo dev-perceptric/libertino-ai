@@ -237,7 +237,7 @@ test('a model can be picked from the list and is sent with the message', async (
   await billingStatus(page, () => PRO_BILLING);
   const bodies = await captureChat(page);
   await page.goto('/chat/agent');
-  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
+  await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   const menu = page.getByRole('menu', { name: 'Model' });
   await expect(menu.getByRole('menuitemradio')).toHaveCount(7);
   await menu.getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
@@ -308,12 +308,12 @@ test('a free account that picks a Pro model sees the Pro offer and keeps its mod
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
   await page.goto('/chat/agent');
-  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
+  await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   await page.getByRole('menu', { name: 'Model' }).getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
   await expect(dialog.getByRole('radio', { name: /\$18 a month/ })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Model: Mistral Small 3.2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Model: GLM 5.3 Flash' })).toBeVisible();
 });
 
 test('Pay with card sends the chosen period and opens the payment page', async ({ page }) => {
@@ -439,9 +439,9 @@ test('new chats start on the model with the fewest refusals', async ({ page }) =
     if (r.url().endsWith('/v1/chat') && r.method() === 'POST') body = r.postDataJSON() as Record<string, unknown>;
   });
   await page.goto('/chat/agent');
-  await expect(page.getByRole('button', { name: 'Model: Mistral Small 3.2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Model: GLM 5.3 Flash' })).toBeVisible();
   await send(page, 'hi');
-  await expect.poll(() => body.model).toBe('open');
+  await expect.poll(() => body.model).toBe('glm-flash');
 });
 
 test('the homepage draws its four figures and promises sealed chats only when they are on', async ({ page }) => {
@@ -541,7 +541,7 @@ test('on a phone, the model menu fits the screen and the Pro window opens over t
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
   await page.goto('/chat/agent');
-  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
+  await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   const menu = await page.getByRole('menu', { name: 'Model' }).boundingBox();
   expect(menu!.x).toBeGreaterThanOrEqual(0);
   expect(menu!.y).toBeGreaterThanOrEqual(0);
@@ -552,4 +552,12 @@ test('on a phone, the model menu fits the screen and the Pro window opens over t
   await page.getByRole('menuitem', { name: 'Get Pro' }).click();
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(page.getByRole('dialog', { name: 'Libertino Pro' })).toHaveCount(0);
+});
+
+test('a reply written by another model says so', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'Here is your story.' }, { ...done, answeredBy: 'gpt-oss' }]);
+  await page.goto('/chat/agent');
+  await page.getByRole('textbox', { name: 'Message' }).fill('Write me a story');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByText('Answered by GPT-OSS 120B')).toBeVisible();
 });

@@ -12,6 +12,7 @@ import {
   textOf,
   toProvider,
   withoutRefusals,
+  type ModelTier,
   type ProviderMessage,
   type SseEvent,
 } from '@libertino/contracts';
@@ -20,6 +21,7 @@ import type { AuthEnv } from './auth.js';
 import { countryFrom } from './country.js';
 import { GuardUnavailableError, type GuardVerdict } from './guard.js';
 import { ProviderFailedError } from './router.js';
+import { streamWithSecondTry } from './secondTry.js';
 
 const utcDay = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -83,6 +85,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
       await send(stream, { type: 'crisis', country, lines: hotlinesFor(country) });
       await count('crisis_shown');
     };
+    let answeredBy: ModelTier | undefined;
     const finish = async (inputTokens: number, outputTokens: number) => {
       try {
         await deps.usage.record(userId, day, { messages: 1, inputTokens, outputTokens });
@@ -90,7 +93,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
         deps.logger.error({ msg: 'usage', code: 'usage_failed' });
       }
       const remainingToday = await deps.quota.remaining(userId, plan).catch(() => gate.remainingToday);
-      await send(stream, { type: 'done', inputTokens, outputTokens, remainingToday });
+      await send(stream, { type: 'done', inputTokens, outputTokens, remainingToday, ...(answeredBy ? { answeredBy } : {}) });
     };
     const failClosed = async () => {
       deps.logger.error({ msg: 'guard', code: 'safety_unavailable' });
@@ -149,8 +152,15 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
 
     let providerUsage: { inputTokens: number; outputTokens: number } | null = null;
     try {
-      for await (const chunk of deps.router.stream({ model, vision, messages: providerMessages, maxTokens: limits.maxOutputTokens, signal: upstream.signal })) {
+      const request = { model, vision, messages: providerMessages, maxTokens: limits.maxOutputTokens, signal: upstream.signal };
+      // No second model for someone in crisis, or for pictures, which only one model can read.
+      const once = vision || inputVerdict.action === 'crisis';
+      for await (const chunk of once ? deps.router.stream(request) : streamWithSecondTry(deps.router, request)) {
         if (stopped) break;
+        if (chunk.type === 'answered_by') {
+          answeredBy = chunk.model;
+          continue;
+        }
         if (chunk.type === 'usage') {
           providerUsage = { inputTokens: chunk.inputTokens, outputTokens: chunk.outputTokens };
           continue;

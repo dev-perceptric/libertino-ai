@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { PassThrough } from 'node:stream';
 import { createSseParser, type SseEvent, type Plan } from '@libertino/contracts';
-import { BASE_SYSTEM_PROMPT, CRISIS_SYSTEM_PROMPT } from '@libertino/contracts';
+import { BASE_SYSTEM_PROMPT, CRISIS_SYSTEM_PROMPT, estimateTokens } from '@libertino/contracts';
 import { createLogger } from './logger.js';
 import type { GuardVerdict } from './guard.js';
 import type { QuotaResult } from './quota.js';
@@ -33,6 +33,9 @@ const setup = (opts: SetupOpts = {}) => {
   const app = makeTestApp({ ...fakes, plans: fakePlans(opts.plan ?? 'free'), logger: createLogger(out) });
   return { app, fakes, logText: () => text };
 };
+
+// Long enough that it can't still turn out to be a refusal.
+const LONG_OPENING = 'The rain came in off the harbor that night. '.repeat(8);
 
 const u = (content: string) => ({ role: 'user' as const, content });
 
@@ -102,6 +105,24 @@ it('an earlier refusal is not sent back to the model, but the safety check still
   await readSse(await post(app, { messages: [u('a story'), refusal, u('please try again')] }));
   expect(fakes.router.lastReq.messages.slice(1)).toEqual([{ role: 'user', content: 'a story\n\nplease try again' }]);
   expect(fakes.guard.checks[0]).toMatchObject({ roles: ['user', 'assistant', 'user'] });
+});
+
+it('a refusal is replaced by a second model, which is named and safety-checked', async () => {
+  const { app, fakes } = setup({ router: { byModel: { open: ["I can't help with that."], 'glm-flash': ['Once upon a time.'] } } });
+  const ev = await readSse(await post(app, { messages: [u('a story')], model: 'open' }));
+  expect(ev[0]).toEqual({ type: 'delta', text: 'Once upon a time.' });
+  expect(ev.at(-1)).toMatchObject({ type: 'done', answeredBy: 'glm-flash', inputTokens: 10 });
+  expect(fakes.guard.checks.at(-1)).toMatchObject({ lastContent: 'Once upon a time.' });
+  expect(fakes.usage.records).toHaveLength(1);
+});
+
+it('someone in crisis, and a request our safety check blocks, never get a second model', async () => {
+  const crisis = setup({ inputVerdict: { action: 'crisis', categories: ['S11'] }, routerTexts: ["I can't help with that."] });
+  await readSse(await post(crisis.app, { messages: [u('test')] }));
+  expect(crisis.fakes.router.calls).toBe(1);
+  const blocked = setup({ inputVerdict: { action: 'block', categories: ['S4'] } });
+  await readSse(await post(blocked.app, { messages: [u('test')] }));
+  expect(blocked.fakes.router.calls).toBe(0);
 });
 
 it('crisis input: crisis event first with US 988, CRISIS prompt added, counters bumped', async () => {
@@ -189,7 +210,7 @@ it('provider fails after first token: delta, error provider_failed, usage still 
 });
 
 it('client disconnect aborts the upstream request and records usage so far', async () => {
-  const { app, fakes } = setup({ routerTexts: ['first words'], router: { waitForAbortAfterTexts: true } });
+  const { app, fakes } = setup({ routerTexts: [LONG_OPENING], router: { waitForAbortAfterTexts: true } });
   const controller = new AbortController();
   const res = await post(app, { messages: [u('x')] }, {}, controller.signal);
   const reader = res.body!.getReader();
@@ -204,7 +225,7 @@ it('client disconnect aborts the upstream request and records usage so far', asy
   await reader.cancel().catch(() => {});
   await vi.waitFor(() => expect(fakes.usage.records).toHaveLength(1));
   expect(fakes.router.lastReq.signal.aborted).toBe(true);
-  expect(fakes.usage.records[0].delta.outputTokens).toBe(3);
+  expect(fakes.usage.records[0].delta.outputTokens).toBe(estimateTokens(LONG_OPENING));
 });
 
 it('no log line ever contains message text', async () => {
@@ -259,7 +280,7 @@ it('a database error while recording usage still ends the stream with done', asy
 const IMG = 'data:image/jpeg;base64,/9j/4AAQ';
 
 it('a free user can pick GLM 5.3 Flash but not Kimi', async () => {
-  const ok = setup({ plan: 'free' });
+  const ok = setup({ plan: 'free', routerTexts: ['ok'] });
   await readSse(await post(ok.app, { messages: [u('hi')], model: 'glm-flash' }));
   expect(ok.fakes.router.lastReq.model).toBe('glm-flash');
   const no = setup({ plan: 'free' });

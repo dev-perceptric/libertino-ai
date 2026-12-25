@@ -21,7 +21,7 @@ describe('models and images', () => {
   it('lists every model once, free ones first', () => {
     expect(MODELS.map((m) => m.id)).toEqual([...MODEL_IDS]);
     expect(new Set(MODEL_IDS).size).toBe(MODEL_IDS.length);
-    expect(MODELS.filter((m) => !m.pro).map((m) => m.id)).toEqual(['open', 'fast', 'glm-flash', 'gpt-oss']);
+    expect(MODELS.filter((m) => !m.pro).map((m) => m.id)).toEqual(['glm-flash', 'open', 'fast', 'gpt-oss']);
   });
   it('accepts any listed model and refuses others', () => {
     const one = { messages: [{ role: 'user', content: 'hi' }] };

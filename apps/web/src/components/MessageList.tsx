@@ -1,5 +1,5 @@
 'use client';
-import { IMAGE_MODELS, IMAGE_SIZES } from '@libertino/contracts';
+import { IMAGE_MODELS, IMAGE_SIZES, MODELS } from '@libertino/contracts';
 import { useState } from 'react';
 import type { MadePicture } from '@/lib/attachments';
 import type { UiMessage } from '@/lib/chatSession';
@@ -128,6 +128,7 @@ function AssistantMessage({ m, index, isLast, busy, onRegenerate, onDelete }: { 
       {m.made ? <PictureFrame made={m.made} /> : null}
       {waiting && picture ? <PictureWaiting /> : null}
       {waiting && !picture ? <p className="typing">Thinking…</p> : null}
+      {m.answeredBy && !removed ? <p className="msg-tag">Answered by {MODELS.find((x) => x.id === m.answeredBy)?.name}</p> : null}
       {m.status === 'cut_off' ? <p className="msg-tag">Reply cut off.</p> : null}
       {settled && !m.local ? (
         <div className="msg-actions">

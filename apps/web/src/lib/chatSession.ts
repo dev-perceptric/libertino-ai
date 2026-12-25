@@ -1,4 +1,4 @@
-import { MAX_IMAGES_PER_REQUEST, type ChatMessage, type ErrorCode, type HotlineLine, type ImageModelId, type ImageSizeId, type SseEvent } from '@libertino/contracts';
+import { MAX_IMAGES_PER_REQUEST, type ModelTier, type ChatMessage, type ErrorCode, type HotlineLine, type ImageModelId, type ImageSizeId, type SseEvent } from '@libertino/contracts';
 import { type AttachedFile, type Attachments, type MadePicture, type StoredMessage, NO_ATTACHMENTS, withFiles } from './attachments';
 
 // The pure rules for one send: what the request carries, how events change the reply,
@@ -15,6 +15,8 @@ export type UiMessage = {
   status: 'done' | 'streaming' | 'cut_off' | 'removed';
   abortReason?: 'policy' | 'self_harm';
   crisis?: HotlineLine[];
+  // The model that wrote this reply, when it wasn't the one picked. On screen only.
+  answeredBy?: ModelTier;
   // Shown on screen only: never saved, never sent back to the AI.
   local?: boolean;
   // A reply that is (or will be) a picture made from the message before it.
@@ -116,7 +118,12 @@ const HANDLERS: Handlers = {
   crisis: (turn, e) => ({ ...turn, reply: { ...turn.reply, crisis: e.lines } }),
   abort: (turn, e) => ({ ...turn, reply: { ...turn.reply, content: '', status: 'removed', abortReason: e.reason } }),
   error: (turn, e) => ({ ...turn, failure: { code: e.code, resetAt: e.resetAt } }),
-  done: (turn, e) => ({ ...turn, finished: true, remainingToday: e.remainingToday }),
+  done: (turn, e) => ({
+    ...turn,
+    reply: e.answeredBy ? { ...turn.reply, answeredBy: e.answeredBy } : turn.reply,
+    finished: true,
+    remainingToday: e.remainingToday,
+  }),
 };
 
 export const applyEvent = <E extends SseEvent>(turn: Turn, e: E): Turn =>

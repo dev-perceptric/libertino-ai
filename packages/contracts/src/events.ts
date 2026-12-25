@@ -1,3 +1,4 @@
+import type { ModelTier } from './chat.ts';
 import type { HotlineLine } from './hotlines.ts';
 
 export type ErrorCode =
@@ -17,7 +18,8 @@ export type SseEvent =
   | { type: 'delta'; text: string }
   | { type: 'crisis'; country: string | null; lines: HotlineLine[] }
   | { type: 'abort'; reason: 'policy' | 'self_harm' }
-  | { type: 'done'; inputTokens: number; outputTokens: number; remainingToday?: number }
+  // answeredBy: set when another model wrote the reply because the chosen one refused or came back blank.
+  | { type: 'done'; inputTokens: number; outputTokens: number; remainingToday?: number; answeredBy?: ModelTier }
   | { type: 'error'; code: ErrorCode; resetAt?: string };
 
 type SseParser = { push(chunk: string): void };

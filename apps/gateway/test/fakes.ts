@@ -35,6 +35,8 @@ export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; o
 
 export type RouterScript = {
   texts?: string[];
+  // What particular models answer, in place of `texts`.
+  byModel?: Partial<Record<ModelTier, string[]>>;
   usage?: { inputTokens: number; outputTokens: number };
   failBeforeFirstToken?: boolean;
   failAfterTexts?: boolean;
@@ -51,7 +53,7 @@ export const fakeRouter = (script: RouterScript = {}) => {
       state.calls += 1;
       state.lastReq = request;
       if (script.failBeforeFirstToken) throw new ProviderFailedError(false);
-      for (const text of script.texts ?? []) {
+      for (const text of script.byModel?.[request.model] ?? script.texts ?? []) {
         if (request.signal.aborted) throw request.signal.reason;
         yield { type: 'text', text };
         await new Promise((r) => setImmediate(r));
