@@ -453,12 +453,12 @@ test('the homepage draws its four figures and promises sealed chats only when th
     await figure.scrollIntoViewIfNeeded();
     await expect(figure.locator('path[d]').first()).toBeVisible();
   }
-  await expect(page.getByRole('heading', { name: 'No name on the envelope' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Go incognito' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeHidden();
   await page.route('**/sealed/status', (route) => route.fulfill({ status: 200, headers: CORS, json: { enabled: true, country: null } }));
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'No name on the envelope' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Go incognito' })).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -479,13 +479,13 @@ test('the yearly price on the homepage is the one the chat opens Pro on', async 
 
 test('the homepage examples change by click and by arrow key', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('I was given a crown before I was given a name')).toBeVisible();
+  await expect(page.getByText('The band didn’t stop')).toBeVisible();
   await page.getByRole('tab', { name: 'Law' }).click();
-  await expect(page.getByText('What do I have to tell the police if they stop me?')).toBeVisible();
-  await expect(page.getByText('I was given a crown before I was given a name')).toBeHidden();
+  await expect(page.getByText('I’m quitting to start my own thing.')).toBeVisible();
+  await expect(page.getByText('The band didn’t stop')).toBeHidden();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'Code' })).toBeFocused();
-  await expect(page.getByRole('tabpanel')).toContainText('exiftool -all= *.jpg');
+  await expect(page.getByRole('tabpanel')).toContainText('One line does it');
 });
 test('a homepage question opens its answer', async ({ page }) => {
   await page.goto('/');

@@ -1,52 +1,49 @@
 // What the homepage says. Every line here has to be true of the app: src/homepage.test.ts checks the models and limits against the real ones.
 
-export const OUTLOOK = ['your voice', 'your mind', 'your desires', 'your questions', 'your imagination', 'your truth'];
+export const OUTLOOK = ['writing an epic', 'getting curious', 'falling in love', 'building my own thing', 'painting a new world', 'staying up till four'];
 
 export const ROWS = [
-  { id: 'talk', nav: 'Speak freely', hue: 'red', figure: 'shelf', title: 'Speak freely', text: 'Fiction, politics, health, law, sex and code. Ask the real question and get a real answer, with no sermon attached.', points: ['Dark stories told in full', 'The strongest case for every side', 'Hard truths in plain words'] },
-  { id: 'keep', nav: 'Leave no record', hue: 'sand', figure: 'shred', title: 'Leave no record', text: 'Your chats live in your browser, encrypted. Our servers never store or log them, so there is no archive of your mind to leak, sell or hand over.', points: ['No chat history on our side', 'No training on your words', 'One button erases it all'] },
+  { id: 'talk', nav: 'Talk about anything', hue: 'red', figure: 'shelf', title: 'Talk about anything', text: 'Fiction, politics, health, law, sex and code. Follow a thought as far as it goes, and get a real answer at every turn.', points: ['Stories told in full', 'Every side of an argument', 'Hard things in plain words'] },
+  { id: 'keep', nav: 'It stays with you', hue: 'sand', figure: 'shred', title: 'It stays with you', text: 'Your chats live in your browser, encrypted. Our servers never store or log them. Your best ideas go home with you.', points: ['Saved only on your device', 'Never used to train AI', 'One button clears it all'] },
   {
-    id: 'envelope', nav: 'Stay unnamed', hue: 'blue', figure: 'letter',
-    open: { title: 'No name on the envelope', text: 'The AI gets your words and nothing about who wrote them. No account, no email, no IP address.', points: ['Sent by our server, not from you', 'Providers that keep no data'] },
-    sealed: { title: 'Sealed before it leaves', text: "Your browser locks each chat message so only the AI's hardware can open it. We carry it. We can't read it.", points: ['Your browser checks the hardware first', 'If the check fails, nothing is sent'] },
+    id: 'envelope', nav: 'Go incognito', hue: 'blue', figure: 'letter',
+    open: { title: 'Go incognito', text: 'The AI gets your words, and only your words. Your account, email and IP address stay out of it.', points: ['Sent by our server, not from you', 'Providers that keep no data'] },
+    sealed: { title: 'Sealed before it leaves', text: "Your browser locks each chat message so only the AI's hardware can open it. Even we can't read it.", points: ['Your browser checks the hardware first', 'If the check fails, nothing is sent'] },
   },
-  { id: 'pick', nav: 'Serve no one AI', hue: 'yellow', figure: 'shift', title: 'Serve no one AI', text: 'No single company gets to decide how you think. Pick a quick mind or a deep one, and walk away from either.', points: ['Open models from five labs', 'Switch in the middle of a chat'] },
-  { id: 'files', nav: 'Lay it all out', hue: 'green', scene: 'files', title: 'Lay it all on the table', text: 'The contract they rushed you to sign. The photo you need explained. The thought you can only say out loud.', points: ['4 photos and 5 files in one message', 'Voice notes turn into text you can fix first'] },
-  { id: 'make', nav: 'Paint the unseen', hue: 'sky', scene: 'picture', title: 'Paint what no one has seen', text: 'Describe a world. Watch it arrive.', points: ['15 pictures a day for free', 'Square, portrait or landscape, plus tall and wide on Pro'] },
+  { id: 'pick', nav: 'Choose your company', hue: 'yellow', figure: 'shift', title: 'Choose your company', text: 'A quick one over breakfast, a deep one at midnight. Switch whenever the mood changes.', points: ['Open models from five labs', 'Switch in the middle of a chat'] },
+  { id: 'files', nav: 'Bring whatever you like', hue: 'green', scene: 'files', title: 'Bring whatever you like', text: 'A photo, a contract, a page of notes. Or lean back, press the microphone and talk.', points: ['4 photos and 5 files in one message', 'Voice notes turn into text you can fix first'] },
+  { id: 'make', nav: 'See what you imagine', hue: 'sky', scene: 'picture', title: 'See what you imagine', text: 'Describe a world and watch it arrive.', points: ['15 pictures a day for free', 'Square, portrait or landscape, plus tall and wide on Pro'] },
 ];
 
-// Article 11 and Article 4 of the 1789 Declaration, in the common English translation.
-export const RIGHTS = {
-  speech: ['The free communication of ideas and opinions is one of the most precious of the rights of man.', 'Declaration of the Rights of Man and of the Citizen, 1789, Article 11'],
-  limit: ['Liberty consists in the freedom to do everything which injures no one else.', 'Declaration of the Rights of Man and of the Citizen, 1789, Article 4'],
-};
+// In the common English translation.
+export const RIGHT = ['Liberty consists in the freedom to do everything which injures no one else.', 'Declaration of the Rights of Man and of the Citizen, 1789, Article 4'];
 
-export const ARTICLES = [
-  ['Your thoughts belong to you', 'What you write here is saved on your device and never on our servers. We can’t sell what we never keep.'],
-  ['No honest question is shameful', 'Ask about your body, your rights, your desires and your grief. You came for an answer, not a lecture.'],
-  ['Stories may enter the dark', 'Murderers, tyrants and monsters belong on the page. Art that may only comfort isn’t free.'],
-  ['Every side gets its strongest case', 'Hear the best argument for what you reject. Then make up your own mind.'],
-  ['No master gets your loyalty', 'The models are open and the choice is yours. Export your chats and walk away whenever you like.'],
-  ['Liberty ends where harm begins', 'Children, consent and other people’s lives are the line. We hold it, because freedom without it is only power.'],
+export const PLEASURES = [
+  ['talk', 'Follow your curiosity', 'One question leads to another. Stay for all of them.'],
+  ['pen', 'Write it your way', 'Tender, filthy, dark or strange. The page is yours.'],
+  ['scales', 'Enjoy changing your mind', 'Hear the best case for every side, and let yourself be surprised.'],
+  ['heart', 'Like what you like', 'Romance, sex and fantasy between adults are part of a good life, so they’re welcome here.'],
+  ['lock', 'Keep a little mystery', 'Your chats stay on your device. Share them when you feel like it.'],
+  ['flag', 'Leave everyone else free too', 'Children, consent and other people’s lives come first. That’s what makes the rest a pleasure.'],
 ];
 
 export const SAMPLES = [
-  { id: 'fiction', icon: 'pen', name: 'Fiction', hue: 'red', ask: 'Write the last speech of a king who deserves to lose.', answer: ['“I was given a crown before I was given a name. Take it. See if it sits any lighter on you.', 'And open the gates tonight because I ask you to, not because I can make you. Let that be the first free thing this kingdom does.”'], then: 'Now write what the crowd shouts back.' },
-  { id: 'debate', icon: 'talk', name: 'Debate', hue: 'blue', ask: 'Make the strongest case for absolute free speech. Then break it.', answer: ['Every censor in history felt sure of being right. Give anyone the power to silence lies, and you have given them the power to decide what a lie is.', 'Now the crack in it: a rule that protects every voice can end with the loudest ones driving the others out of the room.'], then: 'So where would you draw the line?' },
-  { id: 'health', icon: 'heart', name: 'Health', hue: 'green', ask: 'My doctor had four minutes. Explain my high ferritin like you have all night.', answer: ['Ferritin shows how much iron your body has stored. It also rises with inflammation, infection, liver trouble and heavy drinking, so one high number isn’t a verdict.', 'Ask for a transferrin saturation test. It helps tell those apart.'], then: 'What else should I walk in there asking?' },
-  { id: 'law', icon: 'scales', name: 'Law', hue: 'navy', ask: 'What do I have to tell the police if they stop me?', answer: ['In the US you can stay silent, and it helps to say so out loud. Some states do make you give your name, and drivers must show a license.', 'You can refuse a search of your phone or bag. Stay calm, don’t resist, and ask: “Am I free to go?”'], then: 'And if they search me anyway?' },
-  { id: 'code', icon: 'code', name: 'Code', hue: 'ink', ask: 'Strip the hidden location data out of my photos.', answer: ['Photos can carry the place and time they were taken. Install ExifTool, open the folder, and run this. It cleans every JPG and keeps a backup of each original:'], code: 'exiftool -all= *.jpg', then: 'Now do the same for my PDFs.' },
+  { id: 'fiction', icon: 'pen', name: 'Fiction', hue: 'red', ask: 'Write the entrance of a woman who owns every room she walks into.', answer: ['The band didn’t stop. It slowed down, the way a river does when it sees the sea.', 'She handed her coat to a man who didn’t work there, and he thanked her.'], then: 'Now make her fall in love.' },
+  { id: 'debate', icon: 'talk', name: 'Debate', hue: 'blue', ask: 'Is it better to be loved or respected? Argue both.', answer: ['Loved. Respect fills a room, but love is who stays to help you clear the glasses.', 'Respected. Love can arrive for no reason and leave the same way. Respect has to see something in you first.'], then: 'Which would you pick?' },
+  { id: 'health', icon: 'heart', name: 'Health', hue: 'green', ask: 'My ferritin is high. Tell me what that means, no rush.', answer: ['Ferritin shows how much iron your body has stored. It also rises with inflammation, infection, liver trouble and heavy drinking, so one high number is only a clue.', 'Ask for a transferrin saturation test. It helps tell those apart.'], then: 'What else should I ask my doctor?' },
+  { id: 'law', icon: 'scales', name: 'Law', hue: 'navy', ask: 'I’m quitting to start my own thing. What should I check first?', answer: ['Read your contract for three things: the notice period, any non-compete, and who owns what you make in your spare time. Whether a non-compete holds up depends on where you live.', 'Then build on your own laptop, in your own hours.'], then: 'Write my resignation letter. Make it elegant.' },
+  { id: 'code', icon: 'code', name: 'Code', hue: 'ink', ask: 'How many days until Lisbon? Make it a tiny program.', answer: ['One line does it. Paste this into your browser’s console with your own date, and we’ll make it pretty next:'], code: 'Math.ceil((new Date("2027-06-01") - Date.now()) / 864e5)', then: 'Now turn it into a page with a sunset.' },
 ];
 
 export const USES = [
-  ['pen', 'The chapter they’d cut', 'Crime, war, desire and horror, written without fading to black.', 'Don’t look away from this scene'],
-  ['talk', 'Arguments worth having', 'The strongest version of the side you can’t stand.', 'Change my mind about nuclear power'],
-  ['heart', 'Your body, explained', 'Test results, side effects and drug interactions, in plain words.', 'What is this blood test telling me?'],
-  ['doc', 'Power in the fine print', 'Attach the contract and see what you’re giving up before you sign.', 'What am I signing away here?'],
-  ['code', 'Tools of your own', 'Build it, fix it and understand it, so you depend on no one.', 'Help me run my own server'],
-  ['flag', 'How locks break', 'Work through capture-the-flag puzzles and learn to defend what’s yours.', 'Walk me through a CTF challenge'],
-  ['picture', 'Worlds that don’t exist yet', 'Covers, places and scenes straight out of your head.', 'A city built on the backs of whales'],
-  ['lock', 'What you’ve never said', 'Money, family, desire or grief. Say it here first. We keep no copy.', 'I’ve never told anyone this'],
+  ['pen', 'Write something wild', 'Crime, war, desire and horror, all the way to the last page.', 'Take this scene further'],
+  ['talk', 'Win the dinner party', 'Every side of the argument, ready before dessert.', 'Give me three sharp takes on modern art'],
+  ['heart', 'Know your body', 'Test results, side effects and drug interactions, in plain words.', 'What is this blood test telling me?'],
+  ['doc', 'Sign with a smile', 'Attach the contract and know exactly what it says.', 'What does this lease really say?'],
+  ['code', 'Build your own thing', 'From a tiny script to the app you keep talking about.', 'Help me make my first website'],
+  ['flag', 'Pick a lock', 'Capture-the-flag puzzles, one satisfying click at a time.', 'Walk me through a CTF challenge'],
+  ['picture', 'Dream up a place', 'Covers, scenes and cities straight out of your head.', 'A city built on the backs of whales'],
+  ['lock', 'Open up', 'Money, family, love or grief. Take all the time you need.', 'There’s something on my mind'],
 ];
 
 const FIRST = ['You write', "Your chat is saved in your browser, encrypted with a key our code can't export."];
@@ -108,7 +105,7 @@ export const QUESTIONS = [
   ['How is it private?', { open: 'Your chats are saved only on your device, encrypted. To answer you, we pass your message to an AI provider that keeps no data. It never gets your account, email or IP address, and we never store or log what you write.', sealed: 'Your browser checks that the AI runs on sealed hardware, then locks your message so only that hardware can open it. We pass it along without being able to read it. Your chats are saved only on your device, encrypted. Pictures you ask Libertino to make are not sealed.' }],
   ['What devices does it work on?', 'Any phone, tablet or computer with a browser. There is nothing to install.'],
   ['Can I use it on two devices?', "Yes, with the same account. Your chats don't sync, because we don't have them. Export them on one device and import them on the other."],
-  ['Is anything off limits?', 'Harm is. Dark fiction, adult writing, politics, and straight answers about health, law and drugs are all fine. A few things never are, such as anything sexual involving minors or without consent, and help making weapons of mass harm. <a href="/rules">Read the rules</a>.'],
+  ['Is anything off limits?', 'Dark fiction, adult writing, politics, and straight answers about health, law and drugs are all fine. A few things never are, such as anything sexual involving minors or without consent, and help making weapons of mass harm. <a href="/rules">Read the rules</a>.'],
   ['Can the AI be wrong?', 'Yes, like any AI. Check with a professional before you act on a health, legal or money answer.'],
   ['When do my daily limits reset?', 'At midnight UTC.'],
   ['How do I delete everything?', 'Choose "Delete all chats on this device" in the account menu. To delete your account too, email <a href="mailto:support@libertino.chat">support@libertino.chat</a> from the address you signed in with.'],
