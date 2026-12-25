@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every-minute check, installed by apply.sh as /usr/local/sbin/libertino-watch and run by the libertino-watch timer.
-# Emails through Resend when libertino.chat or api.libertino.chat stops answering, every hour while it stays down,
+# Emails through Resend when libertino.chat, app.libertino.chat or api.libertino.chat stops answering, every hour while it stays down,
 # and once when it is back. Also emails once a day if the nightly backup is late.
 # Settings come from /etc/libertino-watch.env (RESEND_API_KEY, ALERT_EMAIL). With no ALERT_EMAIL it only logs.
 # Prints and sends only addresses, states and times. Never a key.
@@ -10,7 +10,7 @@ ENV_FILE=${WATCH_ENV_FILE:-/etc/libertino-watch.env}
 STATE_DIR=${WATCH_STATE_DIR:-/var/lib/libertino-watch}
 BACKUP_OK=${WATCH_BACKUP_OK:-/var/backups/libertino/last-ok}
 RESEND_URL=${WATCH_RESEND_URL:-https://api.resend.com/emails}
-URLS=${WATCH_URLS:-"https://api.libertino.chat/healthz https://libertino.chat/login"}
+URLS=${WATCH_URLS:-"https://api.libertino.chat/healthz https://libertino.chat https://app.libertino.chat/login"}
 TRIES=3
 TRY_DELAY=${WATCH_TRY_DELAY:-10}
 REMIND_SECONDS=3600

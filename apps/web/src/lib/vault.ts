@@ -31,6 +31,9 @@ const IV_BYTES = 12;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+// Two people on one browser each get their own.
+export const vaultName = (userId: string) => `libertino:${userId}`;
+
 export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
   const db = new VaultDb(dbName);
   await db.open();

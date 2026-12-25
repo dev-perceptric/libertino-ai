@@ -4,7 +4,6 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import './globals.css';
 import './app.css';
-import { AccountProvider } from '@/lib/account';
 
 export const metadata: Metadata = {
   title: 'Libertino',
@@ -15,7 +14,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en">
       <body>
-        <AccountProvider>{children}</AccountProvider>
+        {children}
       </body>
     </html>
   );

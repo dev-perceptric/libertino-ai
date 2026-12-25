@@ -131,8 +131,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/deploy/release'
         run: |
           for i in $(seq 1 24); do
-            if curl -fsS https://api.libertino.chat/healthz && curl -fsS -o /dev/null https://libertino.chat; then exit 0; fi
+            if curl -fsS https://api.libertino.chat/healthz && curl -fsS -o /dev/null https://libertino.chat && curl -fsS -o /dev/null https://app.libertino.chat; then exit 0; fi
             sleep 5
           done
-          echo "libertino.chat or api.libertino.chat did not answer after 2 minutes" >&2
+          echo "libertino.chat, app.libertino.chat or api.libertino.chat did not answer after 2 minutes" >&2
           exit 1

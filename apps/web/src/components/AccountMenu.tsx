@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { useRef } from 'react';
 import { usePopover } from '@/hooks/usePopover';
+import { SITE_URL } from '@/lib/addresses';
 import { Pixel } from './Pixel';
 
 export type AccountActions = {
@@ -61,9 +61,9 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
           </button>
           <div className="menu-sep" />
           <div className="menu-links">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/rules">Rules</Link>
+            <a href={`${SITE_URL}/privacy`}>Privacy</a>
+            <a href={`${SITE_URL}/terms`}>Terms</a>
+            <a href={`${SITE_URL}/rules`}>Rules</a>
           </div>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onSignOut)}>
             <Pixel name="leave" />

@@ -168,16 +168,16 @@
     bird.classList.add('hop');
   });
 
-  // Monthly or yearly. The choice waits in this tab, so the chat can open on it, even after a login on the way.
+  // Monthly or yearly. The choice goes along in the link, so the chat can open on it.
   const plan = document.querySelector('.plan-pro');
-  const chosen = () => document.querySelector('[name=period]:checked').value;
-  document.querySelectorAll('[name=period]').forEach((input) =>
-    input.addEventListener('change', () => { plan.dataset.period = chosen(); }),
-  );
-  plan.dataset.period = chosen();
-  document.querySelector('[data-get-pro]').addEventListener('click', () => {
-    try { sessionStorage.setItem('libertino.want_pro', chosen()); } catch { /* private windows can refuse; the chat still opens */ }
-  });
+  const getPro = document.querySelector('[data-get-pro]');
+  const choose = () => {
+    const period = document.querySelector('[name=period]:checked').value;
+    plan.dataset.period = period;
+    getPro.search = `?pro=${period}`;
+  };
+  document.querySelectorAll('[name=period]').forEach((input) => input.addEventListener('change', choose));
+  choose();
 
   const arrive = new IntersectionObserver((entries) => {
     for (const e of entries) {

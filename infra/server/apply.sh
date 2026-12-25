@@ -5,7 +5,7 @@
 # each migration runs once.
 #
 #   /docker/sb-libertino  Postgres (plans, usage counts, safety counters)
-#   /docker/libertino     web (libertino.chat), gateway (api.libertino.chat), valkey
+#   /docker/libertino     web (libertino.chat, app.libertino.chat), gateway (api.libertino.chat), valkey
 #   libertino-backup      nightly database backup with a restore test (systemd timer)
 #   libertino-watch       every-minute check of the site, emails through Resend (systemd timer)
 #
@@ -181,7 +181,6 @@ SQL
   printf 'DATABASE_URL=postgres://libertino_gateway:%s@db:5432/postgres\n' "$GATEWAY_DB_PASSWORD"
   printf 'CLERK_ISSUER=%s\n' "$CLERK_ISSUER"
   printf 'DEEPINFRA_API_KEY=%s\n' "$DEEPINFRA_API_KEY"
-  printf 'ALLOWED_ORIGIN=https://libertino.chat\n'
   # Turns on sealed chat. DeepInfra then only makes pictures.
   if [ -n "${TINFOIL_API_KEY:-}" ]; then printf 'TINFOIL_API_KEY=%s\n' "$TINFOIL_API_KEY"; fi
   if [ -n "${OPENROUTER_API_KEY:-}" ]; then

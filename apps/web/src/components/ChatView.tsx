@@ -25,12 +25,13 @@ import { streamSealedChat } from '@/lib/sealedChat';
 import { useSealed } from '@/hooks/useSealed';
 import { useBilling } from '@/hooks/useBilling';
 import { useAccount } from '@/lib/account';
-import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
+import { bringOldChats, wipeOldChats } from '@/lib/oldChats';
+import { openVault, vaultName, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
 import { Starters, Welcome } from './EmptyState';
 import { MessageList } from './MessageList';
-import { clearWantedPro, wantedPro } from '@/lib/wantedPro';
+import { clearWantedPro, keepWantedPro, wantedPro } from '@/lib/wantedPro';
 import { Pixel } from './Pixel';
 import { ProDialog } from './ProDialog';
 import { SealBadge } from './SealBadge';
@@ -44,6 +45,8 @@ const TITLE_MAX = 48;
 const NEAR_BOTTOM_PX = 120;
 const DATE_CHARS = 10;
 const SIDEBAR_KEY = 'libertino.sidebar';
+const OLD_CHATS_STUCK = "Some of your older chats haven't come over to this address yet. They're safe, and refreshing the page tries again.";
+const OLD_CHATS_LEFT = "The chats here are deleted, but we couldn't check libertino.chat for older ones. Please refresh and delete again if any appear.";
 const SAVE_FAILED = "This chat couldn't be saved on this device.";
 const ERROR_COPY_PICTURE = "The picture couldn't be made. Try again.";
 
@@ -66,6 +69,7 @@ type SignedIn = Extract<ReturnType<typeof useAccount>, { status: 'signed-in' }>;
 export function ChatView() {
   const router = useRouter();
   const account = useAccount();
+  useState(keepWantedPro);
 
   useEffect(() => {
     if (account.status === 'signed-out') router.replace('/login');
@@ -106,6 +110,8 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const controller = useRef<AbortController | null>(null);
   // Bumped whenever the visible chat changes, so a reply that finishes late can't land in the wrong chat.
   const generation = useRef(0);
+  // Chats saved before the chat had its own address are still arriving until this is done.
+  const bringing = useRef<AbortController | null>(null);
   const thread = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
@@ -117,17 +123,30 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const { userId } = account;
   useEffect(() => {
     let live = true;
+    const moving = new AbortController();
+    bringing.current = moving;
     void (async () => {
-      const v = await openVault(`libertino:${userId}`);
+      const v = await openVault(vaultName(userId));
       if (!live) return;
       setVault(v);
       const list = await v.listChats();
       if (!live) return;
       setChats(list);
       setListedAt(Date.now());
+      try {
+        const moved = await bringOldChats(userId, v, moving.signal);
+        if (!live || moved === 0) return;
+        setNotice({ text: `Welcome to Libertino's new address. ${plural(moved, 'chat')} came along with you.`, tone: 'info' });
+      } catch {
+        if (!live || moving.signal.aborted) return;
+        setNotice({ text: OLD_CHATS_STUCK, tone: 'info' });
+      }
+      setChats(await v.listChats());
+      setListedAt(Date.now());
     })();
     return () => {
       live = false;
+      moving.abort();
     };
   }, [userId]);
 
@@ -341,9 +360,15 @@ function ChatScreen({ account }: { account: SignedIn }) {
 
   const wipeAll = async () => {
     if (!vault || busy || !window.confirm('Delete every chat on this device? This cannot be undone.')) return;
+    bringing.current?.abort();
     await vault.wipe();
     showList([]);
     newChat();
+    try {
+      await wipeOldChats(userId);
+    } catch {
+      setNotice({ text: OLD_CHATS_LEFT, tone: 'error' });
+    }
   };
 
   const exportChats = async () => {

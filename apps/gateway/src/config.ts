@@ -22,13 +22,14 @@ export type Config = {
   openrouter: { apiKey: string; modelFast: string; modelSmart: string } | null;
   guardModel: string;
   outputCheckChars: number;
-  allowedOrigin: string;
+  // The web addresses that may call this gateway: the chat, and the homepage it used to share an address with.
+  allowedOrigins: string[];
   // Payments. Each provider is null until its keys are set; its routes then answer 503.
   billing: {
     stripe: { secretKey: string; webhookSecret: string } | null;
     nowpayments: { apiKey: string; ipnSecret: string } | null;
     // Where people land after paying, and the public address of this gateway for webhooks.
-    siteUrl: string;
+    appUrl: string;
     apiUrl: string;
   };
 };
@@ -51,7 +52,8 @@ const EnvSchema = z.object({
   TRANSCRIBE_MODEL: required.default('openai/whisper-large-v3-turbo'),
   GUARD_MODEL: required.default('meta-llama/Llama-Guard-4-12B'),
   OUTPUT_CHECK_CHARS: z.coerce.number().int().positive().default(600),
-  ALLOWED_ORIGIN: required.default('https://libertino.chat'),
+  APP_URL: required.default('https://app.libertino.chat'),
+  SITE_URL: required.default('https://libertino.chat'),
   PUBLIC_API_URL: required.default('https://api.libertino.chat'),
   STRIPE_SECRET_KEY: required.optional(),
   STRIPE_WEBHOOK_SECRET: required.optional(),
@@ -74,6 +76,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     throw new Error(`Missing or invalid environment variables: ${names}`);
   }
   const e = parsed.data;
+  const [appUrl, siteUrl] = [e.APP_URL, e.SITE_URL].map((url) => url.replace(/\/+$/, ''));
   return {
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
@@ -99,7 +102,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
       : null,
     guardModel: e.GUARD_MODEL,
     outputCheckChars: e.OUTPUT_CHECK_CHARS,
-    allowedOrigin: e.ALLOWED_ORIGIN,
+    allowedOrigins: [appUrl, siteUrl],
     billing: {
       stripe: e.STRIPE_SECRET_KEY && e.STRIPE_WEBHOOK_SECRET
         ? { secretKey: e.STRIPE_SECRET_KEY, webhookSecret: e.STRIPE_WEBHOOK_SECRET }
@@ -107,7 +110,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
       nowpayments: e.NOWPAYMENTS_API_KEY && e.NOWPAYMENTS_IPN_SECRET
         ? { apiKey: e.NOWPAYMENTS_API_KEY, ipnSecret: e.NOWPAYMENTS_IPN_SECRET }
         : null,
-      siteUrl: e.ALLOWED_ORIGIN.replace(/\/+$/, ''),
+      appUrl,
       apiUrl: e.PUBLIC_API_URL.replace(/\/+$/, ''),
     },
   };

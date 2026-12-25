@@ -1,5 +1,5 @@
 # Libertino's app on the OVH server, at /docker/libertino. Traefik (host network, Let's Encrypt) routes
-# libertino.chat to web and api.libertino.chat to the gateway. The autodeploy container pulls :latest every
+# libertino.chat and app.libertino.chat to web and api.libertino.chat to the gateway. The autodeploy container pulls :latest every
 # 5 minutes and restarts what changed. Secrets come from /docker/libertino/.env, written by infra/server/apply.sh.
 name: libertino
 
@@ -23,7 +23,7 @@ services:
       traefik.http.routers.libertino-web.tls: "true"
       traefik.http.routers.libertino-web.tls.certresolver: letsencrypt
       traefik.http.routers.libertino-web.service: libertino-web
-      # www sends people to the main address, so the gateway only has to trust one origin.
+      # www sends people to the main address, so the gateway doesn't have to trust it too.
       traefik.http.routers.libertino-www.rule: Host(`www.libertino.chat`)
       traefik.http.routers.libertino-www.entrypoints: websecure
       traefik.http.routers.libertino-www.tls: "true"
@@ -33,15 +33,12 @@ services:
       traefik.http.middlewares.libertino-www-redirect.redirectregex.regex: ^https://www\.libertino\.chat/(.*)
       traefik.http.middlewares.libertino-www-redirect.redirectregex.replacement: https://libertino.chat/$${1}
       traefik.http.middlewares.libertino-www-redirect.redirectregex.permanent: "true"
-      # The Plane version's app lived at app.libertino.chat. Old links there open the chat's site.
+      # The chat and sign-in. The web app tells the two addresses apart by host (apps/web/next.config.ts).
       traefik.http.routers.libertino-app.rule: Host(`app.libertino.chat`)
       traefik.http.routers.libertino-app.entrypoints: websecure
       traefik.http.routers.libertino-app.tls: "true"
       traefik.http.routers.libertino-app.tls.certresolver: letsencrypt
       traefik.http.routers.libertino-app.service: libertino-web
-      traefik.http.routers.libertino-app.middlewares: libertino-app-redirect
-      traefik.http.middlewares.libertino-app-redirect.redirectregex.regex: ^https://app\.libertino\.chat/.*
-      traefik.http.middlewares.libertino-app-redirect.redirectregex.replacement: https://libertino.chat/
       traefik.http.services.libertino-web.loadbalancer.server.port: "3000"
     logging: *log
 

@@ -58,11 +58,15 @@ it('route without bearer gets 401 unauthorized', async () => {
   expect(await res.json()).toEqual({ error: 'unauthorized' });
 });
 
-it('CORS preflight on /v1/chat is not blocked by auth', async () => {
+it.each([
+  ['https://app.libertino.chat', true],
+  [SITE, true],
+  ['https://evil.test', false],
+])('CORS preflight on /v1/chat is not blocked by auth, and only our addresses pass: %s', async (origin, passes) => {
   const res = await makeTestApp({ auth: auth() }).request('/v1/chat', {
     method: 'OPTIONS',
-    headers: { origin: SITE, 'access-control-request-method': 'POST' },
+    headers: { origin, 'access-control-request-method': 'POST' },
   });
   expect(res.status).toBe(NO_CONTENT);
-  expect(res.headers.get('access-control-allow-origin')).toBe(SITE);
+  expect(res.headers.get('access-control-allow-origin')).toBe(passes ? origin : null);
 });

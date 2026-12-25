@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+const SITE = 'http://libertino.localhost:3100';
+const APP = 'http://app.libertino.localhost:3100';
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, content-type',
@@ -47,7 +49,7 @@ const send = async (page: Page, text: string) => {
 
 test('reply streams and survives reload', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'Hello ' }, { type: 'delta', text: 'from Libertino' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'hi');
   await expect(page.getByText('Hello from Libertino')).toBeVisible();
   await expect(page.getByText('23 messages left today')).toBeVisible();
@@ -62,7 +64,7 @@ test('crisis event shows card with 988 as tel link', async ({ page }) => {
     { type: 'delta', text: 'I am here with you.' },
     done,
   ]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'test');
   await expect(page.locator('a[href="tel:988"]')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Find A Helpline' })).toBeVisible();
@@ -71,7 +73,7 @@ test('crisis event shows card with 988 as tel link', async ({ page }) => {
 
 test('abort removes partial reply and shows notice', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'partial words' }, { type: 'abort', reason: 'policy' }, { ...done, outputTokens: 3 }]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'x');
   await expect(page.getByText("This reply was removed because it broke Libertino's content rules.")).toBeVisible();
   await expect(page.getByText('partial words')).toHaveCount(0);
@@ -79,7 +81,7 @@ test('abort removes partial reply and shows notice', async ({ page }) => {
 
 test('provider failure keeps the partial reply, tagged cut off', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'half an answer' }, { type: 'error', code: 'provider_failed' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'x');
   await expect(page.getByText('half an answer')).toBeVisible();
   await expect(page.getByText('Reply cut off.')).toBeVisible();
@@ -87,7 +89,7 @@ test('provider failure keeps the partial reply, tagged cut off', async ({ page }
 
 test('age gate appears once', async ({ page }) => {
   await setup(page, [done], { ageOk: false });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   const gate = page.getByRole('dialog', { name: 'Welcome to Libertino' });
   await expect(gate).toBeVisible();
   await expect(gate).toContainText("Libertino is for adults 18 and over. By continuing you confirm you're 18+ and agree to the Terms.");
@@ -99,17 +101,17 @@ test('age gate appears once', async ({ page }) => {
 });
 
 test('legal pages render with the review banner removed from view', async ({ page }) => {
-  await page.goto('/privacy');
+  await page.goto(`${SITE}/privacy`);
   await expect(page.getByText('Your chats are stored only on your device, encrypted at rest in your browser.')).toBeVisible();
-  await page.goto('/terms');
+  await page.goto(`${SITE}/terms`);
   await expect(page.getByRole('heading', { name: 'Class-action waiver' })).toBeVisible();
-  await page.goto('/rules');
+  await page.goto(`${SITE}/rules`);
   await expect(page.getByRole('heading', { name: 'Never' })).toBeVisible();
 });
 
 test('safety check down mid-reply removes the partial and puts the message back', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'unchecked words' }, { type: 'error', code: 'safety_unavailable' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'my question');
   await expect(page.getByText('The safety check went down mid-reply, so this reply was removed. Try again in a minute.')).toBeVisible();
   await expect(page.getByText('unchecked words')).toHaveCount(0);
@@ -120,7 +122,7 @@ test('new chat and delete all are disabled while a reply is coming', async ({ pa
   let release = () => {};
   const hold = new Promise<void>((r) => { release = r; });
   await setup(page, [{ type: 'delta', text: 'late reply' }, done], { hold });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'wait');
   await expect(page.getByRole('button', { name: 'New chat' })).toBeDisabled();
   await page.getByRole('button', { name: 'Account menu' }).click();
@@ -133,7 +135,7 @@ test('new chat and delete all are disabled while a reply is coming', async ({ pa
 
 test('another account on this browser does not see the first account chats', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'secret answer' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'first account chat');
   await expect(page.getByText('secret answer')).toBeVisible();
   const other = { ...account, userId: 'user_other', email: 'other@example.com' };
@@ -147,7 +149,7 @@ const chatList = (page: Page) => page.getByRole('navigation', { name: 'Chats' })
 
 test('stop before any text puts the message back', async ({ page }) => {
   await setup(page, [done], { hold: new Promise<void>(() => {}) });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'never mind');
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('never mind');
@@ -158,7 +160,7 @@ test('stop before any text puts the message back', async ({ page }) => {
 test('regenerate replaces the last reply', async ({ page }) => {
   let n = 0;
   await setup(page, () => [{ type: 'delta', text: `answer ${++n}` }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'q');
   await expect(page.getByText('answer 1')).toBeVisible();
   await page.getByRole('button', { name: 'Regenerate reply' }).click();
@@ -171,7 +173,7 @@ test('regenerate replaces the last reply', async ({ page }) => {
 
 test('search filters the chat list, and a chat can be renamed', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'ok' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'heist story');
   await expect(page.getByText('ok')).toBeVisible();
   await page.getByRole('button', { name: 'New chat' }).click();
@@ -190,7 +192,7 @@ test('search filters the chat list, and a chat can be renamed', async ({ page })
 
 test('export, delete all, then import brings the chats back', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'kept answer' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'keep me');
   await expect(page.getByText('kept answer')).toBeVisible();
 
@@ -212,7 +214,7 @@ test('export, delete all, then import brings the chats back', async ({ page }) =
 
 test('replies render markdown with a copyable code block', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'Use **this**:\n\n```js\nconsole.log(1)\n```' }, done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await send(page, 'code please');
   await expect(page.locator('.reply strong')).toHaveText('this');
   await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
@@ -236,7 +238,7 @@ test('a model can be picked from the list and is sent with the message', async (
   await setup(page, [done]);
   await billingStatus(page, () => PRO_BILLING);
   const bodies = await captureChat(page);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   const menu = page.getByRole('menu', { name: 'Model' });
   await expect(menu.getByRole('menuitemradio')).toHaveCount(7);
@@ -250,7 +252,7 @@ test('a model can be picked from the list and is sent with the message', async (
 test('a picture and a text file go with the message and stay after reload', async ({ page }) => {
   await setup(page, [done]);
   const bodies = await captureChat(page);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByTestId('attach-input').setInputFiles([
     { name: 'dot.png', mimeType: 'image/png', buffer: PNG },
     { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('line one') },
@@ -271,7 +273,7 @@ test('a picture and a text file go with the message and stay after reload', asyn
 
 test('a file Libertino cannot read is refused with a reason', async ({ page }) => {
   await setup(page, [done]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByTestId('attach-input').setInputFiles([{ name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from('x') }]);
   await expect(page.getByText('clip.mp4: Libertino can read pictures')).toBeVisible();
 });
@@ -295,7 +297,7 @@ test('a voice note becomes text in the message box', async ({ page }) => {
     audioType = route.request().headers()['content-type'] ?? '';
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ text: 'hello from my voice' }) });
   });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('textbox', { name: 'Message' }).fill('note:');
   await page.getByRole('button', { name: 'Talk instead of typing' }).click();
   await expect(page.getByText('0:0')).toBeVisible();
@@ -307,7 +309,7 @@ test('a voice note becomes text in the message box', async ({ page }) => {
 test('a free account that picks a Pro model sees the Pro offer and keeps its model', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   await page.getByRole('menu', { name: 'Model' }).getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
@@ -326,7 +328,7 @@ test('Pay with card sends the chosen period and opens the payment page', async (
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ url: 'https://pay.example.test/checkout' }) });
   });
   await page.route('https://pay.example.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Payment page</h1>' }));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Get Pro' }).click();
   const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
   await dialog.getByRole('radio', { name: /Yearly/ }).click();
@@ -339,9 +341,9 @@ test('coming back from a payment turns Pro on and hides Get Pro', async ({ page 
   await setup(page, [done]);
   let checks = 0;
   await billingStatus(page, () => (++checks < 2 ? FREE_BILLING : PRO_BILLING));
-  await page.goto('/chat/agent?pro=welcome');
+  await page.goto('/?pro=welcome');
   await expect(page.getByText('Pro is on. Every model is open to you now.')).toBeVisible();
-  await expect(page).toHaveURL(/\/chat\/agent$/);
+  await expect(page).toHaveURL(`${APP}/`);
   await expect(page.getByRole('button', { name: 'Get Pro' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Your Pro plan' }).click();
@@ -376,7 +378,7 @@ const describe = async (page: Page, text: string) => {
 test('Create image makes a picture that stays after reload and can be downloaded', async ({ page }) => {
   await setup(page, [done]);
   const sent = await images(page, () => ({ status: 200, body: { image: TINY_PNG, remainingToday: 14 } }));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await describe(page, 'a lighthouse at dusk');
   await expect(page.getByRole('img', { name: 'a lighthouse at dusk' })).toBeVisible();
   expect(sent).toEqual([{ prompt: 'a lighthouse at dusk', model: 'flux-schnell', size: 'square' }]);
@@ -389,7 +391,7 @@ test('Create image makes a picture that stays after reload and can be downloaded
 test('a blocked picture request shows a clear reason and nothing is drawn', async ({ page }) => {
   await setup(page, [done]);
   await images(page, () => ({ status: 422, body: { error: 'blocked', reason: 'policy' } }));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await describe(page, 'something not allowed');
   await expect(page.getByText("This picture wasn't made because the request breaks Libertino's content rules.")).toBeVisible();
   await expect(page.locator('.made-picture img')).toHaveCount(0);
@@ -398,7 +400,7 @@ test('a blocked picture request shows a clear reason and nothing is drawn', asyn
 test('out of pictures today: the description goes back to the box and the banner says so', async ({ page }) => {
   await setup(page, [done]);
   await images(page, () => ({ status: 429, body: { error: 'quota_exceeded', resetAt: '2026-12-18T00:00:00.000Z' } }));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await describe(page, 'one more fox');
   await expect(page.getByText(/You've used today's pictures/)).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Picture description' })).toHaveValue('one more fox');
@@ -407,7 +409,7 @@ test('out of pictures today: the description goes back to the box and the banner
 test('a free account that picks a Pro picture size sees the Pro offer and keeps its size', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Create image' }).click();
   await page.getByRole('button', { name: 'Picture size: Square' }).click();
   await page.getByRole('menuitemradio', { name: /Wide/ }).click();
@@ -420,7 +422,7 @@ test('a Pro account can make a wide picture with the detail model', async ({ pag
   await setup(page, [done]);
   await billingStatus(page, () => PRO_BILLING);
   const sent = await images(page, () => ({ status: 200, body: { image: TINY_PNG, remainingToday: 999 } }));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Create image' }).click();
   await page.getByRole('button', { name: 'Picture model: Flux Fast' }).click();
   await page.getByRole('menuitemradio', { name: /Flux Detail/ }).click();
@@ -438,7 +440,7 @@ test('new chats start on the model with the fewest refusals', async ({ page }) =
   page.on('request', (r) => {
     if (r.url().endsWith('/v1/chat') && r.method() === 'POST') body = r.postDataJSON() as Record<string, unknown>;
   });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await expect(page.getByRole('button', { name: 'Model: GLM 5.3 Flash' })).toBeVisible();
   await send(page, 'hi');
   await expect.poll(() => body.model).toBe('glm-flash');
@@ -447,7 +449,7 @@ test('new chats start on the model with the fewest refusals', async ({ page }) =
 test('the homepage draws its four figures and promises sealed chats only when they are on', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto(SITE);
   for (const name of ['shelf', 'shred', 'letter', 'shift']) {
     const figure = page.locator(`[data-figure=${name}]`);
     await figure.scrollIntoViewIfNeeded();
@@ -463,7 +465,7 @@ test('the homepage draws its four figures and promises sealed chats only when th
 });
 
 test('picking a mood on the homepage shows its picture and something to ask', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(SITE);
   await expect(page.getByRole('img', { name: /Lavoisier/ })).toBeVisible();
   await page.getByRole('tab', { name: 'libertine' }).click();
   await expect(page.getByRole('img', { name: /Madame X/ })).toBeVisible();
@@ -473,12 +475,12 @@ test('picking a mood on the homepage shows its picture and something to ask', as
   await expect(page.getByRole('link', { name: /out-of-office/ })).toHaveAttribute('href', '/chat/agent');
   for (const img of await page.locator('[data-sharpen] img').all()) {
     const src = await img.getAttribute('src');
-    expect((await page.request.get(src!)).status(), src!).toBe(200);
+    expect((await page.request.get(new URL(src!, 'http://localhost:3100').href)).status(), src!).toBe(200);
   }
 });
 
 test('the moods hold still while scrolling goes through every one of them', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(SITE);
   const moods = page.locator('.moods');
   const { top, room } = await moods.evaluate((el) => {
     const pin = el.firstElementChild as HTMLElement;
@@ -497,7 +499,7 @@ test('the moods hold still while scrolling goes through every one of them', asyn
 test('the yearly price on the homepage is the one the chat opens Pro on', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
-  await page.goto('/');
+  await page.goto(SITE);
   await expect(page.getByText('$18', { exact: true })).toBeVisible();
   await page.getByText('Yearly', { exact: true }).click();
   await expect(page.getByText('$15', { exact: true })).toBeVisible();
@@ -510,7 +512,7 @@ test('the yearly price on the homepage is the one the chat opens Pro on', async 
 });
 
 test('the homepage examples change by click and by arrow key', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(SITE);
   await expect(page.getByText('The band kept playing')).toBeVisible();
   await page.getByRole('tab', { name: 'Law' }).click();
   await expect(page.getByText('I’m leaving my job to start a company.')).toBeVisible();
@@ -520,7 +522,7 @@ test('the homepage examples change by click and by arrow key', async ({ page }) 
   await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('You can paste this line');
 });
 test('a homepage question opens its answer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(SITE);
   await expect(page.getByText('we never had a copy')).toBeHidden();
   await page.getByText('What if I clear my browser?').click();
   await expect(page.getByText('we never had a copy')).toBeVisible();
@@ -528,11 +530,11 @@ test('a homepage question opens its answer', async ({ page }) => {
 
 test('the homepage shows at / and leads to the chat', async ({ page }) => {
   await setup(page, [done]);
-  await page.goto('/');
+  await page.goto(SITE);
   await expect(page.getByRole('heading', { name: 'The AI for Creative Liberty' })).toBeVisible();
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await page.getByRole('link', { name: 'Ask anything' }).click();
-  await expect(page).toHaveURL(/\/chat\/agent$/);
+  await expect(page).toHaveURL(`${APP}/`);
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
 });
 
@@ -540,7 +542,7 @@ test('on a phone, the model menu fits the screen and the Pro window opens over t
   await page.setViewportSize({ width: 390, height: 844 });
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Model: GLM 5.3 Flash' }).click();
   const menu = await page.getByRole('menu', { name: 'Model' }).boundingBox();
   expect(menu!.x).toBeGreaterThanOrEqual(0);
@@ -556,8 +558,92 @@ test('on a phone, the model menu fits the screen and the Pro window opens over t
 
 test('a reply written by another model says so', async ({ page }) => {
   await setup(page, [{ type: 'delta', text: 'Here is your story.' }, { ...done, answeredBy: 'gpt-oss' }]);
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await page.getByRole('textbox', { name: 'Message' }).fill('Write me a story');
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText('Answered by GPT-OSS 120B')).toBeVisible();
+});
+
+test('each page has one address, and old links lead to the chat', async ({ page }) => {
+  await setup(page, [done]);
+  await page.goto(`${SITE}/chat/agent?pro=welcome`);
+  await expect(page).toHaveURL(`${APP}/`);
+  await page.goto(`${SITE}/login`);
+  await expect(page).toHaveURL(`${APP}/`);
+  await page.goto('/chat/agent');
+  await expect(page).toHaveURL(`${APP}/`);
+  await page.goto('/terms');
+  await expect(page).toHaveURL(`${SITE}/terms`);
+});
+
+// Saves a chat at the old address the way the chat did before it moved.
+const seedOld = async (page: Page, id: string, text: string) => {
+  await page.goto(`${SITE}/terms`);
+  await page.evaluate(async ([user, chatId, words]) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      // Dexie stores its version 1 as 10.
+      const open = indexedDB.open(`libertino:${user}`, 10);
+      open.onupgradeneeded = () => {
+        open.result.createObjectStore('keys', { keyPath: 'id' });
+        open.result.createObjectStore('chats', { keyPath: 'id' }).createIndex('updatedAt', 'updatedAt');
+      };
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const body = { title: words, createdAt: 1, messages: [{ role: 'user', content: words }, { role: 'assistant', content: `About ${words}` }] };
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(body)));
+    const write = db.transaction(['keys', 'chats'], 'readwrite');
+    write.objectStore('keys').put({ id: 'device', key });
+    write.objectStore('chats').put({ id: chatId, updatedAt: Date.now(), iv, data });
+    await new Promise((resolve) => { write.oncomplete = resolve; });
+    db.close();
+  }, [account.userId, id, text]);
+};
+const oldCount = async (page: Page) => {
+  await page.goto(`${SITE}/terms`);
+  return page.evaluate((user) => new Promise<number>((resolve) => {
+    const open = indexedDB.open(`libertino:${user}`);
+    open.onsuccess = () => {
+      const all = open.result.transaction('chats').objectStore('chats').count();
+      all.onsuccess = () => { open.result.close(); resolve(all.result); };
+    };
+  }), account.userId);
+};
+
+test('chats saved at the old address come along once, and deleting them is final', async ({ page }) => {
+  await setup(page, [done]);
+  await seedOld(page, 'old-1', 'lighthouses');
+  await page.goto('/');
+  await expect(page.getByText('1 chat came along with you.')).toBeVisible();
+  const list = page.getByRole('navigation', { name: 'Chats' });
+  await list.getByRole('button', { name: 'lighthouses', exact: true }).click();
+  await expect(page.getByText('About lighthouses')).toBeVisible();
+  expect(await oldCount(page)).toBe(0);
+  await page.goto('/');
+  page.on('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Delete all chats on this device' }).click();
+  await expect(list.getByRole('button', { name: 'lighthouses', exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+  await expect(list.getByRole('button', { name: 'lighthouses', exact: true })).toHaveCount(0);
+});
+
+test('when the old address cannot be reached, its chats stay there and the next visit brings them', async ({ page }) => {
+  await setup(page, [done]);
+  await seedOld(page, 'old-1', 'lighthouses');
+  await page.route('**/move', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByText("haven't come over to this address yet")).toBeVisible({ timeout: 30_000 });
+  await page.unroute('**/move');
+  await page.reload();
+  await expect(page.getByText('1 chat came along with you.')).toBeVisible();
+});
+
+test('no other page can open the hidden page that holds old chats', async ({ page }) => {
+  await page.goto(`${SITE}/terms`);
+  const policy = await page.evaluate(async () => (await fetch('/move')).headers.get('content-security-policy'));
+  expect(policy).toBe(`frame-ancestors ${APP}`);
 });

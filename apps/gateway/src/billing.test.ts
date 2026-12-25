@@ -18,7 +18,7 @@ const config = loadConfig({
   NOWPAYMENTS_API_KEY: 'np_test_x',
   NOWPAYMENTS_IPN_SECRET: IPN_SECRET,
 });
-const offConfig = { ...config, billing: { stripe: null, nowpayments: null, siteUrl: config.billing.siteUrl, apiUrl: config.billing.apiUrl } };
+const offConfig = { ...config, billing: { stripe: null, nowpayments: null, appUrl: config.billing.appUrl, apiUrl: config.billing.apiUrl } };
 
 const CHECKOUT_ID = '7c0e1d2a-1111-4222-8333-444455556666';
 
@@ -142,8 +142,8 @@ describe('card checkout', () => {
       'line_items[0][price_data][product_data][name]': 'Libertino Pro',
       client_reference_id: CHECKOUT_ID,
       'subscription_data[metadata][checkout_id]': CHECKOUT_ID,
-      success_url: 'https://libertino.chat/chat/agent?pro=welcome',
-      cancel_url: 'https://libertino.chat/chat/agent',
+      success_url: 'https://app.libertino.chat/?pro=welcome',
+      cancel_url: 'https://app.libertino.chat/',
     });
     expect(call.body).not.toContain(TEST_USER_ID);
     expect(form).not.toHaveProperty('customer_email');
@@ -179,7 +179,7 @@ describe('manage subscription', () => {
     const res = await app.request('/v1/billing/portal', authed());
     expect(await res.json()).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
     expect(calls[0].url).toBe('https://api.stripe.com/v1/billing_portal/sessions');
-    expect(Object.fromEntries(new URLSearchParams(calls[0].body))).toEqual({ customer: 'cus_9', return_url: 'https://libertino.chat/chat/agent' });
+    expect(Object.fromEntries(new URLSearchParams(calls[0].body))).toEqual({ customer: 'cus_9', return_url: 'https://app.libertino.chat/' });
   });
 
   it('someone who never paid by card gets 404', async () => {
@@ -265,8 +265,8 @@ describe('crypto', () => {
       order_id: CHECKOUT_ID,
       order_description: 'Libertino Pro for 1 month. Does not renew.',
       ipn_callback_url: 'https://api.libertino.chat/billing/nowpayments',
-      success_url: 'https://libertino.chat/chat/agent?pro=welcome',
-      cancel_url: 'https://libertino.chat/chat/agent',
+      success_url: 'https://app.libertino.chat/?pro=welcome',
+      cancel_url: 'https://app.libertino.chat/',
     });
     expect(calls[0].body).not.toContain(TEST_USER_ID);
   });

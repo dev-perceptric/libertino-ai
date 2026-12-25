@@ -33,7 +33,7 @@ const setup = async (page: Page, verdict: (n: number) => string, answer?: (route
     const lines = ['Sealed ', 'hello'].map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
     return route.fulfill({ headers: { ...CORS, 'content-type': 'text/event-stream', 'x-libertino-remaining': '23' }, body: `${lines.join('')}data: [DONE]\n\n` });
   });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   return calls;
 };
 
@@ -78,7 +78,7 @@ test('while the gateway is silent nothing can be sent, and it recovers', async (
   }, JSON.stringify(account));
   let up = false;
   await page.route('**/sealed/status', (route) => (up ? route.fulfill({ headers: CORS, json: { enabled: true, country: null } }) : route.fulfill({ status: 503, headers: CORS })));
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeDisabled();
   up = true;
   await expect(page.getByRole('status').filter({ hasText: 'Sealed' })).toBeVisible();

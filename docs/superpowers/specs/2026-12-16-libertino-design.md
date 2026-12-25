@@ -199,7 +199,7 @@ Nothing in the system may log message text, reply text, request bodies, `Authori
 - Valkey runs inside the private Docker network with no persistence. A restart only resets quota counters.
 - Self-hosted Supabase Postgres only. Logins are handled by Clerk.
 - Nightly backup of the `public` schema on the server, keeping 7 daily and 4 weekly copies, each checked by a test restore. Copies go to OVH Object Storage once its keys are set.
-- A check on the server hits `https://api.libertino.chat/healthz` and `https://libertino.chat/login` every minute and emails through Resend when the site goes down and comes back. A GitHub Actions check covers a full server outage.
+- A check on the server hits `https://api.libertino.chat/healthz`, `https://libertino.chat` and `https://app.libertino.chat/login` every minute and emails through Resend when the site goes down and comes back. A GitHub Actions check covers a full server outage.
 
 ## 12. Legal and launch gates (not code)
 

@@ -9,7 +9,7 @@ export const startSealedGateway = async (opts: { port?: number; origin?: string 
   const hosts = new Set<string>();
   const spend = { usd: 0 };
   const app = makeTestApp({
-    ...(opts.origin ? { config: { ...testConfig, allowedOrigin: opts.origin } } : {}),
+    ...(opts.origin ? { config: { ...testConfig, allowedOrigins: [opts.origin] } } : {}),
     plans: fakePlans('pro'),
     usage,
     sealed: {

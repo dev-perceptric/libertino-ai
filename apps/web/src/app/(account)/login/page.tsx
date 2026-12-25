@@ -1,13 +1,12 @@
 'use client';
 import { SignIn } from '@clerk/react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Logo } from '@/components/Logo';
 import { Pixel } from '@/components/Pixel';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
+import { CHAT_PATH, SITE_URL } from '@/lib/addresses';
 
-const CHAT_PATH = '/chat/agent';
 const SEMIBOLD = 600;
 const ROUND = '6px';
 const EDGE = '0 0 0 1px #cfcbbf';
@@ -62,7 +61,7 @@ export default function LoginPage() {
       </aside>
       <div className="auth-side">
         <header className="auth-top">
-          <Link href="/" className="lb-home"><Logo /></Link>
+          <a href={SITE_URL} className="lb-home"><Logo /></a>
         </header>
         <main className="auth-main">
           <h1 className="auth-title">It’s good to see you</h1>
@@ -72,8 +71,8 @@ export default function LoginPage() {
           </div>
         </main>
         <footer className="auth-foot">
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+          <a href={`${SITE_URL}/privacy`}>Privacy</a>
+          <a href={`${SITE_URL}/terms`}>Terms</a>
         </footer>
       </div>
     </div>

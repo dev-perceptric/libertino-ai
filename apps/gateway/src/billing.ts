@@ -22,8 +22,8 @@ const PERIOD_WORDS: Record<BillingPeriod, string> = { month: '1 month', year: '1
 
 const PeriodSchema = z.object({ period: z.enum(BILLING_PERIODS) });
 
-const welcomeUrl = (deps: AppDeps) => `${deps.config.billing.siteUrl}/chat/agent?pro=welcome`;
-const chatUrl = (deps: AppDeps) => `${deps.config.billing.siteUrl}/chat/agent`;
+const welcomeUrl = (deps: AppDeps) => `${deps.config.billing.appUrl}/?pro=welcome`;
+const chatUrl = (deps: AppDeps) => `${deps.config.billing.appUrl}/`;
 
 class ProviderError extends Error {}
 

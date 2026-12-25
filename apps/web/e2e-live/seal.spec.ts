@@ -6,6 +6,6 @@ test('the browser verifies the hardware', async ({ page }) => {
     localStorage.setItem('libertino.e2e-account', JSON.stringify({ userId: 'user_e2e', email: 'e2e@example.com', token: 'e2e-token' }));
     localStorage.setItem('libertino.age_ok', '1');
   });
-  await page.goto('/chat/agent');
+  await page.goto('/');
   await expect(page.locator('.seal-badge')).toHaveText('Sealed', { timeout: 45_000 });
 });

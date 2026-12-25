@@ -5,9 +5,9 @@ Libertino runs on the OVH server (149.56.19.140) next to the other apps, the sam
 | Project | Containers | Address |
 |---|---|---|
 | `/docker/sb-libertino` | `db` (Supabase Postgres 17) | private network only |
-| `/docker/libertino` | `web` (Next.js), `gateway` (Hono), `valkey` (quota counters, no persistence) | `libertino.chat`, `api.libertino.chat` |
+| `/docker/libertino` | `web` (Next.js), `gateway` (Hono), `valkey` (quota counters, no persistence) | `libertino.chat`, `app.libertino.chat`, `api.libertino.chat` |
 
-`www.libertino.chat` redirects to `libertino.chat`. The gateway reaches Postgres as `db:5432` on the `sb-libertino` network, as the `libertino_gateway` role, which can only read plans and write counts. The `autodeploy` container pulls `:latest` images every 5 minutes and restarts what changed.
+`libertino.chat` is the homepage and legal pages, `app.libertino.chat` is sign-in and the chat; one `web` container serves both. `www.libertino.chat` redirects to `libertino.chat`. The gateway reaches Postgres as `db:5432` on the `sb-libertino` network, as the `libertino_gateway` role, which can only read plans and write counts. The `autodeploy` container pulls `:latest` images every 5 minutes and restarts what changed.
 
 All of the server setup is in `infra/server/`:
 
@@ -40,7 +40,7 @@ Logins go through Clerk. The publishable key sits at the top of `deploy.yml` as 
 1. Push a tag (`git tag v0.1.1 && git push origin v0.1.1`) or push to the `deploy/release` branch.
 2. `.github/workflows/deploy.yml` builds `libertino-web` and `libertino-gateway`, tagged with the version and `latest`.
 3. Its `deploy` job sends `infra/server/` and the migrations to the server and runs `apply.sh`.
-4. It waits until `https://api.libertino.chat/healthz` and `https://libertino.chat` answer.
+4. It waits until `https://api.libertino.chat/healthz`, `https://libertino.chat` and `https://app.libertino.chat` answer.
 
 A push to the `deploy/server` branch runs only step 3. Use it to change secrets or the server files without a new release.
 
@@ -48,7 +48,7 @@ Rollback: on the server, set an older tag in `/docker/libertino/docker-compose.y
 
 ## First setup (done once)
 
-1. Cloudflare: `libertino.chat`, `www`, `api` and `db` are A records to 149.56.19.140, set to DNS only (grey cloud), so Traefik can get Let's Encrypt certificates. SSL/TLS mode Full (strict).
+1. Cloudflare: `libertino.chat`, `www`, `app`, `api` and `db` are A records to 149.56.19.140, set to DNS only (grey cloud), so Traefik can get Let's Encrypt certificates. SSL/TLS mode Full (strict).
 2. Resend: `libertino.chat` verified. Add a DMARC record (`_dmarc` TXT `v=DMARC1; p=none;`).
 3. Server: the `Libertino bootstrap` job in `perceptric/riselocale-app` (branch `claude/libertino-bootstrap`) installed `deploy.sh` and the key.
 4. Clerk: copy the publishable key (Developer → API keys) into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` at the top of `deploy.yml`.
@@ -70,13 +70,13 @@ Live provider check: push to the `deploy/check` branch. `.github/workflows/check
 
 ## Uptime
 
-On the server, the `libertino-watch` timer runs every minute. It checks `api.libertino.chat/healthz` and `libertino.chat/login` (three tries, 10 seconds apart) and emails `ALERT_EMAIL` through Resend when the site goes down, every hour while it stays down, and when it is back. It also emails once a day if the last good backup is more than 26 hours old. Its tests: `bash infra/server/watch.test.sh`.
+On the server, the `libertino-watch` timer runs every minute. It checks `api.libertino.chat/healthz`, `libertino.chat` and `app.libertino.chat/login` (three tries, 10 seconds apart) and emails `ALERT_EMAIL` through Resend when the site goes down, every hour while it stays down, and when it is back. It also emails once a day if the last good backup is more than 26 hours old. Its tests: `bash infra/server/watch.test.sh`.
 
 ```bash
 journalctl -u libertino-watch --since -1h
 ```
 
-As an outside check for a full server outage, `.github/workflows/uptime.yml` checks `api.libertino.chat/healthz` and `libertino.chat/login` every 5 minutes, three tries 20 seconds apart. A failed run makes GitHub email the repo's watchers; with `ALERT_EMAIL` set, Resend also emails that address from `alerts@libertino.chat`.
+As an outside check for a full server outage, `.github/workflows/uptime.yml` checks `api.libertino.chat/healthz`, `libertino.chat` and `app.libertino.chat/login` every 5 minutes, three tries 20 seconds apart. A failed run makes GitHub email the repo's watchers; with `ALERT_EMAIL` set, Resend also emails that address from `alerts@libertino.chat`.
 
 ## Backups
 

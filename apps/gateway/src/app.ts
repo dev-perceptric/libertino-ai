@@ -73,7 +73,7 @@ export const createApp = (deps: AppDeps): Hono => {
   app.use(
     '*',
     cors({
-      origin: deps.config.allowedOrigin,
+      origin: deps.config.allowedOrigins,
       allowMethods: ['GET', 'POST', 'OPTIONS'],
       allowHeaders: [
         'Authorization',

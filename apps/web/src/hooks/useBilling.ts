@@ -3,7 +3,7 @@ import type { BillingInfo } from '@libertino/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { getBilling } from '@/lib/billingClient';
 
-// After paying, the payment page sends people back to /chat/agent?pro=welcome. The webhook that turns Pro on can
+// After paying, the payment page sends people back to the chat with ?pro=welcome. The webhook that turns Pro on can
 // land a few seconds later, so check the plan again for about half a minute.
 const WELCOME_PARAM = 'pro';
 const WELCOME_VALUE = 'welcome';

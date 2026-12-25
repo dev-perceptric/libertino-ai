@@ -25,7 +25,7 @@ const app = createApp({
   auth: createAuthenticator({
     keys: createRemoteJWKSet(new URL(`${config.clerkIssuer}/.well-known/jwks.json`)),
     issuer: config.clerkIssuer,
-    authorizedParties: [config.allowedOrigin],
+    authorizedParties: config.allowedOrigins,
   }),
   plans: stores.plans,
   usage: stores.usage,
