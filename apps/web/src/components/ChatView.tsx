@@ -30,6 +30,7 @@ import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
 import { Starters } from './EmptyState';
 import { MessageList } from './MessageList';
+import { clearWantedPro, wantedPro } from '@/lib/wantedPro';
 import { ProDialog } from './ProDialog';
 import { SealBadge } from './SealBadge';
 import type { QuotaState } from './QuotaBanner';
@@ -96,7 +97,9 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [proOpen, setProOpen] = useState(false);
+  const [wanted] = useState(wantedPro);
+  const [proOpen, setProOpen] = useState(wanted !== null);
+  useEffect(clearWantedPro, []);
   const billing = useBilling(account.userId, account.getToken, (text) => setNotice({ text, tone: 'info' }));
   const isPro = billing?.plan === 'pro';
   const controller = useRef<AbortController | null>(null);
@@ -435,7 +438,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
           </div>
         </div>
       </main>
-      {proOpen ? <ProDialog billing={billing} getToken={account.getToken} onClose={closePro} /> : null}
+      {proOpen ? <ProDialog billing={billing} getToken={account.getToken} onClose={closePro} startOn={wanted ?? undefined} /> : null}
     </div>
   );
 }

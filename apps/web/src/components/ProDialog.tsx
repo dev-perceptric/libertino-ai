@@ -12,7 +12,7 @@ const PERIODS: { id: BillingPeriod; label: string; price: string; note: string }
 ];
 
 const PERKS = [
-  'All six models, including the deepest thinkers',
+  'Every model, including the deepest thinkers',
   `${PLAN_LIMITS.pro.messagesPerDay} messages a day instead of ${PLAN_LIMITS.free.messagesPerDay}`,
   'Longer replies, and longer memory in each chat',
   'The same privacy: your chats stay on your device',
@@ -22,6 +22,7 @@ type Props = {
   billing: BillingInfo | null;
   getToken: () => Promise<string | null>;
   onClose: () => void;
+  startOn?: BillingPeriod;
 };
 
 // What a Pro member sees about their plan.
@@ -47,9 +48,9 @@ function PeriodPicker({ period, onPeriod }: { period: BillingPeriod; onPeriod: (
   );
 }
 
-export function ProDialog({ billing, getToken, onClose }: Props) {
+export function ProDialog({ billing, getToken, onClose, startOn = 'month' }: Props) {
   const closeBtn = useRef<HTMLButtonElement>(null);
-  const [period, setPeriod] = useState<BillingPeriod>('month');
+  const [period, setPeriod] = useState<BillingPeriod>(startOn);
   const [opening, setOpening] = useState<PaymentKind | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 

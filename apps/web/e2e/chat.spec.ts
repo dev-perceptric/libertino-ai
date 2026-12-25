@@ -462,6 +462,28 @@ test('the homepage draws its four figures and promises sealed chats only when th
   expect(errors).toEqual([]);
 });
 
+test('the yearly price on the homepage is the one the chat opens Pro on', async ({ page }) => {
+  await setup(page, [done]);
+  await billingStatus(page, () => FREE_BILLING);
+  await page.goto('/');
+  await expect(page.getByText('$18', { exact: true })).toBeVisible();
+  await page.getByText('Yearly', { exact: true }).click();
+  await expect(page.getByText('$15', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Get Pro' }).click();
+  const yearly = page.getByRole('dialog').getByRole('radio', { name: /Yearly/ });
+  await expect(yearly).toBeChecked();
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a homepage question opens its answer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('we never had a copy')).toBeHidden();
+  await page.getByText('What if I clear my browser?').click();
+  await expect(page.getByText('we never had a copy')).toBeVisible();
+});
+
 test('the homepage shows at / and leads to the chat', async ({ page }) => {
   await setup(page, [done]);
   await page.goto('/');

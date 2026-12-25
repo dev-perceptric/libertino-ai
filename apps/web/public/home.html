@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Libertino: The AI for Creative Liberty</title>
 <meta name="description" content="A private, open-minded AI for adults. Your chats stay on your device.">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,11 +14,12 @@
 @font-face{font-family:'Noto Sans';font-weight:100 900;font-display:swap;src:url(/fonts/noto-sans.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url(/fonts/inter.woff2) format('woff2')}
 :root{
-  color-scheme:dark;
-  --bg:#0b0b0c;--deep:#050506;--panel:#1a1a1f;--line:#2c2c33;--pebble:#4e4e52;
-  --text:#fbfbff;--soft:#e1e1e5;--muted:#949498;
-  --green:#13ef95;--blue:#149afb;
-  --edge:linear-gradient(90deg,#0e6cb0,#0da768,#0e6cb0,#0da768);
+  color-scheme:light;
+  --bg:#fff;--off:#f8f9fa;--panel:#f3f4f6;--line:#d1d5db;--pebble:#9ca3af;
+  --text:#111827;--soft:#374151;--muted:#6b7280;
+  --green:#047857;--blue:#0369a1;
+  --edge:linear-gradient(90deg,#0369a1,#059669,#0369a1,#059669);
+  --glow:rgba(4,120,87,.18) 6px 0 15px,rgba(3,105,161,.18) -6px 0 15px;
   --head:'Noto Sans',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --out:cubic-bezier(.23,1,.32,1);
   --gap:clamp(20px,4vw,48px);
@@ -35,12 +36,12 @@ a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;border:1px solid transparent;border-radius:4px;font-weight:600;white-space:nowrap;transition:transform 160ms var(--out),background-color 160ms ease,border-color 160ms ease}
 .btn:active{transform:scale(.97)}
-.btn-main,.ask{background:linear-gradient(#000,#000) padding-box,var(--edge) border-box;border:1px solid transparent}
-.btn-main{box-shadow:rgba(19,239,149,.2) 6px 0 15px,rgba(20,154,251,.2) -6px 0 15px}
+.btn-main,.ask{background:linear-gradient(#fff,#fff) padding-box,var(--edge) border-box;border:1px solid transparent}
+.btn-main{box-shadow:var(--glow)}
 .btn-ghost{border-color:var(--pebble)}
-.btn-solid{background:#fff;color:#000}
+.btn-solid{background:#000;color:#fff}
 
-header{position:sticky;top:0;z-index:2;background:rgba(11,11,12,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:32px;height:72px}
 .name{font:700 24px/1 var(--head);letter-spacing:-.03em}
 .bar nav{display:flex;gap:28px;margin-right:auto;color:var(--soft)}
@@ -49,10 +50,10 @@ header{position:sticky;top:0;z-index:2;background:rgba(11,11,12,.86);backdrop-fi
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:32px clamp(32px,5vw,72px);padding-block:clamp(40px,6vw,88px)}
 h1{font-size:clamp(44px,5.6vw,80px);line-height:1.02;letter-spacing:-.035em}
-.ask{display:flex;align-items:center;gap:12px;margin-top:clamp(28px,3.4vw,44px);padding:8px 8px 8px 20px;border-radius:8px;box-shadow:rgba(19,239,149,.2) 6px 0 15px,rgba(20,154,251,.2) -6px 0 15px;transition:transform 160ms var(--out)}
+.ask{display:flex;align-items:center;gap:12px;margin-top:clamp(28px,3.4vw,44px);padding:8px 8px 8px 20px;border-radius:8px;box-shadow:var(--glow);transition:transform 160ms var(--out)}
 .ask:active{transform:scale(.99)}
 .ask b{flex:1;font-weight:400;font-size:18px;color:var(--muted)}
-.ask i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:4px;background:#fff;color:#000}
+.ask i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:4px;background:#000;color:#fff}
 .ask svg{transition:transform 200ms var(--out)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;max-width:420px;margin-top:16px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:var(--soft);font-size:15px;transition:transform 160ms var(--out),border-color 160ms ease}
@@ -69,22 +70,65 @@ h2{font-size:clamp(32px,4vw,52px);line-height:1.08;letter-spacing:-.025em}
 .cell{display:flex;flex-direction:column;background:var(--bg);padding:clamp(20px,2.4vw,32px)}
 .wide{grid-column:span 7}.slim{grid-column:span 5}
 .slim .stage{margin-block:auto}
-.stage{width:100%;max-width:560px;margin:auto;margin-block:clamp(-48px,-3.4vw,-20px) auto;--hairline-plate:#0b0b0c;--hairline-hi:#13ef95;--hairline-edge:#a9a9b0;--hairline-mid:#6c6c73;--hairline-lo:#3a3a41;--hairline-stroke:1.1}
+.stage{width:100%;max-width:560px;margin:auto;margin-block:clamp(-48px,-3.4vw,-20px) auto;--hairline-plate:#fff;--hairline-hi:#059669;--hairline-edge:#4b5563;--hairline-mid:#9ca3af;--hairline-lo:#cbd0d8;--hairline-stroke:1.1}
 .cell h3{font-size:24px;line-height:1.25;letter-spacing:-.015em}
 .cell p{margin-top:8px;max-width:46ch;text-wrap:pretty;color:var(--muted);font-size:17px}
 .when-sealed,[data-sealed] .when-open{display:none}
 [data-sealed] .when-sealed{display:block}
+[data-sealed] tr.when-sealed{display:table-row}
 
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(32px,4vw,48px)}
-.plan{display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding:clamp(24px,3vw,40px);background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.plan-pro{background:linear-gradient(var(--deep),var(--deep)) padding-box,var(--edge) border-box;border-color:transparent}
-.plan h3{font-size:20px;font-weight:500}
-.price{margin-top:6px;font:700 56px/1 var(--head);letter-spacing:-.04em}
+.versus{width:100%;margin-top:clamp(28px,3.4vw,48px);border-collapse:collapse;text-align:left}
+.versus th,.versus td{padding:22px 24px 22px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.versus thead th{padding-block:0 14px;font:600 15px var(--sans);color:var(--muted)}
+.versus tbody th{width:32%;font-weight:600}
+.versus td{width:34%;font-size:17px;color:var(--muted)}
+.versus td:nth-child(2){color:var(--green);font-weight:500}
+.versus thead th:nth-child(2){color:var(--text)}
+.tick{flex:none;width:20px;height:20px;margin-top:3px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.yes{display:flex;gap:10px}
+
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:0;padding:4px;border:0;border-radius:8px;background:var(--panel)}
+.switch::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.14);transition:transform 220ms var(--out)}
+.switch:has([value=year]:checked)::before{transform:translateX(100%)}
+.switch label{position:relative;display:grid;place-items:center;height:44px;padding:0 22px;border-radius:5px;color:var(--muted);font-weight:600;cursor:pointer;transition:color 160ms ease}
+.switch label:has(:checked){color:var(--text)}
+.switch label:has(:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(28px,3.4vw,44px)}
+.plan{padding:clamp(24px,3vw,40px);background:var(--off);border:1px solid var(--line);border-radius:12px}
+.plan-pro{background:linear-gradient(#fff,#fff) padding-box,var(--edge) border-box;border-color:transparent}
+.plan h3{font-size:22px}
+.plan .for{margin-top:4px;color:var(--muted)}
+.price b{font-weight:700}
+.price{margin-top:22px;font:700 60px/1 var(--head);letter-spacing:-.04em}
 .price span{font:400 17px var(--sans);letter-spacing:0;color:var(--muted)}
-.plan ul{width:100%;margin-bottom:auto}
-.plan li{padding:12px 0;border-top:1px solid var(--line);color:var(--soft)}
+.bill{min-height:24px;margin-top:10px;color:var(--soft)}
+.plan .btn{width:100%;margin-top:24px}
+.plan h4{margin:28px 0 0;font:600 15px var(--sans)}
+.plan ul{margin-top:12px}
+.plan li{display:flex;gap:10px;padding:7px 0;color:var(--soft)}
+.plan .tick{width:18px;height:18px}
+.yearly,[data-period=year] .monthly{display:none}
+[data-period=year] .yearly{display:inline}
 
-footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line)}
+.asks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px clamp(32px,5vw,72px)}
+.ask-row{border-bottom:1px solid var(--line);interpolate-size:allow-keywords}
+.ask-row summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;font-size:18px;font-weight:600;cursor:pointer;list-style:none;transition:color 160ms ease}
+.ask-row summary::-webkit-details-marker{display:none}
+.ask-row summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ask-row svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;transition:transform 220ms var(--out)}
+.ask-row[open] svg{transform:rotate(45deg)}
+.ask-row p{max-width:64ch;padding:0 44px 22px 0;color:var(--soft);font-size:17px;text-wrap:pretty}
+.ask-row p a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+
+.banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;margin-top:clamp(72px,9vw,128px);border-radius:12px;background:#e6e9ee;overflow:hidden}
+.banner>div:first-child{padding:clamp(28px,5vw,72px)}
+.banner p{margin-top:14px;font-size:18px;color:var(--soft)}
+.banner .btn{margin-top:28px}
+.wind canvas{display:block;width:100%}
+
+footer{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px;padding-block:36px 48px;color:var(--muted);font-size:15px}
 .foot div{max-width:52ch}.foot .name{color:var(--text);font-size:22px}
 .foot p+p{margin-top:12px}.foot p a{color:var(--soft);text-decoration:underline;text-underline-offset:3px}
@@ -93,6 +137,8 @@ footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line)}
 @media (hover:hover) and (pointer:fine){
   .btn-ghost:hover,.chips a:hover{border-color:var(--soft)}
   .btn-solid:hover{background:var(--soft)}
+  .ask-row summary:hover{color:var(--green)}
+  .switch label:hover{color:var(--text)}
   nav a:hover,.foot a:hover{color:var(--green)}
   .ask:hover svg{transform:translateY(-3px)}
 }
@@ -111,18 +157,31 @@ footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line)}
   .slim.reveal>.stage{transition-delay:70ms}.slim.reveal>:not(.stage){transition-delay:180ms}
   .reveal.in>*{opacity:1;transform:none}
 }
+@media (prefers-reduced-motion:no-preference){
+  .ask-row::details-content{height:0;opacity:0;overflow:clip;transition:height 180ms var(--out),opacity 140ms ease,content-visibility 180ms allow-discrete}
+  .ask-row[open]::details-content{height:auto;opacity:1;transition-duration:260ms,220ms,260ms}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .reveal>*{transform:none!important;transition:opacity 200ms ease!important}
   .btn:active,.chips a:active,.ask:active,.ask:hover svg{transform:none}
+  .switch::before,.ask-row svg{transition:none}
 }
 @media (max-width:900px){
   .hero{grid-template-columns:minmax(0,1fr)}
   .wide,.slim{grid-column:1/-1}
-  .plans{grid-template-columns:minmax(0,1fr)}
+  .plans,.asks,.banner{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
   .bar{gap:16px;height:64px}.bar nav,.bar .btn-ghost{display:none}.bar .pair{margin-left:auto}
+  .versus thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .versus tr:not(.when-sealed,.when-open),html:not([data-sealed]) tr.when-open,[data-sealed] tr.when-sealed{display:grid}
+  .versus tr{grid-template-columns:1fr 1fr;gap:6px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .versus tbody th,.versus td{width:auto;padding:0;border:0;font-size:16px}
+  .versus tbody th{grid-column:1/-1}
+  .versus td::before{content:attr(data-who);display:block;margin-bottom:2px;font-size:14px;font-weight:400;color:var(--muted)}
+  .versus .tick{display:none}
+  .switch{width:100%}
 }
 </style>
 </head>
@@ -130,7 +189,7 @@ footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line)}
 <header>
 <div class="wrap bar">
 <a href="/" class="name">Libertino</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a></nav>
+<nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="/privacy">Privacy</a></nav>
 <div class="pair"><a href="/login" class="btn btn-ghost">Log in</a><a href="/login" class="btn btn-solid">Sign up</a></div>
 </div>
 </header>
@@ -188,31 +247,84 @@ footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line)}
 </div>
 </section>
 
+<section id="different">
+<h2>How Libertino is different</h2>
+<table class="versus">
+<thead><tr><th scope="col"><span hidden>Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
+<tbody>
+<tr><th scope="row">Where your chats are saved</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Only on your device, encrypted</span></span></td><td data-who="Most AI chats">On the company's servers</td></tr>
+<tr class="when-open"><th scope="row">Logged on servers</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Never</span></span></td><td data-who="Most AI chats">Usually</td></tr>
+<tr class="when-sealed"><th scope="row">Who can read them</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Not even us. They're sealed in your browser</span></span></td><td data-who="Most AI chats">The company can</td></tr>
+<tr><th scope="row">Used to train AI</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Never</span></span></td><td data-who="Most AI chats">Often, unless you opt out</td></tr>
+<tr><th scope="row">Adult and dark topics</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Open to adults</span></span></td><td data-who="Most AI chats">Often refused</td></tr>
+<tr><th scope="row">Which AI you get</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Open models, and you choose</span></span></td><td data-who="Most AI chats">The company's own</td></tr>
+</tbody>
+</table>
+</section>
+
 <section id="pricing">
+<div class="top">
 <h2>Pricing</h2>
+<fieldset class="switch" aria-label="Billing period">
+<label><input type="radio" name="period" value="month" checked>Monthly</label>
+<label><input type="radio" name="period" value="year">Yearly</label>
+</fieldset>
+</div>
 <div class="plans">
 <div class="plan">
-<div><h3>Free</h3><p class="price">$0</p></div>
+<h3>Free</h3>
+<p class="for">Try it, no card needed</p>
+<p class="price">$0</p>
+<p class="bill">Free for as long as you like</p>
+<a href="/chat/agent" class="btn btn-ghost">Start chatting</a>
+<h4>What you get</h4>
 <ul>
-<li>25 messages a day</li>
-<li>Free models</li>
-<li>Replies up to about 1,100 words</li>
-<li>Chats saved on your device</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>25 messages a day</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>15 pictures a day</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The free models</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Photos, files and voice notes</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Replies up to about 1,100 words</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chats saved only on your device</li>
 </ul>
-<a href="/chat/agent" class="btn btn-ghost">Start chatting free</a>
 </div>
-<div class="plan plan-pro">
-<div><h3>Pro</h3><p class="price">$18<span> a month</span></p></div>
+<div class="plan plan-pro" data-period="month">
+<h3>Pro</h3>
+<p class="for">For every day, and harder questions</p>
+<p class="price"><b class="monthly">$18</b><b class="yearly">$15</b><span> a month</span></p>
+<p class="bill"><span class="monthly">Cancel any time</span><span class="yearly">$180 a year, 2 months free</span></p>
+<a href="/chat/agent" class="btn btn-main" data-get-pro>Get Pro</a>
+<h4>Everything in Free, plus</h4>
 <ul>
-<li>500 messages a day</li>
-<li>Every model, including the biggest</li>
-<li>Replies up to about 3,000 words</li>
-<li>Remembers four times more of each chat</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>500 messages a day</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>1,000 pictures a day, in more shapes and detail</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every model, including the biggest</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Replies up to about 3,000 words</li>
+<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Remembers four times more of each chat</li>
 </ul>
-<a href="/chat/agent" class="btn btn-main">Get Pro</a>
 </div>
 </div>
 </section>
+
+<section id="questions" class="asks">
+<h2>Questions</h2>
+<div>
+<details class="ask-row"><summary>Is Libertino free?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. You get 25 messages and 15 pictures a day for free. Pro is $18 a month, or $180 a year, for more messages, every model and longer replies.</p></details>
+<details class="ask-row"><summary>How is it private?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p class="when-open">Your chats are saved only on your device, encrypted. To answer you, we pass your message to an AI provider that keeps no data. It never gets your account, email or IP address, and we never store or log what you write.</p><p class="when-sealed">Your browser checks that the AI runs on sealed hardware, then locks your message so only that hardware can open it. We pass it along without being able to read it. Your chats are saved only on your device, encrypted. Pictures you ask Libertino to make are not sealed.</p></details>
+<details class="ask-row"><summary>What devices does it work on?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Any phone, tablet or computer with a browser. There is nothing to install. Your chats stay on the device you wrote them on, and you can export them to move them to another.</p></details>
+<details class="ask-row"><summary>Is anything off limits?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Dark fiction, adult writing, politics, and straight answers about health, law and drugs are all fine. A few things never are, such as anything sexual involving minors or without consent, and help making weapons of mass harm. <a href="/rules">Read the rules</a>.</p></details>
+<details class="ask-row"><summary>What if I clear my browser?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Your chats go with it, and we can't bring them back, because we never had a copy. Export them first if you want to keep them.</p></details>
+<details class="ask-row"><summary>Can I cancel Pro?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes, any time, from the account menu. Pro stays on until the end of the time you paid for.</p></details>
+</div>
+</section>
+
+<div class="banner">
+<div>
+<h2>Got something to say?</h2>
+<p>Start free. No card, nothing to install.</p>
+<a href="/chat/agent" class="btn btn-solid">Start chatting</a>
+</div>
+<div class="wind" data-flag aria-hidden="true"></div>
+</div>
 </main>
 
 <footer>

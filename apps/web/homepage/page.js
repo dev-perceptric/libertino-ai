@@ -1,4 +1,4 @@
-// Runs the homepage: mounts the four figures, lets them take turns, and picks the privacy text that is true right now.
+// Runs the homepage: mounts the four figures, lets them take turns, starts the flag, and picks the privacy text that is true right now.
 (() => {
   const EACH = 0.5;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +43,19 @@
     next();
   }, { threshold: EACH });
   shown.forEach((s) => watch.observe(s.stage));
+
+  document.querySelectorAll('[data-flag]').forEach(flag);
+
+  // Monthly or yearly. The choice waits in this tab, so the chat can open on it, even after a login on the way.
+  const plan = document.querySelector('.plan-pro');
+  const chosen = () => document.querySelector('[name=period]:checked').value;
+  document.querySelectorAll('[name=period]').forEach((input) =>
+    input.addEventListener('change', () => { plan.dataset.period = chosen(); }),
+  );
+  plan.dataset.period = chosen();
+  document.querySelector('[data-get-pro]').addEventListener('click', () => {
+    try { sessionStorage.setItem('libertino.want_pro', chosen()); } catch { /* private windows can refuse; the chat still opens */ }
+  });
 
   const arrive = new IntersectionObserver((entries) => {
     for (const e of entries) {

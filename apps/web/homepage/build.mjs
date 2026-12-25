@@ -17,6 +17,7 @@ export const bundle = () =>
     'const hairline = (figure) => FIGURES.push(figure);',
     read('figures/shared.js'),
     ...FIGURES.map((name) => `(() => {\n${read(`figures/${name}.js`)}\n})();`),
+    read('flag.js'),
     read('page.js'),
     '})();',
     '',
