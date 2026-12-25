@@ -6,11 +6,12 @@ import { createRemoteJWKSet } from 'jose';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
-import { createImageQuota, createQuotaGate, createVoiceLimiter } from './quota.js';
+import { createCheckQuota, createImageQuota, createQuotaGate, createVoiceLimiter } from './quota.js';
 import { createImageGenerator } from './images.js';
 import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
+import { createSealedHosts, createSealedSpend, createSealedUpstream } from './sealedUpstream.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
@@ -36,6 +37,10 @@ const app = createApp({
   router: createModelRouter(config),
   transcriber: createTranscriber(config),
   voiceLimit: createVoiceLimiter(redis, now),
+  checkQuota: createCheckQuota(redis, now),
+  sealed: config.tinfoilApiKey
+    ? { upstream: createSealedUpstream({ apiKey: config.tinfoilApiKey }), hosts: createSealedHosts(redis), spend: createSealedSpend(redis, now) }
+    : null,
   billing: stores.billing,
   billingFetch: fetch,
 });

@@ -1,5 +1,5 @@
 'use client';
-import { MAX_IMAGE_PROMPT_CHARS, MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS, MODELS, type ModelTier } from '@libertino/contracts';
+import { MAX_IMAGE_PROMPT_CHARS, MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS } from '@libertino/contracts';
 import { ArrowUp, Check, ChevronDown, FileText, ImageIcon, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { usePopover } from '@/hooks/usePopover';
@@ -19,6 +19,8 @@ const TOO_MANY_FILES = `You can add up to ${MAX_FILES_PER_MESSAGE} files to one 
 const TOO_LONG = 'That is more text than one message can hold. Remove a file or shorten it.';
 const PROMPT_TOO_LONG = `A picture description can be up to ${MAX_IMAGE_PROMPT_CHARS.toLocaleString('en-US')} characters.`;
 
+export type PickableModel = { id: string; name: string; hint: string; pro: boolean };
+
 type Props = {
   ready: boolean;
   busy: boolean;
@@ -29,8 +31,11 @@ type Props = {
   onTranscribe: (audio: Blob) => Promise<string>;
   onSend: (text: string) => void;
   onStop: () => void;
-  model: ModelTier;
-  onModel: (model: ModelTier) => void;
+  models: PickableModel[];
+  model: string;
+  onModel: (model: string) => void;
+  // The chat is sealed. Pictures are not, so making one says so.
+  sealed: boolean;
   isPro: boolean;
   // Opens the Pro dialog, for a free account that picks a Pro model.
   onPro: () => void;
@@ -41,13 +46,10 @@ type Props = {
 
 const FIRST_PICTURE: PictureChoice = { model: 'flux-schnell', size: 'square' };
 
-const FREE_MODELS = MODELS.filter((m) => !m.pro);
-const PRO_MODELS = MODELS.filter((m) => m.pro);
-
-function ModelPicker({ model, onModel, isPro, onPro }: Pick<Props, 'model' | 'onModel' | 'isPro' | 'onPro'>) {
+function ModelPicker({ models, model, onModel, isPro, onPro }: Pick<Props, 'models' | 'model' | 'onModel' | 'isPro' | 'onPro'>) {
   const { open: menuOpen, setOpen: setMenuOpen, toggle: toggleMenu, ref: menuRef } = usePopover<HTMLDivElement>();
-  const current = MODELS.find((m) => m.id === model) ?? MODELS[0];
-  const option = (m: (typeof MODELS)[number]) => (
+  const current = models.find((m) => m.id === model) ?? models[0];
+  const option = (m: PickableModel) => (
     <button
       key={m.id}
       type="button"
@@ -73,9 +75,9 @@ function ModelPicker({ model, onModel, isPro, onPro }: Pick<Props, 'model' | 'on
       {menuOpen ? (
         <div className="menu model-menu" role="menu" aria-label="Model">
           <p className="model-group">Free</p>
-          {FREE_MODELS.map(option)}
+          {models.filter((m) => !m.pro).map(option)}
           <p className="model-group">Pro</p>
-          {PRO_MODELS.map(option)}
+          {models.filter((m) => m.pro).map(option)}
         </div>
       ) : null}
       <button type="button" className="model-pill" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Model: ${current.name}`} onClick={toggleMenu}>
@@ -222,7 +224,7 @@ function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onC
   );
 }
 
-export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel, isPro, onPro, picture, onPicture }: Props) {
+export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, models, model, onModel, sealed, isPro, onPro, picture, onPicture }: Props) {
   const [composing, setComposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -319,6 +321,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
       />
+      {picture && sealed ? <p className="composer-note">Pictures aren&apos;t sealed. The description goes through our server to the picture maker.</p> : null}
       {problem || tooLong ? (
         <p className="composer-problem" role="alert">
           {problem ?? (picture ? PROMPT_TOO_LONG : TOO_LONG)}
@@ -354,7 +357,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
           {picture ? (
             <PictureControls choice={picture} onChoice={onPicture} isPro={isPro} onPro={onPro} />
           ) : (
-            <ModelPicker model={model} onModel={onModel} isPro={isPro} onPro={onPro} />
+            <ModelPicker models={models} model={model} onModel={onModel} isPro={isPro} onPro={onPro} />
           )}
         </div>
         <div className="composer-tools">

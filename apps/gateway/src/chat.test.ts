@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest';
 import { PassThrough } from 'node:stream';
 import { createSseParser, type SseEvent, type Plan } from '@libertino/contracts';
-import { BASE_SYSTEM_PROMPT, CRISIS_SYSTEM_PROMPT } from './prompts.js';
+import { BASE_SYSTEM_PROMPT, CRISIS_SYSTEM_PROMPT } from '@libertino/contracts';
 import { createLogger } from './logger.js';
 import type { GuardVerdict } from './guard.js';
 import type { QuotaResult } from './quota.js';

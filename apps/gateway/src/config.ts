@@ -8,6 +8,8 @@ export type Config = {
   // Clerk's Frontend API URL, e.g. https://example.clerk.accounts.dev. Session tokens are checked against its keys.
   clerkIssuer: string;
   deepinfraApiKey: string;
+  // Turns on sealed chat. Null means the app chats through DeepInfra.
+  tinfoilApiKey: string | null;
   modelFast: string;
   modelSmart: string;
   // The DeepInfra model behind each choice in the model picker.
@@ -39,6 +41,7 @@ const EnvSchema = z.object({
   REDIS_URL: required,
   CLERK_ISSUER: z.string().url(),
   DEEPINFRA_API_KEY: required,
+  TINFOIL_API_KEY: required.optional(),
   OPENROUTER_API_KEY: required.optional(),
   MODEL_FAST: required.default('deepseek-ai/DeepSeek-V4-Flash-0731'),
   MODEL_SMART: required.default('deepseek-ai/DeepSeek-V4-Pro'),
@@ -77,6 +80,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     redisUrl: e.REDIS_URL,
     clerkIssuer: e.CLERK_ISSUER.replace(/\/+$/, ''),
     deepinfraApiKey: e.DEEPINFRA_API_KEY,
+    tinfoilApiKey: e.TINFOIL_API_KEY ?? null,
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,
     models: {

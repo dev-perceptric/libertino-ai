@@ -45,6 +45,8 @@ export const ERROR_COPY: Partial<Record<ErrorCode, string>> = {
   invalid_request: "That message couldn't be sent. Try shortening it.",
   quota_exceeded: "You've used today's messages.",
   rate_limited: 'Too many messages at once. Wait a moment and try again.',
+  seal_failed: "Libertino couldn't confirm the AI's hardware is sealed, so it stopped. Try again in a minute.",
+  empty_reply: 'The AI came back with no words. Try again, or pick another model.',
 };
 export const SAFETY_MID_REPLY = 'The safety check went down mid-reply, so this reply was removed. Try again in a minute.';
 export const DROPPED_CUT_OFF = 'The connection dropped, so the reply was cut off.';

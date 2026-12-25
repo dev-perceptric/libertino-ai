@@ -1,5 +1,5 @@
 'use client';
-import type { ModelTier, SseEvent } from '@libertino/contracts';
+import { MODELS, SEALED_MODELS, type ModelTier, type SealedModelId, type SseEvent } from '@libertino/contracts';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { planImport, readBackupFile, toBackupFile } from '@/lib/backup';
@@ -21,6 +21,8 @@ import {
   type UiMessage,
 } from '@/lib/chatSession';
 import { createPicture, settlePicture } from '@/lib/pictures';
+import { streamSealedChat } from '@/lib/sealedChat';
+import { useSealed } from '@/hooks/useSealed';
 import { useBilling } from '@/hooks/useBilling';
 import { useAccount } from '@/lib/account';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
@@ -29,6 +31,7 @@ import { Composer } from './Composer';
 import { Starters } from './EmptyState';
 import { MessageList } from './MessageList';
 import { ProDialog } from './ProDialog';
+import { SealBadge } from './SealBadge';
 import type { QuotaState } from './QuotaBanner';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -84,7 +87,11 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [attach, setAttach] = useState<Attachments>(NO_ATTACHMENTS);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [quota, setQuota] = useState<QuotaState>({});
-  const [model, setModel] = useState<ModelTier>('open');
+  // Null until the gateway says whether chats are sealed; nothing can be sent before that.
+  const sealed = useSealed();
+  const [model, setModel] = useState<string | null>(null);
+  const models = sealed?.enabled ? SEALED_MODELS : MODELS;
+  const modelId = model ?? models[0].id;
   // Set while the message box makes pictures instead of chatting.
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');
@@ -224,7 +231,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
   };
 
   const send = async (text: string, base: UiMessage[] = messages, sent: Attachments = attach) => {
-    if (!vault || busy) return;
+    if (!vault || busy || !sealed) return;
     setAttach(NO_ATTACHMENTS);
     let turn = startTurn();
     const begun = begin(text, base, sent, turn.reply);
@@ -238,7 +245,14 @@ function ChatScreen({ account }: { account: SignedIn }) {
       // Clerk tokens are short-lived, so get a fresh one for every message.
       const token = await account.getToken();
       if (!token) throw new Error('signed out');
-      await streamChat({ messages: requestMessages(toStored(base), text, sent), model }, token, onEvent, begun.abort.signal, account.signOut);
+      const history = requestMessages(toStored(base), text, sent);
+      const { signal } = begun.abort;
+      if (sealed.enabled) {
+        const request = { messages: history, model: modelId as SealedModelId, plan: isPro ? ('pro' as const) : ('free' as const), country: sealed.country };
+        await streamSealedChat(request, token, onEvent, signal, account.signOut);
+      } else {
+        await streamChat({ messages: history, model: modelId as ModelTier }, token, onEvent, signal, account.signOut);
+      }
       dropped = !turn.finished && !turn.failure;
     } catch {
       dropped = true;
@@ -286,7 +300,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const voiceToText = async (audio: Blob): Promise<string> => {
     const token = await account.getToken();
     if (!token) throw new Error('signed out');
-    return transcribe(audio, token, account.signOut);
+    return transcribe(audio, token, account.signOut, sealed?.enabled);
   };
 
   const deleteReply = async (index: number) => {
@@ -397,7 +411,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
               </p>
             ) : null}
             <Composer
-              ready={Boolean(vault)}
+              ready={Boolean(vault) && sealed !== null}
               busy={busy}
               draft={draft}
               onDraft={setDraft}
@@ -406,7 +420,9 @@ function ChatScreen({ account }: { account: SignedIn }) {
               onTranscribe={voiceToText}
               onSend={submit}
               onStop={stop}
-              model={model}
+              models={models}
+              model={modelId}
+              sealed={Boolean(sealed?.enabled)}
               onModel={setModel}
               isPro={isPro}
               onPro={() => setProOpen(true)}
@@ -414,7 +430,8 @@ function ChatScreen({ account }: { account: SignedIn }) {
               onPicture={setPicture}
             />
             {isEmpty ? <Starters onPick={setDraft} /> : null}
-            <p className="composer-foot">Libertino can be wrong. Your chats stay on this device.</p>
+            <p className="composer-foot">{sealed?.enabled ? <SealBadge /> : null}
+              Libertino can be wrong. Your chats stay on this device.</p>
           </div>
         </div>
       </main>

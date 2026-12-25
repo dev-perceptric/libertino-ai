@@ -1,6 +1,6 @@
 name: Check providers
 
-# Push to deploy/check to test every AI model Libertino uses with the real DeepInfra key.
+# Push to deploy/check to test every AI model Libertino uses with the real DeepInfra and Tinfoil keys.
 # Uses test inputs only. Prints model names and pass or fail, never the key.
 on:
   push:
@@ -20,3 +20,18 @@ jobs:
       - run: node infra/checks/providers.mjs
         env:
           DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+  # Checks the proof from Tinfoil's hardware, then every sealed model once TINFOIL_API_KEY is set.
+  sealed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @libertino/gateway check:sealed
+        env:
+          TINFOIL_API_KEY: ${{ secrets.TINFOIL_API_KEY }}

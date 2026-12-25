@@ -7,13 +7,17 @@ export type ErrorCode =
   | 'quota_exceeded'
   | 'rate_limited'
   | 'safety_unavailable'
-  | 'provider_failed';
+  | 'provider_failed'
+  // Sealed chat only: Tinfoil's hardware could not be verified, so nothing was sent.
+  | 'seal_failed'
+  // Sealed chat only: the AI answered with no words.
+  | 'empty_reply';
 
 export type SseEvent =
   | { type: 'delta'; text: string }
   | { type: 'crisis'; country: string | null; lines: HotlineLine[] }
   | { type: 'abort'; reason: 'policy' | 'self_harm' }
-  | { type: 'done'; inputTokens: number; outputTokens: number; remainingToday: number }
+  | { type: 'done'; inputTokens: number; outputTokens: number; remainingToday?: number }
   | { type: 'error'; code: ErrorCode; resetAt?: string };
 
 type SseParser = { push(chunk: string): void };

@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
-import type { ChatMessage } from '@libertino/contracts';
-import { estimateTokens, fitContext } from './tokens.js';
+import type { ChatMessage } from './chat.ts';
+import { estimateTokens, fitContext } from './tokens.ts';
 
 const m = (role: ChatMessage['role'], content: string): ChatMessage => ({ role, content });
 

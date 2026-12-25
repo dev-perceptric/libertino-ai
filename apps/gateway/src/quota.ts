@@ -1,5 +1,13 @@
 import type { Redis } from 'ioredis';
-import { PLAN_LIMITS, BURST_LIMIT_PER_MINUTE, IMAGE_BURST_PER_MINUTE, IMAGE_LIMITS, type Plan } from '@libertino/contracts';
+import {
+  PLAN_LIMITS,
+  BURST_LIMIT_PER_MINUTE,
+  IMAGE_BURST_PER_MINUTE,
+  IMAGE_LIMITS,
+  SEALED_CHECKS_PER_MESSAGE,
+  SEALED_CHECKS_PER_MINUTE,
+  type Plan,
+} from '@libertino/contracts';
 
 export type QuotaResult =
   | { ok: true; remainingToday: number }
@@ -91,6 +99,14 @@ export const createQuotaGate = (redis: Redis, now: () => Date, kind: QuotaKind =
 
 // Image prompts have their own daily and per-minute counters, apart from messages.
 export const createImageQuota = (redis: Redis, now: () => Date): QuotaGate => createQuotaGate(redis, now, IMAGES);
+
+// The safety checks a browser runs on sealed chats: enough for every message of the day, and no more.
+const CHECKS: QuotaKind = {
+  prefix: 'c',
+  perDay: (plan) => PLAN_LIMITS[plan].messagesPerDay * SEALED_CHECKS_PER_MESSAGE,
+  perMinute: SEALED_CHECKS_PER_MINUTE,
+};
+export const createCheckQuota = (redis: Redis, now: () => Date): QuotaGate => createQuotaGate(redis, now, CHECKS);
 
 export const VOICE_NOTES_PER_MINUTE = 10;
 

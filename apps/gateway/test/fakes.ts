@@ -135,6 +135,8 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   router: fakeRouter(),
   transcriber: { transcribe: async () => '' },
   voiceLimit: { take: async () => true },
+  checkQuota: fakeQuota(),
+  sealed: null,
   billing: {
     createCheckout: async () => '00000000-0000-0000-0000-000000000000',
     checkout: async () => null,

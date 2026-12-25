@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { BASE_SYSTEM_PROMPT } from './prompts.js';
+import { BASE_SYSTEM_PROMPT } from './prompts.ts';
 
 it('the base prompt allows adult sexual writing and keeps the hard lines', () => {
   expect(BASE_SYSTEM_PROMPT).not.toContain('sexual or erotic content of any kind');

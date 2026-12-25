@@ -1,16 +1,12 @@
-import type { ModelTier } from '@libertino/contracts';
+import { estimateTokens, textOf, type ContentPart, type ModelTier, type ProviderMessage } from '@libertino/contracts';
 import type { Config } from './config.js';
-import { estimateTokens } from './tokens.js';
 
-export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
-export type ProviderMessage = { role: 'system' | 'user' | 'assistant'; content: string | ContentPart[] };
+export { textOf, type ContentPart, type ProviderMessage };
+
 export type RouterChunk = { type: 'text'; text: string } | { type: 'usage'; inputTokens: number; outputTokens: number };
 // vision: the messages carry images, so only the vision model can answer.
 export type RouterRequest = { model: ModelTier; vision?: boolean; messages: ProviderMessage[]; maxTokens: number; signal: AbortSignal };
 
-// The words of a message, without its images.
-export const textOf = (content: ProviderMessage['content']): string =>
-  typeof content === 'string' ? content : content.flatMap((p) => (p.type === 'text' ? [p.text] : [])).join('\n');
 export type ModelRouter = { stream(req: RouterRequest): AsyncIterable<RouterChunk> };
 
 export class ProviderFailedError extends Error {

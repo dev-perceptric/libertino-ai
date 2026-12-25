@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@libertino/contracts';
+import type { ChatMessage } from './chat.ts';
 
 export const estimateTokens = (text: string): number => Math.ceil(text.length / 4);
 
