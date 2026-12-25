@@ -52,12 +52,13 @@ make_jwt() {
 if docker inspect libertino-plane-db-1 >/dev/null 2>&1; then
   keep=/var/backups/libertino
   install -d -m 700 "$keep"
+  # That container sets PGHOST, so Postgres asks for the password even from inside it.
   dump="$keep/plane-final-$(date -u +%Y%m%d-%H%M%S).sql.gz"
   log "saving the Plane database to $dump"
-  ( umask 077; docker exec libertino-plane-db-1 pg_dump -U plane -d plane | gzip > "$dump" )
+  ( umask 077; docker exec libertino-plane-db-1 sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec pg_dump -U plane -d plane' | gzip > "$dump" )
   gunzip -c "$dump" | tail -n 12 | grep -q 'PostgreSQL database dump complete' || { log "the Plane dump is not complete; nothing was changed" >&2; exit 1; }
   log "Plane dump: $(du -h "$dump" | cut -f1)"
-  log "Plane accounts: $(docker exec libertino-plane-db-1 psql -X -tA -U plane -d plane -c "select count(*) || ' users, ' || (select count(*) from workspaces where deleted_at is null) || ' workspaces' from users where not is_bot" 2>/dev/null || echo unknown)"
+  log "Plane accounts: $(docker exec libertino-plane-db-1 sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec psql -X -tA -U plane -d plane -c "$1"' sh "select count(*) || ' users, ' || (select count(*) from workspaces where deleted_at is null) || ' workspaces' from users where not is_bot" 2>/dev/null || echo unknown)"
   for f in secrets.env docker-compose.yml admin-login.txt; do
     if [ -f "$APP/$f" ]; then install -m 600 "$APP/$f" "$keep/plane-$f"; fi
   done
