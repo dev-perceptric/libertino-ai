@@ -1,0 +1,51 @@
+name: Uptime
+
+# The outside check, for when the whole server is down (the server's own libertino-watch covers the rest).
+# Asks GitHub for every 5 minutes; GitHub often runs scheduled jobs much less often. Checks that libertino.chat and
+# api.libertino.chat answer. Three tries, 20 seconds apart, so a
+# single slow answer does not raise an alarm. A failed run makes GitHub email the repo's watchers. If the
+# ALERT_EMAIL secret is set, an email also goes there through Resend.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  push:
+    branches: ['deploy/check']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the site and the API
+        id: check
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 15 https://api.libertino.chat/healthz >/dev/null \
+              && curl -fsS --max-time 15 -o /dev/null https://libertino.chat/login; then
+              echo "up"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "libertino.chat or api.libertino.chat did not answer 3 times in a row" >&2
+          exit 1
+      - name: Email the alert
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL || vars.ALERT_EMAIL }}
+        run: |
+          [ -n "$ALERT_EMAIL" ] || { echo "ALERT_EMAIL is not set; GitHub's own failure email is the alert"; exit 0; }
+          body=$(jq -n --arg to "$ALERT_EMAIL" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{from: "Libertino alerts <alerts@libertino.chat>", to: [$to], subject: "Libertino is down",
+              text: ("libertino.chat or api.libertino.chat did not answer 3 times in a row.\n\n" + $run)}')
+          curl -fsS -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" -H 'Content-Type: application/json' -d "$body" -o /dev/null
+          echo "alert sent"
