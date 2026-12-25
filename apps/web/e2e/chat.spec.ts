@@ -462,6 +462,21 @@ test('the homepage draws its four figures and promises sealed chats only when th
   expect(errors).toEqual([]);
 });
 
+test('picking a mood on the homepage shows its picture and something to ask', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: /Lavoisier/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'libertine' }).click();
+  await expect(page.getByRole('img', { name: /Madame X/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Lavoisier/ })).toBeHidden();
+  await page.getByRole('tab', { name: 'libertine' }).press('ArrowDown');
+  await expect(page.getByRole('tab', { name: 'dramatic' })).toBeFocused();
+  await expect(page.getByRole('link', { name: /out-of-office/ })).toHaveAttribute('href', '/chat/agent');
+  for (const img of await page.locator('[data-sharpen] img').all()) {
+    const src = await img.getAttribute('src');
+    expect((await page.request.get(src!)).status(), src!).toBe(200);
+  }
+});
+
 test('the yearly price on the homepage is the one the chat opens Pro on', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
@@ -485,7 +500,7 @@ test('the homepage examples change by click and by arrow key', async ({ page }) 
   await expect(page.getByText('The band didn’t stop')).toBeHidden();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'Code' })).toBeFocused();
-  await expect(page.getByRole('tabpanel')).toContainText('One line does it');
+  await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('One line does it');
 });
 test('a homepage question opens its answer', async ({ page }) => {
   await page.goto('/');

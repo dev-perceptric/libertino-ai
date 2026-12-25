@@ -1,4 +1,4 @@
-// Runs the homepage: the figures, squares, flag, changing words and examples, and the privacy text that is true right now.
+// Runs the homepage: the figures, squares, pictures, moods, examples, stage and fireworks, and the privacy text that is true right now.
 (() => {
   const EACH = 0.5;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +44,7 @@
   }, { threshold: EACH });
   shown.forEach((s) => watch.observe(s.stage));
 
-  document.querySelectorAll('[data-flag]').forEach(flag);
+  document.querySelectorAll('[data-fireworks]').forEach((sky) => fireworks(sky, still));
   document.querySelectorAll('[data-field]').forEach((scene) => squares(scene, still));
   document.querySelectorAll('[data-painting]').forEach((canvas) => painting(canvas, still));
 
@@ -60,43 +60,72 @@
     return () => { clearInterval(timer); eye.disconnect(); };
   };
 
-  // Things nobody else should keep, one at a time. The loose strings behind them are cut and drawn again with each one.
-  const said = document.querySelector('[data-words]'), strings = document.querySelector('[data-strings]');
-  const ENDS = [[0, 60, 350, 190], [0, 120, 940, 190], [1440, 60, 590, 190], [1440, 120, 920, 190], [1440, 230, 1090, 190], [0, 180, 400, 262], [0, 300, 565, 262], [1440, 305, 925, 262], [1440, 300, 1180, 262], [0, 295, 475, 335], [1440, 295, 435, 335], [0, 415, 735, 335], [1440, 415, 1000, 335], [0, 470, 420, 410], [1440, 470, 905, 410], [0, 520, 640, 410], [1440, 510, 1160, 410]];
-  ENDS.forEach(([x1, y1, x2, y2], i) => HL.mk('path', { d: `M${x1} ${y1}L${x2} ${y2}`, pathLength: 1, style: `--i:${i % 6}` }, strings));
-  if (!still) said.classList.add('cycling');
-  whileSeen(said, 2400, () => {
-    const now = said.querySelector('.on'), then = now.nextElementSibling ?? said.firstElementChild;
-    said.querySelector('.off')?.classList.remove('off');
-    now.classList.replace('on', 'off');
-    then.classList.add('on');
-    strings.classList.remove('cut');
-    void strings.getBoundingClientRect();
-    strings.classList.add('cut');
+  // Pictures arrive in big squares and sharpen: once when first seen, and again each time a mood is picked.
+  const sharpen = (box) => {
+    const img = box.querySelector('img'), STEPS = [9, 16, 30, 60, 110], HOLD = 95;
+    if (still) return () => {};
+    const canvas = document.createElement('canvas'), ink = canvas.getContext('2d');
+    let timer = 0;
+    const draw = (across) => {
+      canvas.width = across; canvas.height = Math.round((across * img.naturalHeight) / img.naturalWidth);
+      ink.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    const cover = () => { draw(STEPS[0]); if (!canvas.isConnected) box.append(canvas); };
+    const play = () => {
+      if (!img.complete || !img.naturalWidth) return;
+      clearInterval(timer);
+      cover();
+      let i = 0;
+      timer = setInterval(() => {
+        i += 1;
+        if (i < STEPS.length) return draw(STEPS[i]);
+        clearInterval(timer);
+        canvas.remove();
+      }, HOLD);
+    };
+    const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting && img.naturalWidth) { eye.disconnect(); play(); } }, { threshold: 0.25 });
+    const ready = () => { cover(); eye.observe(box); };
+    if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
+    return play;
+  };
+  const again = new Map([...document.querySelectorAll('[data-sharpen]')].map((box) => [box, sharpen(box)]));
+
+  // Moods and examples: tabs that turn by themselves until somebody picks one.
+  document.querySelectorAll('[data-tabs]').forEach((board) => {
+    const tabs = [...board.querySelectorAll('[role=tab]')];
+    const show = (i) => tabs.forEach((tab, j) => {
+      const panel = document.getElementById(tab.getAttribute('aria-controls')), opens = i === j && panel.hidden;
+      tab.setAttribute('aria-selected', String(i === j));
+      tab.tabIndex = i === j ? 0 : -1;
+      panel.hidden = i !== j;
+      if (opens) again.get(panel.querySelector('[data-sharpen]'))?.();
+    });
+    const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const stop = whileSeen(board, Number(board.dataset.tabs), () => show((current() + 1) % tabs.length));
+    const settle = () => { stop(); board.classList.add('picked'); };
+    if (still) settle();
+    ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + tabs.length) % tabs.length;
+        show(next);
+        tabs[next].focus();
+      });
+    });
   });
 
-  // The examples: tabs that turn by themselves until somebody picks one.
-  const tabs = [...document.querySelectorAll('[role=tab]')], board = document.querySelector('[data-tabs]');
-  const show = (i) => tabs.forEach((tab, j) => {
-    tab.setAttribute('aria-selected', String(i === j));
-    tab.tabIndex = i === j ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = i !== j;
-  });
-  const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-  const stop = whileSeen(board, 7000, () => show((current() + 1) % tabs.length));
-  const settle = () => { stop(); board.classList.add('picked'); };
-  if (still) settle();
-  ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => show(i));
-    tab.addEventListener('keydown', (e) => {
-      const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const next = (to + tabs.length) % tabs.length;
-      show(next);
-      tabs[next].focus();
-    });
+  // Press the star and the whole room jumps.
+  const room = document.querySelector('[data-show]');
+  let calm = 0;
+  room.querySelectorAll('.crowd .px').forEach((fan, i) => fan.style.setProperty('--i', (i * 7) % 11));
+  document.querySelector('[data-star]').addEventListener('click', () => {
+    room.classList.add('loud');
+    clearTimeout(calm);
+    calm = setTimeout(() => room.classList.remove('loud'), 2600);
   });
 
   // The list beside the features marks the one being read.

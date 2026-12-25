@@ -34,6 +34,8 @@ const sample = (s, i) => `<div class="sample" role="tabpanel" id="say-${s.id}" a
 
 const quote = ([words, from]) => `<figure class="right"><blockquote>${words}</blockquote><figcaption>${from}</figcaption></figure>`;
 const SIGN_UP = '/chat/agent';
+const photo = (id, alt, w, h, how = '') => `<span class="photo" data-sharpen><img src="/img/people/${id}.webp" width="${w}" height="${h}"${how ? '' : ' loading="lazy"'} alt="${alt}"></span>`;
+const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
 export const render = () => `<!doctype html>
 <!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
@@ -73,10 +75,15 @@ ${css()}
 
 <div class="strip" aria-label="Models you can pick">${both('div', 'run', strip(C.MODELS.open), strip(C.MODELS.sealed))}</div>
 
-<section class="sand outlook">
-<svg class="strings" data-strings aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 520"></svg>
-<h2>Today I feel like</h2>
-<ul data-words>${C.OUTLOOK.map((w, i) => `<li${i ? '' : ' class="on"'}>${w}</li>`).join('')}</ul>
+<section class="moods" data-tabs="4200">
+<div class="feel">
+<h2>Today I feel</h2>
+<div role="tablist" aria-label="Moods">${C.MOODS.map(([word, id], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="mood-${id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${word}</button>`).join('')}</div>
+</div>
+<div class="faces">${C.MOODS.map(([word, id, who, story, say], i) => `<div class="face" role="tabpanel" id="mood-${id}" aria-labelledby="tab-${id}"${i ? ' hidden' : ''}>
+${photo(id, who, 1100, 1028, i ? '' : 'eager')}
+<div><p>${story}</p><a href="${SIGN_UP}">“${say}”${pixel('next', 2)}</a><small>${who}</small></div>
+</div>`).join('')}</div>
 </section>
 
 <section id="features">
@@ -91,17 +98,22 @@ ${each(C.ROWS, row)}
 
 <section class="painting" aria-label="Liberty Leading the People">
 <figure><img src="/img/liberty-hero.jpg" width="1848" height="1556" loading="lazy" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares"><figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption></figure>
-<div><h2>Liberty looks good on you.</h2><p>Delacroix painted her in 1830: barefoot, flag up, completely certain. That’s the feeling. Walk in, say what you’re in the mood for, and enjoy yourself.</p>${go(SIGN_UP, 'Walk in')}</div>
+<div><h2>Liberty looks good on you.</h2><p>Delacroix painted her in 1830: barefoot, flag up, completely certain. That’s the feeling. Walk in, say what you’re in the mood for, and enjoy yourself.</p>${quote(C.RIGHT)}${go(SIGN_UP, 'Walk in')}</div>
 </section>
 
 <section id="good-life" class="declare">
-<h2>The art of doing what you want.</h2>
-<ul>${C.PLEASURES.map(([i, title, text]) => `<li>${icon(i)}<h3>${title}</h3><p>${text}</p></li>`).join('')}</ul>
+<div class="show" data-show>
+<div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="shout"><h2>The art of doing what you want.</h2><p>Lights up. Chin up. The stage is yours.</p>${go(SIGN_UP, 'Take the stage')}</div>
+<button type="button" class="star" data-star aria-label="Rooster on stage">${pixel('star', 11)}</button>
+<div class="crowd" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => pixel(FANS[(i * 5 + (i >> 2)) % 7], 9)).join('')}</div>
+</div>
+<ul>${C.PLEASURES.map(([id, who, hue, title, text]) => `<li><figure class="pop ${hue}">${photo(id, who, 720, 655)}<figcaption>${who}</figcaption></figure><h3>${title}</h3><p>${text}</p></li>`).join('')}</ul>
 </section>
 
 <section id="examples">
 <div class="top"><h2>Ask away.</h2>${go(SIGN_UP, 'Ask your own')}</div>
-<div class="tabs" data-tabs>
+<div class="tabs" data-tabs="7000">
 <div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical">${C.SAMPLES.map((s, i) => `<button type="button" role="tab" id="tab-${s.id}" aria-controls="say-${s.id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${icon(s.icon)}${s.name}</button>`).join('')}</div>
 <div class="panels">
 ${each(C.SAMPLES, sample)}
@@ -130,10 +142,11 @@ ${both('ol', 'grid4 path', path(C.PATHS.open), path(C.PATHS.sealed))}
 ${both('ul', 'models', models(C.MODELS.open), models(C.MODELS.sealed))}
 </section>
 
-<section id="limits" class="willing">
-${quote(C.RIGHT)}
-<div class="will"><h2>Always welcome</h2>${marked('check', C.WRITES)}</div>
-<div class="wont"><h2>Never here</h2>${marked('cross', C.REFUSES)}</div>
+<section id="people" class="people">
+<div class="top"><h2>They did it their way. <br>The world moved.</h2></div>
+<figure class="wide">${photo('washington', 'Washington Crossing the Delaware, by Emanuel Leutze, 1851', 1900, 905)}<figcaption><b>George Washington</b> Crossed an icy river on Christmas night, 1776. In the painting, standing up.</figcaption></figure>
+<ul>${C.PEOPLE.map(([id, who, line]) => `<li>${photo(id, who, 640, 771)}<h3>${who}</h3><p>${line}</p></li>`).join('')}</ul>
+<p class="fine">Pictures of people on this page: The Metropolitan Museum of Art, Open Access.</p>
 </section>
 
 <section id="different">
@@ -180,8 +193,8 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 </section>
 
 <section class="call">
-<div><h2>So, what do you feel like?</h2>${go('/chat/agent', 'Let’s go', 'dark')}</div>
-<div class="wind" data-flag aria-hidden="true"></div>
+<div class="sky-show" data-fireworks aria-hidden="true"></div>
+<div><h2>So, what do you feel like?</h2>${go('/chat/agent', 'Let’s go')}</div>
 </section>
 
 <section class="night">
@@ -200,7 +213,7 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 <p>Need to talk to someone now? Find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
 <p>Run by Perceptric LLC. For adults 18 and over.</p>
 </div>
-<div class="bands" lang="fr">${pixel('torch', 9, 'statue')}<b>Luxe</b><b>Calme</b><b>Volupté</b>${pixel('rooster', 3, 'perch')}</div>
+<div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>
 </footer>
 </body>
 </html>

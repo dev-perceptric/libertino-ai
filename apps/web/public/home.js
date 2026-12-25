@@ -1092,72 +1092,94 @@ hairline({
   mount,
 });
 })();
-/**
- * The banner's flag: a tricolour of small squares in the wind, crumbling at its free end, like the one in the painting.
- * The pointer blows a dent into it. Drawn on a canvas because it is a thousand squares.
- */
-function flag(stage) {
-  const COLS = 45, ROWS = 24, STEP = 14, SIZE = 11, SWING = 15;
-  const W = COLS * STEP + 90, H = ROWS * STEP + 80, BLOWN = 90;
-  const BANDS = [[31, 79, 216], [255, 255, 255], [222, 44, 38]];
+/** The last word: fireworks made of small squares over the night. They go up by themselves, and wherever you press or move. */
+function fireworks(stage, still) {
+  const GRAVITY = 95, EVERY = 0.62, MOST = 18;
+  const PAINTS = [['#ffb000', '#ffe08a', '#ff7a00'], ['#ff6a8f', '#ffc2d2', '#e5322d'], ['#a98df5', '#e0d5ff', '#8a68e8'], ['#67d3a9', '#b6f1db', '#ffe08a'], ['#8fc3ff', '#ffffff', '#5fa3ff']];
   const canvas = stage.appendChild(document.createElement('canvas')), ink = canvas.getContext('2d');
-  const still = HL.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const noise = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+  let cell = 7, w = 0, h = 0, d = 1, shells = [], wait = 0, frame = 0, last = 0, seen = false, paint = 0, moved = 0;
 
-  const cells = [];
-  for (let c = 0; c < COLS; c += 1) {
-    for (let r = 0; r < ROWS; r += 1) {
-      // whole for its first two thirds, then more and more squares are missing
-      const worn = Math.max(0, (c / COLS - 0.68) / 0.32), luck = noise(c, r);
-      if (luck < worn * 0.86) continue;
-      const loose = worn * noise(r, c);
-      cells.push({ c, r, band: BANDS[Math.floor((c / COLS) * 3)], drift: loose * loose * 70, size: SIZE * (1 - loose * 0.45) });
+  const burst = (x, y, size = 1) => {
+    const colours = PAINTS[(paint += 1) % PAINTS.length], count = Math.round(110 * size), sparks = [];
+    for (let i = 0; i < count; i += 1) {
+      // two rings and a scatter inside them, so it reads as a flower
+      const turn = (i / count) * Math.PI * 26, ring = i % 3 === 0 ? 0.55 : i % 3 === 1 ? 1 : Math.random();
+      const speed = 290 * size * ring;
+      sparks.push({ x, y, vx: Math.cos(turn) * speed, vy: Math.sin(turn) * speed, colour: colours[i % 3], life: 1.9 + Math.random() * 1.1 });
     }
-  }
+    shells.push({ sparks, age: 0 });
+    if (shells.length > MOST) shells.shift();
+  };
+  const launch = () => shells.push({ rocket: { x: w * (0.08 + Math.random() * 0.84), y: h, to: h * (0.12 + Math.random() * 0.42) }, age: 0 });
+  const square = (x, y, size) => ink.fillRect(Math.round(x / cell) * cell, Math.round(y / cell) * cell, size, size);
 
-  const blow = HL.spring(0), at = [0, 0];
-  let t = 1.4, scale = 1;
-  const fit = () => {
-    const w = stage.clientWidth, d = Math.min(2, devicePixelRatio || 1);
-    scale = (w * d) / W;
-    canvas.width = Math.round(w * d);
-    canvas.height = Math.round((w * d * H) / W);
+  const move = (dt) => {
+    wait -= dt;
+    if (wait <= 0) { launch(); if (Math.random() < 0.6) launch(); wait = EVERY * (0.5 + Math.random()); }
+    for (const shell of [...shells]) {
+      shell.age += dt;
+      if (shell.rocket) {
+        shell.rocket.y -= h * 0.85 * dt;
+        if (shell.rocket.y <= shell.rocket.to) { shells.splice(shells.indexOf(shell), 1); burst(shell.rocket.x, shell.rocket.y, 0.8 + Math.random() * 0.6); }
+        continue;
+      }
+      const drag = Math.exp(-1.5 * dt);
+      for (const s of shell.sparks) { s.vx *= drag; s.vy = s.vy * drag + GRAVITY * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
+    }
+    shells = shells.filter((s) => s.rocket || s.age < 3);
   };
   const draw = () => {
-    ink.setTransform(scale, 0, 0, scale, 0, 0);
-    ink.clearRect(0, 0, W, H);
-    for (const { c, r, band, drift, size } of cells) {
-      // tied at the pole, so the wave grows along the cloth
-      const tied = c / COLS, turn = c * 0.21 - t * 2.1 + r * 0.05, wave = Math.sin(turn);
-      let x = 10 + c * STEP + drift, y = 40 + r * STEP + wave * SWING * (0.25 + tied) - drift * 0.25;
-      if (blow.x > 0.001) {
-        const dx = x - at[0], dy = y - at[1], d = Math.hypot(dx, dy) || 1, k = blow.x * Math.max(0, 1 - d / BLOWN) ** 2 * 26;
-        x += (dx / d) * k; y += (dy / d) * k;
+    ink.setTransform(d, 0, 0, d, 0, 0);
+    ink.clearRect(0, 0, w, h);
+    for (const { rocket, sparks, age } of shells) {
+      if (rocket) {
+        ink.fillStyle = '#ffe08a';
+        for (let i = 0; i < 4; i += 1) { ink.globalAlpha = 1 - i * 0.25; square(rocket.x, rocket.y + i * cell * 1.4, cell - 1); }
+        continue;
       }
-      // the slope of the cloth is its shading
-      const lit = Math.cos(turn) * (0.25 + tied) * 0.2, to = lit > 0 ? 255 : 0;
-      // white takes less shade, or it would look grey
-      const k = Math.abs(lit) * (band === BANDS[1] ? 0.2 : 1);
-      ink.fillStyle = `rgb(${band.map((v) => Math.round(v + (to - v) * k)).join()})`;
-      ink.fillRect(x, y, size, size);
+      for (const s of sparks) {
+        const left = 1 - age / s.life;
+        if (left <= 0) continue;
+        ink.globalAlpha = Math.min(1, left * 1.8);
+        ink.fillStyle = s.colour;
+        square(s.x, s.y, left > 0.35 ? cell - 1 : cell - 3);
+      }
     }
+    ink.globalAlpha = 1;
+  };
+  // a full sky at once: what people who asked for less motion see, and what everybody sees first
+  const fill = () => {
+    shells = [];
+    [[0.12, 0.32, 1.1], [0.34, 0.14, 0.7], [0.68, 0.16, 0.8], [0.9, 0.34, 1.2], [0.2, 0.78, 0.8], [0.82, 0.8, 0.9]].forEach(([x, y, size]) => burst(w * x, h * y, size));
+    for (let i = 0; i < 26; i += 1) { wait = 9; move(1 / 60); }
+    wait = 0.5;
+  };
+  const tick = (now) => {
+    const dt = Math.min(0.04, (now - last) / 1000);
+    last = now;
+    move(dt);
+    draw();
+    frame = seen ? requestAnimationFrame(tick) : 0;
   };
 
-  fit();
-  const board = HL.register(stage, (dt) => {
-    if (!still) { t += dt; HL.stepS(blow, dt); }
+  new ResizeObserver(() => {
+    w = stage.clientWidth; h = stage.clientHeight; cell = w > 800 ? 10 : 6; d = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
+    fill();
     draw();
-    return !still;
-  });
-  new ResizeObserver(() => { fit(); draw(); board.wake(); }).observe(stage);
+  }).observe(stage);
   if (still) return;
-  stage.addEventListener('pointermove', (e) => {
-    const box = canvas.getBoundingClientRect();
-    at[0] = ((e.clientX - box.left) / box.width) * W;
-    at[1] = ((e.clientY - box.top) / box.height) * H;
-    blow.t = 1;
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  }).observe(stage);
+  const at = (e, size) => { const box = canvas.getBoundingClientRect(); burst(e.clientX - box.left, e.clientY - box.top, size); };
+  const area = stage.parentElement;
+  area.addEventListener('pointerdown', (e) => at(e, 1.4));
+  area.addEventListener('pointermove', (e) => {
+    moved += Math.hypot(e.movementX, e.movementY);
+    if (moved > 260) { moved = 0; at(e, 0.45); }
   });
-  stage.addEventListener('pointerleave', () => { blow.t = 0; });
 }
 /** The coloured squares behind each scene. One changes shade now and then, and the ones under the pointer light up. */
 const HUES = {
@@ -1262,7 +1284,7 @@ function painting(canvas, still) {
   const step = (i) => { draw(STEPS[i]); timer = setTimeout(() => step((i + 1) % STEPS.length), i === STEPS.length - 1 ? REST : HOLD); };
   new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) step(0); }, { threshold: 0.4 }).observe(canvas);
 }
-// Runs the homepage: the figures, squares, flag, changing words and examples, and the privacy text that is true right now.
+// Runs the homepage: the figures, squares, pictures, moods, examples, stage and fireworks, and the privacy text that is true right now.
 (() => {
   const EACH = 0.5;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1308,7 +1330,7 @@ function painting(canvas, still) {
   }, { threshold: EACH });
   shown.forEach((s) => watch.observe(s.stage));
 
-  document.querySelectorAll('[data-flag]').forEach(flag);
+  document.querySelectorAll('[data-fireworks]').forEach((sky) => fireworks(sky, still));
   document.querySelectorAll('[data-field]').forEach((scene) => squares(scene, still));
   document.querySelectorAll('[data-painting]').forEach((canvas) => painting(canvas, still));
 
@@ -1324,43 +1346,72 @@ function painting(canvas, still) {
     return () => { clearInterval(timer); eye.disconnect(); };
   };
 
-  // Things nobody else should keep, one at a time. The loose strings behind them are cut and drawn again with each one.
-  const said = document.querySelector('[data-words]'), strings = document.querySelector('[data-strings]');
-  const ENDS = [[0, 60, 350, 190], [0, 120, 940, 190], [1440, 60, 590, 190], [1440, 120, 920, 190], [1440, 230, 1090, 190], [0, 180, 400, 262], [0, 300, 565, 262], [1440, 305, 925, 262], [1440, 300, 1180, 262], [0, 295, 475, 335], [1440, 295, 435, 335], [0, 415, 735, 335], [1440, 415, 1000, 335], [0, 470, 420, 410], [1440, 470, 905, 410], [0, 520, 640, 410], [1440, 510, 1160, 410]];
-  ENDS.forEach(([x1, y1, x2, y2], i) => HL.mk('path', { d: `M${x1} ${y1}L${x2} ${y2}`, pathLength: 1, style: `--i:${i % 6}` }, strings));
-  if (!still) said.classList.add('cycling');
-  whileSeen(said, 2400, () => {
-    const now = said.querySelector('.on'), then = now.nextElementSibling ?? said.firstElementChild;
-    said.querySelector('.off')?.classList.remove('off');
-    now.classList.replace('on', 'off');
-    then.classList.add('on');
-    strings.classList.remove('cut');
-    void strings.getBoundingClientRect();
-    strings.classList.add('cut');
+  // Pictures arrive in big squares and sharpen: once when first seen, and again each time a mood is picked.
+  const sharpen = (box) => {
+    const img = box.querySelector('img'), STEPS = [9, 16, 30, 60, 110], HOLD = 95;
+    if (still) return () => {};
+    const canvas = document.createElement('canvas'), ink = canvas.getContext('2d');
+    let timer = 0;
+    const draw = (across) => {
+      canvas.width = across; canvas.height = Math.round((across * img.naturalHeight) / img.naturalWidth);
+      ink.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    const cover = () => { draw(STEPS[0]); if (!canvas.isConnected) box.append(canvas); };
+    const play = () => {
+      if (!img.complete || !img.naturalWidth) return;
+      clearInterval(timer);
+      cover();
+      let i = 0;
+      timer = setInterval(() => {
+        i += 1;
+        if (i < STEPS.length) return draw(STEPS[i]);
+        clearInterval(timer);
+        canvas.remove();
+      }, HOLD);
+    };
+    const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting && img.naturalWidth) { eye.disconnect(); play(); } }, { threshold: 0.25 });
+    const ready = () => { cover(); eye.observe(box); };
+    if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
+    return play;
+  };
+  const again = new Map([...document.querySelectorAll('[data-sharpen]')].map((box) => [box, sharpen(box)]));
+
+  // Moods and examples: tabs that turn by themselves until somebody picks one.
+  document.querySelectorAll('[data-tabs]').forEach((board) => {
+    const tabs = [...board.querySelectorAll('[role=tab]')];
+    const show = (i) => tabs.forEach((tab, j) => {
+      const panel = document.getElementById(tab.getAttribute('aria-controls')), opens = i === j && panel.hidden;
+      tab.setAttribute('aria-selected', String(i === j));
+      tab.tabIndex = i === j ? 0 : -1;
+      panel.hidden = i !== j;
+      if (opens) again.get(panel.querySelector('[data-sharpen]'))?.();
+    });
+    const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const stop = whileSeen(board, Number(board.dataset.tabs), () => show((current() + 1) % tabs.length));
+    const settle = () => { stop(); board.classList.add('picked'); };
+    if (still) settle();
+    ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + tabs.length) % tabs.length;
+        show(next);
+        tabs[next].focus();
+      });
+    });
   });
 
-  // The examples: tabs that turn by themselves until somebody picks one.
-  const tabs = [...document.querySelectorAll('[role=tab]')], board = document.querySelector('[data-tabs]');
-  const show = (i) => tabs.forEach((tab, j) => {
-    tab.setAttribute('aria-selected', String(i === j));
-    tab.tabIndex = i === j ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = i !== j;
-  });
-  const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-  const stop = whileSeen(board, 7000, () => show((current() + 1) % tabs.length));
-  const settle = () => { stop(); board.classList.add('picked'); };
-  if (still) settle();
-  ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => show(i));
-    tab.addEventListener('keydown', (e) => {
-      const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const next = (to + tabs.length) % tabs.length;
-      show(next);
-      tabs[next].focus();
-    });
+  // Press the star and the whole room jumps.
+  const room = document.querySelector('[data-show]');
+  let calm = 0;
+  room.querySelectorAll('.crowd .px').forEach((fan, i) => fan.style.setProperty('--i', (i * 7) % 11));
+  document.querySelector('[data-star]').addEventListener('click', () => {
+    room.classList.add('loud');
+    clearTimeout(calm);
+    calm = setTimeout(() => room.classList.remove('loud'), 2600);
   });
 
   // The list beside the features marks the one being read.

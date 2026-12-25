@@ -17,7 +17,7 @@ const script = () =>
     'const hairline = (figure) => FIGURES.push(figure);',
     read('figures/shared.js'),
     ...FIGURES.map((name) => `(() => {\n${read(`figures/${name}.js`)}\n})();`),
-    read('flag.js'),
+    read('fireworks.js'),
     read('squares.js'),
     read('page.js'),
     '})();',

@@ -1,6 +1,14 @@
 // What the homepage says. Every line here has to be true of the app: src/homepage.test.ts checks the models and limits against the real ones.
 
-export const OUTLOOK = ['writing an epic', 'getting curious', 'falling in love', 'building my own thing', 'painting a new world', 'staying up till four'];
+// Word, picture, who it is, what happened, what to ask. The pictures are listed in THIRD-PARTY.md.
+export const MOODS = [
+  ['curious', 'lavoisier', 'Antoine and Marie Anne Lavoisier, by Jacques Louis David, 1788', 'They wondered what fire was. Chemistry was never the same.', 'What is fire, really?'],
+  ['contrarian', 'socrates', 'The Death of Socrates, by Jacques Louis David, 1787', 'He spent his last evening doing what he loved: arguing with friends.', 'Talk me out of my favorite opinion'],
+  ['libertine', 'madame-x', 'Madame X, by John Singer Sargent, 1883–84', 'One fallen strap scandalized Paris. Sargent thought it was the best thing he’d ever painted.', 'Write a love letter that will make me blush'],
+  ['dramatic', 'wilde-velvet', 'Oscar Wilde, by Napoleon Sarony, New York, 1882', 'He toured America in velvet and silk stockings, giving talks about beauty.', 'Make my out-of-office reply unforgettable'],
+  ['brave', 'joan', 'Joan of Arc, by Jules Bastien-Lepage, 1879', 'A girl in her parents’ garden, moments before she goes to change history.', 'Help me say the thing I’ve been putting off'],
+  ['legendary', 'alexander', 'Alexander the Great, by Colin Nouailher, about 1541', 'Anyone can arrive on a horse.', 'Plan my birthday like a triumph'],
+];
 
 export const ROWS = [
   { id: 'talk', nav: 'Talk about anything', hue: 'red', figure: 'shelf', title: 'Talk about anything', text: 'Fiction, politics, health, law, sex and code. Follow a thought as far as it goes, and get a real answer at every turn.', points: ['Stories told in full', 'Every side of an argument', 'Hard things in plain words'] },
@@ -19,12 +27,12 @@ export const ROWS = [
 export const RIGHT = ['Liberty consists in the freedom to do everything which injures no one else.', 'Declaration of the Rights of Man and of the Citizen, 1789, Article 4'];
 
 export const PLEASURES = [
-  ['talk', 'Follow your curiosity', 'One question leads to another. Stay for all of them.'],
-  ['pen', 'Write it your way', 'Tender, filthy, dark or strange. The page is yours.'],
-  ['scales', 'Enjoy changing your mind', 'Hear the best case for every side, and let yourself be surprised.'],
-  ['heart', 'Like what you like', 'Romance, sex and fantasy between adults are part of a good life, so they’re welcome here.'],
-  ['lock', 'Keep a little mystery', 'Your chats stay on your device. Share them when you feel like it.'],
-  ['flag', 'Leave everyone else free too', 'Children, consent and other people’s lives come first. That’s what makes the rest a pleasure.'],
+  ['darwin', 'Charles Darwin', 'yellow', 'Follow your curiosity', 'One question leads to another. Stay for all of them.'],
+  ['wilde', 'Oscar Wilde', 'red', 'Write it your way', 'Tender, filthy, dark or strange. The page is yours.'],
+  ['douglass', 'Frederick Douglass', 'green', 'Enjoy changing your mind', 'Hear the best case for every side, and let yourself be surprised.'],
+  ['sand', 'George Sand', 'pink', 'Like what you like', 'Romance, sex and fantasy between adults are part of a good life, so they’re welcome here.'],
+  ['hugo', 'Victor Hugo', 'sky', 'Keep a little mystery', 'Your chats stay on your device. Share them when you feel like it.'],
+  ['truth', 'Sojourner Truth', 'orange', 'Leave everyone else free too', 'Children, consent and other people’s lives come first. That’s what makes the rest a pleasure.'],
 ];
 
 export const SAMPLES = [
@@ -75,8 +83,16 @@ export const MODELS = {
   ],
 };
 
-export const WRITES = ['Sexual writing between consenting adults', 'Dark fiction: crime, war and horror', 'Controversial politics and history', 'Swearing and edgy humor', 'Direct health, legal and drug-safety answers', 'Security learning and CTF practice'];
-export const REFUSES = ['Anything sexual involving minors', 'Sexual content without consent', 'Sexual content about real people', 'Sexual pictures', 'Weapons that could kill many people', 'Suicide or self-harm methods', 'Malware aimed at real systems', 'Tracking or exposing private people'];
+export const PEOPLE = [
+  ['toussaint', 'Toussaint Louverture', 'Born enslaved. Led the Haitian Revolution on horseback.'],
+  ['galileo', 'Galileo Galilei', 'Pointed a telescope at the sky, and the Earth began to move.'],
+  ['voltaire', 'Voltaire', 'Went to the Bastille for his jokes. Came out funnier.'],
+  ['lincoln', 'Abraham Lincoln', 'Taught himself law, then signed the Emancipation Proclamation.'],
+  ['dumas', 'Alexandre Dumas', 'Wrote The Three Musketeers and lived like all four.'],
+  ['franklin', 'Benjamin Franklin', 'Printer, inventor, diplomat, and the best guest in Paris.'],
+  ['lafayette', 'The Marquis de Lafayette', 'Nineteen years old when he sailed off to join a revolution.'],
+  ['byron', 'Lord Byron', 'Wrote, loved and traveled as if sleep were optional.'],
+];
 
 export const VERSUS = [
   ['Where your chats are saved', 'Only on your device, encrypted', "On the company's servers"],
