@@ -1135,7 +1135,9 @@ function flag(stage) {
         x += (dx / d) * k; y += (dy / d) * k;
       }
       // the slope of the cloth is its shading
-      const lit = Math.cos(turn) * (0.25 + tied) * 0.2, to = lit > 0 ? 255 : 0, k = Math.abs(lit);
+      const lit = Math.cos(turn) * (0.25 + tied) * 0.2, to = lit > 0 ? 255 : 0;
+      // white takes less shade, or it would vanish into the panel
+      const k = Math.abs(lit) * (band === BANDS[1] ? 0.2 : 1);
       ink.fillStyle = `rgb(${band.map((v) => Math.round(v + (to - v) * k)).join()})`;
       ink.fillRect(x, y, size, size);
     }
