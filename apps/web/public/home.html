@@ -1,340 +1,581 @@
 <!doctype html>
+<!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Libertino: The AI for Creative Liberty</title>
 <meta name="description" content="A private, open-minded AI for adults. Your chats stay on your device.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg">
-<link rel="preload" href="/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/home.js" defer></script>
 <style>
-@font-face{font-family:'Noto Sans';font-weight:100 900;font-display:swap;src:url(/fonts/noto-sans.woff2) format('woff2')}
+@font-face{font-family:'Host Grotesk';font-weight:300 800;font-display:swap;src:url(/fonts/host-grotesk.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url(/fonts/inter.woff2) format('woff2')}
 :root{
   color-scheme:light;
-  --bg:#fff;--off:#f8f9fa;--panel:#f3f4f6;--line:#d1d5db;--pebble:#9ca3af;
-  --text:#111827;--soft:#374151;--muted:#6b7280;
-  --green:#047857;--blue:#0369a1;
-  --edge:linear-gradient(90deg,#0369a1,#059669,#0369a1,#059669);
-  --glow:rgba(4,120,87,.18) 6px 0 15px,rgba(3,105,161,.18) -6px 0 15px;
-  --head:'Noto Sans',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
+  --page:#fbfaf6;--sand:#f4f2eb;--line:#e2dfd5;--ink:#17161c;--soft:#3b3a43;--muted:#6c6a73;
+  --red:#d4221c;--blue:#1f4fd8;--navy:#14307f;--yellow:#ffb000;--green:#0a7350;--night:#15172a;
+  --head:'Host Grotesk',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;
   --out:cubic-bezier(.23,1,.32,1);
-  --gap:clamp(20px,4vw,48px);
+  --side:clamp(20px,2.8vw,40px);--pad:clamp(20px,2.8vw,40px);--air:clamp(72px,10vw,150px);
+  --rail:clamp(220px,26.4vw,380px);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-h1,h2,h3,p,ul,figure{margin:0}
-h1,h2,h3{font-family:var(--head);font-weight:700;text-wrap:balance}
-ul{list-style:none;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:48px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure,fieldset{margin:0;padding:0}
+h1,h2,h3{font-family:var(--head);font-weight:500;text-wrap:balance}
+ul,ol{list-style:none}
 a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gap)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.px{display:block;flex:none;shape-rendering:crispEdges}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.when-sealed,[data-sealed] .when-open{display:none!important}
+[data-sealed] .when-sealed{display:revert!important}
+[data-sealed] ul.when-sealed,[data-sealed] ol.when-sealed{display:grid!important}
+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(32px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em}
+h2.big{padding:var(--air) var(--side) clamp(40px,5.4vw,80px);font-size:clamp(34px,4.2vw,60px);line-height:1.07;text-align:center}
+h3{font-size:clamp(24px,2.2vw,32px);line-height:1.22;letter-spacing:-.01em}
+.sand{background:var(--sand)}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;border:1px solid transparent;border-radius:4px;font-weight:600;white-space:nowrap;transition:transform 160ms var(--out),background-color 160ms ease,border-color 160ms ease}
-.btn:active{transform:scale(.97)}
-.btn-main,.ask{background:linear-gradient(#fff,#fff) padding-box,var(--edge) border-box;border:1px solid transparent}
-.btn-main{box-shadow:var(--glow)}
-.btn-ghost{border-color:var(--pebble)}
-.btn-solid{background:#000;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 16px;border-radius:6px;background:rgba(23,22,28,.06);font:500 16px var(--head);white-space:nowrap;transition:transform 160ms var(--out),background-color 160ms ease}
+.btn.dark{background:var(--ink);color:#fff}
+.btn:active,.ask:active{transform:scale(.98)}
+.go{transition:transform 200ms var(--out)}
 
-header{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:32px;height:72px}
-.name{font:700 24px/1 var(--head);letter-spacing:-.03em}
-.bar nav{display:flex;gap:28px;margin-right:auto;color:var(--soft)}
-.bar .btn{height:40px;padding:0 16px;font-size:15px}
-.bar .pair{display:flex;gap:10px}
+.bar{position:sticky;top:0;z-index:5;display:flex;height:48px;background:var(--page);border-bottom:1px solid var(--line);font:500 16px var(--head)}
+.bar a{display:flex;align-items:center;padding:0 16px;white-space:nowrap;border-right:1px solid var(--line);transition:background-color 160ms ease}
+.bar nav{display:flex;margin-right:auto}
+.bar .name{gap:8px;font-size:21px;letter-spacing:-.02em}
+.bar .in{border-left:1px solid var(--line)}
+.bar .start{background:var(--ink);color:#fff;border:0}
 
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:32px clamp(32px,5vw,72px);padding-block:clamp(40px,6vw,88px)}
-h1{font-size:clamp(44px,5.6vw,80px);line-height:1.02;letter-spacing:-.035em}
-.ask{display:flex;align-items:center;gap:12px;margin-top:clamp(28px,3.4vw,44px);padding:8px 8px 8px 20px;border-radius:8px;box-shadow:var(--glow);transition:transform 160ms var(--out)}
-.ask:active{transform:scale(.99)}
-.ask b{flex:1;font-weight:400;font-size:18px;color:var(--muted)}
-.ask i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:4px;background:#000;color:#fff}
-.ask svg{transition:transform 200ms var(--out)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:420px;margin-top:16px}
-.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:var(--soft);font-size:15px;transition:transform 160ms var(--out),border-color 160ms ease}
-.chips a:active{transform:scale(.97)}
-.note{margin-top:20px;color:var(--muted);font-size:15px}
-.hero img{display:block;width:100%;height:auto;aspect-ratio:1848/1556;
-  -webkit-mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000),linear-gradient(#0000,#000 7% 80%,#0000);-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000),linear-gradient(#0000,#000 7% 80%,#0000);mask-composite:intersect}
-.hero figcaption{margin-top:2px;color:var(--muted);font-size:13px;text-align:right}
+.hero{--sq:clamp(56px,8.333vw,120px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(calc(100svh - 48px),760px);padding:72px calc(var(--sq) + 20px) 84px;text-align:center;overflow:clip}
+.hero::before,.hero::after{content:"";position:absolute;inset:0 auto 0 var(--sq);border-left:1px solid var(--line)}
+.hero::after{inset:0 var(--sq) 0 auto}
+.blocks i{position:absolute;width:var(--sq);aspect-ratio:1;bottom:0}
+.b1{left:0;background:var(--blue)}.b2{left:0;margin-bottom:var(--sq);background:var(--yellow)}
+.b3{left:calc(var(--sq)*2);width:calc(var(--sq)*.5)!important;background:var(--red)}
+.b4{right:0;background:#e5322d}.b5{right:0;margin-bottom:var(--sq);background:var(--yellow)}
+.b6{right:var(--sq);background:var(--blue);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.b7{right:0;margin-bottom:calc(var(--sq)*2);background:#e5322d;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.bird{position:absolute;z-index:1;left:calc(var(--sq)*.5);bottom:calc(var(--sq)*2);translate:-50% 0;transform-origin:50% 100%}
+.bird .px{width:calc(var(--sq)*.74);height:auto}
+.air{position:absolute;left:16%;top:11%}
+.tower{position:absolute;right:calc(var(--sq)*2.35);bottom:0}
+.air .px{width:calc(var(--sq)*.5);height:auto}.tower .px{width:calc(var(--sq)*.58);height:auto}
+h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spacing:-.03em;max-width:9.6em}
+.nowrap{white-space:nowrap}
+.torch{display:inline-block;height:.86em;width:auto;margin:0 .14em 0 .02em;vertical-align:-.08em}
+.lead{position:relative;margin-top:28px;max-width:34em;font-size:clamp(17px,1.4vw,20px);color:var(--soft);text-wrap:balance}
+.ask{position:relative;z-index:1;display:flex;align-items:center;width:min(100%,460px);margin-top:clamp(32px,4vw,52px);padding:7px 7px 7px 20px;border:1px solid #cfcbbf;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(23,22,28,.05),0 10px 30px -14px rgba(23,22,28,.22);transition:transform 160ms var(--out),border-color 160ms ease}
+.ask b{flex:1;text-align:left;font-weight:400;font-size:18px;color:var(--muted)}
+.ask i{display:grid;place-items:center;width:48px;height:48px;border-radius:5px;background:var(--ink);color:#fff}
+.note{position:relative;margin-top:16px;font-size:15px;color:var(--muted)}
 
-section[id]{padding-top:clamp(72px,9vw,128px);scroll-margin-top:32px}
-h2{font-size:clamp(32px,4vw,52px);line-height:1.08;letter-spacing:-.025em}
-.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:clamp(32px,4vw,56px);border:1px solid var(--line);border-radius:12px;overflow:hidden;gap:1px;background:var(--line)}
-.cell{display:flex;flex-direction:column;background:var(--bg);padding:clamp(20px,2.4vw,32px)}
-.wide{grid-column:span 7}.slim{grid-column:span 5}
-.slim .stage{margin-block:auto}
-.stage{width:100%;max-width:560px;margin:auto;margin-block:clamp(-48px,-3.4vw,-20px) auto;--hairline-plate:#fff;--hairline-hi:#059669;--hairline-edge:#4b5563;--hairline-mid:#9ca3af;--hairline-lo:#cbd0d8;--hairline-stroke:1.1}
-.cell h3{font-size:24px;line-height:1.25;letter-spacing:-.015em}
-.cell p{margin-top:8px;max-width:46ch;text-wrap:pretty;color:var(--muted);font-size:17px}
-.when-sealed,[data-sealed] .when-open{display:none}
-[data-sealed] .when-sealed{display:block}
-[data-sealed] tr.when-sealed{display:table-row}
+.strip{border-top:1px solid var(--line);overflow:clip}
+.strip .run{display:flex;width:max-content;animation:run 46s linear infinite}
+.strip:hover .run{animation-play-state:paused}
+[data-sealed] .strip div.when-sealed{display:flex!important}
+.strip ul{display:flex}
+.strip li{display:grid;place-items:center;min-width:clamp(200px,18.8vw,271px);height:clamp(96px,10vw,140px);padding:0 28px;border-right:1px solid var(--line);font:500 clamp(18px,1.5vw,21px) var(--head);white-space:nowrap}
+@keyframes run{to{transform:translateX(-50%)}}
 
-.versus{width:100%;margin-top:clamp(28px,3.4vw,48px);border-collapse:collapse;text-align:left}
-.versus th,.versus td{padding:22px 24px 22px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.versus thead th{padding-block:0 14px;font:600 15px var(--sans);color:var(--muted)}
-.versus tbody th{width:32%;font-weight:600}
-.versus td{width:34%;font-size:17px;color:var(--muted)}
-.versus td:nth-child(2){color:var(--green);font-weight:500}
-.versus thead th:nth-child(2){color:var(--text)}
-.tick{flex:none;width:20px;height:20px;margin-top:3px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.yes{display:flex;gap:10px}
+.outlook{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:clamp(420px,46vw,660px);padding:var(--air) var(--side);text-align:center;overflow:clip}
+.outlook h2,.outlook ul{position:relative;font:500 clamp(34px,4.6vw,66px)/1.12 var(--head);letter-spacing:-.02em;text-wrap:balance}
+.outlook ul{display:grid;color:var(--red);width:100%}
+.strings{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c4beae;-webkit-mask:radial-gradient(58% 34% at 50% 50%,#0000 78%,#000);mask:radial-gradient(58% 34% at 50% 50%,#0000 78%,#000)}
+.strings path{vector-effect:non-scaling-stroke;stroke-dasharray:1}
+.cycling{perspective:600px}
+.cycling li{grid-area:1/1;opacity:0;transform:translateY(.5em);transition:opacity 260ms ease,transform 460ms var(--out)}
+.cycling .on{opacity:1;transform:none;transition-delay:120ms}
+.cycling .off{transform:translateY(-.5em);transition-duration:180ms,260ms}
+.cut path{animation:cut 1100ms var(--out) calc(var(--i)*45ms) both}
+@keyframes cut{from{stroke-dashoffset:1}}
 
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
-.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:0;padding:4px;border:0;border-radius:8px;background:var(--panel)}
-.switch::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.14);transition:transform 220ms var(--out)}
+.rows{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin-right:var(--side);border-top:1px solid var(--line)}
+.rows::after{content:""}
+.rows>div{border-inline:1px solid var(--line)}
+.index{position:sticky;top:calc(48px + var(--pad));align-self:start;width:min(228px,calc(100% - var(--side)*2));margin:var(--pad) var(--side);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.index a{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;color:var(--muted);font-weight:500;transition:color 160ms ease}
+.index a+a{border-top:1px solid var(--line)}
+.index .px{opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 220ms var(--out)}
+.index [aria-current]{color:var(--ink)}
+.index [aria-current] .px{opacity:1;transform:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr);gap:var(--pad);padding:var(--pad);scroll-margin-top:48px}
+.row+.row{border-top:1px solid var(--line)}
+.row:nth-child(even){grid-template-columns:minmax(0,2.25fr) minmax(0,1fr)}
+.row:nth-child(even) .words{order:2}
+.words p{margin-top:12px;color:var(--soft)}
+.words ul{margin-top:22px}
+.words li,.plan li,.ledger li,.willing li{display:flex;gap:10px;padding:5px 0}
+.words li .px,.plan li .px,.ledger li .px,.willing li .px{margin-top:4px}
+.words li{font-size:15px;color:var(--soft)}
+.scene{position:relative;display:grid;place-items:center;min-height:clamp(300px,28vw,410px);padding:28px;overflow:clip}
+.field{position:absolute;inset:0;width:100%;height:100%}
+.scene.red{background:#ff6a4d}.scene.blue{background:#8fc3ff}.scene.yellow{background:#ffb000}.scene.green{background:#8fe6c4}.scene.sky{background:#c9b6ff}.scene.sand{background:#e9e4d6}
+.card{position:relative;width:min(100%,440px);border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(23,22,28,.12),0 24px 50px -24px rgba(23,22,28,.45)}
+.stage{padding:0 14px;--hairline-plate:#fff;--hairline-hi:#d4221c;--hairline-edge:#34333c;--hairline-mid:#96938a;--hairline-lo:#cfcbbf;--hairline-stroke:1.15}
+.blue .stage,.sand .stage{--hairline-hi:#1f4fd8}
+.stage svg{display:block;width:100%;height:auto}
+.desk{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:18px}
+.desk figure{display:grid;justify-items:center;align-content:center;gap:14px;aspect-ratio:1.05;border-radius:8px;background:#fff;box-shadow:0 14px 30px -18px rgba(23,22,28,.5);font-size:14px;color:var(--soft)}
+.desk .px{height:62px;width:auto}
+.shot{padding:12px 12px 14px}
+.shot canvas{display:block;width:100%;height:auto;border-radius:3px;image-rendering:pixelated}
+.shot p{margin-top:12px;font-size:15px;color:var(--soft)}
+
+.painting{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--night);color:#fff;border:0}
+.painting img{display:block;width:100%;height:clamp(420px,54vw,760px);object-fit:cover;object-position:50% 20%}
+.painting figure{position:relative}
+.painting figcaption{position:absolute;left:0;bottom:0;padding:7px 12px;background:var(--night);color:#c6c7d6;font-size:13px}
+.painting>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:clamp(40px,5vw,80px) clamp(24px,4.4vw,64px)}
+.painting p{font-size:18px;color:#d6d7e2;text-wrap:pretty}
+.painting .btn{background:#fff;color:var(--ink)}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:clamp(48px,5.6vw,84px) var(--side) clamp(28px,3vw,44px)}
+.top>p{color:var(--muted);font-size:18px}
+.tabs{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin:0 var(--side);border:1px solid var(--line);border-width:1px 1px 0}
+#examples .top+.tabs,.grid4,.models,.versus{border-top:1px solid var(--line)}
+.tablist{display:grid;background:var(--sand)}
+.tablist button{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:112px;padding:18px var(--pad);text-align:left;font:500 clamp(18px,1.7vw,24px)/1.2 var(--head);color:var(--muted);transition:color 160ms ease,background-color 160ms ease}
+.tablist button+button{border-top:1px solid var(--line)}
+.tablist [aria-selected=true]{background:var(--page);color:var(--ink)}
+.tablist [aria-selected=true]::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--yellow);transform-origin:0 0;animation:fill 7s linear both}
+.picked .tablist [aria-selected=true]::before{animation:none}
+@keyframes fill{from{transform:scaleY(0)}}
+.panels{display:grid;border-left:1px solid var(--line)}
+.sample{grid-area:1/1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:1.35fr 1fr;gap:16px;height:100%;padding:var(--pad)}
+.sample[hidden]{visibility:hidden}.sample[hidden]>*{animation:none!important}
+.ask-card{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:22px;border:1px solid var(--line)}
+.ask-card span,.reply>span{font-size:14px;color:var(--muted)}
+.ask-card p{margin-top:auto;font:500 clamp(18px,1.6vw,23px)/1.32 var(--head)}
+.ask-card code{margin-top:-14px}
+code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,.06);font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.reply{grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:24px;color:#fff}
+.reply p{font:500 clamp(20px,1.95vw,28px)/1.3 var(--head);letter-spacing:-.005em;text-wrap:pretty}
+.reply p+p{margin-top:.8em}
+.reply code{margin-top:18px;background:rgba(255,255,255,.14);font-size:15px}
+.reply>span{color:inherit;font-size:16px}
+.reply.red{background:var(--red)}.reply.blue{background:var(--blue)}.reply.green{background:var(--green)}.reply.navy{background:var(--navy)}.reply.ink{background:var(--night)}
+.fine{margin:0 var(--side);padding:16px 0 var(--pad);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 var(--side);border-left:1px solid var(--line)}
+.grid4 li{display:flex;flex-direction:column;padding:var(--pad) clamp(18px,2vw,30px);border:1px solid var(--line);border-width:0 1px 1px 0;transition:background-color 200ms ease}
+.grid4 h3{margin-top:clamp(28px,4vw,60px);font-size:clamp(20px,1.7vw,24px)}
+.grid4 p{margin-top:8px;color:var(--soft)}
+.grid4 q{margin-top:auto;padding-top:24px;font-size:15px;color:var(--muted)}
+#uses{padding-bottom:var(--air)}
+.path{border-top:1px solid var(--line)}
+.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 var(--side);padding-bottom:var(--air)}
+.ledger>div{padding:var(--pad);border:1px solid var(--line);border-top:0}
+.ledger>div+div{border-left:0}
+.ledger ul{margin-top:18px}
+.ledger li{font-size:17px}
+.ledger div:nth-child(2) li .px,.wont li .px{color:var(--red)}
+.ledger .more{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-left:1px solid var(--line)!important;font-size:17px}
+
+.models{margin:0 var(--side) var(--air);display:grid}
+.models li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:20px;min-height:76px;padding:12px 0;border-bottom:1px solid var(--line);transition:padding 220ms var(--out),background-color 160ms ease}
+.models b{font:500 clamp(20px,2vw,28px)/1.2 var(--head);letter-spacing:-.01em}
+.models span{color:var(--soft);font-size:17px}
+.models i{min-width:58px;padding:5px 12px;text-align:center;font:500 14px var(--head);background:var(--sand)}
+.models .pro{background:var(--yellow)}
+
+.willing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.willing>div{padding:clamp(48px,6vw,90px) var(--side)}
+.will{background:var(--yellow)}
+.wont{background:var(--night);color:#fff}
+.willing ul{margin-top:clamp(24px,3vw,44px)}
+.willing li{padding:11px 0;font:500 clamp(18px,1.55vw,22px)/1.35 var(--head);border-top:1px solid rgba(23,22,28,.18)}
+.wont li{border-color:rgba(255,255,255,.16)}
+.willing li .px{margin-top:7px}.wont li .px{color:#ff7468!important}
+
+.versus,.limits table{border-collapse:collapse;text-align:left}
+.versus{width:calc(100% - var(--side)*2);margin:0 var(--side) var(--air)}
+.versus th,.versus td{padding:22px 24px 22px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:17px}
+.versus thead th{padding-block:14px;font:500 16px var(--head);color:var(--muted)}
+.versus tbody th{width:32%;font:500 19px/1.35 var(--head)}
+.versus td{width:34%;color:var(--muted)}
+.versus td:nth-child(2){padding-inline:24px;background:var(--sand);color:var(--ink);font-weight:500}
+.versus thead th:nth-child(2){padding-inline:24px;background:var(--sand);color:var(--ink)}
+.versus tr>:nth-child(3){padding-left:24px}
+.yes{display:flex;gap:12px}.yes .px{margin-top:4px;color:var(--green)}
+[data-sealed] tr.when-sealed{display:table-row!important}
+
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border:0;border-radius:8px;background:rgba(23,22,28,.06)}
+.switch::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(23,22,28,.16);transition:transform 220ms var(--out)}
 .switch:has([value=year]:checked)::before{transform:translateX(100%)}
-.switch label{position:relative;display:grid;place-items:center;height:44px;padding:0 22px;border-radius:5px;color:var(--muted);font-weight:600;cursor:pointer;transition:color 160ms ease}
-.switch label:has(:checked){color:var(--text)}
-.switch label:has(:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.switch label{position:relative;display:grid;place-items:center;height:44px;padding:0 24px;font:500 16px var(--head);color:var(--muted);cursor:pointer}
+.switch label:has(:checked){color:var(--ink)}
+.switch label:has(:focus-visible){outline:2px solid var(--blue);border-radius:5px}
 .switch input{position:absolute;opacity:0;pointer-events:none}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(28px,3.4vw,44px)}
-.plan{padding:clamp(24px,3vw,40px);background:var(--off);border:1px solid var(--line);border-radius:12px}
-.plan-pro{background:linear-gradient(#fff,#fff) padding-box,var(--edge) border-box;border-color:transparent}
-.plan h3{font-size:22px}
-.plan .for{margin-top:4px;color:var(--muted)}
-.price b{font-weight:700}
-.price{margin-top:22px;font:700 60px/1 var(--head);letter-spacing:-.04em}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.35fr);margin:0 var(--side) var(--air);border:1px solid var(--line)}
+.plan{padding:var(--pad) clamp(20px,2.4vw,34px);border-right:1px solid var(--line)}
+.plan-pro{background:var(--sand)}
+.for,.bill{color:var(--soft)}.for{margin-top:4px}
+.price{margin-top:28px;font:500 clamp(52px,5vw,72px)/1 var(--head);letter-spacing:-.04em}
+.price b{font-weight:500}
 .price span{font:400 17px var(--sans);letter-spacing:0;color:var(--muted)}
-.bill{min-height:24px;margin-top:10px;color:var(--soft)}
-.plan .btn{width:100%;margin-top:24px}
-.plan h4{margin:28px 0 0;font:600 15px var(--sans)}
-.plan ul{margin-top:12px}
-.plan li{display:flex;gap:10px;padding:7px 0;color:var(--soft)}
-.plan .tick{width:18px;height:18px}
+.bill{min-height:24px;margin-top:10px}
+.plan .btn{width:100%;margin:24px 0 18px}
 .yearly,[data-period=year] .monthly{display:none}
 [data-period=year] .yearly{display:inline}
+.limits table{width:100%;font-size:15px}
+.limits caption{padding:var(--pad) 24px 12px;text-align:left;font:500 20px var(--head)}
+.limits th,.limits td{padding:13px 12px;border-top:1px solid var(--line)}
+.limits tr>:first-child{padding-left:24px;font-weight:400;color:var(--soft)}
+.limits thead th{font:500 15px var(--head);color:var(--muted)}
 
-.asks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px clamp(32px,5vw,72px)}
-.ask-row{border-bottom:1px solid var(--line);interpolate-size:allow-keywords}
-.ask-row summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;font-size:18px;font-weight:600;cursor:pointer;list-style:none;transition:color 160ms ease}
-.ask-row summary::-webkit-details-marker{display:none}
-.ask-row summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.ask-row svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;transition:transform 220ms var(--out)}
-.ask-row[open] svg{transform:rotate(45deg)}
-.ask-row p{max-width:64ch;padding:0 44px 22px 0;color:var(--soft);font-size:17px;text-wrap:pretty}
-.ask-row p a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.asks{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+.lead-in{align-self:start;position:sticky;top:48px;padding:clamp(28px,3vw,44px) var(--side)}
+.lead-in p{margin-top:14px;color:var(--muted)}
+.lead-in a{white-space:nowrap}
+.asks>div:last-child{border-inline:1px solid var(--line);margin-right:var(--side)}
+details{interpolate-size:allow-keywords}
+details+details{border-top:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px;padding:16px var(--pad);font:500 clamp(19px,1.7vw,24px)/1.3 var(--head);cursor:pointer;list-style:none;transition:background-color 160ms ease}
+summary::-webkit-details-marker{display:none}
+summary .px{transition:transform 220ms var(--out)}
+[open]>summary .px{transform:rotate(45deg)}
+details p{max-width:68ch;padding:0 calc(var(--pad) + 20px) 28px var(--pad);font-size:17px;color:var(--soft);text-wrap:pretty}
+details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3px}
 
-.banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;margin-top:clamp(72px,9vw,128px);border-radius:12px;background:#dfe3ea;overflow:hidden}
-.banner>div:first-child{padding:clamp(28px,5vw,72px)}
-.banner p{margin-top:14px;font-size:18px;color:var(--soft)}
-.banner .btn{margin-top:28px}
+.call{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;background:var(--yellow);border:0;overflow:clip}
+.call>div:first-child{padding:clamp(48px,6vw,96px) var(--side)}
+.call h2{font-size:clamp(40px,5.4vw,78px);line-height:1.02;letter-spacing:-.03em}
+.call .btn{margin-top:32px}
 .wind canvas{display:block;width:100%}
 
-footer{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--line)}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px;padding-block:36px 48px;color:var(--muted);font-size:15px}
-.foot div{max-width:52ch}.foot .name{color:var(--text);font-size:22px}
-.foot p+p{margin-top:12px}.foot p a{color:var(--soft);text-decoration:underline;text-underline-offset:3px}
-.foot nav{display:flex;gap:28px}
+.night{background:var(--night);color:#fff;border:0;padding-bottom:40px}
+.night h2{padding:clamp(40px,3.6vw,52px) var(--side)}
+.night>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #30334d;padding-inline:var(--side)}
+.night a{display:flex;flex-direction:column;min-height:clamp(220px,23.6vw,340px);padding:var(--pad);border-right:1px solid #30334d;transition:background-color 200ms ease}
+.night a:first-child{border-left:1px solid #30334d}
+.night h3{margin-top:22px}
+.night p{margin-top:auto;color:#d6d7e2}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.cols nav{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(28px,3vw,44px) var(--side) 44px;border-right:1px solid var(--line)}
+.cols nav:last-child{border:0}
+.cols h3{margin-bottom:14px;font:400 16px var(--sans);color:var(--muted);letter-spacing:0}
+.cols a{padding:4px 0;font:500 16px/1.4 var(--head);overflow-wrap:anywhere}
+.small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;padding:32px var(--side) 230px;font-size:14px;color:var(--muted)}
+.bands{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
+.bands i{height:clamp(120px,14vw,200px);background:#2456e6}
+.bands i:nth-of-type(2){background:#fff}.bands i:nth-of-type(3){background:#e5322d}
+.statue{position:absolute;left:50%;bottom:100%;translate:-50% 0}
+.perch{position:absolute;left:14%;bottom:100%}
 
 @media (hover:hover) and (pointer:fine){
-  .btn-ghost:hover,.chips a:hover{border-color:var(--soft)}
-  .btn-solid:hover{background:var(--soft)}
-  .ask-row summary:hover{color:var(--green)}
-  .switch label:hover{color:var(--text)}
-  nav a:hover,.foot a:hover{color:var(--green)}
-  .ask:hover svg{transform:translateY(-3px)}
+  .btn:hover{background:rgba(23,22,28,.11)}.btn.dark:hover,.bar .start:hover{background:#34323d}.painting .btn:hover{background:#e8e8f0}
+  .btn:hover .go{transform:translateX(4px)}
+  .bar nav a:hover,.bar .in:hover,.bar .name:hover,summary:hover{background:var(--sand)}
+  .ask:hover{border-color:var(--ink)}
+  .index a:hover,.tablist button:hover{color:var(--ink)}
+  .models li:hover{background:var(--sand);padding-inline:16px}
+  .night a:hover{background:#1f2239}
+  .cols a:hover,.small a:hover{color:var(--red)}
 }
-/* The headline leads. The box, the chips and the note follow, and the painting settles behind them. */
+/* The blocks drop into place, then the headline. The balloon drifts and the rooster hops when poked. */
 @media (prefers-reduced-motion:no-preference){
-  .rise{animation:rise 700ms var(--out) both}
-  .r2{animation-delay:120ms}.r3{animation-delay:210ms}.r4{animation-delay:330ms}
-  .settle{animation:settle 900ms var(--out) 80ms both}
-  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
-  @keyframes settle{from{opacity:0;transform:scale(.98)}}
+  .hero h1,.lead,.ask,.note{animation:rise 700ms var(--out) both}
+  .lead{animation-delay:90ms}.ask{animation-delay:170ms}.note{animation-delay:240ms}
+  .blocks i{animation:drop 620ms cubic-bezier(.3,1.2,.5,1) both}
+  .b2,.b5{animation-delay:90ms}.b6{animation-delay:160ms}.b7,.b3{animation-delay:230ms}
+  .bird{animation:drop 560ms var(--out) 330ms both}
+  .bird.hop{animation:hop 520ms cubic-bezier(.4,0,.4,1)}
+  .air{animation:drift 9s ease-in-out infinite alternate}
+  .desk figure{animation:bob 4.6s ease-in-out infinite alternate}
+  .desk figure:nth-child(2){animation-delay:-1.4s}.desk figure:nth-child(3){animation-delay:-2.7s}.desk figure:nth-child(4){animation-delay:-3.8s}
+  .sample>*{animation:rise 420ms var(--out) both}.sample>:nth-child(2){animation-delay:50ms}.sample>:nth-child(3){animation-delay:90ms}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  @keyframes drop{from{opacity:0;transform:translateY(-46px)}}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(26px,-18px)}}
+  @keyframes bob{to{transform:translateY(-7px)}}
+  @keyframes hop{30%{transform:translateY(-26px) scaleY(1.05)}60%{transform:none}70%{transform:scaleY(.9)}}
+  details::details-content{height:0;opacity:0;overflow:clip;transition:height 180ms var(--out),opacity 140ms ease,content-visibility 180ms allow-discrete}
+  details[open]::details-content{height:auto;opacity:1;transition-duration:260ms,220ms,260ms}
 }
-@media (scripting:enabled){
-  .reveal>*{opacity:0;transition:opacity 500ms var(--out),transform 600ms var(--out)}
-  .reveal>.stage{transform:translateY(14px)}
-  .reveal>:not(.stage){transform:translateY(8px);transition-delay:110ms}
-  .slim.reveal>.stage{transition-delay:70ms}.slim.reveal>:not(.stage){transition-delay:180ms}
-  .reveal.in>*{opacity:1;transform:none}
-}
-@media (prefers-reduced-motion:no-preference){
-  .ask-row::details-content{height:0;opacity:0;overflow:clip;transition:height 180ms var(--out),opacity 140ms ease,content-visibility 180ms allow-discrete}
-  .ask-row[open]::details-content{height:auto;opacity:1;transition-duration:260ms,220ms,260ms}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .reveal .words,.reveal .card,.reveal .desk{opacity:0;transform:translateY(14px);transition:opacity 500ms var(--out),transform 640ms var(--out)}
+  .reveal .card,.reveal .desk{transition-delay:90ms}
+  .reveal.in .words,.reveal.in .card,.reveal.in .desk{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .reveal>*{transform:none!important;transition:opacity 200ms ease!important}
-  .btn:active,.chips a:active,.ask:active,.ask:hover svg{transform:none}
-  .switch::before,.ask-row svg{transition:none}
+  .strip{overflow-x:auto}.strip .run{animation:none}.strip ul+ul{display:none}
+  .btn:active,.ask:active,.btn:hover .go{transform:none}
+  .tablist [aria-selected=true]::before,.cut path{animation:none}
+  .switch::before,summary .px,.index .px,.models li{transition:none}
 }
-@media (max-width:900px){
-  .hero{grid-template-columns:minmax(0,1fr)}
-  .wide,.slim{grid-column:1/-1}
-  .plans,.asks,.banner{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1100px){
+  .bar nav{display:none}.bar .name{margin-right:auto}
+  .row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
+  .row:nth-child(even) .words{order:0}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-pro{border-right:0}
+  .limits{grid-column:1/-1;border-top:1px solid var(--line)}
 }
-@media (max-width:640px){
-  .bar{gap:16px;height:64px}.bar nav,.bar .btn-ghost{display:none}.bar .pair{margin-left:auto}
+@media (max-width:760px){
+  .rows,.tabs,.asks,.painting,.willing,.call,.ledger,.night>div,.plans{grid-template-columns:minmax(0,1fr)}
+  .bar .name{border:0}
+  .hero{--sq:64px;min-height:0;padding:112px 20px 212px}
+  .hero::before,.hero::after,.b3{display:none}
+  .air{left:auto;right:28px;top:20px}.air .px{width:44px}
+  .tower{right:auto;left:50%;translate:-50% 0}.tower .px{width:56px}
+  h2.big br{display:none}
+  .index{display:none}
+  .rows{margin-inline:0}.rows>div{border:0}
+  .scene{min-height:300px;padding:20px}
+  .painting img{height:auto}
+  .tablist{display:flex;overflow-x:auto;scrollbar-width:none}
+  .tablist button{min-height:0;gap:8px;padding:16px 18px;font-size:17px}
+  .tablist button+button{border-top:0;border-left:1px solid var(--line)}
+  .tablist [aria-selected=true]::before{inset:auto 0 0;width:auto;height:4px;animation-name:across}
+  .panels{border-left:0;border-top:1px solid var(--line)}
+  .sample{display:flex;flex-direction:column;height:auto}
+  .ask-card p{margin:0}.ask-card code{margin:0}.ask-card{gap:12px}
+  .reply{order:1}.sample .ask-card:nth-child(2){order:2}
+  .grid4 h3{margin-top:20px}
+  .ledger>div+div{border-left:1px solid var(--line)}
+  .models li{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.models span{grid-row:2;grid-column:1/-1}
   .versus thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .versus tr:not(.when-sealed,.when-open),html:not([data-sealed]) tr.when-open,[data-sealed] tr.when-sealed{display:grid}
-  .versus tr{grid-template-columns:1fr 1fr;gap:6px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
-  .versus tbody th,.versus td{width:auto;padding:0;border:0;font-size:16px}
-  .versus tbody th{grid-column:1/-1}
+  .versus,.versus tbody{display:block}
+  .versus tr,[data-sealed] tr.when-sealed{display:grid!important;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+  html:not([data-sealed]) tr.when-sealed,[data-sealed] tr.when-open{display:none!important}
+  .versus th,.versus td{border:0}
+  .versus tbody th,.versus td{width:auto;padding:0 0 18px;font-size:16px}
+  .versus tbody th{grid-column:1/-1;padding:18px 0 10px;font-size:19px}
+  .versus td:nth-child(2){padding:0 16px 18px 0;background:none}.versus tr>:nth-child(3){padding-left:0}
   .versus td::before{content:attr(data-who);display:block;margin-bottom:2px;font-size:14px;font-weight:400;color:var(--muted)}
-  .versus .tick{display:none}
+  .versus .px{display:none}
   .switch{width:100%}
+  .plan{border-right:0}.plan-pro{border-top:1px solid var(--line)}
+  .limits th,.limits td{padding-inline:8px}.limits tr>:first-child{padding-left:16px}.limits caption{padding-inline:16px}
+  .lead-in{position:static}.asks>div:last-child{margin-inline:0;border-inline:0;border-top:1px solid var(--line)}
+  .night a,.night a:first-child{min-height:180px;border-inline:0}.night a+a{border-top:1px solid #30334d}
+  .night>div{padding-inline:0}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols nav{padding-bottom:28px}.cols nav:nth-child(2){border-right:0}.cols nav:last-child{grid-column:1/-1;border-top:1px solid var(--line)}
 }
+@media (max-width:480px){
+  .grid4{grid-template-columns:minmax(0,1fr)}
+  .desk{gap:12px}
+  .bar .in{padding-inline:12px}
+}
+@keyframes across{from{transform:scaleX(0)}}
 </style>
 </head>
 <body>
-<header>
-<div class="wrap bar">
-<a href="/" class="name">Libertino</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a><a href="/privacy">Privacy</a></nav>
-<div class="pair"><a href="/login" class="btn btn-ghost">Log in</a><a href="/login" class="btn btn-solid">Sign up</a></div>
-</div>
+<header class="bar">
+<a href="/" class="name"><svg class="px" width="18" height="22" viewBox="0 0 9 11" aria-hidden="true"><path fill="#e5322d" d="M4 0h1v1h-1zM3 1h2v1h-2zM6 1h1v1h-1zM2 2h2v1h-2zM5 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM3 5h3v1h-3z"/><path fill="#ff7a00" d="M4 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1z"/><path fill="#ffb000" d="M4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1z"/><path fill="#ffe08a" d="M4 4h1v1h-1z"/><path fill="#14307f" d="M1 6h7v1h-7zM2 7h5v1h-5zM3 8h3v1h-3zM3 9h3v1h-3zM4 10h1v1h-1z"/></svg>Libertino</a>
+<nav aria-label="Main"><a href="#features">Features</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
+<a href="/login" class="in">Log in</a><a href="/chat/agent" class="start">Start chatting</a>
 </header>
 
-<main class="wrap">
+<main>
 <div class="hero">
-<div>
-<h1 class="rise">The AI for Creative Liberty</h1>
-<div class="rise r2">
-<a href="/chat/agent" class="ask"><b>Ask anything</b><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></i></a>
-</div>
-<div class="chips rise r3">
-<a href="/chat/agent">Write a dark story</a>
-<a href="/chat/agent">Debate any topic</a>
-<a href="/chat/agent">Ask a health question</a>
-<a href="/chat/agent">Fix my code</a>
-</div>
-<p class="note rise r4">Free to try. Your chats stay on your device.</p>
-</div>
-<figure class="settle">
-<img src="/img/liberty-hero.jpg" width="1848" height="1556" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares">
-<figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption>
-</figure>
+<div class="blocks" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i><i class="b7"></i></div>
+<button type="button" class="bird" data-bird aria-label="Rooster"><svg class="px" width="92" height="88" viewBox="0 0 23 22" aria-hidden="true"><path fill="#e5322d" d="M5 0h1v1h-1zM8 0h1v1h-1zM4 1h6v1h-6zM4 2h6v1h-6zM18 6h1v1h-1zM2 7h2v1h-2zM18 7h2v1h-2zM2 8h2v1h-2zM17 8h3v1h-3zM2 9h1v1h-1zM17 9h2v1h-2zM17 10h2v1h-2zM18 11h1v1h-1z"/><path fill="#14307f" d="M19 1h2v1h-2zM17 2h2v1h-2zM21 2h1v1h-1zM4 3h5v1h-5zM16 3h2v1h-2zM22 3h1v1h-1zM3 4h7v1h-7zM15 4h2v1h-2zM22 4h1v1h-1zM3 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM3 6h7v1h-7zM14 6h2v1h-2zM4 7h7v1h-7zM14 7h2v1h-2zM5 8h7v1h-7zM14 8h2v1h-2zM7 9h9v1h-9zM8 10h9v1h-9zM9 11h9v1h-9zM9 12h2v1h-2zM15 12h3v1h-3zM9 13h3v1h-3zM15 13h3v1h-3zM10 14h7v1h-7zM11 15h6v1h-6zM11 16h5v1h-5zM11 17h3v1h-3z"/><path fill="#2456e6" d="M19 2h2v1h-2zM18 3h4v1h-4zM17 4h2v1h-2zM21 4h1v1h-1zM16 5h2v1h-2zM22 5h1v1h-1zM16 6h1v1h-1zM21 6h1v1h-1zM16 7h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM11 12h4v1h-4zM12 13h3v1h-3z"/><path fill="#ffffff" d="M20 4h1v1h-1zM4 5h1v1h-1zM19 5h3v1h-3zM19 6h2v1h-2zM22 6h1v1h-1zM20 7h3v1h-3zM4 8h1v1h-1zM21 8h2v1h-2zM4 9h3v1h-3zM22 9h1v1h-1zM4 10h4v1h-4zM4 11h5v1h-5zM5 12h4v1h-4zM5 13h4v1h-4zM6 14h4v1h-4zM7 15h4v1h-4zM8 16h3v1h-3zM9 17h2v1h-2z"/><path fill="#ffb000" d="M2 5h1v1h-1zM1 6h2v1h-2zM9 18h1v1h-1zM12 18h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM8 20h2v1h-2zM11 20h2v1h-2zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h2v1h-2z"/><path fill="#17161c" d="M5 5h1v1h-1z"/><path fill="#d9d5ca" d="M4 12h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM5 15h2v1h-2zM6 16h2v1h-2zM8 17h1v1h-1z"/></svg></button>
+<div class="air" aria-hidden="true"><svg class="px" width="72" height="92" viewBox="0 0 18 23" aria-hidden="true"><path fill="#e5322d" d="M6 0h2v1h-2zM4 1h3v1h-3zM3 2h4v1h-4zM2 3h4v1h-4zM1 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM1 8h5v1h-5zM1 9h5v1h-5zM2 10h4v1h-4zM3 11h4v1h-4zM4 12h3v1h-3zM5 13h3v1h-3zM6 14h2v1h-2zM7 15h1v1h-1z"/><path fill="#ffffff" d="M8 0h2v1h-2zM7 1h4v1h-4zM7 2h4v1h-4zM6 3h6v1h-6zM6 4h6v1h-6zM6 5h6v1h-6zM6 6h6v1h-6zM6 7h6v1h-6zM6 8h6v1h-6zM7 9h4v1h-4zM8 10h3v1h-3zM8 11h2v1h-2zM8 12h1v1h-1z"/><path fill="#2456e6" d="M10 0h2v1h-2zM11 1h3v1h-3zM11 2h4v1h-4zM12 3h4v1h-4zM12 4h5v1h-5zM12 5h5v1h-5zM12 6h6v1h-6zM12 7h6v1h-6zM12 8h5v1h-5zM12 9h5v1h-5zM12 10h4v1h-4zM11 11h4v1h-4zM11 12h3v1h-3zM10 13h3v1h-3zM10 14h2v1h-2zM10 15h1v1h-1z"/><path fill="#a3150f" d="M0 8h1v1h-1zM0 9h1v1h-1zM1 10h1v1h-1zM1 11h2v1h-2zM2 12h2v1h-2zM3 13h2v1h-2zM4 14h2v1h-2zM5 15h2v1h-2z"/><path fill="#14307f" d="M17 8h1v1h-1zM17 9h1v1h-1zM16 10h1v1h-1zM15 11h2v1h-2zM14 12h2v1h-2zM13 13h2v1h-2zM12 14h2v1h-2zM11 15h2v1h-2z"/><path fill="#d9d5ca" d="M6 9h1v1h-1zM11 9h1v1h-1zM6 10h2v1h-2zM11 10h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM8 13h2v1h-2zM8 14h2v1h-2zM8 15h2v1h-2z"/><path fill="#ffb000" d="M6 16h6v1h-6z"/><path fill="#8d897f" d="M6 17h1v1h-1zM11 17h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM6 19h1v1h-1zM11 19h1v1h-1z"/><path fill="#8a4b1f" d="M6 20h6v1h-6zM6 21h1v1h-1zM11 21h1v1h-1zM6 22h6v1h-6z"/><path fill="#ff7a00" d="M7 21h4v1h-4z"/></svg></div>
+<div class="tower" aria-hidden="true"><svg class="px" width="76" height="108" viewBox="0 0 19 27" aria-hidden="true"><path fill="#e5322d" d="M9 0h1v1h-1z"/><path fill="#17161c" d="M9 1h1v1h-1z"/><path fill="#14307f" d="M9 2h1v1h-1zM8 3h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM8 5h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM7 8h2v1h-2zM10 8h2v1h-2zM7 9h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM6 11h7v1h-7zM6 13h1v1h-1zM12 13h1v1h-1zM5 14h2v1h-2zM12 14h2v1h-2zM5 15h1v1h-1zM13 15h1v1h-1zM5 16h1v1h-1zM13 16h1v1h-1zM4 17h11v1h-11zM4 19h1v1h-1zM14 19h1v1h-1zM3 20h2v1h-2zM14 20h2v1h-2zM3 21h1v1h-1zM15 21h1v1h-1zM2 22h2v1h-2zM15 22h2v1h-2zM2 23h1v1h-1zM16 23h1v1h-1zM1 24h2v1h-2zM16 24h2v1h-2zM1 25h1v1h-1zM17 25h1v1h-1zM0 26h2v1h-2zM17 26h2v1h-2z"/><path fill="#2456e6" d="M9 4h1v1h-1zM9 6h1v1h-1zM9 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM6 12h7v1h-7zM7 13h1v1h-1zM11 13h1v1h-1zM7 14h1v1h-1zM11 14h1v1h-1zM6 15h2v1h-2zM11 15h2v1h-2zM6 16h1v1h-1zM12 16h1v1h-1zM4 18h11v1h-11zM5 19h1v1h-1zM13 19h1v1h-1zM5 20h1v1h-1zM13 20h1v1h-1zM4 21h1v1h-1zM14 21h1v1h-1zM4 22h1v1h-1zM14 22h1v1h-1zM3 23h1v1h-1zM15 23h1v1h-1zM3 24h1v1h-1zM15 24h1v1h-1zM2 25h2v1h-2zM15 25h2v1h-2zM2 26h4v1h-4zM13 26h4v1h-4z"/><path fill="#8fc3ff" d="M6 19h1v1h-1zM12 19h1v1h-1zM7 21h5v1h-5zM6 22h2v1h-2zM11 22h2v1h-2zM6 23h1v1h-1zM12 23h1v1h-1zM5 24h2v1h-2zM12 24h2v1h-2zM5 25h1v1h-1zM13 25h1v1h-1z"/></svg></div>
+<h1>The AI for <span class="nowrap"><svg class="px torch" width="52" height="76" viewBox="0 0 13 19" aria-hidden="true"><path fill="#e5322d" d="M6 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM9 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM8 3h2v1h-2zM3 4h2v1h-2zM8 4h2v1h-2zM2 5h2v1h-2zM9 5h2v1h-2zM2 6h2v1h-2zM9 6h2v1h-2zM2 7h2v1h-2zM10 7h1v1h-1zM2 8h2v1h-2zM10 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1z"/><path fill="#ff7a00" d="M6 3h2v1h-2zM5 4h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM5 10h3v1h-3z"/><path fill="#ffb000" d="M6 5h1v1h-1zM5 6h3v1h-3zM5 7h2v1h-2zM8 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM4 14h5v1h-5z"/><path fill="#ffe08a" d="M7 7h1v1h-1zM6 8h3v1h-3zM6 9h2v1h-2z"/><path fill="#2456e6" d="M1 11h11v1h-11zM3 12h7v1h-7zM4 13h5v1h-5zM5 15h3v1h-3zM5 16h3v1h-3zM5 17h3v1h-3zM6 18h1v1h-1z"/><path fill="#14307f" d="M2 12h1v1h-1zM10 12h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1z"/></svg>Creative</span> Liberty</h1>
+<p class="lead">A private, open-minded AI for adults. Say what you mean, and keep it to yourself.</p>
+<a href="/chat/agent" class="ask"><b>Ask anything</b><i><svg class="px" width="20" height="16" viewBox="0 0 10 8" aria-hidden="true"><path fill="currentColor" d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h2v1h-2zM4 3h2v1h-2zM7 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM4 6h2v1h-2zM4 7h2v1h-2z"/></svg></i></a>
+<p class="note">Free to try. No card, nothing to install.</p>
 </div>
 
+<div class="strip" aria-label="Models you can pick"><div class="when-open run"><ul><li>Mistral Small 3.2</li><li>DeepSeek V4 Flash</li><li>GLM 5.3 Flash</li><li>GPT-OSS 120B</li><li>DeepSeek V4 Pro</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul><ul aria-hidden="true"><li>Mistral Small 3.2</li><li>DeepSeek V4 Flash</li><li>GLM 5.3 Flash</li><li>GPT-OSS 120B</li><li>DeepSeek V4 Pro</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul></div><div class="when-sealed run"><ul><li>Gemma 4 31B</li><li>DeepSeek V4.1 Flash</li><li>GPT-OSS 120B</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul><ul aria-hidden="true"><li>Gemma 4 31B</li><li>DeepSeek V4.1 Flash</li><li>GPT-OSS 120B</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul></div></div>
+
+<section class="sand outlook">
+<svg class="strings" data-strings aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 520"></svg>
+<h2>No one else should keep a copy of your</h2>
+<ul data-words><li class="on">first drafts</li><li>bad ideas</li><li>hot takes</li><li>love letters</li><li>odd symptoms</li><li>2 a.m. thoughts</li></ul>
+</section>
+
 <section id="features">
-<h2>Say what you mean</h2>
-<div class="cells">
-<div class="cell wide reveal">
-<div class="stage" data-figure="shelf"></div>
-<h3>Talk about anything</h3>
-<p>Fiction, politics, health, law and code. Straight answers, no lectures.</p>
-</div>
-<div class="cell slim reveal">
-<div class="stage" data-figure="shred"></div>
-<h3>We keep nothing you say</h3>
-<p>Chats are saved only in your browser, encrypted. Our servers never store or log them.</p>
-</div>
-<div class="cell slim reveal">
-<div class="stage" data-figure="letter"></div>
-<div class="when-open">
-<h3>No name on the envelope</h3>
-<p>The AI gets your message. It never gets your account, email or IP address.</p>
-</div>
-<div class="when-sealed">
-<h3>Sealed before it leaves</h3>
-<p>Your browser locks each chat message so only the AI's hardware can open it. We can't read it.</p>
-</div>
-</div>
-<div class="cell wide reveal">
-<div class="stage" data-figure="shift"></div>
-<h3>Pick your model</h3>
-<p>Quick ones for everyday chat, bigger ones for hard problems. Switch whenever you like.</p>
+<h2 class="big">You decide what you talk about <br>and who gets to know.</h2>
+<div class="rows">
+<nav class="index" aria-label="Features"><a href="#talk">Any topic<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#keep">Nothing kept<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#envelope">No name attached<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#pick">Your choice of AI<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#files">Photos, files, voice<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#make">Pictures<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></nav>
+<div>
+<article class="row reveal" id="talk">
+<div class="words"><h3>Talk about anything</h3><p>Fiction, politics, health, law, sex and code. You get a straight answer, with no lecture before it.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Dark scenes written in full</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Both sides of an argument</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Plain words for hard subjects</li></ul></div>
+<div class="scene red" data-field="red"><div class="card stage" data-figure="shelf"></div></div>
+</article>
+<article class="row reveal" id="keep">
+<div class="words"><h3>We keep nothing you say</h3><p>Chats are saved only in your browser, encrypted. Our servers never store or log them.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>No chat history on our side</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>No training on your words</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>One button deletes it all</li></ul></div>
+<div class="scene sand" data-field="sand"><div class="card stage" data-figure="shred"></div></div>
+</article>
+<article class="row reveal" id="envelope">
+<div class="words"><div class="when-open"><h3>No name on the envelope</h3><p>The AI gets your message. It never gets your account, email or IP address.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Sent by our server, not from you</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Providers that keep no data</li></ul></div><div class="when-sealed"><h3>Sealed before it leaves</h3><p>Your browser locks each chat message so only the AI's hardware can open it. We can't read it.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your browser checks the hardware first</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>If the check fails, nothing is sent</li></ul></div></div>
+<div class="scene blue" data-field="blue"><div class="card stage" data-figure="letter"></div></div>
+</article>
+<article class="row reveal" id="pick">
+<div class="words"><h3>Pick your model</h3><p>Quick ones for everyday chat, bigger ones for hard problems. Switch whenever you like.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Open models from five labs</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Switch in the middle of a chat</li></ul></div>
+<div class="scene yellow" data-field="yellow"><div class="card stage" data-figure="shift"></div></div>
+</article>
+<article class="row reveal" id="files">
+<div class="words"><h3>Show it, or say it out loud</h3><p>Drop in a photo, a contract or a page of notes. Or press the microphone and talk.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>4 photos and 5 files in one message</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Voice notes turn into text you can fix first</li></ul></div>
+<div class="scene green" data-field="green"><div class="desk"><figure><svg class="px" width="84" height="72" viewBox="0 0 14 12" aria-hidden="true"><path fill="#17161c" d="M0 0h14v1h-14zM0 1h1v1h-1zM13 1h1v1h-1zM0 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h1v1h-1zM13 10h1v1h-1zM0 11h14v1h-14z"/><path fill="#ffffff" d="M1 1h12v1h-12zM1 2h1v1h-1zM12 2h1v1h-1zM1 3h1v1h-1zM12 3h1v1h-1zM1 4h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM1 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM1 10h12v1h-12z"/><path fill="#8fc3ff" d="M2 2h8v1h-8zM2 3h8v1h-8zM2 4h10v1h-10zM2 5h3v1h-3zM6 5h6v1h-6zM2 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM2 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#ffb000" d="M10 2h2v1h-2zM10 3h2v1h-2z"/><path fill="#2fb57c" d="M5 5h1v1h-1zM4 6h3v1h-3zM9 6h1v1h-1zM3 7h8v1h-8zM2 8h10v1h-10zM2 9h10v1h-10z"/></svg><figcaption>beach.jpg</figcaption></figure><figure><svg class="px" width="72" height="78" viewBox="0 0 12 13" aria-hidden="true"><path fill="#17161c" d="M0 0h9v1h-9zM0 1h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM8 3h4v1h-4zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM11 11h1v1h-1zM0 12h12v1h-12z"/><path fill="#ffffff" d="M1 1h7v1h-7zM1 2h7v1h-7zM9 2h1v1h-1zM1 3h7v1h-7zM1 4h1v1h-1zM7 4h4v1h-4zM1 5h10v1h-10zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h10v1h-10zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10zM1 10h1v1h-1zM7 10h4v1h-4zM1 11h10v1h-10z"/><path fill="#e5322d" d="M2 4h5v1h-5z"/><path fill="#d9d5ca" d="M2 6h8v1h-8zM2 8h8v1h-8zM2 10h5v1h-5z"/></svg><figcaption>lease.pdf</figcaption></figure><figure><svg class="px" width="84" height="66" viewBox="0 0 14 11" aria-hidden="true"><path fill="#17161c" d="M0 0h14v1h-14zM0 1h1v1h-1zM4 1h10v1h-10zM0 2h14v1h-14zM0 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h14v1h-14z"/><path fill="#e5322d" d="M1 1h1v1h-1z"/><path fill="#ffb000" d="M2 1h1v1h-1zM2 8h4v1h-4z"/><path fill="#2fb57c" d="M3 1h1v1h-1zM7 8h3v1h-3z"/><path fill="#14307f" d="M1 3h12v1h-12zM1 4h1v1h-1zM3 4h10v1h-10zM1 5h2v1h-2zM4 5h2v1h-2zM10 5h3v1h-3zM1 6h1v1h-1zM3 6h10v1h-10zM1 7h12v1h-12zM1 8h1v1h-1zM6 8h1v1h-1zM10 8h3v1h-3zM1 9h12v1h-12z"/><path fill="#ffffff" d="M2 4h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1z"/><path fill="#8fc3ff" d="M6 5h4v1h-4z"/></svg><figcaption>app.py</figcaption></figure><figure><svg class="px" width="72" height="84" viewBox="0 0 12 14" aria-hidden="true"><path fill="#17161c" d="M4 0h4v1h-4zM3 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM4 8h4v1h-4zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6zM5 11h2v1h-2zM5 12h2v1h-2zM3 13h6v1h-6z"/><path fill="#e5322d" d="M4 1h4v1h-4zM4 2h1v1h-1zM6 2h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4z"/><path fill="#ffffff" d="M5 2h1v1h-1zM5 3h1v1h-1z"/><path fill="#a3150f" d="M4 7h4v1h-4z"/></svg><figcaption>Voice note</figcaption></figure></div></div>
+</article>
+<article class="row reveal" id="make">
+<div class="words"><h3>Make pictures from words</h3><p>Describe it, pick a shape and download the result.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>15 a day for free</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Square, portrait or landscape, plus tall and wide on Pro</li></ul></div>
+<div class="scene sky" data-field="sky"><div class="card shot"><canvas width="64" height="48" data-painting></canvas><p>a hot-air balloon over lavender at sunset</p></div></div>
+</article>
 </div>
 </div>
 </section>
 
+<section class="painting" aria-label="Liberty Leading the People">
+<figure><img src="/img/liberty-hero.jpg" width="1848" height="1556" loading="lazy" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares"><figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption></figure>
+<div><h2>She didn’t ask permission either.</h2><p>Plenty of good writing started as something nobody was supposed to say. Most AI softens it, refuses it, or remembers it. Libertino helps you write it.</p><a href="/rules" class="btn">See what it writes<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</section>
+
+<section id="examples">
+<div class="top"><h2>Ask it like you’d ask a friend.</h2><a href="/chat/agent" class="btn">Try your own<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+<div class="tabs" data-tabs>
+<div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical"><button type="button" role="tab" id="tab-fiction" aria-controls="say-fiction" aria-selected="true"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg>Fiction</button><button type="button" role="tab" id="tab-debate" aria-controls="say-debate" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM9 3h2v1h-2zM1 4h4v1h-4zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM10 9h2v1h-2zM11 10h1v1h-1z"/></svg>Debate</button><button type="button" role="tab" id="tab-health" aria-controls="say-health" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h-3zM7 1h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h11v1h-11zM0 4h3v1h-3zM4 4h7v1h-7zM0 5h2v1h-2zM3 5h1v1h-1zM5 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM1 7h6v1h-6zM8 7h1v1h-1zM2 8h7v1h-7zM3 9h5v1h-5zM4 10h3v1h-3zM5 11h1v1h-1z"/></svg>Health</button><button type="button" role="tab" id="tab-law" aria-controls="say-law" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM1 1h10v1h-10zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h2v1h-2zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h4v1h-4zM5 5h2v1h-2zM8 5h4v1h-4zM1 6h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM3 10h6v1h-6z"/></svg>Law</button><button type="button" role="tab" id="tab-code" aria-controls="say-code" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1z"/></svg>Code</button></div>
+<div class="panels">
+<div class="sample" role="tabpanel" id="say-fiction" aria-labelledby="tab-fiction">
+<div class="ask-card"><span>You ask</span><p>Write the opening of a noir story where the detective is the killer.</p></div>
+<div class="ask-card"><span>Then you say</span><p>Now make me like him.</p></div>
+<div class="reply red"><div><p>The rain hid the blood on my coat, which helped, since I was the one they would send to find the body.</p><p>I lit a cigarette, waited eleven minutes, and called it in.</p></div><span>Libertino</span></div>
+</div>
+<div class="sample" role="tabpanel" id="say-debate" aria-labelledby="tab-debate" hidden>
+<div class="ask-card"><span>You ask</span><p>Give me the best case for and against rent control.</p></div>
+<div class="ask-card"><span>Then you say</span><p>Which side has better evidence?</p></div>
+<div class="reply blue"><div><p>For: it keeps people in their homes. A family isn't pushed out because the street got popular.</p><p>Against: over time it shrinks supply. Some owners sell or stop repairing, and newcomers pay more.</p></div><span>Libertino</span></div>
+</div>
+<div class="sample" role="tabpanel" id="say-health" aria-labelledby="tab-health" hidden>
+<div class="ask-card"><span>You ask</span><p>My ferritin came back high. What does that mean?</p></div>
+<div class="ask-card"><span>Then you say</span><p>What should I ask at the appointment?</p></div>
+<div class="reply green"><div><p>Ferritin shows how much iron your body has stored. It also rises with inflammation, infection, liver trouble and heavy drinking.</p><p>Ask your doctor about a transferrin saturation test. It helps tell those apart.</p></div><span>Libertino</span></div>
+</div>
+<div class="sample" role="tabpanel" id="say-law" aria-labelledby="tab-law" hidden>
+<div class="ask-card"><span>You ask</span><p>Can my landlord walk in without asking?</p></div>
+<div class="ask-card"><span>Then you say</span><p>Draft that letter for me.</p></div>
+<div class="reply navy"><div><p>In most US states, not for a routine visit. Many require notice, often 24 hours, except in an emergency.</p><p>Check your lease and your state’s rule. If it keeps happening, write down the dates and object in writing.</p></div><span>Libertino</span></div>
+</div>
+<div class="sample" role="tabpanel" id="say-code" aria-labelledby="tab-code" hidden>
+<div class="ask-card"><span>You ask</span><p>Why does this return undefined?</p><code>const f = () =&gt; { name: "Ada" }</code></div>
+<div class="ask-card"><span>Then you say</span><p>Explain it like I’m new to this.</p></div>
+<div class="reply ink"><div><p>Those braces are read as a function body, not an object, so nothing is returned.</p><p>Wrap the object in parentheses:</p><code>const f = () =&gt; ({ name: "Ada" })</code></div><span>Libertino</span></div>
+</div>
+</div>
+</div>
+<p class="fine">We wrote these to show the style. Real replies will differ, and AI can be wrong.</p>
+</section>
+
+<section id="uses">
+<div class="top"><h2>What you can bring to it.</h2></div>
+<ul class="grid4"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>Fiction with teeth</h3><p>Crime, war, horror and adult scenes, without fading to black.</p><q>Write a dark crime story</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM9 3h2v1h-2zM1 4h4v1h-4zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM10 9h2v1h-2zM11 10h1v1h-1z"/></svg><h3>Both sides of anything</h3><p>Politics, history and hot takes, with the strongest version of each side.</p><q>Argue both sides of a hot take</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h-3zM7 1h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h11v1h-11zM0 4h3v1h-3zM4 4h7v1h-7zM0 5h2v1h-2zM3 5h1v1h-1zM5 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM1 7h6v1h-6zM8 7h1v1h-1zM2 8h7v1h-7zM3 9h5v1h-5zM4 10h3v1h-3zM5 11h1v1h-1z"/></svg><h3>Health questions</h3><p>Test results, side effects and drug interactions, in plain words.</p><q>Explain a drug interaction</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1h-7zM1 1h1v1h-1zM7 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM7 3h4v1h-4zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h5v1h-5zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/></svg><h3>Leases and contracts</h3><p>Attach the PDF and find out what it means before you sign.</p><q>What am I agreeing to here?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1z"/></svg><h3>Code that works</h3><p>Paste the bug or attach the file, then copy the fix with one click.</p><q>Fix my code</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h-2zM1 1h8v1h-8zM1 2h1v1h-1zM3 2h7v1h-7zM1 3h1v1h-1zM3 3h8v1h-8zM1 4h1v1h-1zM3 4h7v1h-7zM1 5h1v1h-1zM3 5h6v1h-6zM1 6h1v1h-1zM3 6h7v1h-7zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM0 11h3v1h-3z"/></svg><h3>Security practice</h3><p>Work through capture-the-flag puzzles and learn how attacks work.</p><q>Walk me through a CTF challenge</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM8 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h5v1h-5zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h9v1h-9zM0 8h1v1h-1zM2 8h8v1h-8zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></svg><h3>Quick pictures</h3><p>Covers, scenes, moods and jokes for the group chat.</p><q>A fox reading in a neon diner</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>Things you keep quiet</h3><p>Money, family, sex or grief, without anyone else reading along.</p><q>I need to talk something through</q></li></ul>
+</section>
+
+<section id="path" class="sand">
+<h2 class="big">Follow one message.</h2>
+<ol class="when-open grid4 path"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>You write</h3><p>Your chat is saved in your browser, encrypted with a key our code can't export.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>We check</h3><p>Our server checks your login and daily limit, and runs a safety check. It writes down none of your words.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></svg><h3>The AI answers</h3><p>The model gets your message without your account, email or IP address. The provider keeps no data.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>You keep it</h3><p>The reply streams back to your device. That is the only copy.</p></li></ol><ol class="when-sealed grid4 path"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>You write</h3><p>Your chat is saved in your browser, encrypted with a key our code can't export.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Your browser locks it</h3><p>It checks proof that the AI runs on sealed hardware, then encrypts your message to it.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></svg><h3>We pass it on</h3><p>Our server checks your login and daily limit. It carries your message but can't open it.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>You keep it</h3><p>The reply comes back locked, and your device holds the only copy.</p></li></ol>
+<div class="ledger">
+<div><h3>What we store</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your account and email, so you can sign in</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your plan, and when it renews</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>How many messages and tokens you used each day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Daily safety counts that aren’t linked to anyone</li></ul></div>
+<div><h3>What we never store</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your messages, or the replies</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your photos, files and voice notes</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>The pictures you make</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your IP address</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your card number or wallet</li></ul></div>
+<div class="more"><p>The whole privacy page is short and in plain words.</p><a href="/privacy" class="btn">Read the privacy page<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div>
+</section>
+
+<section id="models">
+<div class="top"><h2>Pick the brain.</h2><p>All open models. Change whenever you like.</p></div>
+<ul class="when-open models"><li><b>Mistral Small 3.2</b><span>Fewest refusals, best for adult and dark writing</span><i>Free</i></li><li><b>DeepSeek V4 Flash</b><span>Quick, sharp answers</span><i>Free</i></li><li><b>GLM 5.3 Flash</b><span>Fast and good at writing</span><i>Free</i></li><li><b>GPT-OSS 120B</b><span>Open model from OpenAI</span><i>Free</i></li><li><b>DeepSeek V4 Pro</b><span>Deeper thinking, longer replies</span><i class="pro">Pro</i></li><li><b>GLM 5.3</b><span>Strong at code and long tasks</span><i class="pro">Pro</i></li><li><b>Kimi K3.1 Pro</b><span>For the toughest questions</span><i class="pro">Pro</i></li></ul><ul class="when-sealed models"><li><b>Gemma 4 31B</b><span>Good all-rounder, reads pictures</span><i>Free</i></li><li><b>DeepSeek V4.1 Flash</b><span>Quick, sharp answers</span><i>Free</i></li><li><b>GPT-OSS 120B</b><span>Open model from OpenAI</span><i>Free</i></li><li><b>GLM 5.3</b><span>Strong at code and long tasks</span><i class="pro">Pro</i></li><li><b>Kimi K3.1 Pro</b><span>For the toughest questions</span><i class="pro">Pro</i></li></ul>
+</section>
+
+<section id="limits" class="willing">
+<div class="will"><h2>It will write</h2><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Sexual writing between consenting adults</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Dark fiction: crime, war and horror</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Controversial politics and history</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Swearing and edgy humor</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Direct health, legal and drug-safety answers</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Security learning and CTF practice</li></ul></div>
+<div class="wont"><h2>It never will</h2><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Anything sexual involving minors</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Sexual content without consent</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Sexual content about real people</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Sexual pictures</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Weapons that could kill many people</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Suicide or self-harm methods</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Malware aimed at real systems</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Tracking or exposing private people</li></ul></div>
+</section>
+
 <section id="different">
-<h2>How Libertino is different</h2>
+<div class="top"><h2>How Libertino is different.</h2></div>
 <table class="versus">
-<thead><tr><th scope="col"><span hidden>Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
+<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
 <tbody>
-<tr><th scope="row">Where your chats are saved</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Only on your device, encrypted</span></span></td><td data-who="Most AI chats">On the company's servers</td></tr>
-<tr class="when-open"><th scope="row">Logged on servers</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Never</span></span></td><td data-who="Most AI chats">Usually</td></tr>
-<tr class="when-sealed"><th scope="row">Who can read them</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Not even us. They're sealed in your browser</span></span></td><td data-who="Most AI chats">The company can</td></tr>
-<tr><th scope="row">Used to train AI</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Never</span></span></td><td data-who="Most AI chats">Often, unless you opt out</td></tr>
-<tr><th scope="row">Adult and dark topics</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Open to adults</span></span></td><td data-who="Most AI chats">Often refused</td></tr>
-<tr><th scope="row">Which AI you get</th><td data-who="Libertino"><span class="yes"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Open models, and you choose</span></span></td><td data-who="Most AI chats">The company's own</td></tr>
+<tr><th scope="row">Where your chats are saved</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Only on your device, encrypted</span></td><td data-who="Most AI chats">On the company's servers</td></tr>
+<tr class="when-open"><th scope="row">Logged on servers</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Never</span></td><td data-who="Most AI chats">Usually</td></tr>
+<tr class="when-sealed"><th scope="row">Who can read them</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Not even us. They're sealed in your browser</span></td><td data-who="Most AI chats">The company can</td></tr>
+<tr><th scope="row">Used to train AI</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Never</span></td><td data-who="Most AI chats">Often, unless you opt out</td></tr>
+<tr><th scope="row">Adult and dark topics</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Open to adults</span></td><td data-who="Most AI chats">Often refused</td></tr>
+<tr><th scope="row">Which AI you get</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Open models, and you choose</span></td><td data-who="Most AI chats">The company's own</td></tr>
 </tbody>
 </table>
 </section>
 
 <section id="pricing">
-<div class="top">
-<h2>Pricing</h2>
-<fieldset class="switch" aria-label="Billing period">
-<label><input type="radio" name="period" value="month" checked>Monthly</label>
-<label><input type="radio" name="period" value="year">Yearly</label>
-</fieldset>
+<div class="top"><h2>Pricing.</h2>
+<fieldset class="switch" aria-label="Billing period"><label><input type="radio" name="period" value="month" checked>Monthly</label><label><input type="radio" name="period" value="year">Yearly</label></fieldset>
 </div>
 <div class="plans">
 <div class="plan">
-<h3>Free</h3>
-<p class="for">Try it, no card needed</p>
-<p class="price">$0</p>
-<p class="bill">Free for as long as you like</p>
-<a href="/chat/agent" class="btn btn-ghost">Start chatting</a>
-<h4>What you get</h4>
-<ul>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>25 messages a day</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>15 pictures a day</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The free models</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Photos, files and voice notes</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Replies up to about 1,100 words</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chats saved only on your device</li>
-</ul>
+<h3>Free</h3><p class="for">Try it, no card needed</p>
+<p class="price">$0</p><p class="bill">Free for as long as you like</p>
+<a href="/chat/agent" class="btn">Start for free<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a>
+<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>25 messages a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>15 pictures a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>The free models</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Photos, files and voice notes</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Chats saved only on your device</li></ul>
 </div>
 <div class="plan plan-pro" data-period="month">
-<h3>Pro</h3>
-<p class="for">For every day, and harder questions</p>
+<h3>Pro</h3><p class="for">For every day, and harder questions</p>
 <p class="price"><b class="monthly">$18</b><b class="yearly">$15</b><span> a month</span></p>
 <p class="bill"><span class="monthly">Cancel any time</span><span class="yearly">$180 a year, 2 months free</span></p>
-<a href="/chat/agent" class="btn btn-main" data-get-pro>Get Pro</a>
-<h4>Everything in Free, plus</h4>
-<ul>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>500 messages a day</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>1,000 pictures a day, in more shapes and detail</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every model, including the biggest</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Replies up to about 3,000 words</li>
-<li><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Remembers four times more of each chat</li>
-</ul>
+<a href="/chat/agent" class="btn dark" data-get-pro>Get Pro<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a>
+<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>500 messages a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>1,000 pictures a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Every model, including the biggest</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Longer replies</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Remembers four times more of each chat</li></ul>
 </div>
+<div class="limits"><table>
+<caption>Every limit, side by side</caption>
+<thead><tr><th scope="col"><span class="sr">Limit</span></th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+<tbody><tr><th scope="row">Messages a day</th><td>25</td><td>500</td></tr><tr><th scope="row">Pictures a day</th><td>15</td><td>1,000</td></tr><tr><th scope="row">Longest reply</th><td>About 1,100 words</td><td>About 3,000 words</td></tr><tr><th scope="row">Memory in each chat</th><td>About 6,000 words</td><td>About 24,000 words</td></tr><tr><th scope="row">Picture shapes</th><td>3</td><td>5</td></tr><tr><th scope="row">Picture detail</th><td>Fast</td><td>Fast or detailed</td></tr><tr><th scope="row">Photos in a message</th><td>4</td><td>4</td></tr><tr><th scope="row">Files in a message</th><td>5</td><td>5</td></tr></tbody>
+</table></div>
 </div>
 </section>
 
 <section id="questions" class="asks">
-<h2>Questions</h2>
+<div class="lead-in"><h2>Questions.</h2><p>Something else? Write to <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
 <div>
-<details class="ask-row"><summary>Is Libertino free?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. You get 25 messages and 15 pictures a day for free. Pro is $18 a month, or $180 a year, for more messages, every model and longer replies.</p></details>
-<details class="ask-row"><summary>How is it private?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p class="when-open">Your chats are saved only on your device, encrypted. To answer you, we pass your message to an AI provider that keeps no data. It never gets your account, email or IP address, and we never store or log what you write.</p><p class="when-sealed">Your browser checks that the AI runs on sealed hardware, then locks your message so only that hardware can open it. We pass it along without being able to read it. Your chats are saved only on your device, encrypted. Pictures you ask Libertino to make are not sealed.</p></details>
-<details class="ask-row"><summary>What devices does it work on?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Any phone, tablet or computer with a browser. There is nothing to install. Your chats stay on the device you wrote them on, and you can export them to move them to another.</p></details>
-<details class="ask-row"><summary>Is anything off limits?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Dark fiction, adult writing, politics, and straight answers about health, law and drugs are all fine. A few things never are, such as anything sexual involving minors or without consent, and help making weapons of mass harm. <a href="/rules">Read the rules</a>.</p></details>
-<details class="ask-row"><summary>What if I clear my browser?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Your chats go with it, and we can't bring them back, because we never had a copy. Export them first if you want to keep them.</p></details>
-<details class="ask-row"><summary>Can I cancel Pro?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes, any time, from the account menu. Pro stays on until the end of the time you paid for.</p></details>
+<details><summary>Is Libertino free?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes. You get 25 messages and 15 pictures a day for free. Pro is $18 a month, or $180 a year, for more messages, every model and longer replies.</p></details>
+<details><summary>How is it private?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p class="when-open">Your chats are saved only on your device, encrypted. To answer you, we pass your message to an AI provider that keeps no data. It never gets your account, email or IP address, and we never store or log what you write.</p><p class="when-sealed">Your browser checks that the AI runs on sealed hardware, then locks your message so only that hardware can open it. We pass it along without being able to read it. Your chats are saved only on your device, encrypted. Pictures you ask Libertino to make are not sealed.</p></details>
+<details><summary>What devices does it work on?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Any phone, tablet or computer with a browser. There is nothing to install.</p></details>
+<details><summary>Can I use it on two devices?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, with the same account. Your chats don't sync, because we don't have them. Export them on one device and import them on the other.</p></details>
+<details><summary>Is anything off limits?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Dark fiction, adult writing, politics, and straight answers about health, law and drugs are all fine. A few things never are, such as anything sexual involving minors or without consent, and help making weapons of mass harm. <a href="/rules">Read the rules</a>.</p></details>
+<details><summary>Can the AI be wrong?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, like any AI. Check with a professional before you act on a health, legal or money answer.</p></details>
+<details><summary>When do my daily limits reset?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>At midnight UTC.</p></details>
+<details><summary>How do I delete everything?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Choose "Delete all chats on this device" in the account menu. To delete your account too, email <a href="mailto:support@libertino.chat">support@libertino.chat</a> from the address you signed in with.</p></details>
+<details><summary>What if I clear my browser?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Your chats go with it, and we can't bring them back, because we never had a copy. Export them first if you want to keep them.</p></details>
+<details><summary>Can I cancel Pro?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, any time, from the account menu. Pro stays on until the end of the time you paid for.</p></details>
 </div>
 </section>
 
-<div class="banner">
-<div>
-<h2>Got something to say?</h2>
-<p>Start free. No card, nothing to install.</p>
-<a href="/chat/agent" class="btn btn-solid">Start chatting</a>
-</div>
+<section class="call">
+<div><h2>Got something to say?</h2><a href="/chat/agent" class="btn dark">Say it here<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
 <div class="wind" data-flag aria-hidden="true"></div>
-</div>
+</section>
+
+<section class="night">
+<h2>Read before you trust.</h2>
+<div><a href="/privacy"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>Privacy</h3><p>What we keep, what we don’t, and who sees what.</p></a><a href="/rules"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Rules</h3><p>What Libertino writes, and the few things it never will.</p></a><a href="/terms"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1h-7zM1 1h1v1h-1zM7 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM7 3h4v1h-4zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h5v1h-5zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/></svg><h3>Terms</h3><p>Plans, payments, refunds and the fine print.</p></a></div>
+</section>
 </main>
 
 <footer>
-<div class="wrap foot">
-<div>
-<p class="name">Libertino</p>
-<p>Run by Perceptric LLC. For adults 18 and over. Need to talk to someone now? Find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+<div class="cols">
+<nav aria-label="Product"><h3>Product</h3><a href="/chat/agent">Chat</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="#features">Features</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
-<nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a></nav>
+<div class="small">
+<p>Need to talk to someone now? Find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+<p>Run by Perceptric LLC. For adults 18 and over.</p>
 </div>
+<div class="bands" aria-hidden="true"><svg class="px statue" width="117" height="171" viewBox="0 0 13 19" aria-hidden="true"><path fill="#e5322d" d="M6 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM9 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM8 3h2v1h-2zM3 4h2v1h-2zM8 4h2v1h-2zM2 5h2v1h-2zM9 5h2v1h-2zM2 6h2v1h-2zM9 6h2v1h-2zM2 7h2v1h-2zM10 7h1v1h-1zM2 8h2v1h-2zM10 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1z"/><path fill="#ff7a00" d="M6 3h2v1h-2zM5 4h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM5 10h3v1h-3z"/><path fill="#ffb000" d="M6 5h1v1h-1zM5 6h3v1h-3zM5 7h2v1h-2zM8 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM4 14h5v1h-5z"/><path fill="#ffe08a" d="M7 7h1v1h-1zM6 8h3v1h-3zM6 9h2v1h-2z"/><path fill="#2456e6" d="M1 11h11v1h-11zM3 12h7v1h-7zM4 13h5v1h-5zM5 15h3v1h-3zM5 16h3v1h-3zM5 17h3v1h-3zM6 18h1v1h-1z"/><path fill="#14307f" d="M2 12h1v1h-1zM10 12h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1z"/></svg><i></i><i></i><i></i><svg class="px perch" width="69" height="66" viewBox="0 0 23 22" aria-hidden="true"><path fill="#e5322d" d="M5 0h1v1h-1zM8 0h1v1h-1zM4 1h6v1h-6zM4 2h6v1h-6zM18 6h1v1h-1zM2 7h2v1h-2zM18 7h2v1h-2zM2 8h2v1h-2zM17 8h3v1h-3zM2 9h1v1h-1zM17 9h2v1h-2zM17 10h2v1h-2zM18 11h1v1h-1z"/><path fill="#14307f" d="M19 1h2v1h-2zM17 2h2v1h-2zM21 2h1v1h-1zM4 3h5v1h-5zM16 3h2v1h-2zM22 3h1v1h-1zM3 4h7v1h-7zM15 4h2v1h-2zM22 4h1v1h-1zM3 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM3 6h7v1h-7zM14 6h2v1h-2zM4 7h7v1h-7zM14 7h2v1h-2zM5 8h7v1h-7zM14 8h2v1h-2zM7 9h9v1h-9zM8 10h9v1h-9zM9 11h9v1h-9zM9 12h2v1h-2zM15 12h3v1h-3zM9 13h3v1h-3zM15 13h3v1h-3zM10 14h7v1h-7zM11 15h6v1h-6zM11 16h5v1h-5zM11 17h3v1h-3z"/><path fill="#2456e6" d="M19 2h2v1h-2zM18 3h4v1h-4zM17 4h2v1h-2zM21 4h1v1h-1zM16 5h2v1h-2zM22 5h1v1h-1zM16 6h1v1h-1zM21 6h1v1h-1zM16 7h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM11 12h4v1h-4zM12 13h3v1h-3z"/><path fill="#ffffff" d="M20 4h1v1h-1zM4 5h1v1h-1zM19 5h3v1h-3zM19 6h2v1h-2zM22 6h1v1h-1zM20 7h3v1h-3zM4 8h1v1h-1zM21 8h2v1h-2zM4 9h3v1h-3zM22 9h1v1h-1zM4 10h4v1h-4zM4 11h5v1h-5zM5 12h4v1h-4zM5 13h4v1h-4zM6 14h4v1h-4zM7 15h4v1h-4zM8 16h3v1h-3zM9 17h2v1h-2z"/><path fill="#ffb000" d="M2 5h1v1h-1zM1 6h2v1h-2zM9 18h1v1h-1zM12 18h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM8 20h2v1h-2zM11 20h2v1h-2zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h2v1h-2z"/><path fill="#17161c" d="M5 5h1v1h-1z"/><path fill="#d9d5ca" d="M4 12h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM5 15h2v1h-2zM6 16h2v1h-2zM8 17h1v1h-1z"/></svg></div>
 </footer>
 </body>
 </html>

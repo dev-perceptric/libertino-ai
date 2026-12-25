@@ -5,7 +5,7 @@
 function flag(stage) {
   const COLS = 45, ROWS = 24, STEP = 14, SIZE = 11, SWING = 15;
   const W = COLS * STEP + 90, H = ROWS * STEP + 80, BLOWN = 90;
-  const BANDS = [[38, 63, 128], [255, 255, 255], [200, 52, 44]];
+  const BANDS = [[31, 79, 216], [255, 255, 255], [222, 44, 38]];
   const canvas = stage.appendChild(document.createElement('canvas')), ink = canvas.getContext('2d');
   const still = HL.reducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noise = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
@@ -42,7 +42,7 @@ function flag(stage) {
       }
       // the slope of the cloth is its shading
       const lit = Math.cos(turn) * (0.25 + tied) * 0.2, to = lit > 0 ? 255 : 0;
-      // white takes less shade, or it would vanish into the panel
+      // white takes less shade, or it would look grey
       const k = Math.abs(lit) * (band === BANDS[1] ? 0.2 : 1);
       ink.fillStyle = `rgb(${band.map((v) => Math.round(v + (to - v) * k)).join()})`;
       ink.fillRect(x, y, size, size);
