@@ -1,0 +1,22 @@
+name: Check languages
+
+# Push to deploy/check-languages to see whether replies stay in the language of the question. Costs up to two cents.
+on:
+  push:
+    branches: ['deploy/check-languages']
+
+permissions:
+  contents: read
+
+jobs:
+  languages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node infra/checks/languages.mjs
+        env:
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
