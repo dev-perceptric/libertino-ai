@@ -88,14 +88,14 @@ test('provider failure keeps the partial reply, tagged cut off', async ({ page }
 test('age gate appears once', async ({ page }) => {
   await setup(page, [done], { ageOk: false });
   await page.goto('/chat/agent');
-  const gate = page.getByRole('dialog', { name: 'Adults only' });
+  const gate = page.getByRole('dialog', { name: 'Welcome to Libertino' });
   await expect(gate).toBeVisible();
   await expect(gate).toContainText("Libertino is for adults 18 and over. By continuing you confirm you're 18+ and agree to the Terms.");
   await gate.getByRole('button', { name: 'Continue' }).click();
   await expect(gate).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Adults only' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Welcome to Libertino' })).toHaveCount(0);
 });
 
 test('legal pages render with the review banner removed from view', async ({ page }) => {
@@ -517,4 +517,22 @@ test('the homepage shows at / and leads to the chat', async ({ page }) => {
   await page.getByRole('link', { name: 'Ask anything' }).click();
   await expect(page).toHaveURL(/\/chat\/agent$/);
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+});
+
+test('on a phone, the model menu fits the screen and the Pro window opens over the chat list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, [done]);
+  await billingStatus(page, () => FREE_BILLING);
+  await page.goto('/chat/agent');
+  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
+  const menu = await page.getByRole('menu', { name: 'Model' }).boundingBox();
+  expect(menu!.x).toBeGreaterThanOrEqual(0);
+  expect(menu!.y).toBeGreaterThanOrEqual(0);
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Open chats' }).click();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Get Pro' }).click();
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(page.getByRole('dialog', { name: 'Libertino Pro' })).toHaveCount(0);
 });

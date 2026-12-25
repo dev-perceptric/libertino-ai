@@ -1,6 +1,6 @@
 'use client';
-import { Menu, PanelLeft, Sparkles, SquarePen } from 'lucide-react';
 import { QuotaBanner, type QuotaState } from './QuotaBanner';
+import { Pixel } from './Pixel';
 
 type Props = {
   title: string;
@@ -18,10 +18,10 @@ export function TopBar({ title, quota, busy, onShowSidebar, onOpenDrawer, onNew,
     <header className="topbar">
       <div className="topbar-start">
         <button type="button" className="icon-btn only-phone" aria-label="Open chats" onClick={onOpenDrawer}>
-          <Menu size={20} aria-hidden />
+          <Pixel name="menu" />
         </button>
         <button type="button" className="icon-btn topbar-nav only-desktop" aria-label="Show sidebar" onClick={onShowSidebar}>
-          <PanelLeft size={20} aria-hidden />
+          <Pixel name="panel" />
         </button>
         <span className="topbar-title">{title}</span>
       </div>
@@ -29,12 +29,12 @@ export function TopBar({ title, quota, busy, onShowSidebar, onOpenDrawer, onNew,
         <QuotaBanner quota={quota} />
         {isPro ? null : (
           <button type="button" className="btn-pro" onClick={onPro}>
-            <Sparkles size={16} aria-hidden />
+            <Pixel name="spark" />
             Get Pro
           </button>
         )}
         <button type="button" className="icon-btn icon-btn-round topbar-nav" aria-label="New chat" onClick={onNew} disabled={busy}>
-          <SquarePen size={18} aria-hidden />
+          <Pixel name="pen" />
         </button>
       </div>
     </header>

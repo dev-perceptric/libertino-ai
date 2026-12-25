@@ -2,6 +2,7 @@
 import { PLAN_LIMITS, PRO_PRICE_CENTS, type BillingInfo, type BillingPeriod } from '@libertino/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { formatDay, openPayment, PAYMENT_FAILED, type PaymentKind } from '@/lib/billingClient';
+import { Pixel } from './Pixel';
 
 const CENTS_PER_DOLLAR = 100;
 const dollars = (period: BillingPeriod) => `$${PRO_PRICE_CENTS[period] / CENTS_PER_DOLLAR}`;
@@ -89,7 +90,7 @@ export function ProDialog({ billing, getToken, onClose, startOn = 'month' }: Pro
         <h2 id="pro-title">{isPro ? 'You have Pro' : 'Libertino Pro'}</h2>
         {isPro && billing ? <p>{planLine(billing)}</p> : (
           <ul className="pro-list">
-            {PERKS.map((perk) => <li key={perk}>{perk}</li>)}
+            {PERKS.map((perk) => <li key={perk}><Pixel name="check" />{perk}</li>)}
           </ul>
         )}
         {canBuy ? (

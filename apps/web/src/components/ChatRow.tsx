@@ -1,8 +1,8 @@
 'use client';
-import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { usePopover } from '@/hooks/usePopover';
 import type { ChatSummary } from '@/lib/vault';
+import { Pixel } from './Pixel';
 
 type Props = {
   chat: ChatSummary;
@@ -57,7 +57,7 @@ export function ChatRow({ chat, active, busy, onOpen, onRename, onDelete }: Prop
         disabled={busy}
         onClick={toggleMenu}
       >
-        <Ellipsis size={16} aria-hidden />
+        <Pixel name="more" />
       </button>
       {menuOpen ? (
         <div className="menu row-menu" role="menu">
@@ -71,7 +71,7 @@ export function ChatRow({ chat, active, busy, onOpen, onRename, onDelete }: Prop
               setRenaming(true);
             }}
           >
-            <Pencil size={16} aria-hidden />
+            <Pixel name="pen" />
             Rename
           </button>
           <button
@@ -84,7 +84,7 @@ export function ChatRow({ chat, active, busy, onOpen, onRename, onDelete }: Prop
               onDelete(chat.id);
             }}
           >
-            <Trash2 size={16} aria-hidden />
+            <Pixel name="trash" />
             Delete
           </button>
         </div>

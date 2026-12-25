@@ -1,9 +1,9 @@
 'use client';
-import { Check, Copy } from 'lucide-react';
 import { isValidElement, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useCopy } from '@/hooks/useCopy';
+import { Pixel } from './Pixel';
 
 // Replies are markdown. Raw HTML in a reply is never rendered, and links open in a new tab.
 
@@ -24,7 +24,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
       <div className="code-head">
         <span>{language}</span>
         <button type="button" className="icon-btn" aria-label={copied ? 'Copied' : 'Copy code'} onClick={() => copy(text)}>
-          {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+          {copied ? <Pixel name="check" /> : <Pixel name="copy" />}
         </button>
       </div>
       <pre>{children}</pre>

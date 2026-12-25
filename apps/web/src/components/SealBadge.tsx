@@ -1,7 +1,7 @@
 'use client';
-import { LockKeyhole, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { sealedClient } from '@/lib/seal';
+import { Pixel } from './Pixel';
 
 type State = 'checking' | 'sealed' | 'failed';
 
@@ -25,10 +25,9 @@ export function SealBadge() {
       live = false;
     };
   }, []);
-  const Icon = state === 'failed' ? TriangleAlert : LockKeyhole;
-  return (
+    return (
     <span className="seal-badge" data-state={state} title={TITLE[state]} role="status">
-      <Icon size={13} aria-hidden />
+      <Pixel name={state === 'failed' ? 'warn' : 'lock'} size={12} />
       {LABEL[state]}
     </span>
   );

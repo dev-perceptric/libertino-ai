@@ -1,6 +1,5 @@
 'use client';
 import { MAX_IMAGE_PROMPT_CHARS, MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS } from '@libertino/contracts';
-import { ArrowUp, Check, ChevronDown, FileText, ImageIcon, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { usePopover } from '@/hooks/usePopover';
 import { ACCEPT, type Attachments, hasAttachments, MAX_FILES_PER_MESSAGE, withFiles } from '@/lib/attachments';
@@ -8,6 +7,7 @@ import { readAttachment } from '@/lib/readAttachment';
 import type { PictureChoice } from '@/lib/chatSession';
 import { canRecord, startRecording, type Recording } from '@/lib/voiceRecorder';
 import { PictureControls } from './PictureControls';
+import { Pixel } from './Pixel';
 
 const MAX_CHARS = 32_000;
 const SECOND_MS = 1000;
@@ -65,13 +65,13 @@ function ModelPicker({ models, model, onModel, isPro, onPro }: Pick<Props, 'mode
       <span className="model-option-name">
         {m.name}
         {m.pro ? <span className="pro-badge">Pro</span> : null}
-        {m.id === model ? <Check size={16} className="model-check" aria-hidden /> : null}
+        {m.id === model ? <Pixel name="check" className="model-check" /> : null}
       </span>
       <span className="model-option-hint">{m.hint}</span>
     </button>
   );
   return (
-    <div ref={menuRef} style={{ position: 'relative' }}>
+    <div ref={menuRef} className="menu-anchor">
       {menuOpen ? (
         <div className="menu model-menu" role="menu" aria-label="Model">
           <p className="model-group">Free</p>
@@ -82,7 +82,7 @@ function ModelPicker({ models, model, onModel, isPro, onPro }: Pick<Props, 'mode
       ) : null}
       <button type="button" className="model-pill" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Model: ${current.name}`} onClick={toggleMenu}>
         {current.name}
-        <ChevronDown size={16} aria-hidden />
+        <Pixel name="down" />
       </button>
     </div>
   );
@@ -102,13 +102,13 @@ function AttachmentTray({ attach, onAttach }: Pick<Props, 'attach' | 'onAttach'>
             aria-label={`Remove picture ${i + 1}`}
             onClick={() => onAttach({ ...attach, images: attach.images.filter((_, j) => j !== i) })}
           >
-            <X size={14} aria-hidden />
+            <Pixel name="cross" />
           </button>
         </li>
       ))}
       {attach.files.map((file, i) => (
         <li key={`file-${i}`} className="attach-file">
-          <FileText size={16} aria-hidden />
+          <Pixel name="doc" />
           <span className="attach-name">{file.name}</span>
           <button
             type="button"
@@ -116,7 +116,7 @@ function AttachmentTray({ attach, onAttach }: Pick<Props, 'attach' | 'onAttach'>
             aria-label={`Remove ${file.name}`}
             onClick={() => onAttach({ ...attach, files: attach.files.filter((_, j) => j !== i) })}
           >
-            <X size={14} aria-hidden />
+            <Pixel name="cross" />
           </button>
         </li>
       ))}
@@ -200,10 +200,10 @@ function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onC
           {clock(elapsed)}
         </span>
         <button type="button" className="tool-btn" aria-label="Cancel recording" onClick={onCancel}>
-          <X size={18} aria-hidden />
+          <Pixel name="cross" />
         </button>
         <button type="button" className="tool-btn rec-stop" aria-label="Stop and use recording" onClick={() => void onFinish()}>
-          <Check size={18} aria-hidden />
+          <Pixel name="check" />
         </button>
       </>
     );
@@ -219,7 +219,7 @@ function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onC
       disabled={!ready || working}
       onClick={() => void onStart()}
     >
-      {working ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Mic size={18} aria-hidden />}
+      {working ? <Pixel name="retry" className="spin" /> : <Pixel name="mic" />}
     </button>
   );
 }
@@ -339,7 +339,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
               disabled={!ready || reading}
               onClick={() => picker.current?.click()}
             >
-              {reading ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Paperclip size={18} aria-hidden />}
+              {reading ? <Pixel name="retry" className="spin" /> : <Pixel name="clip" />}
             </button>
           )}
           <button
@@ -351,7 +351,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
             disabled={!ready || busy}
             onClick={() => onPicture(picture ? null : FIRST_PICTURE)}
           >
-            <ImageIcon size={18} aria-hidden />
+            <Pixel name="picture" />
             {picture ? <span className="picture-toggle-label">Create image</span> : null}
           </button>
           {picture ? (
@@ -365,11 +365,11 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
           {/* Separate keys: reusing one DOM button would turn Stop into a submit mid-click and resend. */}
           {busy ? (
             <button key="stop" type="button" className="send-btn" aria-label="Stop" onClick={onStop}>
-              <Square size={16} fill="currentColor" aria-hidden />
+              <Pixel name="stop" />
             </button>
           ) : (
             <button key="send" type="submit" className="send-btn" aria-label={picture ? 'Make picture' : 'Send'} disabled={!canSend}>
-              <ArrowUp size={20} strokeWidth={2.2} aria-hidden />
+              <Pixel name="up" />
             </button>
           )}
         </div>

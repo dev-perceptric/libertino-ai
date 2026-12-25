@@ -3,31 +3,33 @@ import { SignIn } from '@clerk/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Logo, SparkMark } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
+import { Pixel } from '@/components/Pixel';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
 
 const CHAT_PATH = '/chat/agent';
 const SEMIBOLD = 600;
-const PILL = '3px';
-const EDGE = '0 0 0 1px rgba(48, 34, 28, 0.34)';
+const ROUND = '6px';
+const EDGE = '0 0 0 1px #cfcbbf';
+const BIRD_SIZE = 48;
 
 // Clerk's sign-in box, restyled to sit on the page like the rest of Libertino: no card, no second title.
 const clerkLook = {
   variables: {
-    colorPrimary: '#30221C',
-    colorPrimaryForeground: '#FDFBF7',
-    colorForeground: '#30221C',
-    colorMutedForeground: '#85776F',
+    colorPrimary: '#17161c',
+    colorPrimaryForeground: '#ffffff',
+    colorForeground: '#17161c',
+    colorMutedForeground: '#6c6a73',
     colorBackground: 'transparent',
     colorInput: '#FFFFFF',
-    colorInputForeground: '#30221C',
-    colorBorder: 'rgba(48, 34, 28, 0.34)',
-    colorDanger: '#C23B22',
-    colorRing: '#EE81B8',
+    colorInputForeground: '#17161c',
+    colorBorder: '#cfcbbf',
+    colorDanger: '#d4221c',
+    colorRing: '#1f4fd8',
     fontFamily: '"Inter Variable", system-ui, sans-serif',
     fontFamilyButtons: '"Inter Variable", system-ui, sans-serif',
     fontSize: '16px',
-    borderRadius: '3px',
+    borderRadius: ROUND,
   },
   elements: {
     rootBox: { width: '100%' },
@@ -35,10 +37,10 @@ const clerkLook = {
     card: { boxShadow: 'none', border: '0', background: 'transparent', padding: '4px', gap: '24px' },
     header: { display: 'none' },
     footer: { background: 'transparent', boxShadow: 'none', opacity: 0.7 },
-    dividerLine: { background: 'rgba(48, 34, 28, 0.14)' },
-    socialButtonsBlockButton: { height: '48px', borderRadius: PILL, background: '#FFFFFF', boxShadow: EDGE, color: '#30221C', fontWeight: SEMIBOLD },
-    formFieldInput: { boxShadow: EDGE, minHeight: '48px', paddingBlock: '12px', borderRadius: PILL, paddingInline: '18px' },
-    formButtonPrimary: { height: '48px', borderRadius: PILL, fontWeight: SEMIBOLD, boxShadow: 'none', backgroundImage: 'none', '&::after': { display: 'none' } },
+    dividerLine: { background: '#e2dfd5' },
+    socialButtonsBlockButton: { height: '48px', borderRadius: ROUND, background: '#FFFFFF', boxShadow: EDGE, color: '#17161c', fontWeight: SEMIBOLD },
+    formFieldInput: { boxShadow: EDGE, minHeight: '48px', paddingBlock: '12px', borderRadius: ROUND, paddingInline: '18px' },
+    formButtonPrimary: { height: '48px', borderRadius: ROUND, fontWeight: SEMIBOLD, boxShadow: 'none', backgroundImage: 'none', '&::after': { display: 'none' } },
   },
 };
 
@@ -52,16 +54,19 @@ export default function LoginPage() {
 
   return (
     <div className="auth">
-      <aside className="auth-brand" aria-hidden>
-        <SparkMark className="auth-brand-spark" size={96} />
-        <span className="auth-brand-mark">libertino</span>
+      <aside className="auth-brand">
+        {/* eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at */}
+        <img src="/img/people/wilde-velvet.webp" alt="Oscar Wilde in a velvet jacket, resting his head on his hand" width={1100} height={1028} />
+        <p>Oscar Wilde, by Napoleon Sarony, New York, 1882</p>
+        <span className="auth-blocks" aria-hidden><i /><i /><i /><Pixel name="rooster" size={BIRD_SIZE} /></span>
       </aside>
       <div className="auth-side">
         <header className="auth-top">
           <Link href="/" className="lb-home"><Logo /></Link>
         </header>
         <main className="auth-main">
-          <h1 className="auth-title">Sign in</h1>
+          <h1 className="auth-title">It’s good to see you</h1>
+          <p className="auth-lead">Sign in or create an account to start a conversation. Your chats will stay on this device.</p>
           <div className="auth-form">
             {FAKE_AUTH ? <p>Test sign-in is on.</p> : <SignIn routing="hash" fallbackRedirectUrl={CHAT_PATH} signUpFallbackRedirectUrl={CHAT_PATH} appearance={clerkLook} />}
           </div>

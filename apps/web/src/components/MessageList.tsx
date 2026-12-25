@@ -1,6 +1,5 @@
 'use client';
 import { IMAGE_MODELS, IMAGE_SIZES } from '@libertino/contracts';
-import { Check, Copy, Download, FileText, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { MadePicture } from '@/lib/attachments';
 import type { UiMessage } from '@/lib/chatSession';
@@ -8,6 +7,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { AbortNotice } from './AbortNotice';
 import { CrisisCard } from './CrisisCard';
 import { Reply } from './Reply';
+import { Pixel } from './Pixel';
 
 type Actions = {
   busy: boolean;
@@ -20,7 +20,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   const { copied, copy } = useCopy();
   return (
     <button type="button" className="icon-btn" aria-label={copied ? 'Copied' : label} onClick={() => copy(text)}>
-      {copied ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+      {copied ? <Pixel name="check" /> : <Pixel name="copy" />}
     </button>
   );
 }
@@ -37,7 +37,7 @@ function SentAttachments({ m }: { m: UiMessage }) {
       ))}
       {(m.files ?? []).map((file, i) => (
         <li key={`file-${i}`} className="attach-file">
-          <FileText size={16} aria-hidden />
+          <Pixel name="doc" />
           <span className="attach-name">{file.name}</span>
         </li>
       ))}
@@ -106,7 +106,7 @@ function UserMessage({ m, index, busy, onEdit }: { m: UiMessage; index: number }
               setEditing(true);
             }}
           >
-            <Pencil size={17} aria-hidden />
+            <Pixel name="pen" />
           </button>
         )}
       </div>
@@ -133,16 +133,16 @@ function AssistantMessage({ m, index, isLast, busy, onRegenerate, onDelete }: { 
           {m.content && !removed ? <CopyButton text={m.content} label="Copy reply" /> : null}
           {m.made ? (
             <a className="icon-btn" href={m.made.url} download={fileNameFor(m.made.url)} aria-label="Download picture">
-              <Download size={17} aria-hidden />
+              <Pixel name="download" />
             </a>
           ) : null}
           {isLast ? (
             <button type="button" className="icon-btn" aria-label={picture ? 'Make another picture' : 'Regenerate reply'} disabled={busy} onClick={() => onRegenerate(index)}>
-              <RefreshCw size={17} aria-hidden />
+              <Pixel name="retry" />
             </button>
           ) : null}
           <button type="button" className="icon-btn" aria-label="Delete reply and your message" disabled={busy} onClick={() => onDelete(index)}>
-            <Trash2 size={17} aria-hidden />
+            <Pixel name="trash" />
           </button>
         </div>
       ) : null}

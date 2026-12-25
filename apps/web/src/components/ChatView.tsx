@@ -28,9 +28,10 @@ import { useAccount } from '@/lib/account';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
-import { Starters } from './EmptyState';
+import { Starters, Welcome } from './EmptyState';
 import { MessageList } from './MessageList';
 import { clearWantedPro, wantedPro } from '@/lib/wantedPro';
+import { Pixel } from './Pixel';
 import { ProDialog } from './ProDialog';
 import { SealBadge } from './SealBadge';
 import type { QuotaState } from './QuotaBanner';
@@ -401,7 +402,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
         />
         <div className="thread" ref={thread} onScroll={onThreadScroll} data-empty={isEmpty}>
           {isEmpty ? (
-            <h1 className="empty-title">What&apos;s on your mind?</h1>
+            <Welcome />
           ) : (
             <MessageList messages={messages} busy={busy} onRegenerate={regenerate} onDelete={deleteReply} onEdit={editMessage} />
           )}
@@ -413,6 +414,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
                 {notice.text}
               </p>
             ) : null}
+            {isEmpty ? <Pixel name="rooster" size={36} className="composer-bird" /> : null}
             <Composer
               ready={Boolean(vault) && sealed !== null}
               busy={busy}
@@ -434,7 +436,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
             />
             {isEmpty ? <Starters onPick={setDraft} /> : null}
             <p className="composer-foot">{sealed?.enabled ? <SealBadge /> : null}
-              Libertino can be wrong. Your chats stay on this device.</p>
+              Libertino can make mistakes. Your chats stay on this device.</p>
           </div>
         </div>
       </main>

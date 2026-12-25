@@ -1,11 +1,11 @@
 'use client';
-import { Lock, PanelLeft, Search, SquarePen } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { groupChats } from '@/lib/chatGroups';
 import type { ChatSummary } from '@/lib/vault';
 import { AccountMenu, type AccountActions } from './AccountMenu';
 import { ChatRow } from './ChatRow';
 import { Logo } from './Logo';
+import { Pixel } from './Pixel';
 
 type Props = {
   chats: ChatSummary[];
@@ -28,15 +28,15 @@ export function Sidebar({ chats, now, activeId, onNew, onOpen, onRename, onDelet
       <div className="side-head">
         <Logo />
         <button type="button" className="icon-btn" aria-label="Hide sidebar" onClick={onHide}>
-          <PanelLeft size={20} aria-hidden />
+          <Pixel name="panel" />
         </button>
       </div>
       <button type="button" className="side-row" onClick={onNew} disabled={busy}>
-        <SquarePen size={20} aria-hidden />
+        <Pixel name="pen" />
         New chat
       </button>
       <label className="side-row side-search">
-        <Search size={20} aria-hidden />
+        <Pixel name="search" />
         <span className="sr-only">Search chats</span>
         <input type="search" placeholder="Search chats" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
@@ -52,7 +52,7 @@ export function Sidebar({ chats, now, activeId, onNew, onOpen, onRename, onDelet
         {groups.length === 0 && query ? <p className="chat-groups-empty">No chats match “{query}”.</p> : null}
       </nav>
       <p className="side-note">
-        <Lock size={15} strokeWidth={2} aria-hidden />
+        <Pixel name="lock" />
         Chats are saved only on this device, encrypted.
       </p>
       <AccountMenu {...account} />

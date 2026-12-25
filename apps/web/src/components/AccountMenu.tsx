@@ -1,8 +1,8 @@
 'use client';
-import { Download, Ellipsis, LogOut, Sparkles, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { usePopover } from '@/hooks/usePopover';
+import { Pixel } from './Pixel';
 
 export type AccountActions = {
   email: string;
@@ -44,19 +44,19 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
       {menuOpen ? (
         <div className="menu account-menu" role="menu" aria-label="Account">
           <button type="button" role="menuitem" className="menu-item" data-tone="pro" onClick={run(onPro)}>
-            <Sparkles size={18} aria-hidden />
+            <Pixel name="spark" />
             {isPro ? 'Your Pro plan' : 'Get Pro'}
           </button>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onExport)}>
-            <Download size={18} aria-hidden />
+            <Pixel name="download" />
             Export chats to a file
           </button>
           <button type="button" role="menuitem" className="menu-item" disabled={busy} onClick={pickFile}>
-            <Upload size={18} aria-hidden />
+            <Pixel name="out" />
             Import chats
           </button>
           <button type="button" role="menuitem" className="menu-item" data-tone="danger" disabled={busy} onClick={run(onWipe)}>
-            <Trash2 size={18} aria-hidden />
+            <Pixel name="trash" />
             Delete all chats on this device
           </button>
           <div className="menu-sep" />
@@ -66,7 +66,7 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
             <Link href="/rules">Rules</Link>
           </div>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onSignOut)}>
-            <LogOut size={18} aria-hidden />
+            <Pixel name="leave" />
             Sign out
           </button>
         </div>
@@ -77,7 +77,7 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
           <span className="account-email">{email}</span>
           <span className="account-sub">{isPro ? 'Pro plan' : 'Free plan'}</span>
         </span>
-        <Ellipsis size={18} aria-hidden />
+        <Pixel name="more" />
       </button>
     </div>
   );

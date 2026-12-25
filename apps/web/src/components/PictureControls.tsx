@@ -1,8 +1,8 @@
 'use client';
 import { IMAGE_LIMITS, IMAGE_MODEL_IDS, IMAGE_MODELS, IMAGE_SIZE_IDS, IMAGE_SIZES } from '@libertino/contracts';
-import { Check, ChevronDown } from 'lucide-react';
 import { usePopover } from '@/hooks/usePopover';
 import type { PictureChoice } from '@/lib/chatSession';
+import { Pixel } from './Pixel';
 
 type Option<T extends string> = { id: T; name: string; hint: string; pro: boolean };
 
@@ -36,13 +36,13 @@ function ChoiceMenu<T extends string>({ label, value, options, onPick, isPro, on
       <span className="model-option-name">
         {o.name}
         {o.pro ? <span className="pro-badge">Pro</span> : null}
-        {o.id === value ? <Check size={16} className="model-check" aria-hidden /> : null}
+        {o.id === value ? <Pixel name="check" className="model-check" /> : null}
       </span>
       <span className="model-option-hint">{o.hint}</span>
     </button>
   );
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="menu-anchor">
       {open ? (
         <div className="menu model-menu" role="menu" aria-label={label}>
           <p className="model-group">Free</p>
@@ -53,7 +53,7 @@ function ChoiceMenu<T extends string>({ label, value, options, onPick, isPro, on
       ) : null}
       <button type="button" className="model-pill" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${current.name}`} onClick={toggle}>
         {current.name}
-        <ChevronDown size={16} aria-hidden />
+        <Pixel name="down" />
       </button>
     </div>
   );
