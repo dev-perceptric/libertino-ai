@@ -44,7 +44,7 @@ export const render = () => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Libertino: The AI for Creative Liberty</title>
-<meta name="description" content="Libertino is a private, open-minded AI for adults. Write, ask and create freely, with conversations that stay on your device.">
+<meta name="description" content="Libertino is a private, open-minded AI. Write, ask and create freely, with conversations that stay on your device.">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,7 +70,7 @@ ${css()}
 <h1>The AI for <span class="nowrap">${pixel('torch', 4, 'torch')}Creative</span> Liberty</h1>
 <p class="lead">Libertino is a private, open-minded AI that helps you write, explore ideas and make pictures, with conversations that stay on your device.</p>
 <a href="/chat/agent" class="ask"><b>Ask anything</b><i>${pixel('up', 2)}</i></a>
-<p class="note">For adults 18 and over. It’s free to start, and there’s nothing to install.</p>
+<p class="note">It’s free to start, and there’s nothing to install.</p>
 </div>
 
 <div class="strip" aria-label="Models you can pick">${both('div', 'run', strip(C.MODELS.open), strip(C.MODELS.sealed))}</div>

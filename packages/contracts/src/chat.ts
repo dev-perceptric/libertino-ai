@@ -6,7 +6,7 @@ export type ModelTier = (typeof MODEL_IDS)[number];
 export type ModelInfo = { id: ModelTier; name: string; hint: string; pro: boolean };
 
 export const MODELS: ModelInfo[] = [
-  { id: 'open', name: 'Mistral Small 3.2', hint: 'Fewest refusals, best for adult and dark writing', pro: false },
+  { id: 'open', name: 'Mistral Small 3.2', hint: 'Relaxed and open-minded, lovely for fiction', pro: false },
   { id: 'fast', name: 'DeepSeek V4 Flash', hint: 'Quick, sharp answers', pro: false },
   { id: 'glm-flash', name: 'GLM 5.3 Flash', hint: 'Fast and good at writing', pro: false },
   { id: 'gpt-oss', name: 'GPT-OSS 120B', hint: 'Open model from OpenAI', pro: false },

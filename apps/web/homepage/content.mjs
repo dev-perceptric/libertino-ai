@@ -4,7 +4,7 @@
 export const MOODS = [
   ['curious', 'lavoisier', 'Antoine and Marie Anne Lavoisier, by Jacques Louis David, 1788', 'The Lavoisiers wanted to understand what fire really is, and their experiments together helped to found modern chemistry.', 'Can you explain what fire actually is?'],
   ['contrarian', 'socrates', 'The Death of Socrates, by Jacques Louis David, 1787', 'Socrates spent his last day in conversation with his friends, still happily questioning everything they believed.', 'Help me see the other side of an opinion I hold'],
-  ['libertine', 'madame-x', 'Madame X, by John Singer Sargent, 1883–84', 'When this portrait was first shown in Paris, a single fallen strap caused a scandal. Sargent later called it perhaps the best thing he had done.', 'Help me write a love letter with a little heat'],
+  ['libertine', 'madame-x', 'Madame X, by John Singer Sargent, 1883–84', 'When this portrait was first shown in Paris, a single fallen strap caused a scandal. Sargent later called it perhaps the best thing he had done.', 'Help me write a love letter'],
   ['dramatic', 'wilde-velvet', 'Oscar Wilde, by Napoleon Sarony, New York, 1882', 'Oscar Wilde toured America in velvet and silk stockings, giving lectures on how to live with more beauty.', 'Could you make my out-of-office reply more memorable?'],
   ['brave', 'joan', 'Joan of Arc, by Jules Bastien-Lepage, 1879', 'Here Joan of Arc is still a young woman in her parents’ garden, hearing for the first time what she is meant to do.', 'Help me find the words for a hard conversation'],
   ['legendary', 'alexander', 'Alexander the Great, by Colin Nouailher, about 1541', 'This French enamel shows Alexander the Great riding an elephant, which is still a wonderful way to make an entrance.', 'Help me plan a birthday people will remember'],
@@ -28,11 +28,11 @@ export const RIGHT = ['Liberty consists in the freedom to do everything which in
 
 export const PLEASURES = [
   ['darwin', 'Charles Darwin', 'yellow', 'Follow your curiosity', 'Good questions tend to lead to more good questions, and you’re welcome to follow them for as long as you like.'],
-  ['wilde', 'Oscar Wilde', 'red', 'Write in your own voice', 'Your story can be tender, dark, funny or explicit. Libertino will help you tell it the way you hear it in your head.'],
+  ['wilde', 'Oscar Wilde', 'red', 'Write in your own voice', 'Your story can be tender, dark, funny or a little strange. Libertino will help you tell it the way you hear it in your head.'],
   ['douglass', 'Frederick Douglass', 'green', 'Enjoy changing your mind', 'It can be a real pleasure to hear the strongest case for another view and find that you see things a little differently.'],
-  ['sand', 'George Sand', 'pink', 'Be at ease with desire', 'Romance, sex and fantasy between adults are part of a full life, and you can write and talk about them openly here.'],
+  ['sand', 'George Sand', 'pink', 'Love what you love', 'Everyone has their own tastes and their own idea of a good story, and you won’t have to explain yours here.'],
   ['hugo', 'Victor Hugo', 'sky', 'Keep some things to yourself', 'Your chats stay on your device, so it’s always up to you what you share and with whom.'],
-  ['truth', 'Sojourner Truth', 'orange', 'Look after other people', 'We care about consent, about children and about everyone’s safety, and that care is part of how Libertino answers.'],
+  ['truth', 'Sojourner Truth', 'orange', 'Look after other people', 'We care about the safety and dignity of others, and that care is part of how Libertino answers.'],
 ];
 
 export const SAMPLES = [
@@ -66,7 +66,7 @@ export const NOT_STORED = ['Your messages, or the replies', 'Your photos, files 
 
 export const MODELS = {
   open: [
-    ['Mistral Small 3.2', 'Fewest refusals, best for adult and dark writing', false],
+    ['Mistral Small 3.2', 'Relaxed and open-minded, lovely for fiction', false],
     ['DeepSeek V4 Flash', 'Quick, sharp answers', false],
     ['GLM 5.3 Flash', 'Fast and good at writing', false],
     ['GPT-OSS 120B', 'Open model from OpenAI', false],
@@ -99,7 +99,7 @@ export const VERSUS = [
   ['Whether they are logged', 'We never log them', 'They usually are', 'open'],
   ['Who can read them', "Only you, since they're sealed in your browser", 'The company often can', 'sealed'],
   ['Whether they train AI', 'We never use them for training', 'They often do, unless you opt out'],
-  ['Adult and dark subjects', 'Welcome, for adults', 'Often refused'],
+  ['Difficult subjects', 'Welcome here', 'Often refused'],
   ['Which AI you talk to', 'The open model you choose', "Usually the company's own"],
 ];
 
@@ -121,7 +121,7 @@ export const QUESTIONS = [
   ['How is it private?', { open: 'Your chats are encrypted and saved only on your device. To answer you, we pass your message to an AI provider that keeps no data and never receives your account, email or IP address. We don’t store or log what you write.', sealed: 'Your browser checks that the AI runs on sealed hardware, then locks your message so that only that hardware can open it. We pass it along without being able to read it. Your chats are encrypted and saved only on your device. Pictures you ask Libertino to make are not sealed.' }],
   ['What devices does it work on?', 'It works on any phone, tablet or computer with a browser, and there’s nothing to install.'],
   ['Can I use it on two devices?', "Yes, you can sign in with the same account on both. Your chats won't move between them by themselves, because we don't have a copy to send, but you can export them on one device and import them on the other."],
-  ['Is anything off limits?', 'We’re happy to help with dark fiction, adult writing, politics, and straightforward answers about health, law and drugs. There are a few things we won’t do, such as anything sexual involving minors or without consent, or help with weapons of mass harm. You can <a href="/rules">read the full rules</a> on their own page.'],
+  ['Is anything off limits?', 'Libertino is open to most subjects, and it tries to answer without judging you for asking. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.'],
   ['Can the AI be wrong?', 'Yes, all AI makes mistakes sometimes. Please check with a professional before you act on an answer about your health, a legal matter or your money.'],
   ['When do my daily limits reset?', 'They reset every day at midnight UTC.'],
   ['How do I delete everything?', 'Open the account menu and choose "Delete all chats on this device". If you’d like us to delete your account as well, write to <a href="mailto:support@libertino.chat">support@libertino.chat</a> from the address you signed in with.'],
