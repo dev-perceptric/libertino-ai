@@ -44,7 +44,7 @@ export const render = () => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Libertino: The AI for Creative Liberty</title>
-<meta name="description" content="Write what you love, ask what you wonder. A private, open-minded AI for adults, with chats that stay on your device.">
+<meta name="description" content="Libertino is a private, open-minded AI for adults. Write, ask and create freely, with conversations that stay on your device.">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -57,7 +57,7 @@ ${css()}
 <body>
 <header class="bar">
 <a href="/" class="name">${pixel('mark', 2)}Libertino</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#good-life">The good life</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Main"><a href="#features">Features</a><a href="#good-life">Our philosophy</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
 <a href="/login" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start chatting</a>
 </header>
 
@@ -68,9 +68,9 @@ ${css()}
 <div class="air" aria-hidden="true">${pixel('balloon', 4)}</div>
 <div class="tower" aria-hidden="true">${pixel('tower', 4)}</div>
 <h1>The AI for <span class="nowrap">${pixel('torch', 4, 'torch')}Creative</span> Liberty</h1>
-<p class="lead">Write what you love. Ask what you wonder. Make what you see in your head.</p>
+<p class="lead">Libertino is a private, open-minded AI that helps you write, explore ideas and make pictures, with conversations that stay on your device.</p>
 <a href="/chat/agent" class="ask"><b>Ask anything</b><i>${pixel('up', 2)}</i></a>
-<p class="note">Private and open-minded, for adults. Free to try.</p>
+<p class="note">For adults 18 and over. It’s free to start, and there’s nothing to install.</p>
 </div>
 
 <div class="strip" aria-label="Models you can pick">${both('div', 'run', strip(C.MODELS.open), strip(C.MODELS.sealed))}</div>
@@ -87,7 +87,7 @@ ${photo(id, who, 1100, 1028, i ? '' : 'eager')}
 </section>
 
 <section id="features">
-<h2 class="big">Go wherever <br>your mind goes.</h2>
+<h2 class="big">A comfortable place <br>to think and create</h2>
 <div class="rows">
 <nav class="index" aria-label="Features">${C.ROWS.map((r) => `<a href="#${r.id}">${r.nav}${pixel('next', 2)}</a>`).join('')}</nav>
 <div>
@@ -98,13 +98,13 @@ ${each(C.ROWS, row)}
 
 <section class="painting" aria-label="Liberty Leading the People">
 <figure><img src="/img/liberty-hero.jpg" width="1848" height="1556" loading="lazy" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares"><figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption></figure>
-<div><h2>Liberty looks good on you.</h2><p>Delacroix painted her in 1830: barefoot, flag up, completely certain. That’s the feeling. Walk in, say what you’re in the mood for, and enjoy yourself.</p>${quote(C.RIGHT)}${go(SIGN_UP, 'Walk in')}</div>
+<div><h2>A little more liberty in everyday life</h2><p>When Delacroix painted Liberty in 1830, he gave her the ease of someone who knows exactly who she is. We’d love for you to feel some of that here, whether you’re writing a novel or just thinking something through.</p>${quote(C.RIGHT)}${go(SIGN_UP, 'Start a conversation')}</div>
 </section>
 
 <section id="good-life" class="declare">
 <div class="show" data-show>
 <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="shout"><h2>The art of doing what you want.</h2><p>Lights up. Chin up. The stage is yours.</p>${go(SIGN_UP, 'Take the stage')}</div>
+<div class="shout"><h2>The art of doing what you want</h2><p>Everyone deserves a place where they can be fully themselves. We built Libertino to be one of them, and we’re glad you’re here.</p>${go(SIGN_UP, 'Start chatting')}</div>
 <button type="button" class="star" data-star aria-label="Rooster on stage">${pixel('star', 11)}</button>
 <div class="crowd" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => pixel(FANS[(i * 5 + (i >> 2)) % 7], 9)).join('')}</div>
 </div>
@@ -112,45 +112,45 @@ ${each(C.ROWS, row)}
 </section>
 
 <section id="examples">
-<div class="top"><h2>Ask away.</h2>${go(SIGN_UP, 'Ask your own')}</div>
+<div class="top"><h2>A few conversations to give you an idea</h2>${go(SIGN_UP, 'Ask your own question')}</div>
 <div class="tabs" data-tabs="7000">
 <div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical">${C.SAMPLES.map((s, i) => `<button type="button" role="tab" id="tab-${s.id}" aria-controls="say-${s.id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${icon(s.icon)}${s.name}</button>`).join('')}</div>
 <div class="panels">
 ${each(C.SAMPLES, sample)}
 </div>
 </div>
-<p class="fine">We wrote these to show the style. Real replies will differ, and AI can be wrong.</p>
+<p class="fine">We wrote these examples to show you the style. Real replies will be different, and AI can make mistakes.</p>
 </section>
 
 <section id="uses">
-<div class="top"><h2>What are you in the mood for?</h2></div>
+<div class="top"><h2>Some of the ways people can use Libertino</h2></div>
 <ul class="grid4">${C.USES.map(([i, title, text, say]) => `<li>${icon(i)}<h3>${title}</h3><p>${text}</p><q>${say}</q></li>`).join('')}</ul>
 </section>
 
 <section id="path" class="sand">
-<h2 class="big">Your words, <br>door to door.</h2>
+<h2 class="big">How we look after <br>your messages</h2>
 ${both('ol', 'grid4 path', path(C.PATHS.open), path(C.PATHS.sealed))}
 <div class="ledger">
-<div><h3>What we store</h3>${marked('check', C.STORED)}</div>
-<div><h3>What we never store</h3>${marked('cross', C.NOT_STORED)}</div>
-<div class="more"><p>The whole privacy page is short and in plain words.</p>${go('/privacy', 'Read the privacy page')}</div>
+<div><h3>What we keep</h3>${marked('check', C.STORED)}</div>
+<div><h3>What we never keep</h3>${marked('cross', C.NOT_STORED)}</div>
+<div class="more"><p>Our privacy page explains all of this in plain words, and it only takes a few minutes to read.</p>${go('/privacy', 'Read the privacy page')}</div>
 </div>
 </section>
 
 <section id="models">
-<div class="top"><h2>A mind for every mood.</h2><p>All open models. Switch whenever you like.</p></div>
+<div class="top"><h2>Meet the models</h2><p>They’re all open models, and you can switch between them whenever you like.</p></div>
 ${both('ul', 'models', models(C.MODELS.open), models(C.MODELS.sealed))}
 </section>
 
 <section id="people" class="people">
-<div class="top"><h2>They did it their way. <br>The world moved.</h2></div>
-<figure class="wide">${photo('washington', 'Washington Crossing the Delaware, by Emanuel Leutze, 1851', 1900, 905)}<figcaption><b>George Washington</b> Crossed an icy river on Christmas night, 1776. In the painting, standing up.</figcaption></figure>
+<div class="top"><h2>Some of the people <br>who inspire us</h2></div>
+<figure class="wide">${photo('washington', 'Washington Crossing the Delaware, by Emanuel Leutze, 1851', 1900, 905)}<figcaption><b>George Washington</b> On Christmas night in 1776 he led his army across the icy Delaware River, a moment Emanuel Leutze painted 75 years later.</figcaption></figure>
 <ul>${C.PEOPLE.map(([id, who, line]) => `<li>${photo(id, who, 640, 771)}<h3>${who}</h3><p>${line}</p></li>`).join('')}</ul>
-<p class="fine">Pictures of people on this page: The Metropolitan Museum of Art, Open Access.</p>
+<p class="fine">The portraits on this page come from the Open Access collection of The Metropolitan Museum of Art.</p>
 </section>
 
 <section id="different">
-<div class="top"><h2>The Libertino way.</h2></div>
+<div class="top"><h2>How Libertino compares</h2></div>
 <table class="versus">
 <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
 <tbody>
@@ -160,20 +160,20 @@ ${each(C.VERSUS, ([what, us, them, when]) => `<tr${when ? ` class="when-${when}"
 </section>
 
 <section id="pricing">
-<div class="top"><h2>Stay as long as you like.</h2>
+<div class="top"><h2>Simple plans, with a free one to start</h2>
 <fieldset class="switch" aria-label="Billing period"><label><input type="radio" name="period" value="month" checked>Monthly</label><label><input type="radio" name="period" value="year">Yearly</label></fieldset>
 </div>
 <div class="plans">
 <div class="plan">
-<h3>Free</h3><p class="for">Come in and look around</p>
-<p class="price">$0</p><p class="bill">No card, free for as long as you like</p>
+<h3>Free</h3><p class="for">For getting to know Libertino</p>
+<p class="price">$0</p><p class="bill">Free for as long as you like</p>
 ${go(SIGN_UP, 'Start for free')}
 ${marked('check', C.FREE)}
 </div>
 <div class="plan plan-pro" data-period="month">
-<h3>Pro</h3><p class="for">For when you move in</p>
+<h3>Pro</h3><p class="for">For when you use it every day</p>
 <p class="price"><b class="monthly">$18</b><b class="yearly">$15</b><span> a month</span></p>
-<p class="bill"><span class="monthly">Cancel any time</span><span class="yearly">$180 a year, 2 months free</span></p>
+<p class="bill"><span class="monthly">You can cancel at any time</span><span class="yearly">$180 a year, which gives you 2 months free</span></p>
 ${go(SIGN_UP, 'Get Pro', 'dark', ' data-get-pro')}
 ${marked('check', C.PRO)}
 </div>
@@ -186,7 +186,7 @@ ${marked('check', C.PRO)}
 </section>
 
 <section id="questions" class="asks">
-<div class="lead-in"><h2>Good questions.</h2><p>Something else? Write to <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
+<div class="lead-in"><h2>Common questions</h2><p>If yours isn’t here, please write to us at <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
 <div>
 ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summary>${typeof a === 'string' ? `<p>${a}</p>` : both('p', '', a.open, a.sealed)}</details>`)}
 </div>
@@ -194,11 +194,11 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 
 <section class="call">
 <div class="sky-show" data-fireworks aria-hidden="true"></div>
-<div><h2>So, what do you feel like?</h2>${go('/chat/agent', 'Let’s go')}</div>
+<div><h2>What would you like to talk about?</h2>${go('/chat/agent', 'Start a conversation')}</div>
 </section>
 
 <section class="night">
-<h2>The fine print is short.</h2>
+<h2>If you’d like to know more</h2>
 <div>${C.DEEPER.map(([i, title, text, href]) => `<a href="${href}">${icon(i)}<h3>${title}</h3><p>${text}</p></a>`).join('')}</div>
 </section>
 </main>
@@ -206,11 +206,11 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 <footer>
 <div class="cols">
 <nav aria-label="Product"><h3>Product</h3><a href="/chat/agent">Chat</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="#good-life">The good life</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="#good-life">Our philosophy</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
 <nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
 <div class="small">
-<p>Need to talk to someone now? Find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+<p>If you need to talk to someone right now, you can find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
 <p>Run by Perceptric LLC. For adults 18 and over.</p>
 </div>
 <div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>

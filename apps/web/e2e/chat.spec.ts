@@ -453,12 +453,12 @@ test('the homepage draws its four figures and promises sealed chats only when th
     await figure.scrollIntoViewIfNeeded();
     await expect(figure.locator('path[d]').first()).toBeVisible();
   }
-  await expect(page.getByRole('heading', { name: 'Go incognito' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'We keep your name out of it' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeHidden();
   await page.route('**/sealed/status', (route) => route.fulfill({ status: 200, headers: CORS, json: { enabled: true, country: null } }));
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Go incognito' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'We keep your name out of it' })).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -494,13 +494,13 @@ test('the yearly price on the homepage is the one the chat opens Pro on', async 
 
 test('the homepage examples change by click and by arrow key', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('The band didn’t stop')).toBeVisible();
+  await expect(page.getByText('The band kept playing')).toBeVisible();
   await page.getByRole('tab', { name: 'Law' }).click();
-  await expect(page.getByText('I’m quitting to start my own thing.')).toBeVisible();
-  await expect(page.getByText('The band didn’t stop')).toBeHidden();
+  await expect(page.getByText('I’m leaving my job to start a company.')).toBeVisible();
+  await expect(page.getByText('The band kept playing')).toBeHidden();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'Code' })).toBeFocused();
-  await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('One line does it');
+  await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('You can paste this line');
 });
 test('a homepage question opens its answer', async ({ page }) => {
   await page.goto('/');

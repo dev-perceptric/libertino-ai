@@ -83,7 +83,7 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .face[hidden]{display:none}
 .face .photo{position:absolute;inset:0}.face .photo>*{height:100%}
 .face>div{position:relative;align-self:end;padding:clamp(120px,14vw,200px) clamp(20px,2.6vw,40px) clamp(20px,2.4vw,36px);background:linear-gradient(#0000,rgba(12,12,22,.82) 62%)}
-.face p{max-width:21em;font:500 clamp(22px,2vw,30px)/1.2 var(--head);letter-spacing:-.015em;text-wrap:balance}
+.face p{max-width:25em;font:500 clamp(19px,1.6vw,24px)/1.32 var(--head);letter-spacing:-.015em;text-wrap:balance}
 .face a{display:inline-flex;align-items:center;gap:12px;margin-top:20px;padding:12px 16px;border-radius:6px;background:#fff;color:var(--ink);font-weight:500;transition:transform 160ms var(--out)}
 .face a:active{transform:scale(.98)}
 .face small{display:block;margin-top:20px;font-size:14px;color:#d6d7e2}
@@ -140,7 +140,7 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .show::after{content:"";position:absolute;inset:auto 0 0;height:clamp(120px,12vw,176px);background:linear-gradient(#ffd98a 0 5px,#3c63e8 5px,#16308f)}
 .shout{position:relative;z-index:1;align-self:center;padding:var(--air) 0 clamp(150px,15vw,220px) var(--side)}
 .shout h2{max-width:7.4em;font-size:clamp(48px,8.4vw,128px);line-height:.96;letter-spacing:-.045em}
-.shout p{margin:clamp(20px,2.2vw,32px) 0;font-size:clamp(18px,1.5vw,22px);color:#e6ecff}
+.shout p{max-width:31em;text-wrap:pretty;margin:clamp(20px,2.2vw,32px) 0;font-size:clamp(18px,1.5vw,22px);color:#e6ecff}
 .shout .btn{background:var(--yellow);color:var(--ink)}
 .beams{position:absolute;inset:0}
 .beams i{position:absolute;top:-8%;left:var(--x);width:34vw;height:120%;translate:-50% 0;transform-origin:50% 0;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(var(--c),#0000 88%);opacity:.42;mix-blend-mode:screen;rotate:var(--a);animation:sway 5.5s ease-in-out var(--t) infinite alternate}
@@ -280,7 +280,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 
 .call{position:relative;display:grid;place-items:center;min-height:clamp(560px,56vw,820px);background:linear-gradient(#0b0c1c,var(--night));color:#fff;border:0;text-align:center;overflow:clip}
 .call>div:last-child{position:relative;padding:var(--air) var(--side)}
-.call h2{max-width:8em;font-size:clamp(48px,8vw,120px);line-height:.98;letter-spacing:-.045em}
+.call h2{max-width:9.5em;font-size:clamp(42px,6.6vw,100px);line-height:.98;letter-spacing:-.045em}
 .call .btn{margin-top:36px;background:var(--yellow);color:var(--ink)}
 .sky-show,.sky-show canvas{position:absolute;inset:0;width:100%;height:100%}
 
