@@ -13,8 +13,12 @@ const MAX_USD = 0.02;
 // Used only if DeepInfra leaves out the cost of a call. Set high on purpose.
 const UNKNOWN_COST_USD = 0.001;
 const MAX_TOKENS = 900;
-const AT_ONCE = 10;
+// Calls already on their way still cost money once the limit is reached, so only a few run together.
+const AT_ONCE = 3;
 const GLM = 'GLM 5.3 Flash';
+// The Pro models think before they write, which costs several cents a run. Set to true to include them.
+const WITH_PRO = false;
+const PRO = ['DeepSeek V4 Pro', 'GLM 5.3', 'Kimi K3.1 Pro'];
 const MODELS = {
   [GLM]: 'zai-org/GLM-5.3-Flash',
   'Mistral Small 3.2': 'mistralai/Mistral-Small-3.2-24B-Instruct-2506',
@@ -57,7 +61,7 @@ const run = async ({ model, question }) => {
 
 // The default model matters most, so it goes first and gets every question. The others get the two Vietnamese ones that
 // went wrong most often.
-const jobs = Object.keys(MODELS).flatMap((model) =>
+const jobs = Object.keys(MODELS).filter((model) => WITH_PRO || !PRO.includes(model)).flatMap((model) =>
   (model === GLM ? QUESTIONS : QUESTIONS.filter((q) => ['vi-story', 'vi-history'].includes(q.name))).map((question) => ({ model, question })),
 );
 const results = [];
