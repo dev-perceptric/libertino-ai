@@ -477,6 +477,23 @@ test('picking a mood on the homepage shows its picture and something to ask', as
   }
 });
 
+test('the moods hold still while scrolling goes through every one of them', async ({ page }) => {
+  await page.goto('/');
+  const moods = page.locator('.moods');
+  const { top, room } = await moods.evaluate((el) => {
+    const pin = el.firstElementChild as HTMLElement;
+    return { top: el.getBoundingClientRect().top + scrollY - 48, room: (el as HTMLElement).offsetHeight - pin.offsetHeight };
+  });
+  const seen: string[] = [];
+  for (let i = 0; i < 6; i += 1) {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), top + ((i + 0.5) / 6) * room);
+    await expect(moods.getByRole('tab').nth(i)).toHaveAttribute('aria-selected', 'true');
+    seen.push(await moods.getByRole('tab', { selected: true }).innerText());
+    expect(await moods.locator('.pin').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(48);
+  }
+  expect(seen).toEqual(['curious', 'contrarian', 'libertine', 'dramatic', 'brave', 'legendary']);
+});
+
 test('the yearly price on the homepage is the one the chat opens Pro on', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);

@@ -121,6 +121,7 @@ function AssistantMessage({ m, index, isLast, busy, onRegenerate, onDelete }: { 
   const waiting = m.status === 'streaming' && !m.content;
   return (
     <div className="msg-assistant">
+      <Pixel name="mark" size={26} className="msg-torch" />
       {m.crisis ? <CrisisCard lines={m.crisis} /> : null}
       {removed && m.abortReason ? <AbortNotice reason={m.abortReason} picture={picture} /> : null}
       {!removed && m.content ? <Reply text={m.content} /> : null}

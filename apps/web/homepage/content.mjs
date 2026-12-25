@@ -31,7 +31,7 @@ export const PLEASURES = [
   ['wilde', 'Oscar Wilde', 'red', 'Write in your own voice', 'Your story can be tender, dark, funny or a little strange. Libertino will help you tell it the way you hear it in your head.'],
   ['douglass', 'Frederick Douglass', 'green', 'Enjoy changing your mind', 'It can be a real pleasure to hear the strongest case for another view and find that you see things a little differently.'],
   ['sand', 'George Sand', 'pink', 'Love what you love', 'Everyone has their own tastes and their own idea of a good story, and you won’t have to explain yours here.'],
-  ['hugo', 'Victor Hugo', 'sky', 'Keep some things to yourself', 'Your chats stay on your device, so it’s always up to you what you share and with whom.'],
+  ['hugo-rodin', 'Victor Hugo', 'sky', 'Keep some things to yourself', 'Your chats stay on your device, so it’s always up to you what you share and with whom.'],
   ['truth', 'Sojourner Truth', 'orange', 'Look after other people', 'We care about the safety and dignity of others, and that care is part of how Libertino answers.'],
 ];
 

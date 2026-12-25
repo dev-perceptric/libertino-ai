@@ -90,7 +90,7 @@
   };
   const again = new Map([...document.querySelectorAll('[data-sharpen]')].map((box) => [box, sharpen(box)]));
 
-  // Moods and examples: tabs that turn by themselves until somebody picks one.
+  // Moods and examples are tabs. The examples turn by themselves until somebody picks one. The moods turn as the page scrolls.
   document.querySelectorAll('[data-tabs]').forEach((board) => {
     const tabs = [...board.querySelectorAll('[role=tab]')];
     const show = (i) => tabs.forEach((tab, j) => {
@@ -101,19 +101,45 @@
       if (opens) again.get(panel.querySelector('[data-sharpen]'))?.();
     });
     const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-    const stop = whileSeen(board, Number(board.dataset.tabs), () => show((current() + 1) % tabs.length));
-    const settle = () => { stop(); board.classList.add('picked'); };
-    if (still) settle();
-    ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
+    let pick = show;
+    if (board.hasAttribute('data-scroll')) {
+      const pin = board.firstElementChild, room = () => board.offsetHeight - pin.offsetHeight;
+      const start = () => board.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top || 0);
+      const follow = () => {
+        if (room() < 1) return;
+        const i = Math.min(tabs.length - 1, Math.max(0, Math.floor(((scrollY - start()) / room()) * tabs.length)));
+        if (i !== current()) show(i);
+      };
+      // Picking a word moves the page to that word's stretch, so scrolling carries on from there.
+      pick = (i) => {
+        show(i);
+        if (room() > 0) scrollTo({ top: start() + ((i + 0.5) / tabs.length) * room(), behavior: 'instant' });
+      };
+      addEventListener('scroll', follow, { passive: true });
+      addEventListener('resize', follow);
+      follow();
+      // Fetch every picture shortly before the section arrives, so none is late.
+      const near = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        board.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+      }, { rootMargin: '100% 0px' });
+      near.observe(board);
+    } else {
+      const stop = whileSeen(board, Number(board.dataset.tabs), () => show((current() + 1) % tabs.length));
+      const settle = () => { stop(); board.classList.add('picked'); };
+      if (still) settle();
+      ['pointerenter', 'focusin'].forEach((on) => board.addEventListener(on, settle, { once: true }));
+    }
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('click', () => pick(i));
       tab.addEventListener('keydown', (e) => {
         const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
         if (to === undefined) return;
         e.preventDefault();
         const next = (to + tabs.length) % tabs.length;
-        show(next);
-        tabs[next].focus();
+        pick(next);
+        tabs[next].focus({ preventScroll: true });
       });
     });
   });

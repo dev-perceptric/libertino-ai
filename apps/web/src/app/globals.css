@@ -28,7 +28,6 @@
   --lb-round: 6px;
   --lb-out: cubic-bezier(.23, 1, .32, 1);
   --lb-shadow-pop: 0 1px 2px rgba(23, 22, 28, 0.06), 0 18px 44px -14px rgba(23, 22, 28, 0.28);
-  --lb-shadow-composer: 0 1px 2px rgba(23, 22, 28, 0.05), 0 10px 30px -14px rgba(23, 22, 28, 0.22);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

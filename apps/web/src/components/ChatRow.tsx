@@ -45,6 +45,7 @@ export function ChatRow({ chat, active, busy, onOpen, onRename, onDelete }: Prop
 
   return (
     <div className="chat-row" data-active={active} ref={menuRef}>
+      {active ? <Pixel name="next" className="chat-row-here" /> : null}
       <button type="button" className="chat-row-open" aria-current={active} disabled={busy} onClick={() => onOpen(chat.id)}>
         {chat.title}
       </button>

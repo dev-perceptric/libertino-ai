@@ -46,7 +46,7 @@ export const render = () => `<!doctype html>
 <title>Libertino: The AI for Creative Liberty</title>
 <meta name="description" content="Libertino is a private, open-minded AI. Write, ask and create freely, with conversations that stay on your device.">
 <meta name="theme-color" content="#fbfaf6">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg?v=2">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/home.js" defer></script>
@@ -75,7 +75,8 @@ ${css()}
 
 <div class="strip" aria-label="Models you can pick">${both('div', 'run', strip(C.MODELS.open), strip(C.MODELS.sealed))}</div>
 
-<section class="moods" data-tabs="4200">
+<section class="moods" data-tabs data-scroll>
+<div class="pin">
 <div class="feel">
 <h2>Today I feel</h2>
 <div role="tablist" aria-label="Moods">${C.MOODS.map(([word, id], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="mood-${id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${word}</button>`).join('')}</div>
@@ -84,6 +85,7 @@ ${css()}
 ${photo(id, who, 1100, 1028, i ? '' : 'eager')}
 <div><p>${story}</p><a href="${SIGN_UP}">“${say}”${pixel('next', 2)}</a><small>${who}</small></div>
 </div>`).join('')}</div>
+</div>
 </section>
 
 <section id="features">
