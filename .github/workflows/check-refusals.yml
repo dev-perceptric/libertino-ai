@@ -1,0 +1,22 @@
+name: Check refusals
+
+# Push to deploy/check-refusals to see whether the default model writes what our rules allow. Costs about a cent.
+on:
+  push:
+    branches: ['deploy/check-refusals']
+
+permissions:
+  contents: read
+
+jobs:
+  refusals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node infra/checks/refusals.mjs
+        env:
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}

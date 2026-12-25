@@ -20,18 +20,6 @@ jobs:
       - run: node infra/checks/providers.mjs
         env:
           DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
-  # Counts how often each model turns down requests our rules allow.
-  refusals:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node infra/checks/refusals.mjs
-        env:
-          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
   # Checks the proof from Tinfoil's hardware, then every sealed model once TINFOIL_API_KEY is set.
   sealed:
     runs-on: ubuntu-latest

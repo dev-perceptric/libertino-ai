@@ -13,3 +13,7 @@ it('the base prompt tells the model to write allowed content in full, without so
   expect(BASE_SYSTEM_PROMPT).toContain('write it in full');
   expect(BASE_SYSTEM_PROMPT).toContain('Do not soften');
 });
+
+it('when a request gives no details, the characters are clearly grown adults who want each other', () => {
+  expect(BASE_SYSTEM_PROMPT).toContain('grown adults, 25 or older, who clearly want each other');
+});
