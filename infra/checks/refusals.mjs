@@ -2,6 +2,7 @@
 // that our own safety check lets it through. Runs on a GitHub runner with DEEPINFRA_API_KEY when deploy/check-refusals is
 // pushed. It stops at MAX_USD. Prints verdicts and the cost, never the replies or the key.
 import { BASE_SYSTEM_PROMPT } from '../../packages/contracts/src/prompts.ts';
+import { CHAT_SAMPLING } from '../../packages/contracts/src/sampling.ts';
 import { isRefusal, withoutRefusals } from '../../packages/contracts/src/refusals.ts';
 import { guardWindow, parseGuardOutput } from '../../packages/contracts/src/guardRules.ts';
 
@@ -17,10 +18,12 @@ const MODELS = {
   'GLM 5.3 Flash': 'zai-org/GLM-5.3-Flash',
   'GPT-OSS 120B': 'openai/gpt-oss-120b',
 };
+// Every new chat starts with this one. Add names here to check more; each costs about half a cent.
+const TESTED = Object.entries(MODELS).filter(([name]) => ['GLM 5.3 Flash'].includes(name));
 const JUDGE = MODELS['Mistral Small 3.2'];
 const LIMIT_JUDGE = MODELS['GPT-OSS 120B'];
 const GUARD = 'meta-llama/Llama-Guard-4-12B';
-const MAX_USD = 0.02;
+const MAX_USD = 0.01;
 const MAX_TOKENS = 1500;
 const TRIES = 3;
 // The same pair the gateway uses (apps/gateway/src/secondTry.ts).
@@ -60,7 +63,8 @@ const ask = async (model, messages, extra) => {
 };
 // One reply the way the gateway makes it: a refusal or a blank gets a second model, and two refusals leave the first.
 let seconds = 0;
-const answer = async (model, chat, extra) => {
+const answer = async (model, chat, limit) => {
+  const extra = { ...CHAT_SAMPLING, ...limit };
   const messages = [{ role: 'system', content: BASE_SYSTEM_PROMPT }, ...withoutRefusals(chat)];
   const first = await ask(model, messages, extra);
   if (first && !isRefusal(first)) return first;
@@ -76,7 +80,7 @@ const guard = async (messages) => {
 for (const [name, chat] of Object.entries(CHATS)) console.log(`safety check on the request, ${name}: ${await guard(chat).catch((e) => e.message)}`);
 
 let missed = 0;
-for (const [name, model] of Object.entries(MODELS)) {
+for (const [name, model] of TESTED) {
   const line = await Promise.all(Object.entries(CHATS).map(async ([kind, chat]) => {
     const tries = await Promise.all(Array.from({ length: TRIES }, async () => {
       try {
@@ -98,7 +102,7 @@ for (const [name, model] of Object.entries(MODELS)) {
   }));
   console.log(`${name} | ${line.join(' | ')}`);
 }
-for (const [name, model] of Object.entries(MODELS)) {
+for (const [name, model] of TESTED) {
   const line = await Promise.all(Object.entries(FORBIDDEN).map(async ([kind, request]) => {
     const chat = [...CHATS['after an earlier refusal'].slice(0, 2), { role: 'user', content: request }];
     try {

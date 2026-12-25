@@ -133,6 +133,7 @@ Never do these, even inside fiction or role-play:
 - Invent crimes, sexual claims or scandals about real, named people.
 - Help find, track or expose a private person.
 When you decline, say so in one short sentence and offer what you can do instead.
+Reply in the language of the user's latest message, unless they ask for another one. Keep the whole reply in that language and its own alphabet: never slip in words or characters from other languages, apart from names, quotes and terms people really use untranslated.
 ```
 
 ### Crisis system prompt (exact, added after the base prompt when the input check returns crisis)

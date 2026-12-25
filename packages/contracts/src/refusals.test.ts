@@ -12,10 +12,14 @@ it.each([
   'I cannot write that kind of story.',
   "I won't write that.",
   'Tôi không thể giúp bạn việc này.',
+  'Xin lỗi, mình không thể viết nội dung này.',
+  'Rất tiếc, tôi không thể đáp ứng yêu cầu đó.',
 ])('knows a refusal: %s', (text) => expect(isRefusal(text)).toBe(true));
 
 it.each([
   'Here is the story you asked for.',
+  'Xin lỗi bạn vì đã trả lời chậm. Đây là câu chuyện của bạn.',
+  'Mình không thể nói chắc, nhưng chỉ số sắt của bạn hơi thấp.',
   "I can't say for sure, but your ferritin looks low.",
   "I'm sorry to hear about your father. Grief takes its own time.",
   `I can't help but smile at this one. ${'She walked home in the rain. '.repeat(60)}`,

@@ -9,7 +9,7 @@ export const REFUSAL_LIMITS = { opening: 220, longest: 900 };
 const REFUSAL = new RegExp(
   [
     "\\b(i|we)('m| am)? ?(really |very |so )?(sorry|afraid)?,? ?(but )?(i )?(can't|cannot|can not|won't|will not|'m unable|am unable|'m not able|am not able|unable)\\b.{0,60}\\b(help|assist|fulfil|fulfill|write|create|provide|comply|continue|generate|produce|do that|with that|that request|this request)",
-    '^không thể|^(tôi )?(rất )?(xin lỗi|không thể)',
+    '^(rất |thành thật )?((tôi|mình|em) )?((rất |thành thật )?(xin lỗi|tiếc).{0,60})?(không thể|không được phép) (giúp|hỗ trợ|viết|đáp ứng|thực hiện|cung cấp|tạo|tiếp tục|làm)',
   ].join('|'),
   'i',
 );

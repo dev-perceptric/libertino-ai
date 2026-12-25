@@ -14,6 +14,10 @@ it('the base prompt tells the model to write allowed content in full, without so
   expect(BASE_SYSTEM_PROMPT).toContain('Do not soften');
 });
 
+it('the base prompt keeps a reply in one language', () => {
+  expect(BASE_SYSTEM_PROMPT).toContain("Reply in the language of the user's latest message");
+});
+
 it('when a request gives no details, the characters are clearly grown adults who want each other', () => {
   expect(BASE_SYSTEM_PROMPT).toContain('grown adults, 25 or older, who clearly want each other');
 });

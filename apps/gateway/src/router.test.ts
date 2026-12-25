@@ -9,7 +9,7 @@ it('streams text then usage from DeepInfra with exact body and headers', async (
   expect(calls[0].url).toBe('https://api.deepinfra.com/v1/openai/chat/completions');
   expect(Object.keys(calls[0].headers).map((h) => h.toLowerCase()).sort()).toEqual(['authorization', 'content-type']);
   expect(calls[0].headers.authorization).toBe('Bearer test-deepinfra-key');
-  expect(calls[0].body).toEqual({ model: 'deepseek-ai/DeepSeek-V4-Flash-0731', messages: [{ role: 'user', content: 'hi' }], stream: true, max_tokens: 1500, stream_options: { include_usage: true } });
+  expect(calls[0].body).toEqual({ model: 'deepseek-ai/DeepSeek-V4-Flash-0731', messages: [{ role: 'user', content: 'hi' }], stream: true, max_tokens: 1500, temperature: 0.6, top_p: 0.9, stream_options: { include_usage: true } });
   expect(calls[0].body).not.toHaveProperty('user');
 });
 

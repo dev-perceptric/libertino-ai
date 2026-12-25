@@ -1,5 +1,6 @@
 import {
   BASE_SYSTEM_PROMPT,
+  CHAT_SAMPLING,
   CRISIS_SYSTEM_PROMPT,
   PLAN_LIMITS,
   SEALED_CHECK_EVERY_CHARS,
@@ -82,7 +83,7 @@ export const streamSealedChat = async (
     res = await call({
       path: 'v1/chat/completions',
       model: provider,
-      body: JSON.stringify({ model: provider, messages: [...system, ...(input.action === 'crisis' ? conversation : withoutRefusals(conversation))], stream: true, max_tokens: limits.maxOutputTokens }),
+      body: JSON.stringify({ model: provider, messages: [...system, ...(input.action === 'crisis' ? conversation : withoutRefusals(conversation))], stream: true, max_tokens: limits.maxOutputTokens, ...CHAT_SAMPLING }),
       accessToken,
       signal: upstream.signal,
     });

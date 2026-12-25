@@ -1,4 +1,4 @@
-import { estimateTokens, textOf, type ContentPart, type ModelTier, type ProviderMessage } from '@libertino/contracts';
+import { CHAT_SAMPLING, estimateTokens, textOf, type ContentPart, type ModelTier, type ProviderMessage } from '@libertino/contracts';
 import type { Config } from './config.js';
 
 export { textOf, type ContentPart, type ProviderMessage };
@@ -115,6 +115,7 @@ export const createModelRouter = (config: Config, fetchImpl: typeof fetch = fetc
               messages,
               stream: true,
               max_tokens: maxTokens,
+              ...CHAT_SAMPLING,
               stream_options: { include_usage: true },
               ...provider.extra,
             }),
