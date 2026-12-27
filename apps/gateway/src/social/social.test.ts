@@ -47,7 +47,7 @@ beforeEach(async () => {
   logged = '';
   creations = { [PICTURE]: creation(PICTURE), [VIDEO]: creation(VIDEO, { kind: 'video' }), [SONG]: creation(SONG, { kind: 'song' }), [MINE]: creation(MINE, { source: 'upload' }) };
   social = createSocial({
-    poster: createPoster('pfm-key', pfm.fetch), store, creation: async (_user, id) => creations[id] ?? null, appUrl: 'https://app.test', card: true, now: () => new Date(),
+    poster: createPoster('pfm-key', pfm.fetch, 0), store, creation: async (_user, id) => creations[id] ?? null, appUrl: 'https://app.test', card: true, now: () => new Date(),
     check: async (words) => { if (words.includes('forbidden')) throw new OrderProblem('against the rules'); },
     logger: createLogger(new Writable({ write: (chunk, _e, done) => { logged += String(chunk); done(); } })),
   });
@@ -188,6 +188,25 @@ describe('posting', () => {
     const { id } = await social.post(USER, order);
     expect(pfm.posts.map((p) => p.external_id)).toEqual([id]);
     expect(await store.used(USER, later(-1))).toBe(1);
+  });
+  it('waits when Post for Me is busy, and says so when it stays busy', async () => {
+    const x = await join('x');
+    pfm.state.busy = 2;
+    await social.post(USER, { caption: 'Hi', accounts: [x] });
+    expect(pfm.posts).toHaveLength(1);
+    const before = await store.used(USER, later(-1));
+    const post = createPoster('k', pfm.fetch, 0);
+    pfm.state.busy = 99;
+    await expect(post.create({ ref: 'r', caption: '', accountIds: [x], media: [], at: null, networks: {} })).rejects.toMatchObject({ why: 'busy' });
+    pfm.state.busy = 0;
+    expect(await store.used(USER, later(-1))).toBe(before);
+    expect(pfm.posts).toHaveLength(1);
+  });
+  it('leaves a gap between requests, because everyone here shares one limit', async () => {
+    const times: number[] = [];
+    const poster = createPoster('k', (async (...a: Parameters<typeof fetch>) => { times.push(Date.now()); return pfm.fetch(...a); }) as typeof fetch, 40);
+    await Promise.all([1, 2, 3].map(() => poster.accounts('r')));
+    expect(times[2] - times[0]).toBeGreaterThanOrEqual(70);
   });
   it('shows the link, or what the network said', async () => {
     const [x, threads] = [await join('x'), await join('threads')];

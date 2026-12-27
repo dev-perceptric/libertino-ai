@@ -74,8 +74,8 @@ export const createSocial = (deps: SocialDeps): Social => {
       return await work();
     } catch (error) {
       if (!(error instanceof PosterError)) throw error;
-      deps.logger.error({ msg: 'social', code: error.refused ? 'poster_refused' : 'poster_failed' });
-      throw new OrderProblem(error.refused ? refused : TROUBLE);
+      deps.logger.error({ msg: 'social', code: `poster_${error.why}` });
+      throw new OrderProblem(error.why === 'refused' ? refused : TROUBLE);
     }
   };
 
@@ -134,10 +134,10 @@ export const createSocial = (deps: SocialDeps): Social => {
       return await poster.create(post);
     } catch (error) {
       if (!(error instanceof PosterError)) throw error;
-      deps.logger.error({ msg: 'social', code: error.refused ? 'poster_refused' : 'poster_failed' });
-      if (error.refused) {
+      deps.logger.error({ msg: 'social', code: `poster_${error.why}` });
+      if (error.why !== 'unknown') {
         await store.release(id);
-        throw new OrderProblem('The post was turned down before it went out. Check the caption length and that the picture or video suits each network.');
+        throw new OrderProblem(error.why === 'busy' ? TROUBLE : 'The post was turned down before it went out. Check the caption length and that the picture or video suits each network.');
       }
       const arrived = await poster.posts([id]).catch(() => null);
       if (arrived?.[0]) return arrived[0].id;

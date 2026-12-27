@@ -12,7 +12,7 @@ export const fakePostForMe = () => {
   const results: any[] = [];
   const sent: { method: string; path: string; query: URLSearchParams; body: any }[] = [];
   // `createStatus` is what a new post answers. `arrives` makes a failed one land all the same.
-  const state = { createStatus: 200, arrives: false, down: false };
+  const state = { createStatus: 200, arrives: false, down: false, busy: 0 };
   const json = (body: unknown, status = 200) => Response.json(body, { status });
   const listed = (all: any[]) => json({ data: all, meta: { total: all.length, offset: 0, limit: 100, next: null } });
 
@@ -46,6 +46,8 @@ export const fakePostForMe = () => {
     if (!String(url).startsWith(API)) throw new Error('not Post for Me');
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
     const call = { method: init.method ?? 'GET', path: url.pathname.slice('/v1'.length), query: url.searchParams, body };
+    // Too many at once: the next few get "slow down" before anything is looked at.
+    if (state.busy > 0) { state.busy--; return Response.json({}, { status: 429, headers: { 'retry-after': '0' } }); }
     sent.push(call);
     return answer(call.method, call.path, call.query, body);
   }) as typeof fetch;

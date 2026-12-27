@@ -5,6 +5,11 @@ import { NETWORK_IDS, type Network, type SocialAccount } from '@libertino/contra
 
 const API = 'https://api.postforme.dev/v1';
 const TIMEOUT_MS = 30_000;
+// Post for Me allows five requests a second for everyone here together, so they leave one at a time with a gap between.
+const GAP_MS = 250;
+const BUSY = 429;
+const BUSY_TRIES = 4;
+const MAX_WAIT_S = 5;
 const PAGE = 100;
 const MAX_PAGES = 5;
 const MAX_PROBLEM = 300;
@@ -33,9 +38,10 @@ export type Poster = {
   numbers(accountId: string, limit: number): Promise<Numbers[]>;
 };
 
-// `refused` means Post for Me looked at the request and said no, so nothing was sent.
+// "refused" means Post for Me looked at the request and said no, and "busy" that it never got to it. Nothing was sent in
+// either case. After "unknown" it may have been.
 export class PosterError extends Error {
-  constructor(public readonly refused: boolean) {
+  constructor(public readonly why: 'refused' | 'busy' | 'unknown') {
     super('post for me failed');
   }
 }
@@ -57,8 +63,18 @@ const numbersIn = (value: unknown, name: string, depth: number, into: Record<str
 
 const toAccount = (a: any): SocialAccount => ({ id: String(a.id), network: (a.platform === 'tiktok_business' ? 'tiktok' : a.platform) as Network, name: String(a.username ?? '') });
 
-export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch): Poster => {
-  const call = async (method: string, path: string, body?: unknown): Promise<any> => {
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch, gapMs = GAP_MS): Poster => {
+  let free = 0;
+  const turn = async (): Promise<void> => {
+    const now = Date.now(), at = Math.max(now, free);
+    free = at + gapMs;
+    if (at > now) await pause(at - now);
+  };
+
+  const call = async (method: string, path: string, body?: unknown, tries = BUSY_TRIES): Promise<any> => {
+    await turn();
     let response: Response;
     try {
       response = await fetchImpl(`${API}${path}`, {
@@ -68,13 +84,18 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch): P
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
-      throw new PosterError(false);
+      throw new PosterError('unknown');
     }
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
-      throw new PosterError(response.status >= 400 && response.status < 500 && response.status !== 408);
+      if (response.status === BUSY) {
+        if (tries <= 1) throw new PosterError('busy');
+        await pause(Math.min(Number(response.headers.get('retry-after') ?? 1) || 0, MAX_WAIT_S) * 1000);
+        return call(method, path, body, tries - 1);
+      }
+      throw new PosterError(response.status >= 400 && response.status < 500 && response.status !== 408 ? 'refused' : 'unknown');
     }
-    return response.json().catch(() => { throw new PosterError(false); });
+    return response.json().catch(() => { throw new PosterError('unknown'); });
   };
 
   const all = async (path: string, filters: [string, string][]): Promise<any[]> => {
@@ -102,7 +123,7 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch): P
           : network === 'linkedin' ? { linkedin: { connection_type: 'organization' } }
             : network === 'bluesky' && bluesky ? { bluesky: { handle: bluesky.handle, app_password: bluesky.appPassword } } : undefined;
       const url = (await call('POST', '/social-accounts/auth-url', { platform: network, external_id: ref, permissions: ['posts', 'feeds'], platform_data: data }))?.url;
-      if (typeof url !== 'string' || !url.startsWith('https://')) throw new PosterError(false);
+      if (typeof url !== 'string' || !url.startsWith('https://')) throw new PosterError('unknown');
       return url;
     },
     disconnect: async (id) => { await call('POST', `/social-accounts/${encodeURIComponent(id)}/disconnect`); },
