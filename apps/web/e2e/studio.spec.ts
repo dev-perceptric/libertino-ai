@@ -1,0 +1,125 @@
+import type { Creation, CreationList, StudioInfo } from '@libertino/contracts';
+import { expect, test, type Page } from '@playwright/test';
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, content-type',
+  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+};
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+const creation = (id: string, more: Partial<Creation> = {}): Creation => ({
+  id, kind: 'image', source: 'model', model: 'google/veo-3.1-lite', status: 'done', credits: 7, refunded: false, url: `http://localhost:3999/files/${id}.png`, mime: 'image/png',
+  seconds: null, width: 1, height: 1, problem: null, createdAt: '2026-12-27T10:00:00.000Z', expiresAt: '2027-01-26T10:00:00.000Z', ...more,
+});
+
+// Plays the gateway. Tests change `state` to act out what happens on the server.
+const setup = async (page: Page, more: Partial<StudioInfo> = {}) => {
+  const state = {
+    info: { open: true, credits: 0, card: true, crypto: true, connectUrl: 'https://api.libertino.chat/mcp', ...more } as StudioInfo,
+    creations: [] as Creation[],
+    older: [] as Creation[],
+    bought: null as unknown,
+    uploadProblem: null as string | null,
+  };
+  await page.addInitScript(() => {
+    localStorage.setItem('libertino.e2e-account', JSON.stringify({ userId: 'user_e2e', email: 'e2e@example.com', token: 'e2e-token' }));
+    localStorage.setItem('libertino.age_ok', '1');
+  });
+  await page.route('http://localhost:3999/**', async (route) => {
+    const [method, url] = [route.request().method(), new URL(route.request().url())];
+    const json = (body: unknown, status = 200) => route.fulfill({ status, headers: CORS, json: body });
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    if (url.pathname.startsWith('/files/')) return route.fulfill({ status: 200, headers: CORS, contentType: 'image/png', body: PIXEL });
+    if (url.pathname === '/v1/studio') return json(state.info);
+    if (url.pathname === '/v1/studio/credits') {
+      state.bought = route.request().postDataJSON();
+      return json({ url: 'https://pay.example.test/1' });
+    }
+    if (url.pathname === '/v1/studio/upload') return state.uploadProblem ? json({ error: 'problem', message: state.uploadProblem }, 422) : json((state.creations = [creation('mine', { source: 'upload', credits: 0 }), ...state.creations])[0]);
+    if (method === 'DELETE') {
+      state.creations = state.creations.filter((c) => !url.pathname.endsWith(c.id));
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    const list: CreationList = url.searchParams.has('before') ? { creations: state.older, next: null } : { creations: state.creations, next: state.older.length ? 'more' : null };
+    return json(list);
+  });
+  return state;
+};
+
+test('a new person sees what to do first, and pays for the amount they pick', async ({ page }) => {
+  const state = await setup(page);
+  await page.route('https://pay.example.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Payment page</h1>' }));
+  await page.goto('/studio');
+  await expect(page.getByText('There’s nothing here yet.')).toBeVisible();
+  await page.getByRole('radio', { name: '$10' }).check();
+  await page.getByRole('button', { name: 'Pay with card' }).click();
+  await expect(page.getByRole('heading', { name: 'Payment page' })).toBeVisible();
+  expect(state.bought).toEqual({ dollars: 10, way: 'card' });
+});
+
+test('coming back from a payment shows the new credits as they land', async ({ page }) => {
+  const state = await setup(page);
+  await page.goto('/studio?paid=1');
+  await expect(page.getByText('We’re adding your credits now.')).toBeVisible();
+  state.info.credits = 500;
+  await expect(page.getByText('Your credits are ready to use.')).toBeVisible();
+  await expect(page.locator('.studio-credits')).toHaveText('500 credits');
+  await expect(page).toHaveURL(/\/studio$/);
+});
+
+test('connecting shows the address and the steps for each chat', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://app.libertino.localhost:3100' });
+  await setup(page);
+  await page.goto('/studio');
+  await expect(page.getByRole('link', { name: 'Connectors in Claude' })).toBeVisible();
+  await page.getByRole('tab', { name: 'ChatGPT' }).click();
+  await expect(page.getByText('Business, Enterprise and Edu plans for now')).toBeVisible();
+  await page.getByRole('tab', { name: 'Codex' }).click();
+  await expect(page.getByText('codex mcp add libertino --url https://api.libertino.chat/mcp')).toBeVisible();
+});
+
+test('the gallery shows, follows, pages and deletes creations', async ({ page }) => {
+  const state = await setup(page, { credits: 100 });
+  state.creations = [creation('new', { status: 'working', url: null }), creation('bad', { status: 'failed', url: null, refunded: true, problem: 'The model couldn’t finish this one.' }), creation('done')];
+  state.older = [creation('old', { source: 'editor', model: null, credits: 1 })];
+  await page.goto('/studio');
+  await expect(page.getByText('We’re making this now')).toBeVisible();
+  await expect(page.getByText('Credits returned')).toBeVisible();
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.getByText('Edited picture')).toBeVisible();
+  // The one being made finishes by itself, and the older ones stay on the page.
+  state.creations[0] = creation('new');
+  await expect(page.getByText('We’re making this now')).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('.made')).toHaveCount(4);
+  const first = page.locator('.made').first();
+  await expect(first.getByRole('link', { name: 'Download' })).toHaveAttribute('href', /new\.png\?download$/);
+  await first.getByRole('button', { name: 'Delete' }).click();
+  await first.getByRole('button', { name: 'Keep it' }).click();
+  await first.getByRole('button', { name: 'Delete' }).click();
+  await first.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.locator('.made')).toHaveCount(3);
+});
+
+test('a file can be added, and a file that can’t be used says why', async ({ page }) => {
+  const state = await setup(page, { credits: 100 });
+  await page.goto('/studio');
+  const add = (name: string) => page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/png', buffer: PIXEL });
+  await expect(page.getByRole('button', { name: 'Add a file' })).toBeVisible();
+  await add('a.png');
+  await expect(page.getByText('Your picture')).toBeVisible();
+  state.uploadProblem = 'That file is too big.';
+  await add('b.png');
+  await expect(page.getByText('That file is too big.')).toBeVisible();
+});
+
+test('signing out leads to sign-in, and the studio fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, { open: false, card: false, crypto: false });
+  await page.goto('/studio');
+  await expect(page.getByText('You’ll be able to add credits here soon.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login\?to=studio$/);
+  await expect(page.getByText('make pictures, videos, voices and songs')).toBeVisible();
+});

@@ -114,11 +114,12 @@ const READS = { readOnlyHint: true, openWorldHint: false };
 const MAKES = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 
 const day = (iso: string): string => iso.slice(0, 10);
+const credits = (n: number): string => `${n} ${n === 1 ? 'credit' : 'credits'}`;
 const lengthOf = (c: Creation): string => (c.seconds ? `, ${c.seconds.toFixed(1)} seconds` : '');
 
 const describe = (c: Creation): string => {
-  if (c.status === 'done') return `Done: ${c.kind} ${c.id}${c.width ? ` (${c.width}×${c.height})` : ''}${lengthOf(c)}, ${c.credits} credits. Link, kept until ${day(c.expiresAt)}: ${c.url}`;
-  if (c.status === 'failed') return `Didn’t work: ${c.kind} ${c.id}. ${c.problem ?? ''}${c.refunded ? ` The ${c.credits} credits went back.` : ''}`;
+  if (c.status === 'done') return `Done: ${c.kind} ${c.id}${c.width ? ` (${c.width}×${c.height})` : ''}${lengthOf(c)}, ${credits(c.credits)}. Link, kept until ${day(c.expiresAt)}: ${c.url}`;
+  if (c.status === 'failed') return `Didn’t work: ${c.kind} ${c.id}. ${c.problem ?? ''}${c.refunded ? ` You have ${credits(c.credits)} back.` : ''}`;
   return `Still being made: ${c.kind} ${c.id}. Call check_creation with this id in a moment. Don’t make it again.`;
 };
 
@@ -126,7 +127,7 @@ const say = (text: string, structuredContent?: Record<string, unknown>): CallToo
 
 const modelLine = (m: StudioModel): string => {
   const price = samplePrice(m);
-  const from = price === null ? '' : `from ${creditsFor(price)} credits`;
+  const from = price === null ? '' : `from ${credits(creditsFor(price))}`;
   const details = m.kind === 'image' ? [m.resolutions.join('/'), m.maxReferences > 0 ? `takes up to ${m.maxReferences} pictures` : 'words only', m.needsPicture ? 'needs a picture' : '']
     : m.kind === 'video' ? [
       m.resolutions.join('/'), m.seconds.length > 0 ? `${m.seconds.length > 4 ? `${m.seconds[0]}–${m.seconds.at(-1)}` : m.seconds.join('/')} s` : '', m.audio ? 'with sound' : '',
@@ -158,7 +159,7 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string): Mcp
   };
 
   const shown = async (creations: Creation[], creditsLeft?: number): Promise<CallToolResult> => {
-    const text = [...creations.map(describe), ...(creditsLeft === undefined ? [] : [`${creditsLeft} credits left.`])].join('\n');
+    const text = [...creations.map(describe), ...(creditsLeft === undefined ? [] : [`${credits(creditsLeft)} left.`])].join('\n');
     const result = say(text, { creations: await names(creations), ...(creditsLeft === undefined ? {} : { creditsLeft }) });
     // A small copy lets the assistant see what it made and judge it.
     for (const c of creations) {
@@ -223,9 +224,9 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string): Mcp
     if (orders.length === 0) throw new OrderProblem('Say what to price: image, video, change, voice, song or edit.');
     const quotes = await Promise.all(orders.map((order) => studio.quote(userId, order)));
     const total = quotes.reduce((sum, q) => sum + q.credits, 0) * a.count;
-    const { credits } = await studio.info(userId);
-    const each = quotes.map((q) => `${q.model ?? 'Editing'}: ${q.credits === 0 ? 'free' : `${q.credits} credits each`}`);
-    return say(`${each.join('\n')}\nTotal for ${a.count}: ${total} credits ($${(total / 100).toFixed(2)}). There are ${credits} credits left.`);
+    const { credits: balance } = await studio.info(userId);
+    const each = quotes.map((q) => `${q.model ?? 'Editing'}: ${q.credits === 0 ? 'free' : `${credits(q.credits)} each`}`);
+    return say(`${each.join('\n')}\nTotal for ${a.count}: ${credits(total)} ($${(total / 100).toFixed(2)}). There are ${balance} credits left.`);
   }));
 
   server.registerTool('make_image', {
@@ -279,7 +280,7 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string): Mcp
   }, (a) => answer(async () => {
     const heard = await studio.listen(userId, a.id, a);
     const times = heard.words.map((w) => `${w.start.toFixed(2)} ${w.text}`).join(' | ');
-    return say(`${heard.text}\n\n${times ? `Word start times in seconds: ${times}\n\n` : ''}${heard.credits} credits used, ${heard.creditsLeft} left.`);
+    return say(`${heard.text}\n\n${times ? `Word start times in seconds: ${times}\n\n` : ''}${credits(heard.credits)} used, ${heard.creditsLeft} left.`);
   }));
 
   server.registerTool('import_file', {
@@ -322,8 +323,8 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string): Mcp
     description: 'Says how many credits are left and where to add more. One credit is one US cent.',
     inputSchema: z.object({}), annotations: READS,
   }, () => answer(async () => {
-    const { credits } = await studio.info(userId);
-    return say(`${credits} credits left ($${(credits / 100).toFixed(2)}). More can be added from $5 on the studio page at app.libertino.chat/studio.`);
+    const { credits: balance } = await studio.info(userId);
+    return say(`${balance} credits left ($${(balance / 100).toFixed(2)}). More can be added from $5 on the studio page at app.libertino.chat/studio.`);
   }));
 
   server.registerTool('get_recipe', {

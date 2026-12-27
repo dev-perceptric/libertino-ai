@@ -25,6 +25,9 @@ export const KINDS = [
   ['caption', 'Captions', 'Turn speech into text'],
 ];
 
+// Where people talk to it: the name and its logo. The headline goes through them one by one.
+export const CHATS = [['ChatGPT', 'openai'], ['Claude', 'claude'], ['Grok Bot', 'grok'], ['Codex', 'openai']];
+
 export const PROMPTS = ['My sneakers on a sunny beach', 'A video ad for my coffee shop', 'Read this in a calm voice', 'A birthday song for my mom', 'Turn this photo into golden hour'];
 
 // Word, scene, what it is, what to ask.
@@ -39,8 +42,9 @@ export const MAKING = [
 
 export const ROWS = [
   { id: 'photos', nav: 'Product photos', hue: 'red', scene: 'photos', title: 'One photo becomes a whole photoshoot', text: 'Paste a link to your product or send a photo you took on your phone. You’ll get a matching set of pictures, and we check each one against the original so that your product still looks like your product.', points: ['Studio, lifestyle and seasonal scenes', 'Sized for your shop and your social pages'] },
-  { id: 'videos', nav: 'Videos', hue: 'sky', scene: 'clip', title: 'Bring a picture to life', text: 'Start from words or from a picture, and get a finished clip with sound. If you’d like a change, just say so, and there’s no editing software to learn.', points: ['Clips of up to 45 seconds, and up to 4K', 'Tall, wide and square'] },
-  { id: 'voices', nav: 'Voices', hue: 'blue', scene: 'voices', title: 'Find the right voice for it', text: 'Choose a voice that suits your brand and hear your script read back to you. You can ask for it to be slower, warmer or a little more excited.', points: ['Hundreds of voices in many languages', 'Captions added for you'] },
+  { id: 'videos', nav: 'Videos', hue: 'sky', scene: 'clip', title: 'Bring a picture to life', text: 'Start from words or from a picture, and get a finished clip with sound. You can make it longer, sharper or completely different by asking.', points: ['Clips of up to 45 seconds, and up to 4K', 'Tall, wide and square'] },
+  { id: 'editor', nav: 'Video editor', hue: 'orange', scene: 'editor', title: 'Edit your videos by talking', text: 'Tell your chat how you’d like it cut, and Libertino puts it together. It trims and joins your clips, adds a voice, music and captions, and gives you one finished video that’s ready to post.', points: ['Cuts, crossfades, voiceovers and captions', 'Tall, wide or square from the same clips', 'Editing uses no credits, and automatic captions use about one a minute'] },
+  { id: 'voices', nav: 'Voices', hue: 'blue', scene: 'voices', title: 'Find the right voice for it', text: 'Choose a voice that suits your brand and hear your script read back to you. If it isn’t quite right, ask for another take.', points: ['Hundreds of voices in many languages', 'Slower, warmer or more excited'] },
   { id: 'music', nav: 'Music', hue: 'yellow', scene: 'beats', title: 'Give it a song of its own', text: 'Describe the mood and we’ll write the music, whether it’s a full song with vocals or a quiet track to sit behind your video.', points: ['Full songs or 30-second clips', 'Made to fit under your video'] },
   { id: 'edits', nav: 'Edits', hue: 'green', scene: 'evening', title: 'Change anything by asking', text: 'You can swap the background, change the season, remove something or turn day into night. Tell us in your own words and we’ll take care of the rest.', points: ['Works on your own photos and videos', 'Your original is always kept'] },
   { id: 'choose', nav: 'The right model', hue: 'sand', figure: 'shift', title: 'We’ll help you choose the model', text: 'Every model is good at something different. We’ll suggest one that suits your idea and your budget, and you’re always free to pick another.', points: ['Try the same idea on several models', 'See the price of each before you start'] },
@@ -62,17 +66,17 @@ export const PEOPLE = [
 ];
 
 export const SAMPLES = [
-  { id: 'shoot', icon: 'picture', name: 'Product photos', scene: 'city', ask: 'Here’s a photo of our new high-tops. Could you show them in a city at night?', then: 'I love it. Could we have three more, each in a different place?', made: 'A set of four pictures', with: 'Nano Banana 2', credits: 48 },
-  { id: 'party', icon: 'heart', name: 'Social video', scene: 'cake', ask: 'We’re a small bakery. Could you make a happy little video for our birthday cakes?', then: 'That’s so sweet. Can the confetti fall a bit slower?', made: 'An 8-second video', with: 'Seedance 2.0 Mini', credits: 110 },
-  { id: 'story', icon: 'pen', name: 'Children’s story', scene: 'whale', ask: 'I’m writing a bedtime story about a whale that carries a town on its back.', then: 'She’s perfect. Please use the same whale on the next page.', made: 'A picture for each page', with: 'Nano Banana 2', credits: 12 },
-  { id: 'launch', icon: 'spark', name: 'Launch film', scene: 'rocket', ask: 'We’re launching our app on Tuesday. Could you make a rocket taking off, with a countdown?', then: 'Great. Now a tall version for TikTok, please.', made: 'A 5-second video', with: 'Seedance 2.5', credits: 210 },
+  { id: 'shoot', icon: 'picture', name: 'Product photos', scene: 'city', ask: 'Here’s a photo of our new high-tops. Could you show them in a city at night?', then: 'I love it. Could we have three more, each in a different place?', made: 'A set of four pictures', with: 'Nano Banana 2', credits: 52 },
+  { id: 'party', icon: 'heart', name: 'Social video', scene: 'cake', ask: 'We’re a small bakery. Could you make a happy little video for our birthday cakes?', then: 'That’s so sweet. Can the confetti fall a bit slower?', made: 'An 8-second video', with: 'Seedance 2.0 Mini', credits: 109 },
+  { id: 'story', icon: 'pen', name: 'Children’s story', scene: 'whale', ask: 'I’m writing a bedtime story about a whale that carries a town on its back.', then: 'She’s perfect. Please use the same whale on the next page.', made: 'A picture for each page', with: 'Nano Banana 2', credits: 13 },
+  { id: 'launch', icon: 'spark', name: 'Launch film', scene: 'rocket', ask: 'We’re launching our app on Tuesday. Could you make a rocket taking off, with a countdown?', then: 'Great. Now a tall version for TikTok, please.', made: 'A 5-second video', with: 'Seedance 2.5', credits: 209 },
 ];
 
 export const STEPS = [
-  ['talk', 'Tell us your idea', 'Write it the way you’d say it to a friend, and add a photo, a link or a script if you have one.'],
+  ['talk', 'Tell your chat', 'Write it the way you’d say it to a friend, and add a photo, a link or a script if you have one.'],
   ['search', 'See the price first', 'We’ll suggest a model and show you what it costs in credits, and nothing starts until you say yes.'],
-  ['spark', 'We make it for you', 'Pictures usually arrive quickly, and videos take a little longer. You can close the page and come back.'],
-  ['download', 'Keep it or change it', 'Download your work, share it, or ask for changes until you’re happy with it.'],
+  ['spark', 'We make it for you', 'Pictures usually arrive quickly, and videos take a little longer. They appear right there in your chat.'],
+  ['download', 'Keep it or change it', 'Ask for changes until you’re happy with it, and download it from your chat or your gallery.'],
 ];
 export const PAY = ['Finished pictures, videos, voices and songs', 'Changes you ask for after that'];
 export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Having an account, planning and asking for prices', 'A monthly subscription'];
@@ -91,23 +95,24 @@ export const PAID = ['Every model is included', 'You see each price before you s
 // What it is, the model, the credits. One credit is one cent.
 export const PRICES = [
   ['A picture', 'Nano Banana 3', 7],
-  ['A detailed picture', 'Nano Banana 2', 12],
+  ['A detailed picture', 'Nano Banana 2', 13],
   ['One minute of speech', 'Eleven v4', 13],
   ['A full song', 'Lyria 4', 18],
   ['A 5-second video with sound', 'Veo 3.1 Lite', 45],
-  ['An 8-second video with sound', 'Seedance 2.0 Mini', 110],
-  ['A 5-second video for an ad', 'Seedance 2.5', 210],
+  ['An 8-second video with sound', 'Seedance 2.0 Mini', 109],
+  ['A 5-second video for an ad', 'Seedance 2.5', 209],
 ];
 
 export const QUESTIONS = [
+  ['Which chats does it work in?', 'Libertino works in Claude on every plan, and in Codex, Grok Bot and other apps that can connect to an MCP server. ChatGPT allows it on Business, Enterprise and Edu plans for now. You connect once with your Libertino account, and after that you can simply ask.'],
   ['What can I make with Libertino?', 'You can make pictures, videos, voiceovers, songs and captions, and you can edit the photos and videos you already have. You describe what you’d like in your own words, and we take care of the rest.'],
   ['Do I need to know how to use AI?', 'Not at all. If you can describe your idea to a friend, you can use Libertino. We’ll ask if anything is unclear, and suggest a model that suits it.'],
   ['How do credits work?', 'One credit is worth one cent, so $5 gives you 500 credits, and that’s all you need to start. You’ll always see the price before anything is made, and your credits don’t expire.'],
   ['What if something doesn’t work?', 'If a picture or video fails to finish, your credits come back to you automatically. If it finishes but isn’t what you hoped for, you can ask for changes, which use credits in the same way.'],
   ['Which model should I choose?', 'You don’t have to choose at all, because we’ll suggest one for you. If you have a favorite, you can ask for it by name.'],
   ['Can I use what I make for my business?', 'Yes, in most cases. A few models have their own rules about commercial use, and we’ll let you know before you start if that’s the case.'],
-  ['Can I use it in ChatGPT or Claude?', 'Yes. Once you connect your Libertino account, you can ask for pictures and videos without leaving your chat. Your credits work in both places.'],
-  ['Who can see my work?', 'Your gallery is private, and only you can open it unless you choose to share something. We don’t use your work to train AI, and you can delete it whenever you like.'],
+  ['Can it edit videos I already have?', 'Yes. You can bring in your own clips, photos and recordings, and ask for them to be trimmed, joined, captioned or set to music. The edit itself is free once you’ve added credits, and you only pay when a model makes something new.'],
+  ['Who can see my work?', 'Your gallery is private to your account. Each finished file has a long, secret link so that your chat can show it, and anyone you give that link to can open it. We don’t use your work to train AI, we delete files after 30 days, and you can delete them sooner whenever you like.'],
   ['Is anything off limits?', 'Libertino is open to most ideas. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.'],
 ];
 

@@ -1,11 +1,11 @@
 'use client';
 import { SignIn } from '@clerk/react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Logo } from '@/components/Logo';
 import { Pixel } from '@/components/Pixel';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
-import { CHAT_PATH, SITE_URL } from '@/lib/addresses';
+import { CHAT_PATH, SITE_URL, STUDIO_PATH } from '@/lib/addresses';
 
 const SEMIBOLD = 600;
 const ROUND = '6px';
@@ -43,13 +43,25 @@ const clerkLook = {
   },
 };
 
+const never = () => () => {};
+// Undefined while the page renders on the server, where the address isn't known yet.
+const useAddress = (): URLSearchParams | undefined => {
+  const search = useSyncExternalStore(never, () => location.search, () => undefined);
+  return search === undefined ? undefined : new URLSearchParams(search);
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const account = useAccount();
+  const address = useAddress();
+  const toStudio = address?.get('to') === 'studio';
+  const next = toStudio ? STUDIO_PATH : CHAT_PATH;
+  // ChatGPT, Claude and other apps send people here to sign in, and Clerk's box takes them back.
+  const goingBack = address?.has('redirect_url') ?? true;
 
   useEffect(() => {
-    if (account.status === 'signed-in') router.replace(CHAT_PATH);
-  }, [account.status, router]);
+    if (account.status === 'signed-in' && !goingBack) router.replace(next);
+  }, [account.status, router, next, goingBack]);
 
   return (
     <div className="auth">
@@ -64,9 +76,9 @@ export default function LoginPage() {
         </header>
         <main className="auth-main">
           <h1 className="auth-title">It’s good to see you</h1>
-          <p className="auth-lead">Sign in or create an account to start a conversation. Your chats will stay on this device.</p>
+          <p className="auth-lead">{toStudio || (address && goingBack) ? 'Sign in or create an account to make pictures, videos, voices and songs.' : 'Sign in or create an account to start a conversation. Your chats will stay on this device.'}</p>
           <div className="auth-form">
-            {FAKE_AUTH ? <p>Test sign-in is on.</p> : <SignIn routing="hash" fallbackRedirectUrl={CHAT_PATH} signUpFallbackRedirectUrl={CHAT_PATH} appearance={clerkLook} />}
+            {FAKE_AUTH ? <p>Test sign-in is on.</p> : <SignIn routing="hash" fallbackRedirectUrl={next} signUpFallbackRedirectUrl={next} appearance={clerkLook} />}
           </div>
         </main>
         <footer className="auth-foot">

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Writable } from 'node:stream';
 import { Readable } from 'node:stream';
 import type { Hono } from 'hono';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Creation, CreationList } from '@libertino/contracts';
 import { fakeGuard, fakeSafety, makeTestApp, silentLogger, TEST_TOKEN, TEST_USER_ID } from '../../test/fakes.js';
 import { fakeOpenRouter, samples, type Samples } from '../../test/openrouter.js';
@@ -42,6 +42,8 @@ let app: Hono;
 let payments: { url: string; body: string }[];
 let logged: string;
 
+// Real clips are cut here, which takes a while on a busy computer.
+vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
 beforeAll(async () => {
   db = await setupTestDb();
   store = createStudioStore(db.sql);

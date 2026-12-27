@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { creditsFor } from '@libertino/contracts';
 import { OUTPUTS } from '../homepage/build.mjs';
 import { FAMOUS, KINDS, MODELS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
 
@@ -39,6 +40,6 @@ const COST: Record<string, number> = {
   'An 8-second video with sound': 60.5,
   'A 5-second video for an ad': 115.6,
 };
-it('every example costs less to make than people pay for it', () => {
-  for (const [what, , credits] of PRICES as [string, string, number][]) expect(credits / COST[what]!, what).toBeGreaterThan(1.7);
+it('every example shows the price the studio charges', () => {
+  for (const [what, , credits] of PRICES as [string, string, number][]) expect(credits, what).toBe(creditsFor(COST[what]! / 100));
 });

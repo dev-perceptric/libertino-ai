@@ -143,6 +143,15 @@
     if (letters === ideas[idea].length) rest = READ;
   });
 
+  // The chats take turns in the headline.
+  const who = document.querySelector('[data-who]'), chats = [...who.children];
+  let chat = 0;
+  whileSeen(who, 2400, () => {
+    chats[chat].classList.remove('on');
+    chat = (chat + 1) % chats.length;
+    chats[chat].classList.add('on');
+  });
+
   // The model list shows one kind at a time. Typing looks through all of them, and so does picking a maker.
   const library = document.querySelector('[data-library]'), find = library.querySelector('input');
   const kinds = [...library.querySelectorAll('button')], makers = [...document.querySelectorAll('[data-makers] button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase() }));

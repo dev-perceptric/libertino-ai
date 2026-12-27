@@ -7,3 +7,6 @@ export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? (local ? 'http://app.l
 
 // On APP_URL. next.config.ts shows the page in src/app/(account)/chat/agent here.
 export const CHAT_PATH = '/';
+export const STUDIO_PATH = '/studio';
+// Sign-in leads to the chat, or to the studio when the address asks for it.
+export const STUDIO_LOGIN = '/login?to=studio';

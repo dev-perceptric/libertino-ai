@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
   // Each page has one home. /chat/agent is where the chat was before it got its own address.
   redirects: async () => [
     { source: '/chat/agent', missing: onApp, destination: `${APP_URL}/`, permanent: false },
+    { source: '/studio', missing: onApp, destination: `${APP_URL}/studio`, permanent: false },
     { source: '/login', missing: onApp, destination: `${APP_URL}/login`, permanent: false },
     { source: '/chat/agent', has: onApp, destination: '/', permanent: false },
     { source: '/home.html', has: onApp, destination: `${SITE_URL}/`, permanent: false },

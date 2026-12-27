@@ -18,6 +18,7 @@ const post = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*'
 const ask = (method, params) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject }); post({ id, method, params }); });
 const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
 const fit = () => post({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(root.getBoundingClientRect().height) } });
+const credits = (n) => n.toLocaleString('en-US') + (n === 1 ? ' credit' : ' credits');
 const button = (label, run) => { const b = el('button', 'act', label); b.type = 'button'; b.onclick = run; return b; };
 
 const media = (item) => {
@@ -33,8 +34,8 @@ const card = (item) => {
   const foot = el('figcaption');
   const word = WORDS[item.kind];
   const says = item.status === 'working' ? 'Your ' + word + ' is being made' + (item.kind === 'video' ? '. This usually takes a few minutes.' : '.')
-    : item.status === 'failed' ? (item.problem || 'This one didn’t work out.') + (item.refunded ? ' Your ' + item.credits + ' credits are back.' : '')
-    : (item.modelName || 'Made in the editor') + (item.credits ? ' · ' + item.credits + ' credits' : '');
+    : item.status === 'failed' ? (item.problem || 'This one didn’t work out.') + (item.refunded ? ' You have ' + credits(item.credits) + ' back.' : '')
+    : (item.modelName || 'Made in the editor') + (item.credits ? ' · ' + credits(item.credits) : '');
   foot.append(el('span', '', says));
   if (item.status === 'done') foot.append(button('Open', () => ask('ui/open-link', { url: item.url })), button('Download', () => ask('ui/open-link', { url: item.url + '?download' })));
   box.append(foot);
@@ -45,7 +46,7 @@ const draw = () => {
   const list = [...items.values()];
   root.className = list.length > 1 ? 'many' : '';
   root.replaceChildren(...list.map(card));
-  if (creditsLeft !== null) root.append(el('p', 'left', creditsLeft.toLocaleString('en-US') + ' credits left'));
+  if (creditsLeft !== null) root.append(el('p', 'left', credits(creditsLeft) + ' left'));
   fit();
 };
 

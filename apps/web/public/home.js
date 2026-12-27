@@ -947,6 +947,7 @@ const HUES = {
   yellow: ['#ffb000', '#ffc53d', '#ffd97a', '#ffa000'],
   green: ['#8fe6c4', '#67d3a9', '#b6f1db', '#3fbf8b'],
   sky: ['#c9b6ff', '#a98df5', '#e0d5ff', '#8a68e8'],
+  orange: ['#ff9a5c', '#ff8038', '#ffb585', '#f2662a'],
   sand: ['#e9e4d6', '#ddd6c4', '#f1ede2', '#cfc7b1'],
 };
 function squares(scene, still) {
@@ -1640,6 +1641,15 @@ function scene(canvas, still) {
     letters += 1;
     typed.textContent = ideas[idea].slice(0, letters);
     if (letters === ideas[idea].length) rest = READ;
+  });
+
+  // The chats take turns in the headline.
+  const who = document.querySelector('[data-who]'), chats = [...who.children];
+  let chat = 0;
+  whileSeen(who, 2400, () => {
+    chats[chat].classList.remove('on');
+    chat = (chat + 1) % chats.length;
+    chats[chat].classList.add('on');
   });
 
   // The model list shows one kind at a time. Typing looks through all of them, and so does picking a maker.

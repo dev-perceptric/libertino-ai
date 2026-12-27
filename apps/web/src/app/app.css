@@ -73,6 +73,7 @@
   position: absolute; z-index: 20; background: var(--lb-white); border: 1px solid var(--lb-line);
   border-radius: var(--lb-round); box-shadow: var(--lb-shadow-pop); padding: 6px; display: flex; flex-direction: column; min-width: 180px;
 }
+a.menu-item { text-decoration: none; }
 .menu-item {
   display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent;
   padding: 10px 12px; border-radius: var(--lb-round); color: var(--lb-ink); text-align: left; font-size: 15px;

@@ -7,7 +7,7 @@ const css = () => readFileSync(new URL('page.css', import.meta.url), 'utf8').tri
 const each = (list, draw) => list.map(draw).join('\n');
 const icon = (name) => pixel(name, 2);
 const go = (href, label, cls = '', extra = '') => `<a href="${href}" class="btn${cls && ` ${cls}`}"${extra}>${label}${pixel('next', 2, 'go')}</a>`;
-const SIGN_UP = '/chat/agent';
+const SIGN_UP = '/studio';
 const scene = (name, w = 176, h = 164, alt = '') => `<canvas data-scene="${name}" width="${w}" height="${h}"${alt ? ` role="img" aria-label="${alt}"` : ' aria-hidden="true"'}></canvas>`;
 const marked = (mark, list) => `<ul>${list.map((t) => `<li>${pixel(mark, 2)}${t}</li>`).join('')}</ul>`;
 // The name is always written next to the logo, so the logo itself stays quiet for screen readers.
@@ -25,6 +25,7 @@ const SCENES = {
   clip: `<div class="card shot">${scene('perfume', 176, 112)}<div class="play" aria-hidden="true">${pixel('next', 2)}<span><i></i></span></div><p>“Rose petals falling past the bottle in the morning sun”</p></div>`,
   voices: `<div class="card voices"><p>“Good morning, and welcome. We’re so glad you’re here.”</p><div class="wave" aria-hidden="true">${wave(44)}</div><ul>${['Warm', 'Calm', 'Playful', 'Serious'].map((v, i) => `<li${i ? '' : ' class="on"'}>${v}</li>`).join('')}</ul></div>`,
   beats: beats(),
+  editor: `<div class="card shot editor">${scene('film', 176, 96)}<div class="tracks" aria-hidden="true"><div>${[['video', 3], ['whale', 2], ['rocket', 3]].map(([name, wide]) => `<span style="flex:${wide}">${scene(name, 88, 34)}</span>`).join('')}</div><div class="said">${wave(56)}</div><div class="tune"><span>Soft piano</span></div><div class="words-on"><span>A long time ago,</span><span>a small boat</span><span>set off for home.</span></div><i class="head"></i></div><p>“Join these three, read my story over them, and add captions”</p></div>`,
   evening: `<div class="card shot">${scene('evening', 176, 112)}<p>“Make it evening, and turn on the lights”</p></div>`,
 };
 const row = (r) => `<article class="row reveal" id="${r.id}">
@@ -49,8 +50,8 @@ export const render = () => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Libertino: Make Pictures, Videos, Voices and Songs with AI</title>
-<meta name="description" content="Tell Libertino what you’d like, and get the finished picture, video, voice or song. ${C.TOTAL} AI models in one place, and you only pay for what you make.">
+<title>Libertino: Finished Videos, Images, Voices and Songs from Your AI Chat</title>
+<meta name="description" content="Just tell ChatGPT, Claude, Grok Bot or Codex what you want and get the finished video, image, voice or song. ${C.TOTAL} AI models, a video editor, and you only pay for what you make.">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg?v=2">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,7 +65,7 @@ ${css()}
 <header class="bar">
 <a href="/" class="name">${pixel('mark', 2)}Libertino</a>
 <nav aria-label="Main"><a href="#features">What you can make</a><a href="#models">Models</a><a href="#chat">In your chat</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
-<a href="/login" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start creating</a>
+<a href="/login?to=studio" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start creating</a>
 </header>
 
 <main>
@@ -73,8 +74,8 @@ ${css()}
 <button type="button" class="bird" data-bird aria-label="Rooster">${pixel('rooster', 4)}</button>
 <div class="air" aria-hidden="true">${pixel('balloon', 4)}</div>
 <div class="tower" aria-hidden="true">${pixel('tower', 4)}</div>
-<h1>The AI Studio for <span class="nowrap">${pixel('torch', 4, 'torch')}Creative</span> Liberty</h1>
-<p class="lead">Just tell Libertino what you’d like, and get the finished picture, video, voice or song. More than 200 of the best AI models are here, all in one place.</p>
+<h1><span class="sr">Just tell ChatGPT, Claude, Grok Bot or Codex what you want and get the finished video, image, voice or song.</span><span aria-hidden="true"><span class="tell">Just tell <span class="who" data-who>${C.CHATS.map(([name, id], i) => `<b${i ? '' : ' class="on"'}>${logo(id, false)}${name}</b>`).join('')}</span></span><span class="tell">what you want and get the finished video, image, voice or song.</span></span></h1>
+<p class="lead">Access 200+ AI models for creative work without leaving the conversation.</p>
 <a href="${SIGN_UP}" class="ask" aria-label="Describe what you’d like to make"><b data-typed='${JSON.stringify(C.PROMPTS)}'>${C.PROMPTS[0]}</b><i>${pixel('up', 2)}</i></a>
 <p class="note">You can start with $5, and you only pay for what you make.</p>
 </div>
@@ -127,7 +128,7 @@ ${C.KINDS.map(([kind]) => C.MODELS[kind].map(model(kind)).join('\n')).join('\n')
 ${C.CHAT.map(([who, text]) => `<p class="${who}">${text}</p>`).join('')}
 <figure>${scene('cake', 176, 110)}<figcaption>${pixel('mark', 2)}Made with Libertino</figcaption></figure>
 </div>
-<div class="side"><ul class="chats"><li>${logo('openai')}ChatGPT</li><li>${logo('claude')}Claude</li></ul><h2>It works in the chat you already use</h2><p>Connect Libertino to ChatGPT or Claude once, and then you can simply ask for what you need. Your pictures and videos appear in the conversation, and they’re saved in your gallery too.</p>${go(SIGN_UP, 'Connect your chat')}</div>
+<div class="side"><ul class="chats">${C.CHATS.map(([name, id]) => `<li>${logo(id)}${name}</li>`).join('')}</ul><h2>It works in the chat you already use</h2><p>Connect Libertino once, and then you can simply ask for what you need. Your pictures and videos appear in the conversation, and they’re in your gallery too.</p>${go(SIGN_UP, 'Connect your chat')}</div>
 </section>
 
 <section id="who" class="declare">
@@ -208,8 +209,8 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 
 <footer>
 <div class="cols">
-<nav aria-label="Product"><h3>Product</h3><a href="#features">What you can make</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="#how">How it works</a><a href="#chat">In ChatGPT and Claude</a><a href="#examples">Examples</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Product"><h3>Product</h3><a href="#features">What you can make</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login?to=studio">Log in</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="#how">How it works</a><a href="#chat">In your chat</a><a href="#examples">Examples</a><a href="#questions">Questions</a></nav>
 <nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
 <div class="small">

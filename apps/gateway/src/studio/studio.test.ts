@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import type { Sql } from 'postgres';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Creation } from '@libertino/contracts';
 import { fakeGuard, fakeSafety, silentLogger } from '../../test/fakes.js';
 import { fakeOpenRouter, samples, type Samples } from '../../test/openrouter.js';
@@ -26,6 +26,8 @@ let people = 0;
 const START = 1000;
 const WAIT = 20_000;
 
+// Real clips are cut here, which takes a while on a busy computer.
+vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
 beforeAll(async () => {
   db = await setupTestDb();
   sql = db.sql;

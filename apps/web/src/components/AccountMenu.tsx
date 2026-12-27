@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { usePopover } from '@/hooks/usePopover';
-import { SITE_URL } from '@/lib/addresses';
+import { SITE_URL, STUDIO_PATH } from '@/lib/addresses';
 import { Pixel } from './Pixel';
 
 export type AccountActions = {
@@ -47,6 +47,10 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
             <Pixel name="spark" />
             {isPro ? 'Your Pro plan' : 'Get Pro'}
           </button>
+          <a role="menuitem" className="menu-item" href={STUDIO_PATH}>
+            <Pixel name="picture" />
+            Your studio
+          </a>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onExport)}>
             <Pixel name="download" />
             Export chats to a file

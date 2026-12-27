@@ -471,7 +471,7 @@ test('picking a word on the homepage shows its scene and something to ask', asyn
   await expect(page.locator('#mood-photo canvas')).toBeHidden();
   await page.getByRole('tab', { name: 'voices' }).press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'songs' })).toBeFocused();
-  await expect(page.getByRole('link', { name: /soul song/ })).toHaveAttribute('href', '/chat/agent');
+  await expect(page.getByRole('link', { name: /soul song/ })).toHaveAttribute('href', '/studio');
 });
 
 test('the words hold still while scrolling goes through every one of them', async ({ page }) => {
@@ -553,11 +553,13 @@ test('a homepage question opens its answer', async ({ page }) => {
 test('the homepage shows at / and leads to the app', async ({ page }) => {
   await setup(page, [done]);
   await page.goto(SITE);
-  await expect(page.getByRole('heading', { name: 'The AI Studio for Creative Liberty' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Just tell ChatGPT, Claude, Grok Bot or Codex what you want' })).toBeVisible();
+  await expect(page.locator('[data-who] .on')).toHaveText('ChatGPT');
+  await expect(page.locator('[data-who] .on')).toHaveText('Claude');
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await page.getByRole('link', { name: 'Describe what you’d like to make' }).click();
-  await expect(page).toHaveURL(`${APP}/`);
-  await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+  await expect(page).toHaveURL(`${APP}/studio`);
+  await expect(page.getByRole('heading', { name: 'Your credits' })).toBeVisible();
 });
 
 test('on a phone, the model menu fits the screen and the Pro window opens over the chat list', async ({ page }) => {
@@ -594,6 +596,8 @@ test('each page has one address, and old links lead to the chat', async ({ page 
   await expect(page).toHaveURL(`${APP}/`);
   await page.goto('/chat/agent');
   await expect(page).toHaveURL(`${APP}/`);
+  await page.goto(`${SITE}/login?to=studio`);
+  await expect(page).toHaveURL(`${APP}/studio`);
   await page.goto('/terms');
   await expect(page).toHaveURL(`${SITE}/terms`);
 });
