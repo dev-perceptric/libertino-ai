@@ -18,6 +18,8 @@ import { FAL_MODELS, withFal } from './studio/fal.js';
 import { createMaker } from './studio/maker.js';
 import { createMedia } from './studio/media.js';
 import { createStudio } from './studio/studio.js';
+import { createPoster } from './social/poster.js';
+import { createSocial } from './social/social.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
@@ -33,6 +35,13 @@ const studio = config.studio && media
       apiUrl: config.billing.apiUrl, appUrl: config.billing.appUrl, media, store: stores.studio, guard,
       catalog: createCatalog(fetch, Date.now, config.studio.falKey ? FAL_MODELS : []), maker: withFal(createMaker(config.studio.apiKey), config.studio.falKey),
       safety: stores.safety, download: downloadPublic, logger, now, card: Boolean(config.billing.stripe), crypto: Boolean(config.billing.nowpayments),
+    })
+  : null;
+
+const social = config.social && studio
+  ? createSocial({
+      poster: createPoster(config.social.apiKey), store: stores.social, creation: (userId, id) => studio.wait(userId, id, 0), check: studio.checkWords,
+      appUrl: config.billing.appUrl, card: Boolean(config.billing.stripe), logger, now,
     })
   : null;
 
@@ -65,6 +74,8 @@ const app = createApp({
   connectAuth: createConnectAuthenticator({ keys, issuer: config.clerkIssuer }),
   studio,
   media,
+  socialPlans: stores.social,
+  social,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
@@ -77,6 +88,7 @@ if (studio) {
   void quietly('models_failed', () => studio.models());
   void quietly('tidy_failed', () => studio.tidy());
   setInterval(() => void quietly('tidy_failed', () => studio.tidy()), TIDY_MS).unref();
+  if (social) setInterval(() => void quietly('social_tidy_failed', () => social.tidy()), TIDY_MS).unref();
 }
 
 serve({ fetch: app.fetch, port: config.port });

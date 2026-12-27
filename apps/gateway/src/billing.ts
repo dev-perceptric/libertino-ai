@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Context, Handler } from 'hono';
-import { BILLING_PERIODS, CREDIT_AMOUNTS, CREDITS_PER_DOLLAR, PREPAID_DAYS, PRO_PRICE_CENTS, type BillingInfo, type BillingPeriod } from '@libertino/contracts';
+import { BILLING_PERIODS, CREDIT_AMOUNTS, CREDITS_PER_DOLLAR, PREPAID_DAYS, PRO_PRICE_CENTS, type BillingInfo, type BillingPeriod, type SocialPlanId } from '@libertino/contracts';
 import { z } from 'zod';
 import type { AppDeps } from './app.js';
 import type { AuthEnv } from './auth.js';
 
-// Pro payments. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices that each
+// Payments for Pro, credits and the social plans (social/routes.ts). Card plans are Stripe subscriptions; crypto payments are one-off NOWPayments invoices that each
 // buy a fixed stretch of Pro. Payment providers only ever see a checkout id, never a user id or email.
 // Webhooks change plans; they are checked by signature and safe to receive twice.
 
@@ -25,7 +25,7 @@ const PeriodSchema = z.object({ period: z.enum(BILLING_PERIODS) });
 const welcomeUrl = (deps: AppDeps) => `${deps.config.billing.appUrl}/?pro=welcome`;
 const chatUrl = (deps: AppDeps) => `${deps.config.billing.appUrl}/`;
 
-class ProviderError extends Error {}
+export class ProviderError extends Error {}
 
 const unavailable = (c: Context) => c.json({ error: 'billing_unavailable' }, HTTP.unavailable);
 
@@ -35,7 +35,7 @@ const readPeriod = async (c: Context): Promise<BillingPeriod | null> => {
   return parsed.success ? parsed.data.period : null;
 };
 
-const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string) => {
+export const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string) => {
   const stripe = deps.config.billing.stripe;
   if (!stripe) throw new ProviderError('stripe is off');
   const response = await deps.billingFetch(`${STRIPE_API}${path}`, {
@@ -52,7 +52,7 @@ const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, str
   return response.json() as Promise<Record<string, unknown>>;
 };
 
-const redirectOrFail = async (c: Context, deps: AppDeps, make: () => Promise<string>) => {
+export const redirectOrFail = async (c: Context, deps: AppDeps, make: () => Promise<string>) => {
   try {
     return c.json({ url: await make() });
   } catch {
@@ -119,8 +119,9 @@ export const createPortalRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) 
   if (!deps.config.billing.stripe) return unavailable(c);
   const customer = await deps.billing.customerFor(c.get('userId'));
   if (!customer) return c.json({ error: 'no_subscription' }, HTTP.notFound);
+  const back = c.req.query('from') === 'studio' ? `${deps.config.billing.appUrl}/studio` : chatUrl(deps);
   return redirectOrFail(c, deps, async () => {
-    const session = await stripeCall(deps, '/billing_portal/sessions', { customer, return_url: chatUrl(deps) });
+    const session = await stripeCall(deps, '/billing_portal/sessions', { customer, return_url: back });
     return String(session.url);
   });
 };
@@ -204,14 +205,14 @@ export const stripeSignatureOk = (raw: string, header: string, secret: string, n
   return signatures.some((signature) => sameHex(signature, expected));
 };
 
-type StripeSubscription = {
+export type StripeSubscription = {
   id: string;
   customer: string;
   status: string;
   cancel_at_period_end?: boolean;
   current_period_end?: number;
   metadata?: { checkout_id?: string };
-  items?: { data?: { current_period_end?: number }[] };
+  items?: { data?: { id: string; quantity?: number; current_period_end?: number; price?: { product?: string } }[] };
 };
 
 type StripeEvent = { id: string; type: string; created: number; data: { object: Record<string, unknown> } };
@@ -226,7 +227,15 @@ const userForSubscription = async (deps: AppDeps, sub: StripeSubscription): Prom
   return checkout?.userId ?? deps.billing.userForCustomer(sub.customer);
 };
 
-const saveStripeSubscription = async (deps: AppDeps, sub: StripeSubscription, eventAt: Date, deleted: boolean) => {
+// Our products at Stripe. A subscription is for whatever its lines say, however it was bought or changed since.
+export const STRIPE_PRODUCTS = { creator: 'libertino-creator', agency: 'libertino-agency', extra: 'libertino-extra-account' } as const;
+export const lineFor = (sub: StripeSubscription, product: keyof typeof STRIPE_PRODUCTS) => sub.items?.data?.find((item) => item.price?.product === STRIPE_PRODUCTS[product]);
+const boughtIn = (sub: StripeSubscription): { product: 'pro' | SocialPlanId; extraAccounts: number } => {
+  const product = lineFor(sub, 'agency') ? 'agency' : lineFor(sub, 'creator') ? 'creator' : 'pro';
+  return { product, extraAccounts: product === 'agency' ? lineFor(sub, 'extra')?.quantity ?? 0 : 0 };
+};
+
+export const saveStripeSubscription = async (deps: AppDeps, sub: StripeSubscription, eventAt: Date, deleted: boolean) => {
   const userId = await userForSubscription(deps, sub);
   if (!userId) {
     deps.logger.info({ msg: 'billing', code: 'unknown_customer' });
@@ -240,6 +249,7 @@ const saveStripeSubscription = async (deps: AppDeps, sub: StripeSubscription, ev
     periodEnd: periodEndOf(sub),
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end) && !deleted,
     eventAt,
+    ...boughtIn(sub),
   });
 };
 

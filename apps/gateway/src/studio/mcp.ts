@@ -4,6 +4,8 @@ import { creditsFor, KEEP_DAYS, type Creation } from '@libertino/contracts';
 import { z } from 'zod4';
 import type { AppDeps } from '../app.js';
 import { bearerOf } from '../auth.js';
+import type { Social } from '../social/social.js';
+import { registerSocial, SOCIAL_INSTRUCTIONS } from '../social/tools.js';
 import { samplePrice, type StudioModel } from './catalog.js';
 import { EDIT_SIZES, JOINS, MAX_CLIPS, SHAPES } from './editor.js';
 import { RECIPES, recipeText } from './recipes.js';
@@ -21,7 +23,7 @@ const BIG_PRICE = 100;
 const SAMPLE_VOICES = 40;
 
 const INSTRUCTIONS = [
-  'Libertino makes pictures, videos, voices and songs, and edits them together, with more than 200 AI models. Everything is paid with credits; one credit is one US cent.',
+  'Libertino makes pictures, videos, voices and songs, and edits them together, with more than 200 AI models. Making things is paid with credits; one credit is one US cent.',
   `Before anything that costs more than ${BIG_PRICE} credits, or before several creations at once, call check_price and tell the person the total. Go on once they agree. Small ones can be made straight away.`,
   'Every finished creation has an id. Pass ids to other tools to build on it: a picture can start a video, a voice and a song can go into an edit.',
   'Videos take a few minutes. When a creation is still being made, call check_creation with its id. Never make it again to check on it, because that costs credits twice.',
@@ -137,10 +139,10 @@ const modelLine = (m: StudioModel): string => {
   return `${m.id}: ${m.name} by ${m.maker}. ${[...details, m.keepsNothing ? 'keeps nothing' : '', m.kind === 'voice' || m.kind === 'listen' ? '' : from].filter(Boolean).join(', ')}`;
 };
 
-export const buildServer = (studio: Studio, userId: string, apiUrl: string): McpServer => {
+export const buildServer = (studio: Studio, userId: string, apiUrl: string, social: Social | null = null): McpServer => {
   const server = new McpServer(
     { name: 'libertino', title: 'Libertino', version: '1.0.0', websiteUrl: 'https://libertino.chat', icons: [{ src: 'https://libertino.chat/icon.svg', mimeType: 'image/svg+xml' }] },
-    { instructions: INSTRUCTIONS },
+    { instructions: social ? `${INSTRUCTIONS}\n${SOCIAL_INSTRUCTIONS}` : INSTRUCTIONS },
   );
 
   const names = async (creations: Creation[]) => {
@@ -333,6 +335,8 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string): Mcp
     inputSchema: z.object({ id: z.enum(RECIPES.map((r) => r.id) as [string, ...string[]]) }), annotations: READS,
   }, async (a) => say(recipeText(RECIPES.find((r) => r.id === a.id)!)));
 
+  if (social) registerSocial(server, social, userId, answer);
+
   for (const recipe of RECIPES) {
     server.registerPrompt(recipe.id, { title: recipe.title, description: recipe.about, argsSchema: z.object({ about: z.string().optional().describe('What it’s for') }) }, ({ about }) => ({
       messages: [{ role: 'user' as const, content: { type: 'text' as const, text: `Let’s make this with Libertino.${about ? ` It’s for: ${about}` : ''}\n\n${recipeText(recipe)}` } }],
@@ -359,9 +363,9 @@ export const createMetadataRoute = (deps: AppDeps): Handler => (c) =>
   });
 
 export const createMcpRoute = (deps: AppDeps): Handler => {
-  const { studio } = deps;
+  const { studio, social } = deps;
   const { apiUrl } = deps.config.billing;
-  const handler = studio && createMcpHandler((ctx) => buildServer(studio, String(ctx.authInfo?.extra?.userId), apiUrl), {
+  const handler = studio && createMcpHandler((ctx) => buildServer(studio, String(ctx.authInfo?.extra?.userId), apiUrl, social), {
     maxRequestBodySize: MAX_MCP_BYTES,
     // The library's own messages can quote a request, so only a code is logged.
     onerror: () => deps.logger.error({ msg: 'mcp', code: 'mcp_error' }),

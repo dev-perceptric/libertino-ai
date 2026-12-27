@@ -31,6 +31,9 @@ export const createGalleryRoute = (deps: AppDeps): Handler<AuthEnv> => async (c)
 };
 
 export const createRemoveRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  if (await deps.social?.isWaitingFor(c.get('userId'), c.req.param('id') ?? '')) {
+    return c.json({ error: 'problem', message: 'A scheduled post still needs this one. Cancel the post first, and then you can delete it.' }, HTTP.unprocessable);
+  }
   const removed = await deps.studio?.remove(c.get('userId'), c.req.param('id') ?? '');
   return removed ? c.body(null, HTTP.noContent) : c.json({ error: 'not_found' }, HTTP.notFound);
 };

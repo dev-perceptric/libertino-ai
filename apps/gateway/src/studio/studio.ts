@@ -78,6 +78,8 @@ export type Studio = {
   bring(userId: string, link: string): Promise<Creation>;
   upload(userId: string, body: Buffer | NodeJS.ReadableStream): Promise<Creation>;
   listen(userId: string, id: string, options: { model?: string; language?: string }): Promise<{ text: string; words: { start: number; end: number; text: string }[]; credits: number; creditsLeft: number }>;
+  // Checks words that will be posted, against the same rules as everything else.
+  checkWords(words: string): Promise<void>;
   // Picks up videos left by a restart, gives back credits for what can't be picked up, and clears old files.
   resume(): Promise<void>;
   tidy(): Promise<void>;
@@ -550,6 +552,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
         return null;
       }
     },
+    checkWords: (words) => check(words),
     async remove(userId, id) {
       const row = await store.get(userId, id);
       if (!row || row.status === 'working') return false;

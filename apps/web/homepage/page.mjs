@@ -25,6 +25,7 @@ const SCENES = {
   clip: `<div class="card shot">${scene('perfume', 176, 112)}<div class="play" aria-hidden="true">${pixel('next', 2)}<span><i></i></span></div><p>“Rose petals falling past the bottle in the morning sun”</p></div>`,
   voices: `<div class="card voices"><p>“Good morning, and welcome. We’re so glad you’re here.”</p><div class="wave" aria-hidden="true">${wave(44)}</div><ul>${['Warm', 'Calm', 'Playful', 'Serious'].map((v, i) => `<li${i ? '' : ' class="on"'}>${v}</li>`).join('')}</ul></div>`,
   beats: beats(),
+  post: `<div class="card shot post">${scene('cake', 176, 96)}<p>“Fresh from the oven this Saturday. Come and say hello!”</p><ul>${C.NETWORKS.map(([name, id]) => `<li>${logo(id)}<span class="sr">${name}</span></li>`).join('')}</ul><div class="when"><b>Saturday, 9:00 AM</b><span>Waiting for your yes</span></div></div>`,
   editor: `<div class="card shot editor">${scene('film', 176, 96)}<div class="tracks" aria-hidden="true"><div>${[['video', 3], ['whale', 2], ['rocket', 3]].map(([name, wide]) => `<span style="flex:${wide}">${scene(name, 88, 34)}</span>`).join('')}</div><div class="said">${wave(56)}</div><div class="tune"><span>Soft piano</span></div><div class="words-on"><span>A long time ago,</span><span>a small boat</span><span>set off for home.</span></div><i class="head"></i></div><p>“Join these three, read my story over them, and add captions”</p></div>`,
   evening: `<div class="card shot">${scene('evening', 176, 112)}<p>“Make it evening, and turn on the lights”</p></div>`,
 };
@@ -53,6 +54,8 @@ const bills = () => `<div class="bills">
 </div>
 <p class="fine">Prices are for monthly billing in US dollars, from each company’s website on ${new Date(C.PLANS_CHECKED).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}. Each plan has its own allowance, and some include other things, such as a chatbot. If you use one tool all day, its own plan may suit you better.</p>`;
 const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
+
+const tier = (t) => `<div class="tier ${t.id}"><h3>${t.name}</h3><p class="for">${t.about}</p><p class="price">$${t.dollars}<span> a month</span></p>${go(t.dollars ? `${SIGN_UP}#social` : SIGN_UP, t.dollars ? `Choose ${t.name}` : 'Start with Basic', t.id === 'creator' ? 'dark' : '')}${marked('check', t.points)}</div>`;
 
 export const render = () => `<!doctype html>
 <!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
@@ -184,13 +187,14 @@ ${bills()}
 </section>
 
 <section id="pricing">
-<div class="top"><h2>You only pay for what you make</h2><p>One credit is one cent, and there’s no subscription.</p></div>
+<div class="top"><h2>Choose the plan that suits you</h2><p>Making things always uses credits, at one cent each. The monthly plans add social posting.</p></div>
+<div class="tiers">${C.TIERS.map(tier).join('')}</div>
 <div class="plans">
 <div class="plan" data-pay>
-<h3>Pay as you go</h3><p class="for">Start with $5, and add more whenever you like</p>
+<h3>Your credits</h3><p class="for">Start with $5, and add more whenever you like</p>
 <p class="price">$<b data-dollars>${C.AMOUNTS[0]}</b></p><p class="bill"><b data-credits>${count(C.AMOUNTS[0] * 100)}</b> credits, yours to keep</p>
 <fieldset class="amounts"><legend class="sr">How much to add</legend>${C.AMOUNTS.map((a, i) => `<label><input type="radio" name="amount" value="${a}"${i ? '' : ' checked'}><span>$${a}</span></label>`).join('')}</fieldset>
-${go(SIGN_UP, 'Get started', 'dark')}
+${go(SIGN_UP, 'Add credits', 'dark')}
 ${marked('check', C.PAID)}
 </div>
 <div class="limits"><table>

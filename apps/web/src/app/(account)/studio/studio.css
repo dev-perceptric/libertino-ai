@@ -37,6 +37,35 @@
 .studio-connect li { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; }
 .studio-connect li::before { content: counter(step); font: 500 17px/1 var(--lb-head); color: var(--lb-blue); }
 
+.studio-social { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding: clamp(32px, 4vw, 56px) var(--side); border-bottom: 1px solid var(--lb-line); }
+.studio-social h3 { margin: 0; font: 500 21px/1.3 var(--lb-head); }
+.studio-social ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+.social-cards { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.social-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(20px, 2.4vw, 32px); border: 1px solid var(--lb-line); border-radius: var(--lb-round); background: var(--lb-white); }
+.social-card .btn { margin-top: auto; }
+.social-price b { font: 500 44px/1 var(--lb-head); letter-spacing: -0.03em; color: var(--lb-ink); font-variant-numeric: tabular-nums; }
+.social-extra { display: flex; align-items: center; gap: 12px; }
+.social-extra input, .social-bluesky input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--lb-line-strong); border-radius: var(--lb-round); background: var(--lb-white); font: inherit; }
+.social-extra input { width: 84px; }
+.social-now { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); border: 1px solid var(--lb-line); border-radius: var(--lb-round); overflow: hidden; }
+.social-accounts { width: 100%; }
+.social-now > div, .social-accounts { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.social-now > div { padding: clamp(20px, 2.4vw, 32px); }
+.social-now > div + div { border-left: 1px solid var(--lb-line); }
+.social-plan { background: var(--lb-sand); }
+.social-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.studio .link { min-height: 44px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.social-rows li { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--lb-line); }
+.social-rows li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.social-rows small { display: block; color: var(--lb-ink-muted); font-size: 14px; }
+.social-networks { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.social-networks button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--lb-line-strong); border-radius: var(--lb-round); background: var(--lb-white); font: 500 16px/1.3 var(--lb-head); }
+.social-networks button:hover:not(:disabled) { background: var(--lb-sand); }
+.social-networks button[aria-expanded="true"] { border-color: var(--lb-ink); box-shadow: inset 0 0 0 1px var(--lb-ink); }
+.social-bluesky { width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.social-bluesky label { flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.social-ask { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
 .studio-gallery { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; padding: clamp(32px, 4vw, 56px) var(--side) 72px; }
 .studio-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; width: 100%; }
 .studio-head p { margin-top: 10px !important; max-width: 40em; }
@@ -60,10 +89,14 @@
 
 @media (max-width: 900px) {
   .studio-start { grid-template-columns: minmax(0, 1fr); }
+  .social-now { grid-template-columns: minmax(0, 1fr); }
+  .social-now > div + div { border-left: 0; border-top: 1px solid var(--lb-line); }
   .studio-start > section + section { border-left: 0; border-top: 1px solid var(--lb-line); }
 }
 @media (max-width: 620px) {
   .studio-email { display: none; }
+  .social-cards { grid-template-columns: minmax(0, 1fr); }
+  .social-networks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-head { flex-direction: column; align-items: flex-start; }
 }

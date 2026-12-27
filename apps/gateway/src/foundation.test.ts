@@ -36,6 +36,9 @@ it('config starts with only the OpenRouter key: the studio is on and the chat ha
   expect(c.studio).toEqual({ apiKey: 'x', falKey: null, mediaDir: '/media' });
   expect(loadConfig({ ...base, FAL_KEY: 'f' }).studio?.falKey).toBe('f');
   expect(loadConfig({ ...base, OPENROUTER_API_KEY: '' }).studio).toBeNull();
+  // Posting has nothing to post without the studio.
+  expect(loadConfig({ ...base, POST_FOR_ME_API_KEY: 'p' }).social).toEqual({ apiKey: 'p' });
+  expect(loadConfig({ ...base, OPENROUTER_API_KEY: '', POST_FOR_ME_API_KEY: 'p' }).social).toBeNull();
 });
 
 it('logger drops every non-allow-listed field', async () => {

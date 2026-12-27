@@ -211,7 +211,7 @@ describe('Stripe webhook', () => {
     expect(calls[0].url).toBe('https://api.stripe.com/v1/subscriptions/sub_1');
     expect(billing.state.subs).toEqual([{
       provider: 'stripe', externalId: 'sub_1', userId: 'user_a', status: 'active',
-      periodEnd: new Date(1800000000 * 1000), cancelAtPeriodEnd: false, eventAt: new Date(1700000000 * 1000),
+      periodEnd: new Date(1800000000 * 1000), cancelAtPeriodEnd: false, eventAt: new Date(1700000000 * 1000), product: 'pro', extraAccounts: 0,
     }]);
   });
 

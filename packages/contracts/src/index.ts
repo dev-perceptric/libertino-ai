@@ -12,3 +12,4 @@ export * from './sampling.ts';
 export * from './tokens.ts';
 export * from './guardRules.ts';
 export * from './refusals.ts';
+export * from './social.ts';

@@ -83,8 +83,12 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
     return rows[0]?.credits ?? 0;
   },
   async hasPaid(userId) {
-    const rows = await sql`select 1 from public.credit_entries where user_id = ${userId} and kind = 'purchase' limit 1`;
-    return rows.length > 0;
+    // Credits bought once, or a social plan that is running now.
+    const rows = await sql<{ paid: boolean }[]>`
+      select exists (select 1 from public.credit_entries where user_id = ${userId} and kind = 'purchase')
+          or exists (select 1 from public.subscriptions where user_id = ${userId} and product <> 'pro'
+                     and status in ('active', 'trialing', 'past_due') and current_period_end > now()) as paid`;
+    return rows[0].paid;
   },
   async createCheckout(userId, provider, dollars) {
     const rows = await sql<{ id: string }[]>`

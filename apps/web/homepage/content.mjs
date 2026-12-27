@@ -44,6 +44,7 @@ export const ROWS = [
   { id: 'photos', nav: 'Product photos', hue: 'red', scene: 'photos', title: 'One photo becomes a whole photoshoot', text: 'Paste a link to your product or send a photo you took on your phone. You’ll get a matching set of pictures, and we check each one against the original so that your product still looks like your product.', points: ['Studio, lifestyle and seasonal scenes', 'Sized for your shop and your social pages'] },
   { id: 'videos', nav: 'Videos', hue: 'sky', scene: 'clip', title: 'Bring a picture to life', text: 'Start from words or from a picture, and get a finished clip with sound. You can make it longer, sharper or completely different by asking.', points: ['Clips of up to 45 seconds, and up to 4K', 'Tall, wide and square'] },
   { id: 'editor', nav: 'Video editor', hue: 'orange', scene: 'editor', title: 'Edit your videos by talking', text: 'Tell your chat how you’d like it cut, and Libertino puts it together. It trims and joins your clips, adds a voice, music and captions, and gives you one finished video that’s ready to post.', points: ['Cuts, crossfades, voiceovers and captions', 'Tall, wide or square from the same clips', 'Editing uses no credits, and automatic captions use about one a minute'] },
+  { id: 'posting', nav: 'Social posting', hue: 'pink', scene: 'post', title: 'Post it to all your social pages', text: 'Once you’re happy with something, ask your chat to post it. Libertino writes the caption with you, shows you the post first, and sends it to every page you choose, now or at a time that suits you.', points: ['Instagram, TikTok, YouTube and six more networks', 'Post now, or schedule it for later', 'Ask how your posts are doing, right in your chat', 'Included in the Creator and Agency plans'] },
   { id: 'voices', nav: 'Voices', hue: 'blue', scene: 'voices', title: 'Find the right voice for it', text: 'Choose a voice that suits your brand and hear your script read back to you. If it isn’t quite right, ask for another take.', points: ['Hundreds of voices in many languages', 'Slower, warmer or more excited'] },
   { id: 'music', nav: 'Music', hue: 'yellow', scene: 'beats', title: 'Give it a song of its own', text: 'Describe the mood and we’ll write the music, whether it’s a full song with vocals or a quiet track to sit behind your video.', points: ['Full songs or 30-second clips', 'Made to fit under your video'] },
   { id: 'edits', nav: 'Edits', hue: 'green', scene: 'evening', title: 'Change anything by asking', text: 'You can swap the background, change the season, remove something or turn day into night. Tell us in your own words and we’ll take care of the rest.', points: ['Works on your own photos and videos', 'Your original is always kept'] },
@@ -79,7 +80,7 @@ export const STEPS = [
   ['download', 'Keep it or change it', 'Ask for changes until you’re happy with it, and download it from your chat or your gallery.'],
 ];
 export const PAY = ['Finished pictures, videos, voices and songs', 'Changes you ask for after that'];
-export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Having an account, planning and asking for prices', 'A monthly subscription'];
+export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Having an account, planning and asking for prices', 'A monthly plan, unless you’d like social posting'];
 
 export const VERSUS = [
   ['Accounts to look after', 'One, for every model', 'Often one for each company'],
@@ -87,11 +88,21 @@ export const VERSUS = [
   ['Choosing a model', 'We suggest one, and you decide', 'You try them one by one'],
   ['When a new model comes out', 'You’ll find it here', 'You sign up somewhere new'],
   ['Pictures, video, voice and music', 'All in the same place', 'Usually kept apart'],
+  ['Posting to your social pages', 'From the same chat, if you add a plan', 'Usually one more tool'],
 ];
 
 // What people can add at a time, in dollars. The first is the least they can start with.
 export const AMOUNTS = [5, 10, 25, 50];
-export const PAID = ['Every model is included', 'You see each price before you say yes', 'Your credits never expire', 'Add more whenever you need them', 'There’s no subscription to cancel'];
+export const PAID = ['Every model is included', 'You see each price before you say yes', 'Your credits never expire', 'Add more whenever you need them', 'They work the same on every plan'];
+
+// The networks people can post to: the name and its logo.
+export const NETWORKS = [['Instagram', 'instagram'], ['TikTok', 'tiktok'], ['YouTube', 'youtube'], ['Facebook', 'facebook'], ['X', 'x'], ['Threads', 'threads'], ['LinkedIn', 'linkedin'], ['Pinterest', 'pinterest'], ['Bluesky', 'bluesky']];
+// The plans, by dollars a month. The numbers match packages/contracts/src/social.ts, which a test checks.
+export const TIERS = [
+  { id: 'basic', name: 'Basic', dollars: 0, about: 'Make anything, and pay as you go', points: [`All ${TOTAL} models and the video editor`, 'Credits from $5, only when you need them', 'Works in the chat you already use'] },
+  { id: 'creator', name: 'Creator', dollars: 29, about: 'Make it, then post it too', points: ['Everything in Basic', '5 connected social accounts', 'Post now or schedule, up to 500 posts a month', 'See how your posts are doing'] },
+  { id: 'agency', name: 'Agency', dollars: 59, about: 'For many pages, or many clients', points: ['Everything in Creator', '30 connected social accounts', 'Up to 3,000 posts a month', 'More accounts for $3 a month each'] },
+];
 // What it is, the model, the credits. One credit is one cent.
 export const PRICES = [
   ['A picture', 'Nano Banana 3', 7],
@@ -135,6 +146,8 @@ export const QUESTIONS = [
   ['Which model should I choose?', 'You don’t have to choose at all, because we’ll suggest one for you. If you have a favorite, you can ask for it by name.'],
   ['Can I use what I make for my business?', 'Yes, in most cases. A few models have their own rules about commercial use, and we’ll let you know before you start if that’s the case.'],
   ['Can it edit videos I already have?', 'Yes. You can bring in your own clips, photos and recordings, and ask for them to be trimmed, joined, captioned or set to music. The edit itself is free once you’ve added credits, and you only pay when a model makes something new.'],
+  ['Can it post to my social pages?', 'Yes, with the Creator and Agency plans. You connect your accounts once, and then you can ask your chat to post to Instagram, TikTok, YouTube, Facebook, X, Threads, LinkedIn, Pinterest and Bluesky, now or later. It always shows you the post first. One post on three accounts counts as three. It doesn’t answer messages or comments for you.'],
+  ['Do I need a monthly plan?', 'No. Basic costs nothing a month, and you only add credits when you’d like to make something. The monthly plans add social posting, their price doesn’t include credits, and you can cancel them whenever you like.'],
   ['Who can see my work?', 'Your gallery is private to your account. Each finished file has a long, secret link so that your chat can show it, and anyone you give that link to can open it. We don’t use your work to train AI, we delete files after 30 days, and you can delete them sooner whenever you like.'],
   ['Is anything off limits?', 'Libertino is open to most ideas. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.'],
 ];

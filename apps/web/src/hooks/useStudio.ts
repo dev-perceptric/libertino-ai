@@ -1,7 +1,7 @@
 'use client';
 import type { Creation, StudioInfo } from '@libertino/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getCreations, getStudio, removeCreation } from '@/lib/studioClient';
+import { getCreations, getStudio, REMOVE_FAILED, removeCreation } from '@/lib/studioClient';
 
 // After paying, people come back with ?paid=1. The credits can land a few seconds later, so look again for half a minute.
 const PAID_PARAM = 'paid';
@@ -85,10 +85,12 @@ export const useStudio = (getToken: () => Promise<string | null>) => {
     if (page) setGallery((old) => ({ creations: [...(old?.creations ?? []), ...page.creations], next: page.next }));
   };
 
-  const remove = async (id: string): Promise<boolean> => {
-    const gone = (await withToken((t) => removeCreation(id, t))) ?? false;
-    if (gone) setGallery((old) => old && { ...old, creations: old.creations.filter((c) => c.id !== id) });
-    return gone;
+  // Answers with what went wrong, or null once it's gone.
+  const remove = async (id: string): Promise<string | null> => {
+    let problem: string | null = REMOVE_FAILED;
+    await withToken(async (t) => { problem = await removeCreation(id, t); });
+    if (!problem) setGallery((old) => old && { ...old, creations: old.creations.filter((c) => c.id !== id) });
+    return problem;
   };
 
   return { studio, gallery, failed, notice, refresh, more, remove, withToken };

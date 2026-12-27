@@ -18,6 +18,9 @@ import type { StudioStore } from './studio/store.js';
 import type { Studio } from './studio/studio.js';
 import { MAX_UPLOAD_BYTES } from './studio/studio.js';
 import type { Media } from './studio/media.js';
+import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createSocialPlanRoute, createSocialRoute } from './social/routes.js';
+import type { Social } from './social/social.js';
+import type { SocialStore } from './social/store.js';
 import { createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
 import { createMcpRoute, createMetadataRoute, RESOURCE_METADATA_PATH } from './studio/mcp.js';
 import {
@@ -67,6 +70,9 @@ export type AppDeps = {
   // Null until OPENROUTER_API_KEY is set.
   studio: Studio | null;
   media: Media | null;
+  // Who has a social plan, and posting itself. Posting is null until POST_FOR_ME_API_KEY is set.
+  socialPlans: Pick<SocialStore, 'plan'>;
+  social: Social | null;
 };
 
 // A file's name is the only key to it, so it never reaches the log.
@@ -135,6 +141,11 @@ export const createApp = (deps: AppDeps): Hono => {
   app.delete('/v1/studio/creations/:id', createRemoveRoute(deps));
   app.post('/v1/studio/upload', bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: (c) => c.json({ error: 'too_big' }, 413) }), createUploadRoute(deps));
   app.post('/v1/studio/credits', createCreditsRoute(deps));
+  app.get('/v1/social', createSocialRoute(deps));
+  app.post('/v1/social/plan', createSocialPlanRoute(deps));
+  app.post('/v1/social/connect', createConnectAccountRoute(deps));
+  app.delete('/v1/social/accounts/:id', createDisconnectRoute(deps));
+  app.delete('/v1/social/posts/:id', createCancelPostRoute(deps));
   if (deps.media) app.get('/files/:name', createFileRoute(deps.media));
   const metadata = createMetadataRoute(deps);
   app.get(RESOURCE_METADATA_PATH, metadata);

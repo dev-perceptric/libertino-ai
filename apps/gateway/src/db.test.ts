@@ -73,8 +73,10 @@ it('no table in public has a text column that could hold messages', async () => 
       'creations.file', 'creations.kind', 'creations.mime', 'creations.model', 'creations.problem', 'creations.provider_job', 'creations.source', 'creations.status', 'creations.user_id',
       'credit_balances.user_id', 'credit_checkouts.provider', 'credit_checkouts.user_id', 'credit_entries.kind', 'credit_entries.ref', 'credit_entries.user_id',
       'profiles.plan', 'profiles.user_id', 'safety_counters.category',
+      // `provider_id` is Post for Me's id for a post. The caption itself is never kept.
+      'social_people.user_id', 'social_posts.provider_id', 'social_posts.user_id',
       'stripe_customers.customer_id', 'stripe_customers.user_id',
-      'subscriptions.external_id', 'subscriptions.provider', 'subscriptions.status', 'subscriptions.user_id',
+      'subscriptions.external_id', 'subscriptions.product', 'subscriptions.provider', 'subscriptions.status', 'subscriptions.user_id',
       'usage_daily.user_id',
     ]);
 });
@@ -107,20 +109,20 @@ it('a webhook event is handled only the first time', async () => {
 it('an active card subscription gives Pro until its period ends; an older event never wins', async () => {
   const user = 'user_card';
   const end = new Date(Date.now() + 30 * DAY_MS);
-  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(2000) });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(2000), product: 'pro', extraAccounts: 0 });
   expect(await stores.plans.getPlan(user)).toBe('pro');
-  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(1000) });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(1000), product: 'pro', extraAccounts: 0 });
   expect(await stores.plans.getPlan(user)).toBe('pro');
   expect(await stores.billing.status(user)).toEqual({ plan: 'pro', source: 'stripe', periodEnd: end.toISOString(), renews: true });
-  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: true, eventAt: at(3000) });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: true, eventAt: at(3000), product: 'pro', extraAccounts: 0 });
   expect(await stores.billing.status(user)).toMatchObject({ plan: 'pro', renews: false });
-  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(4000) });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(4000), product: 'pro', extraAccounts: 0 });
   expect(await stores.plans.getPlan(user)).toBe('free');
   expect(await stores.billing.status(user)).toEqual({ plan: 'free' });
 });
 
 it('a subscription whose period has passed is free', async () => {
-  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_old', userId: 'user_lapsed', status: 'active', periodEnd: new Date(Date.now() - DAY_MS), cancelAtPeriodEnd: false, eventAt: at(1) });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_old', userId: 'user_lapsed', status: 'active', periodEnd: new Date(Date.now() - DAY_MS), cancelAtPeriodEnd: false, eventAt: at(1), product: 'pro', extraAccounts: 0 });
   expect(await stores.plans.getPlan('user_lapsed')).toBe('free');
 });
 

@@ -1,4 +1,4 @@
-import type { Creation, CreationList, StudioInfo } from '@libertino/contracts';
+import type { Creation, CreationList, SocialInfo, StudioInfo } from '@libertino/contracts';
 import { expect, test, type Page } from '@playwright/test';
 
 const CORS = {
@@ -21,6 +21,10 @@ const setup = async (page: Page, more: Partial<StudioInfo> = {}) => {
     older: [] as Creation[],
     bought: null as unknown,
     uploadProblem: null as string | null,
+    social: { open: false, card: true, plan: null, postsUsed: 0, accounts: [], upcoming: [] } as SocialInfo,
+    // What the social buttons sent, and what the next one answers instead of working.
+    asked: [] as unknown[],
+    socialProblem: null as string | null,
   };
   await page.addInitScript(() => {
     localStorage.setItem('libertino.e2e-account', JSON.stringify({ userId: 'user_e2e', email: 'e2e@example.com', token: 'e2e-token' }));
@@ -37,6 +41,20 @@ const setup = async (page: Page, more: Partial<StudioInfo> = {}) => {
       return json({ url: 'https://pay.example.test/1' });
     }
     if (url.pathname === '/v1/studio/upload') return state.uploadProblem ? json({ error: 'problem', message: state.uploadProblem }, 422) : json((state.creations = [creation('mine', { source: 'upload', credits: 0 }), ...state.creations])[0]);
+    if (url.pathname === '/v1/social') return json(state.social);
+    if (url.pathname.startsWith('/v1/social/')) {
+      state.asked.push(method === 'DELETE' ? url.pathname : route.request().postDataJSON());
+      if (state.socialProblem) return json({ error: 'problem', message: state.socialProblem }, 422);
+      if (method === 'DELETE') {
+        state.social = { ...state.social, accounts: state.social.accounts!.filter((a) => !url.pathname.endsWith(a.id)), upcoming: state.social.upcoming.filter((p) => !url.pathname.endsWith(p.id)) };
+        return route.fulfill({ status: 204, headers: CORS });
+      }
+      if (url.pathname.endsWith('/plan') && state.social.plan) {
+        state.social = { ...state.social, plan: { ...state.social.plan, ...(route.request().postDataJSON() as { extra: number }), id: 'agency' } };
+        return json({ url: null });
+      }
+      return json({ url: 'https://pay.example.test/1' });
+    }
     if (method === 'DELETE') {
       state.creations = state.creations.filter((c) => !url.pathname.endsWith(c.id));
       return route.fulfill({ status: 204, headers: CORS });
@@ -122,4 +140,75 @@ test('signing out leads to sign-in, and the studio fits a phone', async ({ page 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login\?to=studio$/);
   await expect(page.getByText('make pictures, videos, voices and songs')).toBeVisible();
+});
+
+const elsewhere = (page: Page) => page.route('https://pay.example.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Another page</h1>' }));
+const onCreator = (): SocialInfo => ({
+  open: true, card: true, postsUsed: 42, plan: { id: 'creator', extra: 0, periodEnd: '2027-01-27T10:00:00.000Z', renews: true },
+  accounts: [{ id: 'spc_1', network: 'instagram', name: 'sunnybakery' }, { id: 'spc_2', network: 'bluesky', name: 'sunny.bsky.social' }],
+  upcoming: [{ id: 'post_1', status: 'scheduled', caption: 'Fresh from the oven', at: '2027-01-02T09:00:00.000Z', places: [{ account: 'sunnybakery', network: 'instagram', url: null, problem: null }] }],
+});
+
+test('a social plan can be chosen with extra accounts, and shows up after paying', async ({ page }) => {
+  const state = await setup(page);
+  state.social.open = true;
+  await elsewhere(page);
+  await page.goto('/studio');
+  const social = page.locator('#social');
+  await expect(social.getByText('5 accounts and post up to 500 times')).toBeVisible();
+  await social.getByRole('spinbutton', { name: /extra accounts/ }).fill('4');
+  await expect(social.getByText('$71 a month')).toBeVisible();
+  await social.getByRole('button', { name: 'Choose Agency' }).click();
+  await expect(page.getByRole('heading', { name: 'Another page' })).toBeVisible();
+  expect(state.asked).toEqual([{ plan: 'agency', extra: 4 }]);
+  await page.goto('/studio?plan=1');
+  await expect(page.getByText('We’re setting up your plan now.')).toBeVisible();
+  state.social = { ...onCreator(), accounts: [], upcoming: [] };
+  await expect(page.getByText('Your plan is ready')).toBeVisible();
+  await expect(social.getByText('Nothing is connected yet.')).toBeVisible();
+  await expect(page).toHaveURL(/\/studio#social$/);
+});
+
+test('accounts connect on the network’s own page, and Bluesky asks for an app password', async ({ page }) => {
+  const state = await setup(page);
+  state.social = onCreator();
+  await elsewhere(page);
+  await page.goto('/studio');
+  const social = page.locator('#social');
+  state.socialProblem = 'Your plan has room for 5 accounts, and they’re all in use.';
+  await social.getByRole('button', { name: 'TikTok' }).click();
+  await expect(social.getByRole('alert')).toContainText('room for 5 accounts');
+  state.socialProblem = null;
+  await social.getByRole('button', { name: 'Bluesky', exact: true }).click();
+  await social.getByLabel('Your Bluesky handle').fill('@me.bsky.social');
+  await social.getByLabel('App password').fill('abcd-efgh');
+  await social.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Another page' })).toBeVisible();
+  expect(state.asked).toEqual([{ network: 'tiktok' }, { network: 'bluesky', bluesky: { handle: 'me.bsky.social', appPassword: 'abcd-efgh' } }]);
+  await page.goto('/studio?provider=instagram&isSuccess=true&accountIds=spc_1');
+  await expect(page.getByText('Your account is connected.')).toBeVisible();
+  await page.goto('/studio?provider=instagram&isSuccess=false&error=denied');
+  await expect(page.getByText('That account wasn’t connected.')).toBeVisible();
+  await expect(page).toHaveURL(/\/studio#social$/);
+});
+
+test('a plan changes after its price is shown, and accounts and posts can be removed', async ({ page }) => {
+  const state = await setup(page);
+  state.social = onCreator();
+  await page.goto('/studio');
+  const social = page.locator('#social');
+  await expect(social.getByText('42 of 500 posts are used this month')).toBeVisible();
+  await social.getByRole('button', { name: 'Cancel post' }).click();
+  await expect(social.getByText('Coming up')).toHaveCount(0);
+  await social.getByRole('button', { name: 'Disconnect sunnybakery on Instagram' }).click();
+  await social.getByRole('button', { name: 'Yes, disconnect' }).click();
+  await expect(social.getByText('1 of 5 accounts are connected.')).toBeVisible();
+  await social.getByRole('button', { name: 'Change to Agency' }).click();
+  await expect(social.getByText('is $59 a month')).toBeVisible();
+  await expect(social.getByText('charged the difference')).toBeVisible();
+  await social.getByRole('button', { name: 'Change my plan' }).click();
+  await expect(social.getByText('1 of 30 accounts are connected.')).toBeVisible();
+  expect(state.asked).toEqual(['/v1/social/posts/post_1', '/v1/social/accounts/spc_1', { plan: 'agency', extra: 0 }]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

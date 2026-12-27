@@ -29,12 +29,17 @@ function Shown({ creation }: { creation: Creation }) {
   return <span className="made-wait"><Pixel name={ICONS[kind]} size={36} /><audio src={url} controls preload="metadata" aria-label={titleOf(creation)} /></span>;
 }
 
-function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: string) => Promise<boolean> }) {
+function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: string) => Promise<string | null> }) {
+  const [problem, setProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const remove = async () => {
     setBusy(true);
-    if (!(await onRemove(creation.id))) setBusy(false);
+    const wrong = await onRemove(creation.id);
+    if (!wrong) return;
+    setProblem(wrong);
+    setBusy(false);
+    setAsking(false);
   };
   const price = creation.refunded ? 'Credits returned' : creation.credits > 0 ? `${creation.credits} ${creation.credits === 1 ? 'credit' : 'credits'}` : 'No credits used';
   return (
@@ -44,6 +49,7 @@ function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: strin
         <b>{titleOf(creation)}{creation.seconds ? <span>{clock(creation.seconds)}</span> : null}</b>
         <small>{[modelOf(creation), price].filter(Boolean).join(', ')}</small>
         {creation.url ? <small>Kept until {formatDay(creation.expiresAt)}</small> : null}
+        {problem ? <small className="error" role="alert">{problem}</small> : null}
       </div>
       {creation.status === 'working' ? null : asking ? (
         <div className="made-do">
@@ -66,7 +72,7 @@ type Props = {
   canAdd: boolean;
   onAdded: () => Promise<unknown>;
   onMore: () => Promise<void>;
-  onRemove: (id: string) => Promise<boolean>;
+  onRemove: (id: string) => Promise<string | null>;
   withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null>;
 };
 

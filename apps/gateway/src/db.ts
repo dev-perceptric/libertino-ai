@@ -1,6 +1,7 @@
 import postgres from 'postgres';
+import { createSocialStore } from './social/store.js';
 import { createStudioStore } from './studio/store.js';
-import type { BillingPeriod, BillingStatus, Plan, SafetyCategory } from '@libertino/contracts';
+import type { BillingPeriod, BillingStatus, Plan, SafetyCategory, SocialPlanId } from '@libertino/contracts';
 
 export type PlanStore = { getPlan(userId: string): Promise<Plan> };
 
@@ -19,6 +20,9 @@ export type SubscriptionUpdate = {
   periodEnd: Date;
   cancelAtPeriodEnd: boolean;
   eventAt: Date;
+  // Pro is the chat's plan. The others add social posting.
+  product: 'pro' | SocialPlanId;
+  extraAccounts: number;
 };
 
 export type BillingStore = {
@@ -47,7 +51,7 @@ export const createStores = (databaseUrl: string) => {
       const rows = await sql<{ pro: boolean }[]>`
         select exists (select 1 from public.profiles where user_id = ${userId} and plan = 'pro')
             or exists (select 1 from public.subscriptions
-                       where user_id = ${userId} and status = any(${PRO_STATUSES}) and current_period_end > now()) as pro`;
+                       where user_id = ${userId} and product = 'pro' and status = any(${PRO_STATUSES}) and current_period_end > now()) as pro`;
       const plan: Plan = rows[0]?.pro ? 'pro' : 'free';
       return plan;
     },
@@ -109,13 +113,15 @@ export const createStores = (databaseUrl: string) => {
     },
     async saveSubscription(u) {
       await sql`
-        insert into public.subscriptions (provider, external_id, user_id, status, current_period_end, cancel_at_period_end, event_at)
-        values (${u.provider}, ${u.externalId}, ${u.userId}, ${u.status}, ${u.periodEnd}, ${u.cancelAtPeriodEnd}, ${u.eventAt})
+        insert into public.subscriptions (provider, external_id, user_id, status, current_period_end, cancel_at_period_end, event_at, product, extra_accounts)
+        values (${u.provider}, ${u.externalId}, ${u.userId}, ${u.status}, ${u.periodEnd}, ${u.cancelAtPeriodEnd}, ${u.eventAt}, ${u.product}, ${u.extraAccounts})
         on conflict (provider, external_id) do update set
           status = excluded.status,
           current_period_end = excluded.current_period_end,
           cancel_at_period_end = excluded.cancel_at_period_end,
-          event_at = excluded.event_at
+          event_at = excluded.event_at,
+          product = excluded.product,
+          extra_accounts = excluded.extra_accounts
         where subscriptions.event_at <= excluded.event_at`;
     },
     async addPrepaid(userId, paymentId, days) {
@@ -134,7 +140,7 @@ export const createStores = (databaseUrl: string) => {
     async status(userId) {
       const subs = await sql<{ provider: PaymentProvider; current_period_end: Date; cancel_at_period_end: boolean }[]>`
         select provider, current_period_end, cancel_at_period_end from public.subscriptions
-        where user_id = ${userId} and status = any(${PRO_STATUSES}) and current_period_end > now()
+        where user_id = ${userId} and product = 'pro' and status = any(${PRO_STATUSES}) and current_period_end > now()
         order by current_period_end desc limit 1`;
       const sub = subs[0];
       if (sub) {
@@ -150,5 +156,5 @@ export const createStores = (databaseUrl: string) => {
     },
   };
 
-  return { plans, usage, safety, billing, studio: createStudioStore(sql), close: () => sql.end({ timeout: 5 }) };
+  return { plans, usage, safety, billing, studio: createStudioStore(sql), social: createSocialStore(sql), close: () => sql.end({ timeout: 5 }) };
 };

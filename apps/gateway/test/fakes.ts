@@ -177,6 +177,8 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   connectAuth: { verify: async () => null },
   studio: null,
   media: null,
+  socialPlans: { plan: async () => null },
+  social: null,
   ...overrides,
 });
 

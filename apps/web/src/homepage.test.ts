@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { creditsFor } from '@libertino/contracts';
+import { accountsIn, creditsFor, EXTRA_ACCOUNT_DOLLARS, NETWORKS, postsIn, SOCIAL_PLANS } from '@libertino/contracts';
 import { OUTPUTS } from '../homepage/build.mjs';
-import { FAMOUS, KINDS, MODELS, MONTH, PLANS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
+import { FAMOUS, KINDS, MODELS, MONTH, PLANS, PRICES, SAMPLES, TIERS, TOTAL, NETWORKS as SHOWN } from '../homepage/content.mjs';
 
 type Model = { name: string; maker: string; id: string };
 const all = Object.values(MODELS as Record<string, Model[]>).flat();
@@ -43,6 +43,18 @@ const COST: Record<string, number> = {
 };
 it('every example shows the price the studio charges', () => {
   for (const [what, , credits] of PRICES as [string, string, number][]) expect(credits, what).toBe(creditsFor(COST[what]! / 100));
+});
+
+it('the plans and networks are the ones the app sells', () => {
+  expect(TIERS.map((t) => t.id)).toEqual(['basic', ...Object.keys(SOCIAL_PLANS)]);
+  for (const id of Object.keys(SOCIAL_PLANS) as (keyof typeof SOCIAL_PLANS)[]) {
+    const tier = TIERS.find((t) => t.id === id)!, words = tier.points.join('\n');
+    expect([tier.name, tier.dollars]).toEqual([SOCIAL_PLANS[id].name, SOCIAL_PLANS[id].dollars]);
+    expect(words).toContain(`${accountsIn(id, 0)} connected social accounts`);
+    expect(words).toContain(`${postsIn(id, 0).toLocaleString('en-US')} posts a month`);
+  }
+  expect(TIERS.at(-1)!.points.join()).toContain(`$${EXTRA_ACCOUNT_DOLLARS} a month each`);
+  expect(Object.fromEntries((SHOWN as [string, string][]).map(([name, id]) => [id, name]))).toEqual(NETWORKS);
 });
 
 it('the two bills add up', () => {

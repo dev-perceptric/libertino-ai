@@ -3,17 +3,21 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { AgeGate } from '@/components/AgeGate';
 import { Logo } from '@/components/Logo';
+import { useSocial } from '@/hooks/useSocial';
 import { useStudio } from '@/hooks/useStudio';
 import { useAccount, type Account } from '@/lib/account';
 import { CHAT_PATH, SITE_URL, STUDIO_LOGIN } from '@/lib/addresses';
 import { Balance } from './Balance';
 import { Connect } from './Connect';
 import { Gallery } from './Gallery';
+import { Social } from './Social';
 
 type SignedIn = Extract<Account, { status: 'signed-in' }>;
 
 function Studio({ account }: { account: SignedIn }) {
   const { studio, gallery, failed, notice, refresh, more, remove, withToken } = useStudio(account.getToken);
+  const { social, notice: socialNotice, refresh: refreshSocial } = useSocial(withToken);
+  const news = socialNotice ?? notice;
   return (
     <div className="studio">
       <header className="studio-top">
@@ -25,7 +29,7 @@ function Studio({ account }: { account: SignedIn }) {
         </nav>
       </header>
       <main>
-        {notice ? <p className="studio-notice" role="status">{notice}</p> : null}
+        {news ? <p className="studio-notice" role="status">{news}</p> : null}
         {failed && !studio ? (
           <p className="studio-notice" role="alert">We couldn’t open your studio just now. <button type="button" onClick={() => void refresh()}>Try again</button></p>
         ) : null}
@@ -33,6 +37,7 @@ function Studio({ account }: { account: SignedIn }) {
           <Balance studio={studio} withToken={withToken} />
           <Connect url={studio?.connectUrl} />
         </div>
+        {social?.open ? <Social social={social} onChanged={refreshSocial} withToken={withToken} /> : null}
         <Gallery gallery={gallery} canAdd={Boolean(studio?.open)} onAdded={refresh} onMore={more} onRemove={remove} withToken={withToken} />
       </main>
       <footer className="auth-foot">

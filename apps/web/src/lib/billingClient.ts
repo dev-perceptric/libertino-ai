@@ -2,11 +2,11 @@ import type { BillingInfo, BillingPeriod, RedirectResponse } from '@libertino/co
 
 // Talks to the gateway's payment routes. The gateway makes the payment page; the browser only follows its link.
 
-export type PaymentKind = 'card' | 'crypto' | 'manage';
+export type PaymentKind = 'card' | 'crypto' | 'manage' | 'studio';
 
 export const PAYMENT_FAILED = "Couldn't open the payment page. Try again in a minute.";
 
-const PATHS: Record<PaymentKind, string> = { card: '/v1/billing/checkout', crypto: '/v1/billing/crypto', manage: '/v1/billing/portal' };
+const PATHS: Record<PaymentKind, string> = { card: '/v1/billing/checkout', crypto: '/v1/billing/crypto', manage: '/v1/billing/portal', studio: '/v1/billing/portal?from=studio' };
 
 const gateway = (path: string) => `${process.env.NEXT_PUBLIC_GATEWAY_URL}${path}`;
 

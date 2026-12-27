@@ -1,0 +1,307 @@
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { Writable } from 'node:stream';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Creation, SocialInfo } from '@libertino/contracts';
+import { fakeSafety, makeTestApp, TEST_TOKEN, TEST_USER_ID as USER } from '../../test/fakes.js';
+import { setupTestDb } from '../../test/pg.js';
+import { fakePostForMe } from '../../test/postforme.js';
+import { createStores } from '../db.js';
+import { loadConfig } from '../config.js';
+import { createLogger } from '../logger.js';
+import { createStudioStore } from '../studio/store.js';
+import { OrderProblem, type Studio } from '../studio/studio.js';
+import { createPoster } from './poster.js';
+import { createSocial, type Social } from './social.js';
+import { createSocialStore, type SocialStore } from './store.js';
+
+const NOW = new Date();
+const DAY = 86_400_000;
+const later = (days: number) => new Date(NOW.getTime() + days * DAY);
+const config = loadConfig({
+  DATABASE_URL: 'postgres://unused', REDIS_URL: 'redis://unused', CLERK_ISSUER: 'https://clerk.test', DEEPINFRA_API_KEY: 'x', OPENROUTER_API_KEY: 'x', POST_FOR_ME_API_KEY: 'x',
+  PUBLIC_API_URL: 'https://api.test', APP_URL: 'https://app.test', STRIPE_SECRET_KEY: 'sk', STRIPE_WEBHOOK_SECRET: 'whsec',
+});
+
+let db: Awaited<ReturnType<typeof setupTestDb>>;
+let stores: ReturnType<typeof createStores>;
+let store: SocialStore;
+let pfm: ReturnType<typeof fakePostForMe>;
+let social: Social;
+let logged: string;
+let creations: Record<string, Creation>;
+
+const creation = (id: string, more: Partial<Creation> = {}): Creation => ({
+  id, kind: 'image', source: 'model', model: 'm', status: 'done', credits: 1, refunded: false, url: `https://api.test/files/${id}.png`, mime: 'image/png', seconds: null, width: 1, height: 1,
+  problem: null, createdAt: NOW.toISOString(), expiresAt: later(30).toISOString(), ...more,
+});
+const PICTURE = '00000000-0000-4000-8000-000000000001';
+const VIDEO = '00000000-0000-4000-8000-000000000002';
+const SONG = '00000000-0000-4000-8000-000000000003';
+const MINE = '00000000-0000-4000-8000-000000000004';
+
+beforeAll(async () => { db = await setupTestDb(); stores = createStores(db.url); store = createSocialStore(db.sql); });
+afterAll(async () => { await stores.close(); await db.teardown(); });
+beforeEach(async () => {
+  await db.sql`truncate subscriptions, social_people, social_posts, checkouts, stripe_customers`;
+  pfm = fakePostForMe();
+  logged = '';
+  creations = { [PICTURE]: creation(PICTURE), [VIDEO]: creation(VIDEO, { kind: 'video' }), [SONG]: creation(SONG, { kind: 'song' }), [MINE]: creation(MINE, { source: 'upload' }) };
+  social = createSocial({
+    poster: createPoster('pfm-key', pfm.fetch), store, creation: async (_user, id) => creations[id] ?? null, appUrl: 'https://app.test', card: true, now: () => new Date(),
+    check: async (words) => { if (words.includes('forbidden')) throw new OrderProblem('against the rules'); },
+    logger: createLogger(new Writable({ write: (chunk, _e, done) => { logged += String(chunk); done(); } })),
+  });
+});
+
+const subscribe = (product: 'pro' | 'creator' | 'agency', extraAccounts = 0, periodEnd = later(20), userId = USER, status = 'active') =>
+  stores.billing.saveSubscription({ provider: 'stripe', externalId: `sub_${userId}_${product}`, userId, status, periodEnd, cancelAtPeriodEnd: false, eventAt: new Date(), product, extraAccounts });
+const join = async (network: Parameters<typeof pfm.add>[1], name = 'cafe', userId = USER) => pfm.add(await store.makeRef(userId), network, name);
+const created = () => pfm.sent.filter((s) => s.method === 'POST' && s.path === '/social-posts');
+
+describe('plans', () => {
+  it('a social plan is not Pro, and Pro is not a social plan', async () => {
+    await subscribe('creator');
+    expect(await stores.plans.getPlan(USER)).toBe('free');
+    expect(await stores.billing.status(USER)).toEqual({ plan: 'free' });
+    expect(await store.plan(USER)).toMatchObject({ id: 'creator', extra: 0, renews: true });
+    await subscribe('pro', 0, later(20), 'other');
+    expect(await stores.plans.getPlan('other')).toBe('pro');
+    expect(await store.plan('other')).toBeNull();
+  });
+  it('ends with its period or when it is cancelled', async () => {
+    await subscribe('agency', 0, later(-1));
+    expect(await store.plan(USER)).toBeNull();
+    await subscribe('agency', 0, later(5), USER, 'canceled');
+    expect(await store.plan(USER)).toBeNull();
+  });
+  it('opens the editor too, like a first top-up does', async () => {
+    const credits = createStudioStore(db.sql);
+    expect(await credits.hasPaid(USER)).toBe(false);
+    await subscribe('creator');
+    expect(await credits.hasPaid(USER)).toBe(true);
+  });
+});
+
+describe('accounts', () => {
+  it('need a plan, and Post for Me is told only a random reference', async () => {
+    await expect(social.connect(USER, { network: 'instagram' })).rejects.toThrow('from $29 a month');
+    await subscribe('creator');
+    expect(await social.connect(USER, { network: 'instagram' })).toBe('https://sign-in.example/instagram');
+    const { body } = pfm.sent.at(-1)!;
+    expect(body).toEqual({ platform: 'instagram', external_id: await store.ref(USER), permissions: ['posts', 'feeds'], platform_data: { instagram: { connection_type: 'instagram' } } });
+    expect(JSON.stringify(pfm.sent)).not.toContain(USER);
+  });
+  it('of other people never show, even if Post for Me sends them', async () => {
+    await subscribe('creator');
+    const mine = await join('x');
+    const theirs = await join('x', 'someone', 'other');
+    const info = await social.info(USER);
+    expect(info.accounts).toEqual([{ id: mine, network: 'x', name: 'cafe' }]);
+    expect(JSON.stringify(info)).not.toContain('SECRET-TOKEN');
+    await expect(social.post(USER, { caption: 'Hi', accounts: [theirs] })).rejects.toThrow('no connected account');
+    await expect(social.disconnect(USER, theirs)).rejects.toThrow('isn’t connected');
+    await expect(social.numbers(USER, theirs, 5)).rejects.toThrow('isn’t connected');
+  });
+  it('stop at what the plan has room for', async () => {
+    await subscribe('creator');
+    const ids = [];
+    for (let i = 0; i < 5; i++) ids.push(await join('facebook', `page ${i}`));
+    await expect(social.connect(USER, { network: 'x' })).rejects.toThrow('room for 5 accounts');
+    // One sign-in to Facebook can bring several pages at once.
+    await join('facebook', 'one more');
+    await expect(social.post(USER, { caption: 'Hi', accounts: [ids[0]] })).rejects.toThrow('6 accounts are connected');
+    await subscribe('agency', 2);
+    expect((await social.post(USER, { caption: 'Hi', accounts: [ids[0]] })).places).toHaveLength(1);
+  });
+  it('on Bluesky need a handle and an app password that works', async () => {
+    await subscribe('creator');
+    await expect(social.connect(USER, { network: 'bluesky' })).rejects.toThrow('app password');
+    await expect(social.connect(USER, { network: 'bluesky', bluesky: { handle: 'a.bsky.social', appPassword: 'wrong' } })).rejects.toThrow('didn’t accept');
+  });
+});
+
+describe('posting', () => {
+  beforeEach(() => subscribe('creator'));
+
+  it('sends a picture everywhere at once, marked as made with AI where that is asked for', async () => {
+    const [tiktok, x] = [await join('tiktok'), await join('x')];
+    const { id } = await social.post(USER, { caption: 'Our new cake', accounts: [tiktok, x], creations: [PICTURE], title: 'Cake', captions: { x: 'Cake!' } });
+    expect(created()[0].body).toEqual({
+      external_id: id, caption: 'Our new cake', social_accounts: [tiktok, x], scheduled_at: null, media: [{ url: creations[PICTURE].url }],
+      platform_configurations: { tiktok: { title: 'Cake', is_ai_generated: true }, x: { caption: 'Cake!' } },
+    });
+    // The person's own photo isn't marked.
+    await social.post(USER, { caption: 'Hi', accounts: [tiktok], creations: [MINE] });
+    expect(created()[1].body.platform_configurations).toEqual({});
+    expect(await store.used(USER, later(-1))).toBe(3);
+    expect(logged).not.toContain('cake');
+  });
+  it('says what a network can’t take before anything is sent', async () => {
+    const [instagram, youtube] = [await join('instagram'), await join('youtube')];
+    await expect(social.post(USER, { caption: 'Hi', accounts: [instagram] })).rejects.toThrow('Instagram posts need a picture');
+    await expect(social.post(USER, { caption: 'Hi', accounts: [youtube], creations: [PICTURE] })).rejects.toThrow('YouTube posts need a video');
+    await expect(social.post(USER, { caption: 'Hi', accounts: [instagram], creations: [SONG] })).rejects.toThrow('edit_video');
+    await expect(social.post(USER, { caption: 'forbidden', accounts: [instagram], creations: [PICTURE] })).rejects.toThrow('against the rules');
+    expect(created()).toHaveLength(0);
+    expect(await store.used(USER, later(-1))).toBe(0);
+  });
+  it('can wait for its time, but not past the day its files are deleted', async () => {
+    const x = await join('x');
+    const order = { caption: 'Soon', accounts: [x], creations: [PICTURE] };
+    await expect(social.post(USER, { ...order, at: later(-1).toISOString() })).rejects.toThrow('already passed');
+    await expect(social.post(USER, { ...order, at: later(31).toISOString() })).rejects.toThrow('only kept until');
+    const { id } = await social.post(USER, { ...order, at: later(2).toISOString() });
+    expect(await social.isWaitingFor(USER, PICTURE)).toBe(true);
+    expect((await social.info(USER)).upcoming).toEqual([{ id, status: 'scheduled', caption: 'Soon', at: later(2).toISOString(), places: [{ account: 'cafe', network: 'x', url: null, problem: null }] }]);
+    await expect(social.cancel('other', id)).rejects.toThrow('no post with the id');
+    await social.cancel(USER, id);
+    expect(pfm.posts).toEqual([]);
+    expect(await social.isWaitingFor(USER, PICTURE)).toBe(false);
+    expect(await store.used(USER, later(-1))).toBe(0);
+  });
+  it('that is already out can’t be cancelled', async () => {
+    const { id } = await social.post(USER, { caption: 'Out', accounts: [await join('x')] });
+    await expect(social.cancel(USER, id)).rejects.toThrow('already gone out');
+  });
+  it('stops at the month’s posts, also for two at the same moment', async () => {
+    const x = await join('x');
+    await db.sql`insert into social_posts (user_id, accounts, goes_out_at) values (${USER}, 499, now())`;
+    const both = await Promise.allSettled([social.post(USER, { caption: 'A', accounts: [x] }), social.post(USER, { caption: 'B', accounts: [x] })]);
+    expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(created()).toHaveLength(1);
+  });
+  it('never counts a refused post, and never sends one twice', async () => {
+    const x = await join('x');
+    const order = { caption: 'Hi', accounts: [x] };
+    pfm.state.createStatus = 400;
+    await expect(social.post(USER, order)).rejects.toThrow('turned down');
+    pfm.state.createStatus = 500;
+    await expect(social.post(USER, order)).rejects.toThrow('try again');
+    expect(await store.used(USER, later(-1))).toBe(0);
+    // The answer got lost, but the post had arrived.
+    pfm.state.arrives = true;
+    const { id } = await social.post(USER, order);
+    expect(pfm.posts.map((p) => p.external_id)).toEqual([id]);
+    expect(await store.used(USER, later(-1))).toBe(1);
+  });
+  it('shows the link, or what the network said', async () => {
+    const [x, threads] = [await join('x'), await join('threads')];
+    await social.post(USER, { caption: 'Hi', accounts: [x, threads] });
+    pfm.results.push({ post_id: 'sp_1', social_account_id: x, success: true, platform_data: { url: 'https://x.com/1' } }, { post_id: 'sp_1', social_account_id: threads, success: false, error: 'Too long' });
+    expect((await social.posts(USER, 5))[0]).toMatchObject({ status: 'finished', places: [{ url: 'https://x.com/1' }, { url: null, problem: 'Too long' }] });
+  });
+});
+
+describe('tidying', () => {
+  it('stops waiting posts once the plan ends, and signs accounts out a month later', async () => {
+    await subscribe('creator');
+    await social.post(USER, { caption: 'Soon', accounts: [await join('x')], at: later(5).toISOString() });
+    await social.tidy();
+    expect(pfm.posts).toHaveLength(1);
+    await subscribe('creator', 0, later(-1));
+    await social.tidy();
+    expect(pfm.posts).toHaveLength(0);
+    expect(pfm.accounts[0].status).toBe('connected');
+    await subscribe('creator', 0, later(-31));
+    await social.tidy();
+    expect(pfm.accounts[0].status).toBe('disconnected');
+    expect(await store.ref(USER)).toBeNull();
+  });
+});
+
+describe('the page and Stripe', () => {
+  type Call = { path: string; form: Record<string, string> };
+  const line = (id: string, product: string, quantity = 1) => ({ id, quantity, current_period_end: later(20).getTime() / 1000, price: { product: `libertino-${product}` } });
+  const setup = (answers: Record<string, unknown>) => {
+    const calls: Call[] = [];
+    const app = makeTestApp({
+      config, social, socialPlans: store, billing: stores.billing, now: () => new Date(),
+      billingFetch: (async (url: string, init: RequestInit) => {
+        const path = String(url).replace('https://api.stripe.com/v1', '');
+        calls.push({ path, form: Object.fromEntries(new URLSearchParams(String(init.body ?? ''))) });
+        const answer = answers[`${init.method} ${path}`];
+        return answer ? Response.json(answer) : Response.json({ error: {} }, { status: 400 });
+      }) as typeof fetch,
+    });
+    const ask = (method: string, path: string, body?: unknown) => app.request(path, { method, headers: { Authorization: `Bearer ${TEST_TOKEN}`, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { ask, calls };
+  };
+
+  it('sells Agency with extra accounts, without telling Stripe who bought it', async () => {
+    const { ask, calls } = setup({ 'POST /checkout/sessions': { url: 'https://pay.test/1' } });
+    expect(await (await ask('POST', '/v1/social/plan', { plan: 'agency', extra: 4 })).json()).toEqual({ url: 'https://pay.test/1' });
+    expect(calls.at(-1)!.form).toMatchObject({
+      mode: 'subscription', 'line_items[0][price_data][product]': 'libertino-agency', 'line_items[0][price_data][unit_amount]': '5900', 'line_items[0][quantity]': '1',
+      'line_items[1][price_data][product]': 'libertino-extra-account', 'line_items[1][price_data][unit_amount]': '300', 'line_items[1][quantity]': '4', success_url: 'https://app.test/studio?plan=1',
+    });
+    expect(JSON.stringify(calls)).not.toContain(USER);
+  });
+  it('moves from Creator to Agency on the same subscription, and back to no extras', async () => {
+    await subscribe('creator');
+    const at = `/subscriptions/sub_${USER}_creator`;
+    const sub = { id: `sub_${USER}_creator`, customer: 'cus_1', status: 'active' };
+    await stores.billing.saveCustomer(USER, 'cus_1');
+    const up = setup({ [`GET ${at}`]: { ...sub, items: { data: [line('si_1', 'creator')] } }, [`POST ${at}`]: { ...sub, items: { data: [line('si_1', 'agency'), line('si_2', 'extra-account', 3)] } } });
+    expect(await (await up.ask('POST', '/v1/social/plan', { plan: 'agency', extra: 3 })).json()).toEqual({ url: null });
+    expect(up.calls.at(-1)!.form).toMatchObject({ 'items[0][id]': 'si_1', 'items[0][price_data][product]': 'libertino-agency', 'items[1][quantity]': '3', proration_behavior: 'always_invoice', payment_behavior: 'error_if_incomplete' });
+    expect(await store.plan(USER)).toMatchObject({ id: 'agency', extra: 3 });
+
+    const down = setup({ [`GET ${at}`]: { ...sub, items: { data: [line('si_1', 'agency'), line('si_2', 'extra-account', 3)] } }, [`POST ${at}`]: { ...sub, items: { data: [line('si_1', 'agency')] } } });
+    await down.ask('POST', '/v1/social/plan', { plan: 'agency', extra: 0 });
+    expect(down.calls.at(-1)!.form).toMatchObject({ 'items[1][id]': 'si_2', 'items[1][deleted]': 'true' });
+    expect(await store.plan(USER)).toMatchObject({ id: 'agency', extra: 0 });
+  });
+  it('changes nothing when the card is turned down, and refuses odd plans', async () => {
+    await subscribe('creator');
+    const { ask } = setup({ [`GET /subscriptions/sub_${USER}_creator`]: { id: 's', items: { data: [line('si_1', 'creator')] } } });
+    expect((await ask('POST', '/v1/social/plan', { plan: 'agency', extra: 0 })).status).toBe(502);
+    expect(await store.plan(USER)).toMatchObject({ id: 'creator' });
+    expect((await ask('POST', '/v1/social/plan', { plan: 'creator', extra: 2 })).status).toBe(422);
+    expect((await ask('POST', '/v1/social/plan', { plan: 'agency', extra: 5000 })).status).toBe(422);
+  });
+  it('shows the plan and keeps a creation that a waiting post needs', async () => {
+    await subscribe('creator');
+    const { ask } = setup({});
+    await social.post(USER, { caption: 'Soon', accounts: [await join('x')], creations: [PICTURE], at: later(2).toISOString() });
+    expect(((await (await ask('GET', '/v1/social')).json()) as SocialInfo)).toMatchObject({ open: true, plan: { id: 'creator', extra: 0, renews: true }, postsUsed: 1, accounts: [{ network: 'x' }] });
+    expect((await ask('DELETE', `/v1/studio/creations/${PICTURE}`)).status).toBe(422);
+    pfm.state.down = true;
+    expect(((await (await ask('GET', '/v1/social')).json()) as SocialInfo).accounts).toBeNull();
+  });
+  it('is closed without a Post for Me key', async () => {
+    const app = makeTestApp({ config });
+    expect(await (await app.request('/v1/social', { headers: { Authorization: `Bearer ${TEST_TOKEN}` } })).json()).toMatchObject({ open: false });
+  });
+});
+
+describe('from a chat', () => {
+  const connect = async (withSocial: Social | null) => {
+    const app = makeTestApp({ config, social: withSocial, studio: { info: async () => ({ credits: 0 }), models: async () => [] } as unknown as Studio, safety: fakeSafety(), connectAuth: { verify: async () => ({ userId: USER }) } });
+    const client = new Client({ name: 'test', version: '1' });
+    await client.connect(new StreamableHTTPClientTransport(new URL('https://api.test/mcp'), {
+      fetch: ((url: string | URL, init?: RequestInit) => app.request(String(url), init)) as typeof fetch, requestInit: { headers: { Authorization: 'Bearer t' } },
+    }));
+    return client;
+  };
+  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => ((await client.callTool({ name, arguments: args })).content as { text: string }[])[0].text;
+
+  it('lists, posts, looks and cancels', async () => {
+    const client = await connect(social);
+    expect(client.getInstructions()).toContain('wait for a clear yes');
+    expect(await call(client, 'list_accounts')).toContain('https://app.test/studio#social');
+    await subscribe('creator');
+    const x = await join('x');
+    expect(await call(client, 'list_accounts')).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);
+    const answer = await call(client, 'post_to_social', { caption: 'Tomorrow', accounts: [x], at: later(1).toISOString() });
+    expect(answer).toContain('Scheduled for');
+    const id = /id is ([\w-]+),/.exec(answer)![1];
+    expect(await call(client, 'list_posts')).toContain(`${id}: scheduled`);
+    expect(await call(client, 'cancel_post', { id })).toContain('won’t go out');
+    expect(await call(client, 'see_numbers', { account: x })).toContain('likes 4, public_metrics.views 90');
+  });
+  it('has no posting tools when posting is off', async () => {
+    const names = (await (await connect(null)).listTools()).tools.map((t) => t.name);
+    expect(names).toContain('make_image');
+    expect(names).not.toContain('post_to_social');
+  });
+});

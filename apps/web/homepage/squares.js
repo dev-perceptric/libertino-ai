@@ -6,6 +6,7 @@ const HUES = {
   green: ['#8fe6c4', '#67d3a9', '#b6f1db', '#3fbf8b'],
   sky: ['#c9b6ff', '#a98df5', '#e0d5ff', '#8a68e8'],
   orange: ['#ff9a5c', '#ff8038', '#ffb585', '#f2662a'],
+  pink: ['#ff8ab8', '#ff9ec4', '#ffb3d1', '#ffcbe0', '#f277a8'],
   sand: ['#e9e4d6', '#ddd6c4', '#f1ede2', '#cfc7b1'],
 };
 function squares(scene, still) {

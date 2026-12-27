@@ -4,7 +4,7 @@ beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_GATEWAY_URL', 'https://api.test');
 });
 
-const { buyCredits, getCreations, getStudio, removeCreation, uploadFile, UPLOAD_FAILED } = await import('./studioClient');
+const { buyCredits, getCreations, getStudio, REMOVE_FAILED, removeCreation, uploadFile, UPLOAD_FAILED } = await import('./studioClient');
 const { PAYMENT_FAILED } = await import('./billingClient');
 
 const answer = (response: () => Response) => {
@@ -22,7 +22,11 @@ it('reads the balance and the gallery with the login token', async () => {
   expect(new Headers(fetchMock.mock.calls[0]![1].headers).get('authorization')).toBe('Bearer t');
   answer(broken);
   expect(await getStudio('t')).toBeNull();
-  expect(await removeCreation('x', 't')).toBe(false);
+  expect(await removeCreation('x', 't')).toBe(REMOVE_FAILED);
+  answer(() => Response.json({ message: 'A scheduled post still needs this one.' }, { status: 422 }));
+  expect(await removeCreation('x', 't')).toBe('A scheduled post still needs this one.');
+  answer(() => new Response(null, { status: 204 }));
+  expect(await removeCreation('x', 't')).toBeNull();
 });
 
 it('opens the payment page for the chosen amount', async () => {

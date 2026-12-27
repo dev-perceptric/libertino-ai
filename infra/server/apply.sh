@@ -191,6 +191,7 @@ SQL
   fi
   # Adds the studio's models that OpenRouter doesn't have.
   if [ -n "${FAL_KEY:-}" ]; then printf 'FAL_KEY=%s\n' "$FAL_KEY"; fi
+  if [ -n "${POST_FOR_ME_API_KEY:-}" ]; then printf 'POST_FOR_ME_API_KEY=%s\n' "$POST_FOR_ME_API_KEY"; fi
   # Each way to pay turns on only when both of its keys are set.
   if [ -n "${STRIPE_SECRET_KEY:-}" ] && [ -n "${STRIPE_WEBHOOK_SECRET:-}" ]; then
     printf 'STRIPE_SECRET_KEY=%s\n' "$STRIPE_SECRET_KEY"
@@ -205,6 +206,7 @@ install -m 600 "$APP/.env.new" "$APP/.env"
 if grep -q '^TINFOIL_API_KEY=' "$APP/.env"; then log "sealed chat: on"; else log "sealed chat: off until TINFOIL_API_KEY is set"; fi
 if grep -q '^OPENROUTER_API_KEY=' "$APP/.env"; then log "studio: on"; else log "studio: off until OPENROUTER_API_KEY is set"; fi
 if grep -q '^FAL_KEY=' "$APP/.env"; then log "fal models: on"; else log "fal models: off until FAL_KEY is set"; fi
+if grep -q '^POST_FOR_ME_API_KEY=' "$APP/.env"; then log "social posting: on"; else log "social posting: off until POST_FOR_ME_API_KEY is set"; fi
 if grep -q '^STRIPE_SECRET_KEY=' "$APP/.env"; then log "card payments: on"; else log "card payments: off until both Stripe keys are set"; fi
 if grep -q '^NOWPAYMENTS_API_KEY=' "$APP/.env"; then log "crypto payments: on"; else log "crypto payments: off until both NOWPayments keys are set"; fi
 rm -f "$APP/.env.new"
