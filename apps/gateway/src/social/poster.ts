@@ -95,10 +95,12 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch): P
       .map(toAccount)
       .filter((a) => NETWORK_IDS.includes(a.network)),
     connect: async (ref, network, bluesky) => {
+      // These match what is switched on in the Post for Me dashboard: Instagram (not through Facebook) and X OAuth 2.0.
       // With Post for Me's own apps, LinkedIn is always "organization", for personal pages too.
       const data = network === 'instagram' ? { instagram: { connection_type: 'instagram' } }
-        : network === 'linkedin' ? { linkedin: { connection_type: 'organization' } }
-          : network === 'bluesky' && bluesky ? { bluesky: { handle: bluesky.handle, app_password: bluesky.appPassword } } : undefined;
+        : network === 'x' ? { x: { connection_type: 'oauth2' } }
+          : network === 'linkedin' ? { linkedin: { connection_type: 'organization' } }
+            : network === 'bluesky' && bluesky ? { bluesky: { handle: bluesky.handle, app_password: bluesky.appPassword } } : undefined;
       const url = (await call('POST', '/social-accounts/auth-url', { platform: network, external_id: ref, permissions: ['posts', 'feeds'], platform_data: data }))?.url;
       if (typeof url !== 'string' || !url.startsWith('https://')) throw new PosterError(false);
       return url;

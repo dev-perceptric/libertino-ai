@@ -90,6 +90,11 @@ describe('accounts', () => {
     const { body } = pfm.sent.at(-1)!;
     expect(body).toEqual({ platform: 'instagram', external_id: await store.ref(USER), permissions: ['posts', 'feeds'], platform_data: { instagram: { connection_type: 'instagram' } } });
     expect(JSON.stringify(pfm.sent)).not.toContain(USER);
+    // Each of these has more than one kind of sign-in at Post for Me, and only one is switched on there.
+    await social.connect(USER, { network: 'x' });
+    expect(pfm.sent.at(-1)!.body.platform_data).toEqual({ x: { connection_type: 'oauth2' } });
+    await social.connect(USER, { network: 'tiktok' });
+    expect(pfm.sent.at(-1)!.body.platform).toBe('tiktok');
   });
   it('of other people never show, even if Post for Me sends them', async () => {
     await subscribe('creator');
