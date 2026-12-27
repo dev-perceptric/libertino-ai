@@ -1667,6 +1667,17 @@ function scene(canvas, still) {
   find.addEventListener('input', () => list('video'));
   list('video');
 
+  // The prices follow the amount people pick. One credit is one cent.
+  const pay = document.querySelector('#pricing'), put = (el, n) => { el.textContent = n.toLocaleString('en-US'); };
+  const priced = () => {
+    const dollars = Number(pay.querySelector('[name=amount]:checked').value);
+    pay.querySelectorAll('[data-dollars]').forEach((el) => put(el, dollars));
+    put(pay.querySelector('[data-credits]'), dollars * 100);
+    pay.querySelectorAll('[data-each]').forEach((el) => put(el, Math.floor((dollars * 100) / el.dataset.each)));
+  };
+  pay.addEventListener('change', priced);
+  priced();
+
   const reveal = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;

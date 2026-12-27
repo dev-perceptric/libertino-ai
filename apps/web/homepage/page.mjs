@@ -76,7 +76,7 @@ ${css()}
 <h1>The AI Studio for <span class="nowrap">${pixel('torch', 4, 'torch')}Creative</span> Liberty</h1>
 <p class="lead">Just tell Libertino what you’d like, and get the finished picture, video, voice or song. More than 200 of the best AI models are here, all in one place.</p>
 <a href="${SIGN_UP}" class="ask" aria-label="Describe what you’d like to make"><b data-typed='${JSON.stringify(C.PROMPTS)}'>${C.PROMPTS[0]}</b><i>${pixel('up', 2)}</i></a>
-<p class="note">Your first 50 credits are free, and you don’t need a card.</p>
+<p class="note">You can start with $5, and you only pay for what you make.</p>
 </div>
 
 <div class="strip" aria-label="Some of the models you can use"><div class="run">${strip}</div></div>
@@ -173,22 +173,17 @@ ${each(C.VERSUS, ([what, us, them]) => `<tr><th scope="row">${what}</th><td data
 <section id="pricing">
 <div class="top"><h2>You only pay for what you make</h2><p>One credit is one cent, and there’s no subscription.</p></div>
 <div class="plans">
-<div class="plan">
-<h3>Try it</h3><p class="for">For getting to know Libertino</p>
-<p class="price">$0</p><p class="bill">50 credits to begin with</p>
-${go(SIGN_UP, 'Start for free')}
-${marked('check', C.FREE)}
-</div>
-<div class="plan plan-pro">
-<h3>Credits</h3><p class="for">For when you’re ready to make more</p>
-<p class="price">$10</p><p class="bill">1,000 credits, yours to keep</p>
-${go(SIGN_UP, 'Get credits', 'dark')}
+<div class="plan" data-pay>
+<h3>Pay as you go</h3><p class="for">Start with $5, and add more whenever you like</p>
+<p class="price">$<b data-dollars>${C.AMOUNTS[0]}</b></p><p class="bill"><b data-credits>${count(C.AMOUNTS[0] * 100)}</b> credits, yours to keep</p>
+<fieldset class="amounts"><legend class="sr">How much to add</legend>${C.AMOUNTS.map((a, i) => `<label><input type="radio" name="amount" value="${a}"${i ? '' : ' checked'}><span>$${a}</span></label>`).join('')}</fieldset>
+${go(SIGN_UP, 'Get started', 'dark')}
 ${marked('check', C.PAID)}
 </div>
 <div class="limits"><table>
 <caption>What your credits can make</caption>
-<thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $10</th></tr></thead>
-<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${what}<small>${name}</small></th><td>${credits}</td><td>About ${count(Math.floor(1000 / credits))}</td></tr>`).join('')}</tbody>
+<thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $<span data-dollars>${C.AMOUNTS[0]}</span></th></tr></thead>
+<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${what}<small>${name}</small></th><td>${credits}</td><td>About <span data-each="${credits}">${count(Math.floor((C.AMOUNTS[0] * 100) / credits))}</span></td></tr>`).join('')}</tbody>
 </table></div>
 </div>
 </section>

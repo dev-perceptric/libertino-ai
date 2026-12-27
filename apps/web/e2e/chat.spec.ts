@@ -532,6 +532,17 @@ test('the homepage examples change by click and by arrow key', async ({ page }) 
   await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('rocket taking off');
 });
 
+test('the homepage prices follow the amount people pick', async ({ page }) => {
+  await page.goto(SITE);
+  const pricing = page.locator('#pricing'), picture = pricing.getByRole('row', { name: /Nano Banana 3/ });
+  await expect(pricing.getByText('500 credits')).toBeVisible();
+  await expect(picture).toContainText('About 71');
+  await pricing.getByRole('radio', { name: '$25' }).check();
+  await expect(pricing.getByText('2,500 credits')).toBeVisible();
+  await expect(pricing.getByRole('columnheader', { name: 'With $25' })).toBeVisible();
+  await expect(picture).toContainText('About 357');
+});
+
 test('a homepage question opens its answer', async ({ page }) => {
   await page.goto(SITE);
   await expect(page.getByText('One credit is worth one cent')).toBeHidden();

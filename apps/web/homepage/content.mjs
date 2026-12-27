@@ -75,7 +75,7 @@ export const STEPS = [
   ['download', 'Keep it or change it', 'Download your work, share it, or ask for changes until you’re happy with it.'],
 ];
 export const PAY = ['Finished pictures, videos, voices and songs', 'Changes you ask for after that'];
-export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Looking around, planning and asking for prices', 'A monthly subscription'];
+export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Having an account, planning and asking for prices', 'A monthly subscription'];
 
 export const VERSUS = [
   ['Accounts to look after', 'One, for every model', 'Often one for each company'],
@@ -85,8 +85,9 @@ export const VERSUS = [
   ['Pictures, video, voice and music', 'All in the same place', 'Usually kept apart'],
 ];
 
-export const FREE = ['50 free credits when you join', 'Enough for about four pictures', 'Every model is included', 'No card needed'];
-export const PAID = ['1,000 credits for $10', 'Credits that never expire', 'Every model, at any time', 'Add more whenever you need them', 'No subscription to cancel'];
+// What people can add at a time, in dollars. The first is the least they can start with.
+export const AMOUNTS = [5, 10, 25, 50];
+export const PAID = ['Every model is included', 'You see each price before you say yes', 'Your credits never expire', 'Add more whenever you need them', 'There’s no subscription to cancel'];
 // What it is, the model, the credits. One credit is one cent.
 export const PRICES = [
   ['A picture', 'Nano Banana 3', 7],
@@ -101,7 +102,7 @@ export const PRICES = [
 export const QUESTIONS = [
   ['What can I make with Libertino?', 'You can make pictures, videos, voiceovers, songs and captions, and you can edit the photos and videos you already have. You describe what you’d like in your own words, and we take care of the rest.'],
   ['Do I need to know how to use AI?', 'Not at all. If you can describe your idea to a friend, you can use Libertino. We’ll ask if anything is unclear, and suggest a model that suits it.'],
-  ['How do credits work?', 'One credit is worth one cent, so $10 gives you 1,000 credits. You’ll always see the price before anything is made, and your credits don’t expire.'],
+  ['How do credits work?', 'One credit is worth one cent, so $5 gives you 500 credits, and that’s all you need to start. You’ll always see the price before anything is made, and your credits don’t expire.'],
   ['What if something doesn’t work?', 'If a picture or video fails to finish, your credits come back to you automatically. If it finishes but isn’t what you hoped for, you can ask for changes, which use credits in the same way.'],
   ['Which model should I choose?', 'You don’t have to choose at all, because we’ll suggest one for you. If you have a favorite, you can ask for it by name.'],
   ['Can I use what I make for my business?', 'Yes, in most cases. A few models have their own rules about commercial use, and we’ll let you know before you start if that’s the case.'],
