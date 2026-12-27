@@ -57,6 +57,24 @@ const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
 const tier = (t) => `<div class="tier ${t.id}"><h3>${t.name}</h3><p class="for">${t.about}</p><p class="price">$${t.dollars}<span> a month</span></p>${go(t.dollars ? `${SIGN_UP}#social` : SIGN_UP, t.dollars ? `Choose ${t.name}` : 'Start with Basic', t.id === 'creator' ? 'dark' : '')}${marked('check', t.points)}</div>`;
 
+// The blog shares these. There, the homepage's sections are on another page, so home is "/".
+const bar = (home) => `<header class="bar">
+<a href="/" class="name">${pixel('mark', 2)}Libertino</a>
+<nav aria-label="Main"><a href="${home}#features">What you can make</a><a href="${home}#models">Models</a><a href="${home}#chat">In your chat</a><a href="${home}#examples">Examples</a><a href="${home}#how">How it works</a><a href="${home}#pricing">Pricing</a><a href="${home}#questions">Questions</a><a href="/blog">Blog</a></nav>
+<a href="/login?to=studio" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start creating</a>
+</header>`;
+const footer = (home) => `<footer>
+<div class="cols">
+<nav aria-label="Product"><h3>Product</h3><a href="${home}#features">What you can make</a><a href="${home}#models">Models</a><a href="${home}#pricing">Pricing</a><a href="/login?to=studio">Log in</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="${home}#how">How it works</a><a href="${home}#chat">In your chat</a><a href="${home}#examples">Examples</a><a href="${home}#questions">Questions</a><a href="/blog">Blog</a></nav>
+<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
+</div>
+<div class="small">
+<p>Run by Perceptric LLC. For adults 18 and over.</p>
+</div>
+<div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>
+</footer>`;
+
 export const render = () => `<!doctype html>
 <!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
 <html lang="en">
@@ -75,11 +93,7 @@ ${css()}
 </style>
 </head>
 <body>
-<header class="bar">
-<a href="/" class="name">${pixel('mark', 2)}Libertino</a>
-<nav aria-label="Main"><a href="#features">What you can make</a><a href="#models">Models</a><a href="#chat">In your chat</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
-<a href="/login?to=studio" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start creating</a>
-</header>
+${bar('')}
 
 <main>
 <div class="hero">
@@ -223,17 +237,34 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 </section>
 </main>
 
-<footer>
-<div class="cols">
-<nav aria-label="Product"><h3>Product</h3><a href="#features">What you can make</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login?to=studio">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="#how">How it works</a><a href="#chat">In your chat</a><a href="#examples">Examples</a><a href="#questions">Questions</a></nav>
-<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
-</div>
-<div class="small">
-<p>Run by Perceptric LLC. For adults 18 and over.</p>
-</div>
-<div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>
-</footer>
+${footer('')}
 </body>
 </html>
 `;
+
+// The page around every blog post. src/lib/blog.ts fills in {{head}} and {{main}} when someone asks for a page.
+export const renderShell = () => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{head}}
+<meta name="theme-color" content="#fbfaf6">
+<link rel="icon" href="/icon.svg?v=2">
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/blog.css">
+<script src="/blog.js" defer></script>
+</head>
+<body>
+${bar('/')}
+<main>
+{{main}}
+<section class="try"><h2>Make it from the chat you already use</h2><p>Connect Libertino once, then ask for a picture, a video, a voice or a song. You can start with $5, and you see every price first.</p>${go(SIGN_UP, 'Start creating')}</section>
+</main>
+${footer('/')}
+</body>
+</html>
+`;
+
+export const renderBlogCss = () => `/* Built by homepage/build.mjs from page.css and blog.css. */\n${css()}\n${readFileSync(new URL('blog.css', import.meta.url), 'utf8').trim()}\n`;

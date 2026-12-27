@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     { source: '/login', missing: onApp, destination: `${APP_URL}/login`, permanent: false },
     { source: '/home.html', has: onApp, destination: `${SITE_URL}/`, permanent: false },
     { source: '/:page(privacy|terms|rules)', has: onApp, destination: `${SITE_URL}/:page`, permanent: false },
+    { source: '/blog/:path*', has: onApp, destination: `${SITE_URL}/blog/:path*`, permanent: false },
   ],
   // Only the chat may open the page that hands over old chats.
   headers: async () => [{ source: '/move', headers: [{ key: 'Content-Security-Policy', value: `frame-ancestors ${APP_URL}` }] }],

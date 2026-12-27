@@ -1,0 +1,64 @@
+import { existsSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import nextConfig from '../next.config';
+import { allPosts, blogPage, livePosts, parsePost, sitemap } from './lib/blog';
+import { APP_URL, SITE_URL } from './lib/addresses';
+
+const posts = allPosts();
+const scheduled = posts.filter((post) => post.published).sort((a, b) => a.time - b.time);
+const first = scheduled[0]!, second = scheduled[1]!, last = scheduled.at(-1)!;
+const MINUTE = 60_000;
+
+it('a post appears at its time and not before', () => {
+  expect(blogPage(first.slug, first.time - 1)).toBeUndefined();
+  expect(blogPage(null, first.time - 1)).not.toContain(`/blog/${first.slug}`);
+  expect(sitemap(first.time - 1)).not.toContain(first.slug);
+
+  expect(blogPage(first.slug, first.time)).toContain(`<link rel="canonical" href="${SITE_URL}/blog/${first.slug}">`);
+  expect(blogPage(null, first.time)).toContain(`/blog/${first.slug}`);
+  expect(sitemap(first.time)).toContain(`${SITE_URL}/blog/${first.slug}`);
+  expect(blogPage(second.slug, first.time)).toBeUndefined();
+});
+
+it('nothing live names the address of a post that is still to come', () => {
+  for (const now of [first.time, scheduled[Math.floor(scheduled.length / 2)]!.time]) {
+    const live = new Set(livePosts(now).map((post) => post.slug));
+    for (const slug of live) {
+      const linked = [...blogPage(slug, now)!.matchAll(/href="\/blog\/([a-z0-9-]+)/g)].map((m) => m[1]!);
+      expect(linked.filter((other) => !live.has(other)), slug).toEqual([]);
+    }
+  }
+});
+
+it('every link between posts leads to a post, and every post has its cover', () => {
+  const slugs = new Set(posts.map((post) => post.slug));
+  for (const post of posts) {
+    const linked = [...post.body.matchAll(/\]\(\/blog\/([^)#/]+)/g)].map((m) => m[1]!);
+    expect([...linked, ...post.related].filter((slug) => !slugs.has(slug)), post.slug).toEqual([]);
+    expect(existsSync(`public/blog/covers/${post.slug}.webp`), `${post.slug} has no cover`).toBe(true);
+  }
+});
+
+it('posts go out four or five a day, never two at once', () => {
+  const byDay = Object.values(Object.groupBy(scheduled, (post) => post.published!.slice(0, 10))).map((list) => list!.length);
+  expect(byDay.every((count) => count === 4 || count === 5), byDay.join()).toBe(true);
+  const gaps = scheduled.slice(1).map((post, i) => post.time - scheduled[i]!.time);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(30 * MINUTE);
+});
+
+it('every page is whole once all posts are live', () => {
+  for (const post of livePosts(last.time)) {
+    const html = blogPage(post.slug, last.time)!;
+    expect(html, post.slug).toContain('"@type":"FAQPage"');
+    expect(html, post.slug).not.toMatch(/\{\{|undefined/);
+  }
+});
+
+it('a post with a broken top is refused', () => {
+  expect(() => parsePost('x', 'no top')).toThrow('missing');
+  expect(() => parsePost('x', '---\ntitle: A\ndesc: B\nkind: best\nchecked: 2026-12-27\npublished: soon\n---\nHi')).toThrow('published');
+});
+
+it('the blog lives on the website, not on the app address', async () => {
+  expect(await nextConfig.redirects!()).toContainEqual({ source: '/blog/:path*', has: [{ type: 'host', value: new URL(APP_URL).hostname }], destination: `${SITE_URL}/blog/:path*`, permanent: false });
+});

@@ -1,0 +1,78 @@
+/* The blog: the list of posts, and one post. */
+.blog-top{padding:clamp(56px,7vw,112px) var(--side) clamp(36px,4vw,64px)}
+.blog-top h1{max-width:12em;font-size:clamp(40px,5.6vw,84px)}
+.blog-top p{max-width:36em;margin-top:20px;font-size:clamp(17px,1.4vw,20px);color:var(--soft)}
+.sorts{display:flex;flex-wrap:wrap;align-items:stretch;border-block:1px solid var(--line);padding-inline:var(--side)}
+.sorts button{min-height:56px;padding:0 20px;border-right:1px solid var(--line);font:500 16px var(--head);color:var(--muted);transition:background-color 160ms ease}
+.sorts button:first-child{border-left:1px solid var(--line)}
+.sorts [aria-pressed=true]{background:var(--sand);color:var(--ink);box-shadow:inset 0 -4px 0 var(--yellow)}
+.sorts label{flex:1;display:flex;min-width:220px}
+.sorts input:focus-visible{outline-offset:-3px}
+.sorts input{flex:1;min-width:0;padding:0 20px;border:0;background:none;font:400 16px var(--sans);color:inherit}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 var(--side);border-left:1px solid var(--line)}
+.posts li{border:solid var(--line);border-width:0 1px 1px 0}
+.posts [hidden]{display:none}
+.posts a{display:flex;flex-direction:column;height:100%}
+.posts img,.post-top img,.next img{display:block;width:100%;height:auto}
+.posts div{display:flex;flex-direction:column;flex:1;gap:10px;padding:20px 22px 24px}
+.posts h2{font-size:clamp(21px,1.7vw,25px);line-height:1.22;letter-spacing:-.01em}
+.posts p{font-size:15px;color:var(--soft)}
+.posts small,.post-top small{font-size:14px;color:var(--muted)}
+.posts small{margin-top:auto;padding-top:8px}
+.no-posts{padding:48px var(--side);color:var(--muted)}
+
+.post-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.post-top>div{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:clamp(32px,4.4vw,72px) var(--side)}
+.post-top h1{font-size:clamp(34px,3.9vw,58px);line-height:1.08}
+.post-top nav{display:flex;gap:8px;font-size:14px;color:var(--muted)}
+.post-top nav a{text-decoration:underline;text-underline-offset:3px}
+.post-top img{height:100%;object-fit:cover}
+.post{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+.jump{position:sticky;top:48px;align-self:start;max-height:calc(100svh - 48px);overflow-y:auto;padding:36px 20px 36px var(--side);font-size:15px}
+.jump h2{font:500 16px var(--head);letter-spacing:0;color:var(--muted)}
+.jump li{margin-top:10px;line-height:1.35}
+.jump a{color:var(--soft)}
+.jump .in{padding-left:14px;font-size:14px}
+.article{max-width:calc(740px + var(--pad)*2);padding:clamp(28px,3.2vw,48px) var(--pad) var(--air);border-left:1px solid var(--line);font-size:18px;line-height:1.65;color:var(--soft)}
+.article>*{margin-block:0 20px}
+.article p:has(+ul){margin-bottom:8px}
+.article h2{margin:60px 0 18px;font-size:clamp(28px,2.7vw,38px);line-height:1.15;color:var(--ink)}
+.article h3{margin:44px 0 12px;font-size:clamp(22px,1.9vw,27px);color:var(--ink)}
+.article h4{margin:28px 0 10px;font:500 19px/1.3 var(--head);color:var(--ink)}
+.article strong{font-weight:600;color:var(--ink)}
+.article a:not(.btn){color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.article ul,.article ol{display:grid;gap:8px;padding-left:22px}
+.article ul{list-style:square}.article ol{list-style:decimal}
+.article li::marker{color:var(--red)}
+.article li>ul,.article li>ol{margin-top:8px}
+.article blockquote{margin-inline:0;padding:18px 22px;border-left:4px solid var(--yellow);background:var(--sand)}
+.article blockquote>:last-child{margin-bottom:0}
+.article code{padding:2px 5px;border-radius:4px;background:var(--sand);font-size:.9em}
+.article pre{padding:18px 20px;overflow-x:auto;border-radius:6px;background:var(--night);color:#fff;font-size:15px}
+.article pre code{padding:0;background:none}
+.wide{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.wide table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:left}
+.wide th,.wide td{min-width:72px;padding:12px 14px;vertical-align:top}
+.wide :is(th,td):first-child{min-width:120px}
+@media (min-width:1280px){.wide{width:calc(100% + min(100vw - 1175px,180px))}}
+.wide thead th{background:var(--sand);font:500 15px var(--head);color:var(--ink)}
+.wide td{border-top:1px solid var(--line)}
+.wide td:first-child{font-weight:500;color:var(--ink)}
+.wide tr>*+*{border-left:1px solid var(--line)}
+.article .faq{border-block:1px solid var(--line)}
+.article details{margin:0}
+.article summary{min-height:64px;padding:14px 0;font-size:20px;color:var(--ink)}
+.article summary::after{content:"+";font:400 26px/1 var(--head)}
+.article details[open] summary::after{content:"–"}
+.article details p{padding:0 40px 18px 0}
+.article details p:last-child{padding-bottom:26px}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 var(--side) var(--air);border:1px solid var(--line)}
+.next a+a{border-left:1px solid var(--line)}
+.next h3{padding:18px 20px 22px;font-size:20px}
+.next-top{padding:clamp(40px,4.4vw,64px) var(--side) 28px;border-top:1px solid var(--line)}
+.try{display:grid;justify-items:center;gap:20px;padding:clamp(64px,8vw,120px) var(--side);background:var(--night);color:#fff;text-align:center}
+.try p{max-width:34em;font-size:18px;color:#d6d7e2}
+.try .btn{margin-top:12px;background:var(--yellow);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.posts a:hover h2,.next a:hover h3,.jump a:hover{color:var(--red)}.sorts button:hover{background:var(--sand)}}
+@media (max-width:1000px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}.post,.post-top{grid-template-columns:minmax(0,1fr)}.post-top img{height:auto}.post-top>div{order:1}.jump{position:static;max-height:none;padding:28px var(--side);border-bottom:1px solid var(--line)}.article{max-width:none;padding-inline:var(--side);border:0}.article>*{max-width:740px}.article>.wide{max-width:none}}
+@media (max-width:640px){.posts,.next{grid-template-columns:minmax(0,1fr)}.next a+a{border-left:0;border-top:1px solid var(--line)}.sorts{padding:0}.sorts button{flex:1 0 auto;padding:0 9px;font-size:14px;white-space:nowrap}.sorts button:first-child{border-left:0}.sorts label{flex-basis:100%;border-top:1px solid var(--line)}.sorts input{min-height:52px}.article{font-size:17px}}
