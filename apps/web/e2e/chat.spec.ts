@@ -446,40 +446,35 @@ test('new chats start on the model with the fewest refusals', async ({ page }) =
   await expect.poll(() => body.model).toBe('glm-flash');
 });
 
-test('the homepage draws its four figures and promises sealed chats only when they are on', async ({ page }) => {
+test('the homepage draws every scene without errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(SITE);
-  for (const name of ['shelf', 'shred', 'letter', 'shift']) {
-    const figure = page.locator(`[data-figure=${name}]`);
-    await figure.scrollIntoViewIfNeeded();
-    await expect(figure.locator('path[d]').first()).toBeVisible();
-  }
-  await expect(page.getByRole('heading', { name: 'We keep your name out of it' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeHidden();
-  await page.route('**/sealed/status', (route) => route.fulfill({ status: 200, headers: CORS, json: { enabled: true, country: null } }));
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Sealed before it leaves' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'We keep your name out of it' })).toBeHidden();
+  await expect(page.locator('[data-figure=shift] path[d]').first()).toBeAttached();
+  const colors = await page.locator('canvas[data-scene]').evaluateAll((all) =>
+    all.map((el) => {
+      const canvas = el as HTMLCanvasElement;
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      return new Set(new Uint32Array(data.buffer)).size;
+    }),
+  );
+  expect(colors.length).toBeGreaterThan(20);
+  expect(Math.min(...colors)).toBeGreaterThan(4);
   expect(errors).toEqual([]);
 });
 
-test('picking a mood on the homepage shows its picture and something to ask', async ({ page }) => {
+test('picking a word on the homepage shows its scene and something to ask', async ({ page }) => {
   await page.goto(SITE);
-  await expect(page.getByRole('img', { name: /Lavoisier/ })).toBeVisible();
-  await page.getByRole('tab', { name: 'libertine' }).click();
-  await expect(page.getByRole('img', { name: /Madame X/ })).toBeVisible();
-  await expect(page.getByRole('img', { name: /Lavoisier/ })).toBeHidden();
-  await page.getByRole('tab', { name: 'libertine' }).press('ArrowDown');
-  await expect(page.getByRole('tab', { name: 'dramatic' })).toBeFocused();
-  await expect(page.getByRole('link', { name: /out-of-office/ })).toHaveAttribute('href', '/chat/agent');
-  for (const img of await page.locator('[data-sharpen] img').all()) {
-    const src = await img.getAttribute('src');
-    expect((await page.request.get(new URL(src!, 'http://localhost:3100').href)).status(), src!).toBe(200);
-  }
+  await expect(page.locator('#mood-photo canvas')).toBeVisible();
+  await page.getByRole('tab', { name: 'voices' }).click();
+  await expect(page.locator('#mood-voice canvas')).toBeVisible();
+  await expect(page.locator('#mood-photo canvas')).toBeHidden();
+  await page.getByRole('tab', { name: 'voices' }).press('ArrowDown');
+  await expect(page.getByRole('tab', { name: 'songs' })).toBeFocused();
+  await expect(page.getByRole('link', { name: /soul song/ })).toHaveAttribute('href', '/chat/agent');
 });
 
-test('the moods hold still while scrolling goes through every one of them', async ({ page }) => {
+test('the words hold still while scrolling goes through every one of them', async ({ page }) => {
   await page.goto(SITE);
   const moods = page.locator('.moods');
   const { top, room } = await moods.evaluate((el) => {
@@ -493,19 +488,28 @@ test('the moods hold still while scrolling goes through every one of them', asyn
     seen.push(await moods.getByRole('tab', { selected: true }).innerText());
     expect(await moods.locator('.pin').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(48);
   }
-  expect(seen).toEqual(['curious', 'contrarian', 'libertine', 'dramatic', 'brave', 'legendary']);
+  expect(seen).toEqual(['photos', 'videos', 'voices', 'songs', 'ads', 'films']);
 });
 
-test('the yearly price on the homepage is the one the chat opens Pro on', async ({ page }) => {
+test('the model list shows one kind at a time and can be searched', async ({ page }) => {
+  await page.goto(SITE);
+  const models = page.locator('#models'), shown = models.locator('.names li:not([hidden])');
+  await expect(shown.first()).toHaveAttribute('data-kind', 'video');
+  await models.getByRole('button', { name: /^Music/ }).click();
+  await expect(shown.first()).toContainText('Lyria');
+  await models.getByRole('searchbox').fill('nano banana');
+  await expect(shown.first()).toContainText('Nano Banana');
+  await expect(models.getByRole('button', { name: /^Everything/ })).toHaveAttribute('aria-pressed', 'true');
+  await models.getByRole('searchbox').fill('no such model');
+  await expect(shown).toHaveCount(0);
+  await expect(models.getByText('We couldn’t find a model')).toBeVisible();
+});
+
+test('a link that asks for yearly Pro opens the chat on it, once', async ({ page }) => {
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
-  await page.goto(SITE);
-  await expect(page.getByText('$18', { exact: true })).toBeVisible();
-  await page.getByText('Yearly', { exact: true }).click();
-  await expect(page.getByText('$15', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Get Pro' }).click();
-  const yearly = page.getByRole('dialog').getByRole('radio', { name: /Yearly/ });
-  await expect(yearly).toBeChecked();
+  await page.goto(`${SITE}/chat/agent?pro=year`);
+  await expect(page.getByRole('dialog').getByRole('radio', { name: /Yearly/ })).toBeChecked();
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -513,27 +517,28 @@ test('the yearly price on the homepage is the one the chat opens Pro on', async 
 
 test('the homepage examples change by click and by arrow key', async ({ page }) => {
   await page.goto(SITE);
-  await expect(page.getByText('The band kept playing')).toBeVisible();
-  await page.getByRole('tab', { name: 'Law' }).click();
-  await expect(page.getByText('I’m leaving my job to start a company.')).toBeVisible();
-  await expect(page.getByText('The band kept playing')).toBeHidden();
+  await expect(page.getByText('photo of our new high-tops')).toBeVisible();
+  await page.getByRole('tab', { name: 'Children’s story' }).click();
+  await expect(page.getByText('a whale that carries a town')).toBeVisible();
+  await expect(page.getByText('photo of our new high-tops')).toBeHidden();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('tab', { name: 'Code' })).toBeFocused();
-  await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('You can paste this line');
-});
-test('a homepage question opens its answer', async ({ page }) => {
-  await page.goto(SITE);
-  await expect(page.getByText('we never had a copy')).toBeHidden();
-  await page.getByText('What if I clear my browser?').click();
-  await expect(page.getByText('we never had a copy')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Launch film' })).toBeFocused();
+  await expect(page.locator('#examples').getByRole('tabpanel')).toContainText('rocket taking off');
 });
 
-test('the homepage shows at / and leads to the chat', async ({ page }) => {
+test('a homepage question opens its answer', async ({ page }) => {
+  await page.goto(SITE);
+  await expect(page.getByText('One credit is worth one cent')).toBeHidden();
+  await page.getByText('How do credits work?').click();
+  await expect(page.getByText('One credit is worth one cent')).toBeVisible();
+});
+
+test('the homepage shows at / and leads to the app', async ({ page }) => {
   await setup(page, [done]);
   await page.goto(SITE);
-  await expect(page.getByRole('heading', { name: 'The AI for Creative Liberty' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The AI Studio for Creative Liberty' })).toBeVisible();
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Ask anything' }).click();
+  await page.getByRole('link', { name: 'Describe what you’d like to make' }).click();
   await expect(page).toHaveURL(`${APP}/`);
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
 });
