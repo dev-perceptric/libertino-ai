@@ -45,10 +45,14 @@ services:
   gateway:
     image: ghcr.io/dev-perceptric/libertino-gateway:latest
     restart: unless-stopped
-    mem_limit: 256m
+    # Video edits need the room; everything else stays under 256 MB.
+    mem_limit: 1536m
     env_file: .env
     environment:
       PORT: "8080"
+      MEDIA_DIR: /media
+    # Finished pictures, videos and sounds. The gateway deletes each after 30 days.
+    volumes: ["media:/media"]
       REDIS_URL: redis://valkey:6379
     depends_on: [valkey]
     networks: [default, sb-libertino]
@@ -69,6 +73,9 @@ services:
     # No persistence: a restart only resets quota counters.
     command: ["valkey-server", "--save", "", "--appendonly", "no"]
     logging: *log
+
+volumes:
+  media:
 
 networks:
   default:

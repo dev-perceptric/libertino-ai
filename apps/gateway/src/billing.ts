@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Context, Handler } from 'hono';
-import { BILLING_PERIODS, PREPAID_DAYS, PRO_PRICE_CENTS, type BillingInfo, type BillingPeriod } from '@libertino/contracts';
+import { BILLING_PERIODS, CREDIT_AMOUNTS, CREDITS_PER_DOLLAR, PREPAID_DAYS, PRO_PRICE_CENTS, type BillingInfo, type BillingPeriod } from '@libertino/contracts';
 import { z } from 'zod';
 import type { AppDeps } from './app.js';
 import type { AuthEnv } from './auth.js';
@@ -61,6 +61,28 @@ const redirectOrFail = async (c: Context, deps: AppDeps, make: () => Promise<str
   }
 };
 
+type Invoice = { dollars: number; orderId: string; description: string; thanks: string; back: string; apiUrl: string };
+const cryptoInvoice = async (deps: AppDeps, i: Invoice): Promise<string> => {
+  const response = await deps.billingFetch(`${NOWPAYMENTS_API}/invoice`, {
+    method: 'POST',
+    headers: { 'x-api-key': deps.config.billing.nowpayments?.apiKey ?? '', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      price_amount: i.dollars,
+      price_currency: 'usd',
+      order_id: i.orderId,
+      order_description: i.description,
+      ipn_callback_url: `${i.apiUrl}/billing/nowpayments`,
+      success_url: i.thanks,
+      cancel_url: i.back,
+    }),
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new ProviderError(`nowpayments answered ${response.status}`);
+  const invoice = (await response.json()) as { invoice_url?: string };
+  if (!invoice.invoice_url) throw new ProviderError('no invoice url');
+  return invoice.invoice_url;
+};
+
 export const createStatusRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
   const status = await deps.billing.status(c.get('userId'));
   const info: BillingInfo = { ...status, card: Boolean(deps.config.billing.stripe), crypto: Boolean(deps.config.billing.nowpayments) };
@@ -104,31 +126,65 @@ export const createPortalRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) 
 };
 
 export const createCryptoRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
-  const nowpayments = deps.config.billing.nowpayments;
-  if (!nowpayments) return unavailable(c);
+  if (!deps.config.billing.nowpayments) return unavailable(c);
   const period = await readPeriod(c);
   if (!period) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
   const checkoutId = await deps.billing.createCheckout(c.get('userId'), 'nowpayments', period);
-  return redirectOrFail(c, deps, async () => {
-    const response = await deps.billingFetch(`${NOWPAYMENTS_API}/invoice`, {
-      method: 'POST',
-      headers: { 'x-api-key': nowpayments.apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        price_amount: PRO_PRICE_CENTS[period] / CENTS_PER_DOLLAR,
-        price_currency: 'usd',
-        order_id: checkoutId,
-        order_description: `${PRODUCT_NAME} for ${PERIOD_WORDS[period]}. Does not renew.`,
-        ipn_callback_url: `${deps.config.billing.apiUrl}/billing/nowpayments`,
-        success_url: welcomeUrl(deps),
-        cancel_url: chatUrl(deps),
-      }),
-      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+  return redirectOrFail(c, deps, () => cryptoInvoice(deps, {
+    dollars: PRO_PRICE_CENTS[period] / CENTS_PER_DOLLAR, orderId: checkoutId, description: `${PRODUCT_NAME} for ${PERIOD_WORDS[period]}. Does not renew.`,
+    thanks: welcomeUrl(deps), back: chatUrl(deps), apiUrl: deps.config.billing.apiUrl,
+  }));
+};
+
+// ---- Credits for the studio: one payment, nothing that renews ----
+
+const CREDITS_NAME = 'Libertino credits';
+const CreditsSchema = z.object({ dollars: z.number().refine((n) => (CREDIT_AMOUNTS as readonly number[]).includes(n)), way: z.enum(['card', 'crypto']) });
+
+export const createCreditsRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const parsed = CreditsSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  const { dollars, way } = parsed.data;
+  const { stripe, nowpayments, appUrl, apiUrl } = deps.config.billing;
+  if (!deps.studio || !(way === 'card' ? stripe : nowpayments)) return unavailable(c);
+  const checkoutId = await deps.credits.createCheckout(c.get('userId'), way === 'card' ? 'stripe' : 'nowpayments', dollars);
+  const [thanks, back] = [`${appUrl}/studio?paid=1`, `${appUrl}/studio`];
+  const words = `${dollars * CREDITS_PER_DOLLAR} credits`;
+  if (way === 'card') {
+    return redirectOrFail(c, deps, async () => {
+      const session = await stripeCall(deps, '/checkout/sessions', {
+        mode: 'payment',
+        'line_items[0][quantity]': '1',
+        'line_items[0][price_data][currency]': 'usd',
+        'line_items[0][price_data][unit_amount]': String(dollars * CENTS_PER_DOLLAR),
+        'line_items[0][price_data][product_data][name]': `${CREDITS_NAME}: ${words}`,
+        client_reference_id: checkoutId,
+        'payment_intent_data[metadata][credit_checkout_id]': checkoutId,
+        success_url: thanks,
+        cancel_url: back,
+      }, checkoutId);
+      return String(session.url);
     });
-    if (!response.ok) throw new ProviderError(`nowpayments answered ${response.status}`);
-    const invoice = (await response.json()) as { invoice_url?: string };
-    if (!invoice.invoice_url) throw new ProviderError('no invoice url');
-    return invoice.invoice_url;
-  });
+  }
+  return redirectOrFail(c, deps, () => cryptoInvoice(deps, { dollars, orderId: checkoutId, description: `${CREDITS_NAME}: ${words}`, thanks, back, apiUrl }));
+};
+
+// Adds the credits for a paid Stripe checkout. True when the checkout was for credits.
+const onCreditsPaid = async (deps: AppDeps, session: Record<string, unknown>): Promise<boolean> => {
+  if (session.mode !== 'payment') return false;
+  const checkoutId = String(session.client_reference_id ?? '');
+  const checkout = await deps.credits.checkout(checkoutId);
+  // Some ways to pay settle later; Stripe then sends another event once the money is there.
+  const paid = session.payment_status === 'paid' && session.currency === 'usd' && session.amount_subtotal === (checkout?.dollars ?? 0) * CENTS_PER_DOLLAR;
+  if (checkout?.provider === 'stripe' && paid) await deps.credits.purchase(checkoutId, checkout.userId, checkout.dollars * CREDITS_PER_DOLLAR);
+  return true;
+};
+
+const onChargeRefunded = async (deps: AppDeps, charge: Record<string, unknown>) => {
+  const checkoutId = String((charge.metadata as Record<string, unknown> | undefined)?.credit_checkout_id ?? '');
+  const checkout = await deps.credits.checkout(checkoutId);
+  // A cent refunded is a credit taken back.
+  if (checkout) await deps.credits.reverse(checkoutId, checkout.userId, Number(charge.amount_refunded));
 };
 
 // ---- Stripe webhook ----
@@ -188,6 +244,7 @@ const saveStripeSubscription = async (deps: AppDeps, sub: StripeSubscription, ev
 };
 
 const onCheckoutCompleted = async (deps: AppDeps, session: Record<string, unknown>, eventAt: Date) => {
+  if (await onCreditsPaid(deps, session)) return;
   const checkout = await deps.billing.checkout(String(session.client_reference_id ?? ''));
   if (!checkout || typeof session.customer !== 'string') return;
   await deps.billing.saveCustomer(checkout.userId, session.customer);
@@ -199,6 +256,8 @@ const onCheckoutCompleted = async (deps: AppDeps, session: Record<string, unknow
 
 const STRIPE_HANDLERS: Record<string, (deps: AppDeps, object: Record<string, unknown>, eventAt: Date) => Promise<void>> = {
   'checkout.session.completed': onCheckoutCompleted,
+  'checkout.session.async_payment_succeeded': async (deps, object) => { await onCreditsPaid(deps, object); },
+  'charge.refunded': (deps, object) => onChargeRefunded(deps, object),
   'customer.subscription.created': (deps, object, eventAt) => saveStripeSubscription(deps, object as unknown as StripeSubscription, eventAt, false),
   'customer.subscription.updated': (deps, object, eventAt) => saveStripeSubscription(deps, object as unknown as StripeSubscription, eventAt, false),
   'customer.subscription.deleted': (deps, object, eventAt) => saveStripeSubscription(deps, object as unknown as StripeSubscription, eventAt, true),
@@ -250,7 +309,18 @@ export const createNowPaymentsWebhook = (deps: AppDeps): Handler => async (c) =>
     return c.json({ error: 'bad_signature' }, HTTP.badRequest);
   }
   if (body.payment_status !== 'finished') return c.json({ received: true });
-  const checkout = await deps.billing.checkout(String(body.order_id ?? ''));
+  const orderId = String(body.order_id ?? '');
+  const credits = await deps.credits.checkout(orderId);
+  if (credits?.provider === 'nowpayments' && Number(body.price_amount) === credits.dollars && body.price_currency === 'usd') {
+    try {
+      await deps.credits.purchase(orderId, credits.userId, credits.dollars * CREDITS_PER_DOLLAR);
+      return c.json({ received: true });
+    } catch {
+      deps.logger.error({ msg: 'billing', code: 'ipn_failed' });
+      return c.json({ error: 'retry' }, HTTP.serverError);
+    }
+  }
+  const checkout = await deps.billing.checkout(orderId);
   const expected = checkout ? PRO_PRICE_CENTS[checkout.period] / CENTS_PER_DOLLAR : null;
   if (!checkout || checkout.provider !== 'nowpayments' || Number(body.price_amount) !== expected || body.price_currency !== 'usd') {
     deps.logger.info({ msg: 'billing', code: 'ipn_mismatch' });

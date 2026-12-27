@@ -3,7 +3,7 @@ import { loadConfig } from './config.js';
 import { createLogger } from './logger.js';
 import { createApp } from './app.js';
 import { createRemoteJWKSet } from 'jose';
-import { createAuthenticator } from './auth.js';
+import { createAuthenticator, createConnectAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
 import { createCheckQuota, createImageQuota, createQuotaGate, createVoiceLimiter } from './quota.js';
@@ -12,18 +12,34 @@ import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
 import { createSealedHosts, createSealedSpend, createSealedUpstream } from './sealedUpstream.js';
+import { createCatalog } from './studio/catalog.js';
+import { downloadPublic } from './studio/download.js';
+import { createMaker } from './studio/maker.js';
+import { createMedia } from './studio/media.js';
+import { createStudio } from './studio/studio.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
 const stores = createStores(config.databaseUrl);
 const redis = new Redis(config.redisUrl);
 const now = () => new Date();
+const keys = createRemoteJWKSet(new URL(`${config.clerkIssuer}/.well-known/jwks.json`));
+const guard = createGuard(config);
+
+const media = config.studio ? createMedia(config.studio.mediaDir) : null;
+const studio = config.studio && media
+  ? createStudio({
+      apiUrl: config.billing.apiUrl, appUrl: config.billing.appUrl, catalog: createCatalog(), maker: createMaker(config.studio.apiKey), media, store: stores.studio, guard,
+      safety: stores.safety, download: downloadPublic, logger, now, card: Boolean(config.billing.stripe), crypto: Boolean(config.billing.nowpayments),
+    })
+  : null;
+
 const app = createApp({
   config,
   logger,
   now,
   auth: createAuthenticator({
-    keys: createRemoteJWKSet(new URL(`${config.clerkIssuer}/.well-known/jwks.json`)),
+    keys,
     issuer: config.clerkIssuer,
     authorizedParties: config.allowedOrigins,
   }),
@@ -33,7 +49,7 @@ const app = createApp({
   quota: createQuotaGate(redis, now),
   imageQuota: createImageQuota(redis, now),
   images: createImageGenerator(config),
-  guard: createGuard(config),
+  guard,
   router: createModelRouter(config),
   transcriber: createTranscriber(config),
   voiceLimit: createVoiceLimiter(redis, now),
@@ -43,10 +59,23 @@ const app = createApp({
     : null,
   billing: stores.billing,
   billingFetch: fetch,
+  credits: stores.studio,
+  connectAuth: createConnectAuthenticator({ keys, issuer: config.clerkIssuer }),
+  studio,
+  media,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
 process.on('unhandledRejection', () => logger.error({ msg: 'unhandled rejection', code: 'unhandled_rejection' }));
+
+if (studio) {
+  const quietly = (code: string, work: () => Promise<unknown>) => work().catch(() => logger.error({ msg: 'studio', code }));
+  const TIDY_MS = 60 * 60 * 1000;
+  await quietly('resume_failed', () => studio.resume());
+  void quietly('models_failed', () => studio.models());
+  void quietly('tidy_failed', () => studio.tidy());
+  setInterval(() => void quietly('tidy_failed', () => studio.tidy()), TIDY_MS).unref();
+}
 
 serve({ fetch: app.fetch, port: config.port });
 logger.info({ msg: 'gateway listening' });

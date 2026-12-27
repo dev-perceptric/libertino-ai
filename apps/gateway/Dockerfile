@@ -13,7 +13,11 @@ RUN pnpm --filter @libertino/gateway deploy --legacy --prod /out
 FROM node:24-slim
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
+# The studio's video editor, and fonts for captions in most languages.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-noto-cjk && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out ./
+# Docker gives a new volume the owner of the folder it covers.
+RUN install -d -o node -g node /media
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"

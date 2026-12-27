@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { createStudioStore } from './studio/store.js';
 import type { BillingPeriod, BillingStatus, Plan, SafetyCategory } from '@libertino/contracts';
 
 export type PlanStore = { getPlan(userId: string): Promise<Plan> };
@@ -149,5 +150,5 @@ export const createStores = (databaseUrl: string) => {
     },
   };
 
-  return { plans, usage, safety, billing, close: () => sql.end({ timeout: 5 }) };
+  return { plans, usage, safety, billing, studio: createStudioStore(sql), close: () => sql.end({ timeout: 5 }) };
 };

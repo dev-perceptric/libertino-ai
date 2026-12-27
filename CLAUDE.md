@@ -7,7 +7,9 @@ Private, open-minded AI chat for adults. Spec: `docs/superpowers/specs/2026-12-1
 - **Logging rule:** never log message text, reply text, request bodies, `Authorization` headers or IP addresses. Gateway log lines carry only `method`, `path`, `status`, `ms`, `code`, `msg`.
 - **Privacy rule:** no database table, cache key or server file holds message text. Chats live only in the browser, encrypted.
 - Provider requests never carry a user ID, email, IP or `user` field.
-- OpenRouter requests always send `provider: { data_collection: "deny", zdr: true }`.
+- OpenRouter requests always send `provider: { data_collection: "deny" }`, plus `zdr: true`. The one exception is a studio model with no zero-retention host (every video model today, and most picture models): it is sent without `zdr`, and the studio says which models keep nothing.
+- Studio: finished pictures, videos and sounds are stored on the server for 30 days under unguessable names. The words that made them are never stored or logged, and `/files/<name>` is logged as `/files/*`.
+- Credits change only inside one transaction with a line in `credit_entries`. Whatever fails gives its credits back.
 - The crisis layer can't be turned off by any setting or plan.
 
 ## Commands

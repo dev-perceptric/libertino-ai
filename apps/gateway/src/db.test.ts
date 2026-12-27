@@ -69,6 +69,9 @@ it('no table in public has a text column that could hold messages', async () => 
     .toEqual([
       'billing_events.event_id', 'billing_events.provider',
       'checkouts.period', 'checkouts.provider', 'checkouts.user_id',
+      // `problem` holds one of the studio's own sentences and `file` a random name. Neither repeats a request.
+      'creations.file', 'creations.kind', 'creations.mime', 'creations.model', 'creations.problem', 'creations.provider_job', 'creations.source', 'creations.status', 'creations.user_id',
+      'credit_balances.user_id', 'credit_checkouts.provider', 'credit_checkouts.user_id', 'credit_entries.kind', 'credit_entries.ref', 'credit_entries.user_id',
       'profiles.plan', 'profiles.user_id', 'safety_counters.category',
       'stripe_customers.customer_id', 'stripe_customers.user_id',
       'subscriptions.external_id', 'subscriptions.provider', 'subscriptions.status', 'subscriptions.user_id',

@@ -20,6 +20,8 @@ export type Config = {
   transcribeModel: string;
   // The OpenRouter backup. Null means DeepInfra runs alone.
   openrouter: { apiKey: string; modelFast: string; modelSmart: string } | null;
+  // Pictures, videos, voices and songs through OpenRouter. Null until OPENROUTER_API_KEY is set.
+  studio: { apiKey: string; mediaDir: string } | null;
   guardModel: string;
   outputCheckChars: number;
   // The web addresses that may call this gateway: the chat, and the homepage it used to share an address with.
@@ -43,6 +45,8 @@ const EnvSchema = z.object({
   CLERK_ISSUER: z.string().url(),
   DEEPINFRA_API_KEY: required,
   TINFOIL_API_KEY: required.optional(),
+  // Where finished pictures, videos and sounds are kept.
+  MEDIA_DIR: required.default('/tmp/libertino-media'),
   OPENROUTER_API_KEY: required.optional(),
   MODEL_FAST: required.default('deepseek-ai/DeepSeek-V4-Flash-0731'),
   MODEL_SMART: required.default('deepseek-ai/DeepSeek-V4-Pro'),
@@ -59,11 +63,6 @@ const EnvSchema = z.object({
   STRIPE_WEBHOOK_SECRET: required.optional(),
   NOWPAYMENTS_API_KEY: required.optional(),
   NOWPAYMENTS_IPN_SECRET: required.optional(),
-}).superRefine((env, ctx) => {
-  if (!env.OPENROUTER_API_KEY) return;
-  for (const name of ['FALLBACK_MODEL_FAST', 'FALLBACK_MODEL_SMART'] as const) {
-    if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'needed when OPENROUTER_API_KEY is set' });
-  }
 });
 
 const withoutEmpty = (env: Record<string, string | undefined>) =>
@@ -97,9 +96,11 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     },
     visionModel: e.VISION_MODEL,
     transcribeModel: e.TRANSCRIBE_MODEL,
+    // The chat's backup also needs its two models named; the studio only needs the key.
     openrouter: e.OPENROUTER_API_KEY && e.FALLBACK_MODEL_FAST && e.FALLBACK_MODEL_SMART
       ? { apiKey: e.OPENROUTER_API_KEY, modelFast: e.FALLBACK_MODEL_FAST, modelSmart: e.FALLBACK_MODEL_SMART }
       : null,
+    studio: e.OPENROUTER_API_KEY ? { apiKey: e.OPENROUTER_API_KEY, mediaDir: e.MEDIA_DIR } : null,
     guardModel: e.GUARD_MODEL,
     outputCheckChars: e.OUTPUT_CHECK_CHARS,
     allowedOrigins: [appUrl, siteUrl],

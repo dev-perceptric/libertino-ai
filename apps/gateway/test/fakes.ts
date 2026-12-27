@@ -7,6 +7,7 @@ import type { Authenticator } from '../src/auth.js';
 import type { PlanStore, UsageStore, SafetyStore, UsageDelta } from '../src/db.js';
 import type { ModelTier, Plan, SafetyCategory } from '@libertino/contracts';
 import type { QuotaGate, QuotaResult } from '../src/quota.js';
+import type { StudioStore } from '../src/studio/store.js';
 import { GuardUnavailableError, type Guard, type GuardVerdict } from '../src/guard.js';
 import { ProviderFailedError, textOf, type ModelRouter, type ProviderMessage, type RouterChunk, type RouterRequest } from '../src/router.js';
 
@@ -122,6 +123,27 @@ export const testConfig = loadConfig({
 
 export const silentLogger = () => createLogger(new Writable({ write: (_chunk, _enc, done) => done() }));
 
+// Nobody has credits. Tests that need them use the real store on a test database.
+export const fakeCredits = (): StudioStore => ({
+  balance: async () => 0,
+  hasPaid: async () => false,
+  createCheckout: async () => '00000000-0000-0000-0000-000000000000',
+  checkout: async () => null,
+  purchase: async () => false,
+  reverse: async () => {},
+  start: async () => ({ ok: false, reason: 'not_enough', credits: 0 }),
+  charge: async () => ({ ok: false, credits: 0 }),
+  giveBack: async () => {},
+  setJob: async () => {},
+  finish: async () => {},
+  fail: async () => {},
+  get: async () => null,
+  list: async () => [],
+  working: async () => [],
+  remove: async () => null,
+  removeOld: async () => [],
+});
+
 export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   config: testConfig,
   logger: silentLogger(),
@@ -151,6 +173,10 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
     status: async () => ({ plan: 'free' }),
   },
   billingFetch: async () => { throw new Error('no payment calls in this test'); },
+  credits: fakeCredits(),
+  connectAuth: { verify: async () => null },
+  studio: null,
+  media: null,
   ...overrides,
 });
 

@@ -14,8 +14,15 @@ import { createChatRoute } from './chat.js';
 import { createTranscribeRoute, type Transcriber, type VoiceLimiter } from './transcribe.js';
 import { createAttestationRoute, createRouterAttestationRoute, createSealedChatRoute, createSealedStatusRoute, createSealedVoiceRoute } from './sealed.js';
 import type { SealedHosts, SealedSpend, SealedUpstream } from './sealedUpstream.js';
+import type { StudioStore } from './studio/store.js';
+import type { Studio } from './studio/studio.js';
+import { MAX_UPLOAD_BYTES } from './studio/studio.js';
+import type { Media } from './studio/media.js';
+import { createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
+import { createMcpRoute, createMetadataRoute, RESOURCE_METADATA_PATH } from './studio/mcp.js';
 import {
   createCheckoutRoute,
+  createCreditsRoute,
   createCryptoRoute,
   createNowPaymentsWebhook,
   createPortalRoute,
@@ -53,7 +60,20 @@ export type AppDeps = {
   billing: BillingStore;
   // Calls to Stripe and NOWPayments.
   billingFetch: typeof fetch;
+  // Credits, and everything made with them.
+  credits: StudioStore;
+  // Checks the tokens of connected apps such as ChatGPT and Claude.
+  connectAuth: Authenticator;
+  // Null until OPENROUTER_API_KEY is set.
+  studio: Studio | null;
+  media: Media | null;
 };
+
+// A file's name is the only key to it, so it never reaches the log.
+const loggedPath = (path: string): string => (path.startsWith('/files/') ? '/files/*' : path);
+// Any app may connect: these addresses use a token of their own and no cookies.
+const OPEN_TO_ALL = ['/mcp', RESOURCE_METADATA_PATH];
+const isOpen = (path: string): boolean => OPEN_TO_ALL.some((open) => path === open || path.startsWith(`${open}/`));
 
 export const createApp = (deps: AppDeps): Hono => {
   const app = new Hono();
@@ -64,31 +84,30 @@ export const createApp = (deps: AppDeps): Hono => {
     deps.logger.info({
       msg: 'request',
       method: c.req.method,
-      path: c.req.path,
+      path: loggedPath(c.req.path),
       status: c.res.status,
       ms: Math.round(performance.now() - started),
     });
   });
 
-  app.use(
-    '*',
-    cors({
-      origin: deps.config.allowedOrigins,
-      allowMethods: ['GET', 'POST', 'OPTIONS'],
-      allowHeaders: [
-        'Authorization',
-        'Content-Type',
-        'Ehbp-Encapsulated-Key',
-        'Tinfoil-SDK',
-        'Tinfoil-SDK-Version',
-        'X-Tinfoil-Enclave-Url',
-        'X-Tinfoil-Model',
-        SEALED_CHECK_HEADER,
-      ],
-      exposeHeaders: ['Ehbp-Response-Nonce', 'Tinfoil-Router-Host', SEALED_REMAINING_HEADER],
-      maxAge: 600,
-    }),
-  );
+  const forApps = cors({ origin: '*', allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'], exposeHeaders: ['WWW-Authenticate', 'Mcp-Session-Id', 'Mcp-Protocol-Version'], maxAge: 600 });
+  const forPages = cors({
+    origin: deps.config.allowedOrigins,
+    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowHeaders: [
+      'Authorization',
+      'Content-Type',
+      'Ehbp-Encapsulated-Key',
+      'Tinfoil-SDK',
+      'Tinfoil-SDK-Version',
+      'X-Tinfoil-Enclave-Url',
+      'X-Tinfoil-Model',
+      SEALED_CHECK_HEADER,
+    ],
+    exposeHeaders: ['Ehbp-Response-Nonce', 'Tinfoil-Router-Host', SEALED_REMAINING_HEADER],
+    maxAge: 600,
+  });
+  app.use('*', (c, next) => (isOpen(c.req.path) ? forApps : forPages)(c, next));
 
   app.get('/healthz', (c) => c.json({ ok: true }));
 
@@ -109,6 +128,18 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/v1/billing/portal', createPortalRoute(deps));
   app.post('/v1/images', bodyLimit({ maxSize: IMAGES_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createImagesRoute(deps));
   app.post('/v1/transcribe', bodyLimit({ maxSize: MAX_AUDIO_BYTES, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createTranscribeRoute(deps));
+
+  // The studio: the page's side, the file links, and the connection for ChatGPT, Claude and other apps.
+  app.get('/v1/studio', createStudioInfoRoute(deps));
+  app.get('/v1/studio/creations', createGalleryRoute(deps));
+  app.delete('/v1/studio/creations/:id', createRemoveRoute(deps));
+  app.post('/v1/studio/upload', bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: (c) => c.json({ error: 'too_big' }, 413) }), createUploadRoute(deps));
+  app.post('/v1/studio/credits', createCreditsRoute(deps));
+  if (deps.media) app.get('/files/:name', createFileRoute(deps.media));
+  const metadata = createMetadataRoute(deps);
+  app.get(RESOURCE_METADATA_PATH, metadata);
+  app.get(`${RESOURCE_METADATA_PATH}/mcp`, metadata);
+  app.all('/mcp', createMcpRoute(deps));
 
   // Sealed chat. The status and the proofs are public; anything that costs money needs a login.
   const tooBig = (maxSize: number) => bodyLimit({ maxSize, onError: (c) => c.json({ error: 'invalid_request' }, 413) });

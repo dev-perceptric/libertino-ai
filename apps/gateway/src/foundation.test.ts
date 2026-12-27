@@ -30,8 +30,11 @@ it('config reads the OpenRouter backup when its key is set', () => {
   expect(loadConfig(base).openrouter).toEqual({ apiKey: 'x', modelFast: 'a', modelSmart: 'b' });
 });
 
-it('config names the missing backup models when only the OpenRouter key is set', () => {
-  expect(() => loadConfig({ ...base, FALLBACK_MODEL_FAST: undefined, FALLBACK_MODEL_SMART: undefined })).toThrow(/FALLBACK_MODEL_FAST, FALLBACK_MODEL_SMART/);
+it('config starts with only the OpenRouter key: the studio is on and the chat has no backup', () => {
+  const c = loadConfig({ ...base, FALLBACK_MODEL_FAST: '', FALLBACK_MODEL_SMART: '', MEDIA_DIR: '/media' });
+  expect(c.openrouter).toBeNull();
+  expect(c.studio).toEqual({ apiKey: 'x', mediaDir: '/media' });
+  expect(loadConfig({ ...base, OPENROUTER_API_KEY: '' }).studio).toBeNull();
 });
 
 it('logger drops every non-allow-listed field', async () => {

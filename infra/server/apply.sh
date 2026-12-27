@@ -183,6 +183,7 @@ SQL
   printf 'DEEPINFRA_API_KEY=%s\n' "$DEEPINFRA_API_KEY"
   # Turns on sealed chat. DeepInfra then only makes pictures.
   if [ -n "${TINFOIL_API_KEY:-}" ]; then printf 'TINFOIL_API_KEY=%s\n' "$TINFOIL_API_KEY"; fi
+  # Turns on the studio. The two fallback models also make it the chat's backup.
   if [ -n "${OPENROUTER_API_KEY:-}" ]; then
     printf 'OPENROUTER_API_KEY=%s\n' "$OPENROUTER_API_KEY"
     printf 'FALLBACK_MODEL_FAST=%s\n' "${FALLBACK_MODEL_FAST:-}"
@@ -200,6 +201,7 @@ SQL
 } > "$APP/.env.new"
 install -m 600 "$APP/.env.new" "$APP/.env"
 if grep -q '^TINFOIL_API_KEY=' "$APP/.env"; then log "sealed chat: on"; else log "sealed chat: off until TINFOIL_API_KEY is set"; fi
+if grep -q '^OPENROUTER_API_KEY=' "$APP/.env"; then log "studio: on"; else log "studio: off until OPENROUTER_API_KEY is set"; fi
 if grep -q '^STRIPE_SECRET_KEY=' "$APP/.env"; then log "card payments: on"; else log "card payments: off until both Stripe keys are set"; fi
 if grep -q '^NOWPAYMENTS_API_KEY=' "$APP/.env"; then log "crypto payments: on"; else log "crypto payments: off until both NOWPayments keys are set"; fi
 rm -f "$APP/.env.new"

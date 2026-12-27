@@ -1,0 +1,54 @@
+// The studio: pictures, videos, voices, songs and edits, paid with credits. Shared by the gateway and the web app.
+
+// One credit is one US cent. Credits never expire and there are no free ones.
+export const CREDIT_AMOUNTS = [5, 10, 25, 50] as const;
+export type CreditAmount = (typeof CREDIT_AMOUNTS)[number];
+export const CREDITS_PER_DOLLAR = 100;
+
+// What a creation costs in credits: the model's own price times this, rounded up.
+export const MARKUP = 1.8;
+const CENTS_PER_DOLLAR = 100;
+// Keeps 0.1 * 1.8 * 100 at 18 instead of 19: floating point leaves a crumb above the whole number.
+const CRUMB = 1e-9;
+export const creditsFor = (costUsd: number): number => Math.max(1, Math.ceil(costUsd * MARKUP * CENTS_PER_DOLLAR - CRUMB));
+
+export const CREATION_KINDS = ['image', 'video', 'voice', 'song'] as const;
+export type CreationKind = (typeof CREATION_KINDS)[number];
+export type CreationStatus = 'working' | 'done' | 'failed';
+
+// Files are kept this long, then deleted from the server.
+export const KEEP_DAYS = 30;
+
+export type Creation = {
+  id: string;
+  kind: CreationKind;
+  // How it came to be: made by a model, cut together in the editor, or brought in by its owner.
+  source: 'model' | 'editor' | 'upload';
+  model: string | null;
+  status: CreationStatus;
+  credits: number;
+  // Set when it failed and the credits went back.
+  refunded: boolean;
+  // Set once it is done. Anyone who has the link can open the file.
+  url: string | null;
+  mime: string | null;
+  seconds: number | null;
+  width: number | null;
+  height: number | null;
+  // Plain words to show when it failed.
+  problem: string | null;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type StudioInfo = {
+  // False until the server has its OpenRouter key.
+  open: boolean;
+  credits: number;
+  card: boolean;
+  crypto: boolean;
+  // The address to paste into ChatGPT, Claude and other apps.
+  connectUrl: string;
+};
+
+export type CreationList = { creations: Creation[]; next: string | null };

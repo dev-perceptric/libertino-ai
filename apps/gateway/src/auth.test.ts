@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose';
-import { createAuthenticator } from './auth.js';
+import { createAuthenticator, createConnectAuthenticator } from './auth.js';
 import { makeTestApp } from '../test/fakes.js';
 
 // Clerk signs session tokens with RS256 and publishes the public keys at <issuer>/.well-known/jwks.json.
@@ -69,4 +69,31 @@ it.each([
   });
   expect(res.status).toBe(NO_CONTENT);
   expect(res.headers.get('access-control-allow-origin')).toBe(passes ? origin : null);
+});
+
+const CONNECTED = { azp: undefined, sid: undefined, client_id: 'client_chatgpt', scope: 'openid' };
+
+it('keeps connected apps out of the chat, and chat tokens out of the connection', async () => {
+  const connect = createConnectAuthenticator({ keys, issuer: ISSUER }, async () => { throw new Error('no call expected'); });
+  const appToken = await sign(CONNECTED);
+  expect(await auth().verify(appToken)).toBeNull();
+  expect(await connect.verify(appToken)).toEqual({ userId: USER });
+  expect(await connect.verify(await sign())).toBeNull();
+  expect(await connect.verify(await sign(CONNECTED, { exp: '-1m' }))).toBeNull();
+  expect(await connect.verify(await sign(CONNECTED, { key: otherKeys.privateKey }))).toBeNull();
+});
+
+it('asks Clerk about tokens only Clerk can read, and remembers the answer for a minute', async () => {
+  let [asked, clock] = [0, 0];
+  const connect = createConnectAuthenticator({ keys, issuer: ISSUER }, (async (_url: string, init: RequestInit) => {
+    asked += 1;
+    return new Headers(init.headers).get('authorization') === 'Bearer oat_good' ? Response.json({ sub: USER }) : new Response('', { status: UNAUTHORIZED });
+  }) as typeof fetch, () => clock);
+  expect(await connect.verify('oat_good')).toEqual({ userId: USER });
+  expect(await connect.verify('oat_good')).toEqual({ userId: USER });
+  expect(asked).toBe(1);
+  clock = 61_000;
+  await connect.verify('oat_good');
+  expect(asked).toBe(2);
+  expect(await connect.verify('oat_bad')).toBeNull();
 });
