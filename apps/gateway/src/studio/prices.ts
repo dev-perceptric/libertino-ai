@@ -10,7 +10,10 @@ const MEGA = 1_000_000;
 const megapixels = (resolution: string): number => ((EDGE[resolution] ?? EDGE['1K']) ** 2) / MEGA;
 
 // Tokens in one finished picture. Google and OpenAI publish theirs; other makers follow the usual 4175 at 1K.
-const GOOGLE_TOKENS: Record<string, number> = { '512': 747, '768': 1120, '1K': 1120, '2K': 1680, '4K': 2520, '8K': 5040 };
+const GOOGLE_TOKENS: Record<string, number> = { '512': 747, '768': 1120, '1K': 1120, '2K': 1680, '4K': 3780, '8K': 11340 };
+// The models before Nano Banana 2.1 use fewer for a 4K picture.
+const GOOGLE_OLDER_4K = 2520;
+const GOOGLE_OLDER = /^google\/gemini-[23][.-]/;
 const OPENAI_TOKENS: Record<string, number> = { low: 420, medium: 2400, high: 8300, xhigh: 16600, max: 33200 };
 const USUAL_TOKENS = 4175;
 const TOKENS_PER_REFERENCE = 1500;
@@ -19,6 +22,7 @@ const TOKENS_PER_PROMPT = 1500;
 export type ImageAsk = { model: string; resolution: string; quality: string | null; references: number };
 
 const imageTokens = ({ model, resolution, quality }: ImageAsk): number => {
+  if (GOOGLE_OLDER.test(model) && resolution === '4K') return GOOGLE_OLDER_4K;
   if (model.startsWith('google/')) return GOOGLE_TOKENS[resolution] ?? GOOGLE_TOKENS['8K'];
   if (model.startsWith('openai/')) return OPENAI_TOKENS[quality ?? 'high'] ?? OPENAI_TOKENS.max;
   return USUAL_TOKENS * Math.max(1, megapixels(resolution) / megapixels('1K'));

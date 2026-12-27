@@ -37,6 +37,10 @@ describe('pictures', () => {
     expect(image('sourceful/riverflow-v2.7-pro', '2K')).toBeCloseTo(0.15);
     expect(image('sourceful/riverflow-v2.7-pro', '1K')).toBeCloseTo(0.13);
     expect(image('google/gemini-nano-banana-3')).toBeCloseTo(0.0336);
+    expect(image('google/gemini-nano-banana-3', '4K')).toBeCloseTo(0.1134);
+    expect(image('google/gemini-nano-banana-3', '8K')).toBeCloseTo(0.3402);
+    expect(image('google/gemini-nano-banana-2.1', '4K')).toBeCloseTo(0.1134);
+    expect(image('google/gemini-3.1-flash-image', '4K')).toBeCloseTo(0.1512);
     expect(image('bytedance-seed/seedream-5-5', '4K')).toBeCloseTo(0.079);
   });
   it('follows the quality', () => {
