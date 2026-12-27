@@ -1,26 +1,38 @@
 import { readFileSync } from 'node:fs';
-import { IMAGE_LIMITS, MAX_IMAGES_PER_MESSAGE, MODELS, PLAN_LIMITS, SEALED_MODELS } from '@libertino/contracts';
 import { expect, it } from 'vitest';
 import { OUTPUTS } from '../homepage/build.mjs';
-import { LIMITS, MODELS as SHOWN } from '../homepage/content.mjs';
-import { MAX_FILES_PER_MESSAGE } from './lib/attachments';
+import { FAMOUS, KINDS, MODELS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
+
+type Model = { name: string; maker: string; id: string };
+const all = Object.values(MODELS as Record<string, Model[]>).flat();
+const names = all.map((m) => m.name);
 
 it('the built homepage matches the files it is built from', () => {
   for (const { file, build } of OUTPUTS) expect(readFileSync(file, 'utf8') === build(), `${file} is old. Run: node homepage/build.mjs`).toBe(true);
 });
 
-it('the homepage lists the models people really get', () => {
-  const listed = (models: readonly { name: string; hint: string; pro: boolean }[]) => models.map((m) => [m.name, m.hint, m.pro]);
-  expect(SHOWN.open).toEqual(listed(MODELS));
-  expect(SHOWN.sealed).toEqual(listed(SEALED_MODELS));
+it('the homepage lists every model once', () => {
+  const html = readFileSync(OUTPUTS[1]!.file, 'utf8');
+  expect(TOTAL).toBeGreaterThan(200);
+  expect(new Set(all.map((m) => m.maker + m.name)).size).toBe(TOTAL);
+  expect(html.match(/<li data-kind=/g)).toHaveLength(TOTAL);
+  expect(Object.keys(MODELS)).toEqual(KINDS.map(([kind]) => kind));
 });
 
-it('the homepage shows the real limits', () => {
-  const shown = Object.fromEntries(LIMITS.map(([what, free, pro]) => [what, [free, pro].map((n) => Number(n?.replace(/\D/g, '')))]));
-  const { free, pro } = PLAN_LIMITS;
-  expect(shown['Messages a day']).toEqual([free.messagesPerDay, pro.messagesPerDay]);
-  expect(shown['Pictures a day']).toEqual([IMAGE_LIMITS.free.perDay, IMAGE_LIMITS.pro.perDay]);
-  expect(shown['Picture shapes']).toEqual([IMAGE_LIMITS.free.sizes.length, IMAGE_LIMITS.pro.sizes.length]);
-  expect(shown['Photos in a message']).toEqual([MAX_IMAGES_PER_MESSAGE, MAX_IMAGES_PER_MESSAGE]);
-  expect(shown['Files in a message']).toEqual([MAX_FILES_PER_MESSAGE, MAX_FILES_PER_MESSAGE]);
+it('the homepage only names models that are on the list', () => {
+  for (const name of [...FAMOUS, ...PRICES.map(([, model]) => model), ...SAMPLES.map((s) => s.with)]) expect(names, `${name} is not on the list`).toContain(name);
+});
+
+// What each example costs us on OpenRouter, in cents, from its prices on 2026-12-27.
+const COST: Record<string, number> = {
+  'A picture': 3.4,
+  'A detailed picture': 6.7,
+  'One minute of speech': 7.2,
+  'A full song': 10,
+  'A 5-second video with sound': 25,
+  'An 8-second video with sound': 60.5,
+  'A 5-second video for an ad': 115.6,
+};
+it('every example costs less to make than people pay for it', () => {
+  for (const [what, , credits] of PRICES as [string, string, number][]) expect(credits / COST[what]!, what).toBeGreaterThan(1.7);
 });

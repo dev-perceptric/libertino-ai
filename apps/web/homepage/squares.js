@@ -66,38 +66,3 @@ function squares(scene, still) {
   scene.addEventListener('pointermove', (e) => { const box = canvas.getBoundingClientRect(); at = [e.clientX - box.left, e.clientY - box.top]; });
   scene.addEventListener('pointerleave', () => { at = null; });
 }
-
-/** A picture that arrives in big squares and sharpens, the way a made picture feels. Painted here from a few shapes. */
-function painting(canvas, still) {
-  const W = 64, H = 48, STEPS = [4, 8, 16, 32, 64], HOLD = 420, REST = 5200;
-  const ink = canvas.getContext('2d');
-  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, k)));
-  const SKY = [[58, 38, 122], [226, 92, 110], [255, 190, 92]], LAND = [[142, 98, 214], [66, 38, 120]];
-  const STRIPES = [[229, 50, 45], [255, 244, 224], [36, 86, 230], [255, 176, 0]];
-  const colour = (u, v) => {
-    const sun = Math.hypot((u - 0.74) * 1.33, v - 0.6), horizon = 0.66 + Math.sin(u * 7) * 0.012;
-    const bx = (u - 0.36) * 1.33, by = v - 0.29, r = Math.hypot(bx, by * 0.92);
-    if (r < 0.19) {
-      const stripe = Math.floor((bx / Math.sqrt(Math.max(0.05, 1 - (by / 0.21) ** 2)) + 0.19) / 0.096);
-      return mix(STRIPES[Math.max(0, Math.min(3, stripe))], [40, 12, 40], (bx + 0.05) * 1.6);
-    }
-    if (Math.abs(bx) < 0.035 && by > 0.24 && by < 0.29) return [92, 48, 24];
-    if (Math.abs(Math.abs(bx) - 0.05 + (by - 0.17) * 0.25) < 0.006 && by > 0.16 && by < 0.24) return [60, 30, 40];
-    if (v < horizon) return sun < 0.085 ? [255, 240, 190] : mix(v < 0.36 ? mix(SKY[0], SKY[1], v / 0.36) : mix(SKY[1], SKY[2], (v - 0.36) / 0.3), [255, 226, 150], 0.5 - sun * 1.9);
-    // rows of lavender run to one point on the horizon
-    const depth = (v - horizon) / (1 - horizon), lane = Math.sin(((u - 0.6) / (depth + 0.09)) * 9);
-    return mix(LAND[0], LAND[1], lane * 0.5 + 0.3 + depth * 0.25);
-  };
-  const draw = (n) => {
-    const s = W / n;
-    for (let y = 0; y < H / s; y += 1) for (let x = 0; x < n; x += 1) {
-      ink.fillStyle = `rgb(${colour((x + 0.5) / n, ((y + 0.5) * s) / H).map(Math.round)})`;
-      ink.fillRect(x * s, y * s, s, s);
-    }
-  };
-  draw(W);
-  if (still) return;
-  let timer = 0;
-  const step = (i) => { draw(STEPS[i]); timer = setTimeout(() => step((i + 1) % STEPS.length), i === STEPS.length - 1 ? REST : HOLD); };
-  new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) step(0); }, { threshold: 0.4 }).observe(canvas);
-}

@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Libertino: The AI for Creative Liberty</title>
-<meta name="description" content="Libertino is a private, open-minded AI. Write, ask and create freely, with conversations that stay on your device.">
+<title>Libertino: Make Pictures, Videos, Voices and Songs with AI</title>
+<meta name="description" content="Tell Libertino what you’d like, and get the finished picture, video, voice or song. 203 AI models in one place, and you only pay for what you make.">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="/icon.svg?v=2">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,9 +34,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .px{display:block;flex:none;shape-rendering:crispEdges}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.when-sealed,[data-sealed] .when-open{display:none!important}
-[data-sealed] .when-sealed{display:revert!important}
-[data-sealed] ul.when-sealed,[data-sealed] ol.when-sealed{display:grid!important}
 section{border-top:1px solid var(--line)}
 h2{font-size:clamp(32px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em}
 h2.big{padding:var(--air) var(--side) clamp(40px,5.4vw,80px);font-size:clamp(34px,4.2vw,60px);line-height:1.07;text-align:center}
@@ -74,14 +71,13 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .torch{display:inline-block;height:.86em;width:auto;margin:0 .14em 0 .02em;vertical-align:-.08em}
 .lead{position:relative;margin-top:28px;max-width:34em;font-size:clamp(17px,1.4vw,20px);color:var(--soft);text-wrap:balance}
 .ask{position:relative;z-index:1;display:flex;align-items:center;width:min(100%,460px);margin-top:clamp(32px,4vw,52px);padding:7px 7px 7px 20px;border:1px solid #cfcbbf;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(23,22,28,.05),0 10px 30px -14px rgba(23,22,28,.22);transition:transform 160ms var(--out),border-color 160ms ease}
-.ask b{flex:1;text-align:left;font-weight:400;font-size:18px;color:var(--muted)}
+.ask b{flex:1;min-width:0;min-height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-weight:400;font-size:18px;color:var(--muted)}
 .ask i{display:grid;place-items:center;width:48px;height:48px;border-radius:5px;background:var(--ink);color:#fff}
 .note{position:relative;margin-top:16px;font-size:15px;color:var(--muted)}
 
 .strip{border-top:1px solid var(--line);overflow:clip}
 .strip .run{display:flex;width:max-content;animation:run 46s linear infinite}
 .strip:hover .run{animation-play-state:paused}
-[data-sealed] .strip div.when-sealed{display:flex!important}
 .strip ul{display:flex}
 .strip li{display:grid;place-items:center;min-width:clamp(200px,18.8vw,271px);height:clamp(96px,10vw,140px);padding:0 28px;border-right:1px solid var(--line);font:500 clamp(18px,1.5vw,21px) var(--head);white-space:nowrap}
 @keyframes run{to{transform:translateX(-50%)}}
@@ -96,17 +92,15 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .feel button{padding:.02em 0;font:500 clamp(40px,min(6.4vw,11.4vh),112px)/1.03 var(--head);letter-spacing:-.04em;color:#c9c3b2;text-align:left;transition:color 200ms ease,transform 420ms var(--out)}
 .feel [aria-selected=true]{color:var(--red);transform:translateX(.16em)}
 .faces{display:grid}
-.face{position:relative;display:grid;grid-area:1/1;min-height:0;color:#fff;background:var(--night)}
+.face{display:grid;grid-area:1/1;grid-template-rows:minmax(0,1fr) auto;min-height:0;color:#fff;background:var(--night)}
 .face[hidden]{display:none}
-.face .photo{position:absolute;inset:0}.face .photo>*{height:100%}
-.face>div{position:relative;align-self:end;padding:clamp(120px,14vw,200px) clamp(20px,2.6vw,40px) clamp(20px,2.4vw,36px);background:linear-gradient(#0000,rgba(12,12,22,.82) 62%)}
+.face .photo{position:relative;overflow:clip}
+.face>div{padding:clamp(18px,1.9vw,28px) clamp(20px,2.6vw,40px) clamp(20px,2vw,30px)}
 .face p{max-width:25em;font:500 clamp(19px,1.6vw,24px)/1.32 var(--head);letter-spacing:-.015em;text-wrap:balance}
-.face a{display:inline-flex;align-items:center;gap:12px;margin-top:20px;padding:12px 16px;border-radius:6px;background:#fff;color:var(--ink);font-weight:500;transition:transform 160ms var(--out)}
+.face a{display:inline-flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px;border-radius:6px;background:#fff;color:var(--ink);font-weight:500;transition:transform 160ms var(--out)}
 .face a:active{transform:scale(.98)}
-.face small{display:block;margin-top:20px;font-size:14px;color:#d6d7e2}
-.photo{position:relative;display:block;overflow:clip}
-.photo>*{display:block;width:100%;height:auto;object-fit:cover}
-.photo canvas{position:absolute;inset:0;height:100%;image-rendering:pixelated}
+canvas[data-scene]{display:block;width:100%;height:auto;image-rendering:pixelated}
+.face .photo canvas{position:absolute;inset:0;height:100%;object-fit:cover}
 
 .rows{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin-right:var(--side);border-top:1px solid var(--line)}
 .rows::after{content:""}
@@ -133,23 +127,65 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .stage{padding:0 14px;--hairline-plate:#fff;--hairline-hi:#d4221c;--hairline-edge:#34333c;--hairline-mid:#96938a;--hairline-lo:#cfcbbf;--hairline-stroke:1.15}
 .blue .stage,.sand .stage{--hairline-hi:#1f4fd8}
 .stage svg{display:block;width:100%;height:auto}
-.desk{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:18px}
-.desk figure{display:grid;justify-items:center;align-content:center;gap:14px;aspect-ratio:1.05;border-radius:8px;background:#fff;box-shadow:0 14px 30px -18px rgba(23,22,28,.5);font-size:14px;color:var(--soft)}
-.desk .px{height:62px;width:auto}
-.shot{padding:12px 12px 14px}
-.shot canvas{display:block;width:100%;height:auto;border-radius:3px;image-rendering:pixelated}
-.shot p{margin-top:12px;font-size:15px;color:var(--soft)}
+/* What sits on the coloured squares: a photoshoot, a clip, a voice, a tune. */
+.shoot{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,540px)}
+.shoot figure{padding:8px 8px 0;border-radius:6px;background:#fff;box-shadow:0 14px 30px -18px rgba(23,22,28,.5)}
+.shoot figcaption{padding:7px 2px 9px;font-size:14px;color:var(--soft)}
+.shoot canvas,.shot canvas{border-radius:3px}
+.card.shot,.card.beats{padding:12px 12px 14px}.card.voices{padding:24px}
+.card.shot,.card.beats{width:min(100%,500px)}
+.shot p,.beats p{margin-top:12px;font-size:15px;color:var(--soft)}
+.play{display:flex;align-items:center;gap:12px;margin-top:12px}
+.play span{flex:1;height:6px;background:var(--line);overflow:hidden}
+.play i{display:block;height:100%;background:var(--red);transform-origin:0 0;animation:across 8s linear infinite}
+.voices p{font:500 clamp(19px,1.6vw,23px)/1.32 var(--head);text-wrap:balance}
+.wave{display:flex;align-items:center;gap:3px;height:76px;margin:22px 0}
+.wave i{flex:1;height:var(--h);background:var(--blue);animation:speak 1.1s ease-in-out var(--d) infinite alternate}
+.wave i:nth-child(5n){background:var(--yellow)}
+@keyframes speak{to{transform:scaleY(.36)}}
+.voices ul{display:flex;flex-wrap:wrap;gap:8px}
+.voices li{padding:6px 12px;border-radius:4px;background:var(--sand);font-size:15px}
+.voices .on{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.grid i{position:relative;aspect-ratio:1;background:var(--sand)}
+.grid i:nth-child(8n+1),.grid i:nth-child(8n+2),.grid i:nth-child(8n+3),.grid i:nth-child(8n+4){background:#ebe7db}
+.grid .n5{background:#8a68e8!important}.grid .n4{background:#e5322d!important}.grid .n3{background:#ff7a00!important}.grid .n2{background:#ffb000!important}.grid .n1{background:#3fbf8b!important}.grid .n0{background:#2456e6!important}
+.grid [style]{animation:beat 4s linear calc(var(--at)*.25s) infinite}
+@keyframes beat{0%,6%{filter:brightness(1.45);transform:scale(1.22)}9%,to{filter:none;transform:none}}
 
-.painting{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--night);color:#fff;border:0}
-.painting img{display:block;width:100%;height:clamp(420px,54vw,760px);object-fit:cover;object-position:50% 20%}
-.painting figure{position:relative}
-.painting figcaption{position:absolute;left:0;bottom:0;padding:7px 12px;background:var(--night);color:#c6c7d6;font-size:13px}
-.painting>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:clamp(40px,5vw,80px) clamp(24px,4.4vw,64px)}
-.painting p{font-size:18px;color:#d6d7e2;text-wrap:pretty}
-.right{display:grid;gap:10px;padding:22px 0 6px;border-top:1px solid #30334d}
-.right blockquote{margin:0;max-width:19em;font:500 clamp(21px,1.75vw,27px)/1.25 var(--head);letter-spacing:-.01em;text-wrap:balance}
-.right blockquote::before{content:"“"}.right blockquote::after{content:"”"}
-.painting .right figcaption{position:static;padding:0;background:none;font-size:14px}
+/* The model list: the kinds and the search stay beside it. */
+.library{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin:0 var(--side);border:1px solid var(--line)}
+.shelf{position:sticky;top:48px;align-self:start;background:var(--sand)}
+.library>div+div{min-height:clamp(480px,46vw,640px);border-left:1px solid var(--line)}
+.kinds button{display:grid;gap:2px;width:100%;min-height:72px;align-content:center;padding:12px 20px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted);transition:background-color 160ms ease,color 160ms ease}
+.kinds b{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 clamp(19px,1.6vw,23px)/1.2 var(--head)}
+.kinds i{font:500 15px var(--head)}
+.kinds span{font-size:14px}
+.kinds [aria-pressed=true]{background:var(--page);color:var(--ink);box-shadow:inset 4px 0 0 var(--yellow)}
+.find{display:flex;align-items:center;gap:10px;padding:0 20px;background:var(--page)}
+.find input{flex:1;min-width:0;height:56px;border:0;outline:0;background:none;font:400 16px var(--sans);color:inherit}
+.find:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.names li{display:flex;flex-direction:column;min-height:98px;padding:16px 20px;box-shadow:1px 1px 0 var(--line);transition:background-color 160ms ease}
+.names li[hidden]{display:none}
+.names b{font:500 19px/1.25 var(--head);letter-spacing:-.01em;overflow-wrap:anywhere}
+.names span{margin-top:2px;font-size:15px;color:var(--soft)}
+.names small{margin-top:auto;padding-top:8px;font-size:14px;color:var(--muted)}
+.none{padding:28px 20px;color:var(--soft)}
+#models .fine{border:0}
+
+.along{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--night);color:#fff;border:0}
+.talk{display:flex;flex-direction:column;gap:14px;padding:clamp(28px,5vw,76px) clamp(20px,5vw,76px);background:linear-gradient(140deg,#24284a,#1b1e36)}
+.talk p,.talk figure{max-width:min(100%,470px);border-radius:10px;font-size:17px}
+.talk p{padding:13px 17px}
+.talk .you{align-self:flex-end;background:#fff;color:var(--ink)}
+.talk .it{align-self:flex-start;background:#363b63}
+.talk figure{align-self:flex-start;width:470px;padding:10px 10px 0;background:#363b63}
+.talk canvas{border-radius:4px}
+.talk figcaption{display:flex;align-items:center;gap:8px;padding:11px 4px 12px;font:500 15px var(--head)}
+.side{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:clamp(40px,5vw,80px) clamp(24px,4.4vw,64px)}
+.side p{font-size:18px;color:#d6d7e2;text-wrap:pretty}
+.side .btn{background:#fff;color:var(--ink)}
 .declare{background:var(--blue);color:#fff;border:0}
 .declare ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 var(--side);border:1px solid rgba(255,255,255,.28);border-width:1px 0 0 1px}
 .declare{padding-bottom:var(--air)}
@@ -180,16 +216,13 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .declare h3{padding-top:26px}
 .declare li p{margin-top:10px;font-size:17px;color:#e6ecff;text-wrap:pretty}
 .pop{position:relative;background:var(--pop);overflow:clip}
-.pop .photo{mix-blend-mode:multiply}
-.pop .photo img{transition:transform 700ms var(--out)}
-.pop figcaption{position:absolute;left:0;bottom:0;padding:6px 12px;background:var(--night);color:#fff;font-size:14px}
+.pop canvas{transition:transform 700ms var(--out)}
 .pop.yellow{--pop:#ffc21f}.pop.red{--pop:#ff5747}.pop.green{--pop:#6fe0b4}.pop.pink{--pop:#ff9ec4}.pop.sky{--pop:#b9a2ff}.pop.orange{--pop:#ff9a3d}
-.painting .btn{background:#fff;color:var(--ink)}
 
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:clamp(48px,5.6vw,84px) var(--side) clamp(28px,3vw,44px)}
 .top>p{color:var(--muted);font-size:18px}
 .tabs{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);margin:0 var(--side);border:1px solid var(--line);border-width:1px 1px 0}
-#examples .top+.tabs,.grid4,.models,.versus{border-top:1px solid var(--line)}
+#examples .top+.tabs,.grid4,.versus{border-top:1px solid var(--line)}
 .tablist{display:grid;background:var(--sand)}
 .tablist button{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:112px;padding:18px var(--pad);text-align:left;font:500 clamp(18px,1.7vw,24px)/1.2 var(--head);color:var(--muted);transition:color 160ms ease,background-color 160ms ease}
 .tablist button+button{border-top:1px solid var(--line)}
@@ -201,24 +234,19 @@ h1{position:relative;font-size:clamp(46px,6.7vw,96px);line-height:1;letter-spaci
 .sample{grid-area:1/1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:1.35fr 1fr;gap:16px;height:100%;padding:var(--pad)}
 .sample[hidden]{visibility:hidden}.sample[hidden]>*{animation:none!important}
 .ask-card{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:22px;border:1px solid var(--line)}
-.ask-card span,.reply>span{font-size:14px;color:var(--muted)}
+.ask-card span{font-size:14px;color:var(--muted)}
 .ask-card p{margin-top:auto;font:500 clamp(18px,1.6vw,23px)/1.32 var(--head)}
-.ask-card code{margin-top:-14px}
-code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,.06);font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.reply{grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:24px;color:#fff}
-.reply p{font:500 clamp(20px,1.95vw,28px)/1.3 var(--head);letter-spacing:-.005em;text-wrap:pretty}
-.reply p+p{margin-top:.8em}
-.reply code{margin-top:18px;background:rgba(255,255,255,.14);font-size:15px}
-.reply>span{color:inherit;font-size:16px}
-.reply.red{background:var(--red)}.reply.blue{background:var(--blue)}.reply.green{background:var(--green)}.reply.navy{background:var(--navy)}.reply.ink{background:var(--night)}
+.made{position:relative;grid-area:1/2/3/3;min-height:clamp(380px,37vw,540px);overflow:clip}
+.made canvas{position:absolute;inset:0;height:100%;object-fit:cover}
+.made figcaption{position:absolute;inset:auto auto 0 0;display:grid;gap:1px;padding:12px 18px;background:var(--page)}
+.made b{font:500 19px/1.3 var(--head)}
+.made span{font-size:15px;color:var(--muted)}
 .fine{margin:0 var(--side);padding:16px 0 var(--pad);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 var(--side);border-left:1px solid var(--line)}
 .grid4 li{display:flex;flex-direction:column;padding:var(--pad) clamp(18px,2vw,30px);border:1px solid var(--line);border-width:0 1px 1px 0;transition:background-color 200ms ease}
 .grid4 h3{margin-top:clamp(28px,4vw,60px);font-size:clamp(20px,1.7vw,24px)}
 .grid4 p{margin-top:8px;color:var(--soft)}
-.grid4 q{margin-top:auto;padding-top:24px;font-size:15px;color:var(--muted)}
-#uses{padding-bottom:var(--air)}
 .path{border-top:1px solid var(--line)}
 .ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 var(--side);padding-bottom:var(--air)}
 .ledger>div{padding:var(--pad);border:1px solid var(--line);border-top:0}
@@ -226,24 +254,6 @@ code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,
 .ledger ul{margin-top:18px}
 .ledger li{font-size:17px}
 .ledger div:nth-child(2) li .px{color:var(--red)}
-.ledger .more{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-left:1px solid var(--line)!important;font-size:17px}
-
-.models{margin:0 var(--side) var(--air);display:grid}
-.models li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:20px;min-height:76px;padding:12px 0;border-bottom:1px solid var(--line);transition:padding 220ms var(--out),background-color 160ms ease}
-.models b{font:500 clamp(20px,2vw,28px)/1.2 var(--head);letter-spacing:-.01em}
-.models span{color:var(--soft);font-size:17px}
-.models i{min-width:58px;padding:5px 12px;text-align:center;font:500 14px var(--head);background:var(--sand)}
-.models .pro{background:var(--yellow)}
-
-.people{padding-bottom:clamp(28px,3vw,44px)}
-.people .wide{position:relative;margin-inline:var(--side)}
-.wide figcaption{position:absolute;inset:auto 0 0;padding:90px clamp(18px,2vw,30px) clamp(16px,1.8vw,26px);color:#fff;background:linear-gradient(#0000,rgba(12,12,22,.8));font-size:17px}
-.wide b{display:block;font:500 clamp(24px,2.6vw,38px)/1.15 var(--head);letter-spacing:-.02em}
-.people ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(28px,3vw,44px) var(--gap,18px);margin:18px var(--side) 0}
-.people h3{margin-top:16px}
-.people li p{margin-top:6px;font-size:17px;color:var(--soft);text-wrap:pretty}
-.people li img{transition:transform 700ms var(--out)}
-.people .fine{margin-top:36px}
 
 .versus,.limits table{border-collapse:collapse;text-align:left}
 .versus{width:calc(100% - var(--side)*2);margin:0 var(--side) var(--air)}
@@ -255,15 +265,7 @@ code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,
 .versus thead th:nth-child(2){padding-inline:24px;background:var(--sand);color:var(--ink)}
 .versus tr>:nth-child(3){padding-left:24px}
 .yes{display:flex;gap:12px}.yes .px{margin-top:4px;color:var(--green)}
-[data-sealed] tr.when-sealed{display:table-row!important}
 
-.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border:0;border-radius:8px;background:rgba(23,22,28,.06)}
-.switch::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(23,22,28,.16);transition:transform 220ms var(--out)}
-.switch:has([value=year]:checked)::before{transform:translateX(100%)}
-.switch label{position:relative;display:grid;place-items:center;height:44px;padding:0 24px;font:500 16px var(--head);color:var(--muted);cursor:pointer}
-.switch label:has(:checked){color:var(--ink)}
-.switch label:has(:focus-visible){outline:2px solid var(--blue);border-radius:5px}
-.switch input{position:absolute;opacity:0;pointer-events:none}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.35fr);margin:0 var(--side) var(--air);border:1px solid var(--line)}
 .plan{padding:var(--pad) clamp(20px,2.4vw,34px);border-right:1px solid var(--line)}
 .plan-pro{background:var(--sand)}
@@ -273,12 +275,12 @@ code{display:block;padding:10px 12px;border-radius:4px;background:rgba(23,22,28,
 .price span{font:400 17px var(--sans);letter-spacing:0;color:var(--muted)}
 .bill{min-height:24px;margin-top:10px}
 .plan .btn{width:100%;margin:24px 0 18px}
-.yearly,[data-period=year] .monthly{display:none}
-[data-period=year] .yearly{display:inline}
 .limits table{width:100%;font-size:15px}
 .limits caption{padding:var(--pad) 24px 12px;text-align:left;font:500 20px var(--head)}
 .limits th,.limits td{padding:13px 12px;border-top:1px solid var(--line)}
 .limits tr>:first-child{padding-left:24px;font-weight:400;color:var(--soft)}
+.limits small{display:block;font-size:14px;color:var(--muted)}
+.limits td{white-space:nowrap}
 .limits thead th{font:500 15px var(--head);color:var(--muted)}
 
 .asks{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
@@ -320,13 +322,13 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 .sign .perch{position:absolute;right:12%;bottom:calc(100% - 2px);width:clamp(76px,8vw,120px);height:auto}
 
 @media (hover:hover) and (pointer:fine){
-  .btn:hover{background:rgba(23,22,28,.11)}.btn.dark:hover,.bar .start:hover{background:#34323d}.painting .btn:hover{background:#e8e8f0}.shout .btn:hover,.call .btn:hover{background:#ffc53d}
-  .feel button:hover:not([aria-selected=true]){color:#8d8776}.face a:hover{background:#f3f0e6}.pop:hover img,.people li:hover img{transform:scale(1.04)}
+  .btn:hover{background:rgba(23,22,28,.11)}.btn.dark:hover,.bar .start:hover{background:#34323d}.side .btn:hover{background:#e8e8f0}.shout .btn:hover,.call .btn:hover{background:#ffc53d}
+  .feel button:hover:not([aria-selected=true]){color:#8d8776}.face a:hover{background:#f3f0e6}.pop:hover canvas{transform:scale(1.04)}
   .btn:hover .go{transform:translateX(4px)}
   .bar nav a:hover,.bar .in:hover,.bar .name:hover,summary:hover{background:var(--sand)}
   .ask:hover{border-color:var(--ink)}
   .index a:hover,.tablist button:hover{color:var(--ink)}
-  .models li:hover{background:var(--sand);padding-inline:16px}
+  .names li:hover{background:var(--sand)}.kinds button:hover{color:var(--ink)}
   .night a:hover{background:#1f2239}
   .cols a:hover,.small a:hover{color:var(--red)}
 }
@@ -339,8 +341,8 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .bird{animation:drop 560ms var(--out) 330ms both}
   .bird.hop{animation:hop 520ms cubic-bezier(.4,0,.4,1)}
   .air{animation:drift 9s ease-in-out infinite alternate}
-  .desk figure{animation:bob 4.6s ease-in-out infinite alternate}
-  .desk figure:nth-child(2){animation-delay:-1.4s}.desk figure:nth-child(3){animation-delay:-2.7s}.desk figure:nth-child(4){animation-delay:-3.8s}
+  .shoot figure{animation:bob 4.6s ease-in-out infinite alternate}
+  .shoot figure:nth-child(2){animation-delay:-1.4s}.shoot figure:nth-child(3){animation-delay:-2.7s}.shoot figure:nth-child(4){animation-delay:-3.8s}
   .sample>*{animation:rise 420ms var(--out) both}.sample>:nth-child(2){animation-delay:50ms}.sample>:nth-child(3){animation-delay:90ms}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}}
   @keyframes drop{from{opacity:0;transform:translateY(-46px)}}
@@ -351,27 +353,27 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   details[open]::details-content{height:auto;opacity:1;transition-duration:260ms,220ms,260ms}
 }
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference){
-  .reveal .words,.reveal .card,.reveal .desk{opacity:0;transform:translateY(14px);transition:opacity 500ms var(--out),transform 640ms var(--out)}
-  .reveal .card,.reveal .desk{transition-delay:90ms}
-  .reveal.in .words,.reveal.in .card,.reveal.in .desk{opacity:1;transform:none}
+  .reveal .words,.reveal .card,.reveal .shoot{opacity:0;transform:translateY(14px);transition:opacity 500ms var(--out),transform 640ms var(--out)}
+  .reveal .card,.reveal .shoot{transition-delay:90ms}
+  .reveal.in .words,.reveal.in .card,.reveal.in .shoot{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .strip{overflow-x:auto}.strip .run{animation:none}.strip ul+ul{display:none}
   .btn:active,.ask:active,.btn:hover .go{transform:none}
   .tablist [aria-selected=true]::before{animation:none}.beams i,.star,.crowd .px,.loud .star{animation:none}
-  .switch::before,summary .px,.index .px,.models li{transition:none}
+  summary .px,.index .px{transition:none}.wave i,.grid [style]{animation:none}.play i{animation:none;transform:scaleX(.4)}
 }
 @media (max-width:1100px){
   .bar nav{display:none}.bar .name{margin-right:auto}
   .row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
   .row:nth-child(even) .words{order:0}
-  .grid4,.declare ul,.people ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid4,.declare ul,.names{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plans{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-pro{border-right:0}
   .limits{grid-column:1/-1;border-top:1px solid var(--line)}
 }
 @media (max-width:760px){
-  .rows,.tabs,.asks,.painting,.pin,.show,.ledger,.night>div,.plans{grid-template-columns:minmax(0,1fr)}
+  .rows,.tabs,.asks,.library,.along,.pin,.show,.ledger,.night>div,.plans{grid-template-columns:minmax(0,1fr)}
   .bar .name{border:0}
   .hero{--sq:64px;min-height:0;padding:112px 20px 212px}
   .hero::before,.hero::after,.b3{display:none}
@@ -379,37 +381,36 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .tower{right:auto;left:50%;translate:-50% 0}.tower .px{width:56px}
   h2.big br,.top br{display:none}
   .feel [role=tablist]{display:flex;flex-wrap:wrap;gap:2px 16px}.feel button{font-size:clamp(30px,9.6vw,52px)}.pin{grid-template-rows:auto minmax(0,1fr)}.feel{gap:10px}.feel [aria-selected=true]{transform:none}
-  .face>div{padding-top:72px}.face p{font-size:18px}.face a{margin-top:14px;font-size:15px}.face small{margin-top:12px;font-size:13px}
-  @media (max-height:539px){.face{min-height:420px}}
+  .face p{font-size:18px}.face a{margin-top:14px;font-size:15px}  @media (max-height:539px){.face{min-height:420px}}
   .show{min-height:0}.shout{padding:64px 20px 0}.shout h2{font-size:clamp(52px,15.4vw,84px)}
   .star{margin-top:24px}.star .px{width:min(66vw,290px)}.crowd .px{margin-bottom:-30px}.beams i{width:80vw}
-  .people .wide .photo{height:300px}.wide .photo>*{height:100%}
   .index{display:none}
   .rows{margin-inline:0}.rows>div{border:0}
   .scene{min-height:300px;padding:20px}
-  .painting img{height:auto}
   .tablist{display:flex;overflow-x:auto;scrollbar-width:none}
   .tablist button{min-height:0;gap:8px;padding:16px 18px;font-size:17px}
   .tablist button+button{border-top:0;border-left:1px solid var(--line)}
   .tablist [aria-selected=true]::before{inset:auto 0 0;width:auto;height:4px;animation-name:across}
   .panels{border-left:0;border-top:1px solid var(--line)}
   .sample{display:flex;flex-direction:column;height:auto}
-  .ask-card p{margin:0}.ask-card code{margin:0}.ask-card{gap:12px}
-  .reply{order:1}.sample .ask-card:nth-child(2){order:2}
+  .ask-card p{margin:0}.ask-card{gap:12px}
+  .made{order:1;flex:none;min-height:0}.made canvas{position:static;height:auto}.made figcaption{position:static;padding:12px 0 4px}.sample .ask-card:nth-child(2){order:2}
   .grid4 h3{margin-top:20px}
   .ledger>div+div{border-left:1px solid var(--line)}
-  .models li{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.models span{grid-row:2;grid-column:1/-1}
+  .shelf{z-index:2;border-bottom:1px solid var(--line)}.library>div+div{border-left:0}
+  .kinds{display:flex;overflow-x:auto;scrollbar-width:none}.kinds button{flex:none;width:auto;min-height:52px;padding:0 16px;border-right:1px solid var(--line)}.kinds span{display:none}.kinds [aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--yellow)}
+  .names li{min-height:92px;padding:14px 16px}.names b{font-size:17px}
+  .talk p,.talk figure{font-size:16px;max-width:92%}
+  .shoot{gap:10px}.shoot figure{padding:6px 6px 0}
   .versus thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .versus,.versus tbody{display:block}
-  .versus tr,[data-sealed] tr.when-sealed{display:grid!important;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
-  html:not([data-sealed]) tr.when-sealed,[data-sealed] tr.when-open{display:none!important}
+  .versus tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
   .versus th,.versus td{border:0}
   .versus tbody th,.versus td{width:auto;padding:0 0 18px;font-size:16px}
   .versus tbody th{grid-column:1/-1;padding:18px 0 10px;font-size:19px}
   .versus td:nth-child(2){padding:0 16px 18px 0;background:none}.versus tr>:nth-child(3){padding-left:0}
   .versus td::before{content:attr(data-who);display:block;margin-bottom:2px;font-size:14px;font-weight:400;color:var(--muted)}
   .versus .px{display:none}
-  .switch{width:100%}
   .plan{border-right:0}.plan-pro{border-top:1px solid var(--line)}
   .limits th,.limits td{padding-inline:8px}.limits tr>:first-child{padding-left:16px}.limits caption{padding-inline:16px}
   .lead-in{position:static}.asks>div:last-child{margin-inline:0;border-inline:0;border-top:1px solid var(--line)}
@@ -419,8 +420,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .cols nav{padding-bottom:28px}.cols nav:nth-child(2){border-right:0}.cols nav:last-child{grid-column:1/-1;border-top:1px solid var(--line)}
 }
 @media (max-width:480px){
-  .grid4,.declare ul{grid-template-columns:minmax(0,1fr)}.people ul{gap:28px 14px}.people li p{font-size:15px}
-  .desk{gap:12px}
+  .grid4,.declare ul{grid-template-columns:minmax(0,1fr)}
   .bar .in{padding-inline:12px}
 }
 @keyframes across{from{transform:scaleX(0)}}
@@ -429,8 +429,8 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 <body>
 <header class="bar">
 <a href="/" class="name"><svg class="px" width="18" height="22" viewBox="0 0 9 11" aria-hidden="true"><path fill="#e5322d" d="M4 0h1v1h-1zM3 1h2v1h-2zM6 1h1v1h-1zM2 2h2v1h-2zM5 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM3 5h3v1h-3z"/><path fill="#ff7a00" d="M4 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1z"/><path fill="#ffb000" d="M4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1z"/><path fill="#ffe08a" d="M4 4h1v1h-1z"/><path fill="#14307f" d="M1 6h7v1h-7zM2 7h5v1h-5zM3 8h3v1h-3zM3 9h3v1h-3zM4 10h1v1h-1z"/></svg>Libertino</a>
-<nav aria-label="Main"><a href="#features">Features</a><a href="#good-life">Our philosophy</a><a href="#examples">Examples</a><a href="#path">Privacy</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
-<a href="/login" class="in">Log in</a><a href="/chat/agent" class="start">Start chatting</a>
+<nav aria-label="Main"><a href="#features">What you can make</a><a href="#models">Models</a><a href="#chat">In your chat</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
+<a href="/login" class="in">Log in</a><a href="/chat/agent" class="start">Start creating</a>
 </header>
 
 <main>
@@ -439,189 +439,384 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 <button type="button" class="bird" data-bird aria-label="Rooster"><svg class="px" width="92" height="88" viewBox="0 0 23 22" aria-hidden="true"><path fill="#e5322d" d="M5 0h1v1h-1zM8 0h1v1h-1zM4 1h6v1h-6zM4 2h6v1h-6zM18 6h1v1h-1zM2 7h2v1h-2zM18 7h2v1h-2zM2 8h2v1h-2zM17 8h3v1h-3zM2 9h1v1h-1zM17 9h2v1h-2zM17 10h2v1h-2zM18 11h1v1h-1z"/><path fill="#14307f" d="M19 1h2v1h-2zM17 2h2v1h-2zM21 2h1v1h-1zM4 3h5v1h-5zM16 3h2v1h-2zM22 3h1v1h-1zM3 4h7v1h-7zM15 4h2v1h-2zM22 4h1v1h-1zM3 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM3 6h7v1h-7zM14 6h2v1h-2zM4 7h7v1h-7zM14 7h2v1h-2zM5 8h7v1h-7zM14 8h2v1h-2zM7 9h9v1h-9zM8 10h9v1h-9zM9 11h9v1h-9zM9 12h2v1h-2zM15 12h3v1h-3zM9 13h3v1h-3zM15 13h3v1h-3zM10 14h7v1h-7zM11 15h6v1h-6zM11 16h5v1h-5zM11 17h3v1h-3z"/><path fill="#2456e6" d="M19 2h2v1h-2zM18 3h4v1h-4zM17 4h2v1h-2zM21 4h1v1h-1zM16 5h2v1h-2zM22 5h1v1h-1zM16 6h1v1h-1zM21 6h1v1h-1zM16 7h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM11 12h4v1h-4zM12 13h3v1h-3z"/><path fill="#ffffff" d="M20 4h1v1h-1zM4 5h1v1h-1zM19 5h3v1h-3zM19 6h2v1h-2zM22 6h1v1h-1zM20 7h3v1h-3zM4 8h1v1h-1zM21 8h2v1h-2zM4 9h3v1h-3zM22 9h1v1h-1zM4 10h4v1h-4zM4 11h5v1h-5zM5 12h4v1h-4zM5 13h4v1h-4zM6 14h4v1h-4zM7 15h4v1h-4zM8 16h3v1h-3zM9 17h2v1h-2z"/><path fill="#ffb000" d="M2 5h1v1h-1zM1 6h2v1h-2zM9 18h1v1h-1zM12 18h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM8 20h2v1h-2zM11 20h2v1h-2zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h2v1h-2z"/><path fill="#17161c" d="M5 5h1v1h-1z"/><path fill="#d9d5ca" d="M4 12h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM5 15h2v1h-2zM6 16h2v1h-2zM8 17h1v1h-1z"/></svg></button>
 <div class="air" aria-hidden="true"><svg class="px" width="72" height="92" viewBox="0 0 18 23" aria-hidden="true"><path fill="#e5322d" d="M6 0h2v1h-2zM4 1h3v1h-3zM3 2h4v1h-4zM2 3h4v1h-4zM1 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM1 8h5v1h-5zM1 9h5v1h-5zM2 10h4v1h-4zM3 11h4v1h-4zM4 12h3v1h-3zM5 13h3v1h-3zM6 14h2v1h-2zM7 15h1v1h-1z"/><path fill="#ffffff" d="M8 0h2v1h-2zM7 1h4v1h-4zM7 2h4v1h-4zM6 3h6v1h-6zM6 4h6v1h-6zM6 5h6v1h-6zM6 6h6v1h-6zM6 7h6v1h-6zM6 8h6v1h-6zM7 9h4v1h-4zM8 10h3v1h-3zM8 11h2v1h-2zM8 12h1v1h-1z"/><path fill="#2456e6" d="M10 0h2v1h-2zM11 1h3v1h-3zM11 2h4v1h-4zM12 3h4v1h-4zM12 4h5v1h-5zM12 5h5v1h-5zM12 6h6v1h-6zM12 7h6v1h-6zM12 8h5v1h-5zM12 9h5v1h-5zM12 10h4v1h-4zM11 11h4v1h-4zM11 12h3v1h-3zM10 13h3v1h-3zM10 14h2v1h-2zM10 15h1v1h-1z"/><path fill="#a3150f" d="M0 8h1v1h-1zM0 9h1v1h-1zM1 10h1v1h-1zM1 11h2v1h-2zM2 12h2v1h-2zM3 13h2v1h-2zM4 14h2v1h-2zM5 15h2v1h-2z"/><path fill="#14307f" d="M17 8h1v1h-1zM17 9h1v1h-1zM16 10h1v1h-1zM15 11h2v1h-2zM14 12h2v1h-2zM13 13h2v1h-2zM12 14h2v1h-2zM11 15h2v1h-2z"/><path fill="#d9d5ca" d="M6 9h1v1h-1zM11 9h1v1h-1zM6 10h2v1h-2zM11 10h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM8 13h2v1h-2zM8 14h2v1h-2zM8 15h2v1h-2z"/><path fill="#ffb000" d="M6 16h6v1h-6z"/><path fill="#8d897f" d="M6 17h1v1h-1zM11 17h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM6 19h1v1h-1zM11 19h1v1h-1z"/><path fill="#8a4b1f" d="M6 20h6v1h-6zM6 21h1v1h-1zM11 21h1v1h-1zM6 22h6v1h-6z"/><path fill="#ff7a00" d="M7 21h4v1h-4z"/></svg></div>
 <div class="tower" aria-hidden="true"><svg class="px" width="76" height="108" viewBox="0 0 19 27" aria-hidden="true"><path fill="#e5322d" d="M9 0h1v1h-1z"/><path fill="#17161c" d="M9 1h1v1h-1z"/><path fill="#14307f" d="M9 2h1v1h-1zM8 3h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM8 5h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM7 8h2v1h-2zM10 8h2v1h-2zM7 9h1v1h-1zM11 9h1v1h-1zM7 10h1v1h-1zM11 10h1v1h-1zM6 11h7v1h-7zM6 13h1v1h-1zM12 13h1v1h-1zM5 14h2v1h-2zM12 14h2v1h-2zM5 15h1v1h-1zM13 15h1v1h-1zM5 16h1v1h-1zM13 16h1v1h-1zM4 17h11v1h-11zM4 19h1v1h-1zM14 19h1v1h-1zM3 20h2v1h-2zM14 20h2v1h-2zM3 21h1v1h-1zM15 21h1v1h-1zM2 22h2v1h-2zM15 22h2v1h-2zM2 23h1v1h-1zM16 23h1v1h-1zM1 24h2v1h-2zM16 24h2v1h-2zM1 25h1v1h-1zM17 25h1v1h-1zM0 26h2v1h-2zM17 26h2v1h-2z"/><path fill="#2456e6" d="M9 4h1v1h-1zM9 6h1v1h-1zM9 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM6 12h7v1h-7zM7 13h1v1h-1zM11 13h1v1h-1zM7 14h1v1h-1zM11 14h1v1h-1zM6 15h2v1h-2zM11 15h2v1h-2zM6 16h1v1h-1zM12 16h1v1h-1zM4 18h11v1h-11zM5 19h1v1h-1zM13 19h1v1h-1zM5 20h1v1h-1zM13 20h1v1h-1zM4 21h1v1h-1zM14 21h1v1h-1zM4 22h1v1h-1zM14 22h1v1h-1zM3 23h1v1h-1zM15 23h1v1h-1zM3 24h1v1h-1zM15 24h1v1h-1zM2 25h2v1h-2zM15 25h2v1h-2zM2 26h4v1h-4zM13 26h4v1h-4z"/><path fill="#8fc3ff" d="M6 19h1v1h-1zM12 19h1v1h-1zM7 21h5v1h-5zM6 22h2v1h-2zM11 22h2v1h-2zM6 23h1v1h-1zM12 23h1v1h-1zM5 24h2v1h-2zM12 24h2v1h-2zM5 25h1v1h-1zM13 25h1v1h-1z"/></svg></div>
-<h1>The AI for <span class="nowrap"><svg class="px torch" width="52" height="76" viewBox="0 0 13 19" aria-hidden="true"><path fill="#e5322d" d="M6 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM9 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM8 3h2v1h-2zM3 4h2v1h-2zM8 4h2v1h-2zM2 5h2v1h-2zM9 5h2v1h-2zM2 6h2v1h-2zM9 6h2v1h-2zM2 7h2v1h-2zM10 7h1v1h-1zM2 8h2v1h-2zM10 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1z"/><path fill="#ff7a00" d="M6 3h2v1h-2zM5 4h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM5 10h3v1h-3z"/><path fill="#ffb000" d="M6 5h1v1h-1zM5 6h3v1h-3zM5 7h2v1h-2zM8 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM4 14h5v1h-5z"/><path fill="#ffe08a" d="M7 7h1v1h-1zM6 8h3v1h-3zM6 9h2v1h-2z"/><path fill="#2456e6" d="M1 11h11v1h-11zM3 12h7v1h-7zM4 13h5v1h-5zM5 15h3v1h-3zM5 16h3v1h-3zM5 17h3v1h-3zM6 18h1v1h-1z"/><path fill="#14307f" d="M2 12h1v1h-1zM10 12h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1z"/></svg>Creative</span> Liberty</h1>
-<p class="lead">Libertino is a private, open-minded AI that helps you write, explore ideas and make pictures, with conversations that stay on your device.</p>
-<a href="/chat/agent" class="ask"><b>Ask anything</b><i><svg class="px" width="20" height="16" viewBox="0 0 10 8" aria-hidden="true"><path fill="currentColor" d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h2v1h-2zM4 3h2v1h-2zM7 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM4 6h2v1h-2zM4 7h2v1h-2z"/></svg></i></a>
-<p class="note">It’s free to start, and there’s nothing to install.</p>
+<h1>The AI Studio for <span class="nowrap"><svg class="px torch" width="52" height="76" viewBox="0 0 13 19" aria-hidden="true"><path fill="#e5322d" d="M6 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM9 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM8 3h2v1h-2zM3 4h2v1h-2zM8 4h2v1h-2zM2 5h2v1h-2zM9 5h2v1h-2zM2 6h2v1h-2zM9 6h2v1h-2zM2 7h2v1h-2zM10 7h1v1h-1zM2 8h2v1h-2zM10 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1z"/><path fill="#ff7a00" d="M6 3h2v1h-2zM5 4h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM4 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM5 10h3v1h-3z"/><path fill="#ffb000" d="M6 5h1v1h-1zM5 6h3v1h-3zM5 7h2v1h-2zM8 7h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM4 14h5v1h-5z"/><path fill="#ffe08a" d="M7 7h1v1h-1zM6 8h3v1h-3zM6 9h2v1h-2z"/><path fill="#2456e6" d="M1 11h11v1h-11zM3 12h7v1h-7zM4 13h5v1h-5zM5 15h3v1h-3zM5 16h3v1h-3zM5 17h3v1h-3zM6 18h1v1h-1z"/><path fill="#14307f" d="M2 12h1v1h-1zM10 12h1v1h-1zM3 13h1v1h-1zM9 13h1v1h-1z"/></svg>Creative</span> Liberty</h1>
+<p class="lead">Just tell Libertino what you’d like, and get the finished picture, video, voice or song. More than 200 of the best AI models are here, all in one place.</p>
+<a href="/chat/agent" class="ask" aria-label="Describe what you’d like to make"><b data-typed='["My sneakers on a sunny beach","A video ad for my coffee shop","Read this in a calm voice","A birthday song for my mom","Turn this photo into golden hour"]'>My sneakers on a sunny beach</b><i><svg class="px" width="20" height="16" viewBox="0 0 10 8" aria-hidden="true"><path fill="currentColor" d="M4 0h2v1h-2zM3 1h4v1h-4zM2 2h6v1h-6zM1 3h2v1h-2zM4 3h2v1h-2zM7 3h2v1h-2zM4 4h2v1h-2zM4 5h2v1h-2zM4 6h2v1h-2zM4 7h2v1h-2z"/></svg></i></a>
+<p class="note">Your first 50 credits are free, and you don’t need a card.</p>
 </div>
 
-<div class="strip" aria-label="Models you can pick"><div class="when-open run"><ul><li>GLM 5.3 Flash</li><li>Mistral Small 3.2</li><li>DeepSeek V4 Flash</li><li>GPT-OSS 120B</li><li>DeepSeek V4 Pro</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul><ul aria-hidden="true"><li>GLM 5.3 Flash</li><li>Mistral Small 3.2</li><li>DeepSeek V4 Flash</li><li>GPT-OSS 120B</li><li>DeepSeek V4 Pro</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul></div><div class="when-sealed run"><ul><li>Gemma 4 31B</li><li>DeepSeek V4.1 Flash</li><li>GPT-OSS 120B</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul><ul aria-hidden="true"><li>Gemma 4 31B</li><li>DeepSeek V4.1 Flash</li><li>GPT-OSS 120B</li><li>GLM 5.3</li><li>Kimi K3.1 Pro</li></ul></div></div>
+<div class="strip" aria-label="Some of the models you can use"><div class="run"><ul><li>Seedance 2.6</li><li>Nano Banana 3</li><li>Eleven v4</li><li>Veo 3.1</li><li>GPT Image 2.6 Sunburst</li><li>Lyria 4</li><li>Gemini Omni 1.2 Flash</li><li>FLUX 3.1 Video</li><li>Seedream 5.5</li><li>Gen-4.5</li><li>Wan 3.0</li><li>Recraft V4.1 Pro</li><li>Grok Imagine Video 1.5</li><li>Muse Video 2</li></ul><ul aria-hidden="true"><li>Seedance 2.6</li><li>Nano Banana 3</li><li>Eleven v4</li><li>Veo 3.1</li><li>GPT Image 2.6 Sunburst</li><li>Lyria 4</li><li>Gemini Omni 1.2 Flash</li><li>FLUX 3.1 Video</li><li>Seedream 5.5</li><li>Gen-4.5</li><li>Wan 3.0</li><li>Recraft V4.1 Pro</li><li>Grok Imagine Video 1.5</li><li>Muse Video 2</li></ul></div></div>
 
 <section class="moods" data-tabs data-scroll>
 <div class="pin">
 <div class="feel">
-<h2>Today I feel</h2>
-<div role="tablist" aria-label="Moods"><button type="button" role="tab" id="tab-lavoisier" aria-controls="mood-lavoisier" aria-selected="true">curious</button><button type="button" role="tab" id="tab-socrates" aria-controls="mood-socrates" aria-selected="false" tabindex="-1">contrarian</button><button type="button" role="tab" id="tab-madame-x" aria-controls="mood-madame-x" aria-selected="false" tabindex="-1">libertine</button><button type="button" role="tab" id="tab-wilde-velvet" aria-controls="mood-wilde-velvet" aria-selected="false" tabindex="-1">dramatic</button><button type="button" role="tab" id="tab-joan" aria-controls="mood-joan" aria-selected="false" tabindex="-1">brave</button><button type="button" role="tab" id="tab-alexander" aria-controls="mood-alexander" aria-selected="false" tabindex="-1">legendary</button></div>
+<h2>Today I’m making</h2>
+<div role="tablist" aria-label="Things you can make"><button type="button" role="tab" id="tab-photo" aria-controls="mood-photo" aria-selected="true">photos</button><button type="button" role="tab" id="tab-video" aria-controls="mood-video" aria-selected="false" tabindex="-1">videos</button><button type="button" role="tab" id="tab-voice" aria-controls="mood-voice" aria-selected="false" tabindex="-1">voices</button><button type="button" role="tab" id="tab-song" aria-controls="mood-song" aria-selected="false" tabindex="-1">songs</button><button type="button" role="tab" id="tab-advert" aria-controls="mood-advert" aria-selected="false" tabindex="-1">ads</button><button type="button" role="tab" id="tab-film" aria-controls="mood-film" aria-selected="false" tabindex="-1">films</button></div>
 </div>
-<div class="faces"><div class="face" role="tabpanel" id="mood-lavoisier" aria-labelledby="tab-lavoisier">
-<span class="photo" data-sharpen><img src="/img/people/lavoisier.webp" width="1100" height="1028" alt="Antoine and Marie Anne Lavoisier, by Jacques Louis David, 1788"></span>
-<div><p>The Lavoisiers wanted to understand what fire really is, and their experiments together helped to found modern chemistry.</p><a href="/chat/agent">“Can you explain what fire actually is?”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>Antoine and Marie Anne Lavoisier, by Jacques Louis David, 1788</small></div>
-</div><div class="face" role="tabpanel" id="mood-socrates" aria-labelledby="tab-socrates" hidden>
-<span class="photo" data-sharpen><img src="/img/people/socrates.webp" width="1100" height="1028" loading="lazy" alt="The Death of Socrates, by Jacques Louis David, 1787"></span>
-<div><p>Socrates spent his last day in conversation with his friends, still happily questioning everything they believed.</p><a href="/chat/agent">“Help me see the other side of an opinion I hold”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>The Death of Socrates, by Jacques Louis David, 1787</small></div>
-</div><div class="face" role="tabpanel" id="mood-madame-x" aria-labelledby="tab-madame-x" hidden>
-<span class="photo" data-sharpen><img src="/img/people/madame-x.webp" width="1100" height="1028" loading="lazy" alt="Madame X, by John Singer Sargent, 1883–84"></span>
-<div><p>When this portrait was first shown in Paris, a single fallen strap caused a scandal. Sargent later called it perhaps the best thing he had done.</p><a href="/chat/agent">“Help me write a love letter”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>Madame X, by John Singer Sargent, 1883–84</small></div>
-</div><div class="face" role="tabpanel" id="mood-wilde-velvet" aria-labelledby="tab-wilde-velvet" hidden>
-<span class="photo" data-sharpen><img src="/img/people/wilde-velvet.webp" width="1100" height="1028" loading="lazy" alt="Oscar Wilde, by Napoleon Sarony, New York, 1882"></span>
-<div><p>Oscar Wilde toured America in velvet and silk stockings, giving lectures on how to live with more beauty.</p><a href="/chat/agent">“Could you make my out-of-office reply more memorable?”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>Oscar Wilde, by Napoleon Sarony, New York, 1882</small></div>
-</div><div class="face" role="tabpanel" id="mood-joan" aria-labelledby="tab-joan" hidden>
-<span class="photo" data-sharpen><img src="/img/people/joan.webp" width="1100" height="1028" loading="lazy" alt="Joan of Arc, by Jules Bastien-Lepage, 1879"></span>
-<div><p>Here Joan of Arc is still a young woman in her parents’ garden, hearing for the first time what she is meant to do.</p><a href="/chat/agent">“Help me find the words for a hard conversation”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>Joan of Arc, by Jules Bastien-Lepage, 1879</small></div>
-</div><div class="face" role="tabpanel" id="mood-alexander" aria-labelledby="tab-alexander" hidden>
-<span class="photo" data-sharpen><img src="/img/people/alexander.webp" width="1100" height="1028" loading="lazy" alt="Alexander the Great, by Colin Nouailher, about 1541"></span>
-<div><p>This French enamel shows Alexander the Great riding an elephant, which is still a wonderful way to make an entrance.</p><a href="/chat/agent">“Help me plan a birthday people will remember”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><small>Alexander the Great, by Colin Nouailher, about 1541</small></div>
+<div class="faces"><div class="face" role="tabpanel" id="mood-photo" aria-labelledby="tab-photo">
+<span class="photo"><canvas data-scene="photo" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Send one photo of your product, and we’ll place it in a studio, on a beach or anywhere else you have in mind.</p><a href="/chat/agent">“Put my sneakers in a bright studio”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div><div class="face" role="tabpanel" id="mood-video" aria-labelledby="tab-video" hidden>
+<span class="photo"><canvas data-scene="video" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Describe the scene, or start from a picture you already have, and watch it move with sound and music.</p><a href="/chat/agent">“A rooster driving along the coast at sunset”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div><div class="face" role="tabpanel" id="mood-voice" aria-labelledby="tab-voice" hidden>
+<span class="photo"><canvas data-scene="voice" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Paste your script and choose from hundreds of voices to read it, in the language and the mood you’d like.</p><a href="/chat/agent">“Read this like a late-night radio host”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div><div class="face" role="tabpanel" id="mood-song" aria-labelledby="tab-song" hidden>
+<span class="photo"><canvas data-scene="song" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Tell us the style and what the song is about, and you’ll have a full track with vocals to share.</p><a href="/chat/agent">“A soul song about Sunday mornings”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div><div class="face" role="tabpanel" id="mood-advert" aria-labelledby="tab-advert" hidden>
+<span class="photo"><canvas data-scene="advert" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Turn a product into an ad for Instagram, TikTok or your own shop, in every shape you need.</p><a href="/chat/agent">“A juicy summer ad for our orange soda”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</div><div class="face" role="tabpanel" id="mood-film" aria-labelledby="tab-film" hidden>
+<span class="photo"><canvas data-scene="film" width="176" height="164" aria-hidden="true"></canvas></span>
+<div><p>Plan a story scene by scene, keep the same characters throughout, and put it all together at the end.</p><a href="/chat/agent">“A small boat finds its way home at night”<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
 </div></div>
 </div>
 </section>
 
 <section id="features">
-<h2 class="big">A comfortable place <br>to think and create</h2>
+<h2 class="big">Everything you need <br>to make something lovely</h2>
 <div class="rows">
-<nav class="index" aria-label="Features"><a href="#talk">Open conversation<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#keep">Private by design<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#envelope">Your identity<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#pick">Choice of models<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#files">Photos, files and voice<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#make">Pictures<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></nav>
+<nav class="index" aria-label="Features"><a href="#photos">Product photos<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#videos">Videos<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#voices">Voices<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#music">Music<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#edits">Edits<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a><a href="#choose">The right model<svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></nav>
 <div>
-<article class="row reveal" id="talk">
-<div class="words"><h3>Talk about whatever is on your mind</h3><p>You’re welcome to bring fiction, politics, health, law, relationships or code. Libertino will stay with the subject and give you a thoughtful answer, including on topics other assistants tend to avoid.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Stories written through to the end</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Fair arguments from every side</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Difficult subjects explained in plain words</li></ul></div>
-<div class="scene red" data-field="red"><div class="card stage" data-figure="shelf"></div></div>
+<article class="row reveal" id="photos">
+<div class="words"><h3>One photo becomes a whole photoshoot</h3><p>Paste a link to your product or send a photo you took on your phone. You’ll get a matching set of pictures, and we check each one against the original so that your product still looks like your product.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Studio, lifestyle and seasonal scenes</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Sized for your shop and your social pages</li></ul></div>
+<div class="scene red" data-field="red"><div class="shoot"><figure><canvas data-scene="photo" width="132" height="100" aria-hidden="true"></canvas><figcaption>In a studio</figcaption></figure><figure><canvas data-scene="beach" width="132" height="100" aria-hidden="true"></canvas><figcaption>At the beach</figcaption></figure><figure><canvas data-scene="city" width="132" height="100" aria-hidden="true"></canvas><figcaption>In the city</figcaption></figure><figure><canvas data-scene="forest" width="132" height="100" aria-hidden="true"></canvas><figcaption>In the forest</figcaption></figure></div></div>
 </article>
-<article class="row reveal" id="keep">
-<div class="words"><h3>Your conversations stay with you</h3><p>Your chats are encrypted and saved in your own browser. Our servers never store or log them, so you can think out loud and feel at ease doing it.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Saved only on your device</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Never used to train AI</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Easy to delete whenever you like</li></ul></div>
-<div class="scene sand" data-field="sand"><div class="card stage" data-figure="shred"></div></div>
+<article class="row reveal" id="videos">
+<div class="words"><h3>Bring a picture to life</h3><p>Start from words or from a picture, and get a finished clip with sound. If you’d like a change, just say so, and there’s no editing software to learn.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Clips of up to 45 seconds, and up to 4K</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Tall, wide and square</li></ul></div>
+<div class="scene sky" data-field="sky"><div class="card shot"><canvas data-scene="perfume" width="176" height="112" aria-hidden="true"></canvas><div class="play" aria-hidden="true"><svg class="px" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg><span><i></i></span></div><p>“Rose petals falling past the bottle in the morning sun”</p></div></div>
 </article>
-<article class="row reveal" id="envelope">
-<div class="words"><div class="when-open"><h3>We keep your name out of it</h3><p>When you send a message, our server passes it to the AI for you. The AI provider receives your words, but never your account, email or IP address.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Sent from our server rather than your device</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Handled by providers that keep no data</li></ul></div><div class="when-sealed"><h3>Sealed before it leaves</h3><p>Your browser locks each chat message so that only the AI's own hardware can open it. We carry it there for you, and we can't read it ourselves.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your browser checks the hardware first</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>If the check fails, nothing is sent</li></ul></div></div>
-<div class="scene blue" data-field="blue"><div class="card stage" data-figure="letter"></div></div>
+<article class="row reveal" id="voices">
+<div class="words"><h3>Find the right voice for it</h3><p>Choose a voice that suits your brand and hear your script read back to you. You can ask for it to be slower, warmer or a little more excited.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Hundreds of voices in many languages</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Captions added for you</li></ul></div>
+<div class="scene blue" data-field="blue"><div class="card voices"><p>“Good morning, and welcome. We’re so glad you’re here.”</p><div class="wave" aria-hidden="true"><i style="--h:18%;--d:0.0s"></i><i style="--h:66%;--d:-0.7s"></i><i style="--h:89%;--d:-0.3s"></i><i style="--h:51%;--d:-1.0s"></i><i style="--h:51%;--d:-0.6s"></i><i style="--h:82%;--d:-0.2s"></i><i style="--h:56%;--d:-0.9s"></i><i style="--h:18%;--d:-0.5s"></i><i style="--h:22%;--d:-0.1s"></i><i style="--h:37%;--d:-0.8s"></i><i style="--h:35%;--d:-0.4s"></i><i style="--h:45%;--d:0.0s"></i><i style="--h:89%;--d:-0.7s"></i><i style="--h:77%;--d:-0.3s"></i><i style="--h:21%;--d:-1.0s"></i><i style="--h:72%;--d:-0.6s"></i><i style="--h:68%;--d:-0.2s"></i><i style="--h:30%;--d:-0.9s"></i><i style="--h:22%;--d:-0.5s"></i><i style="--h:34%;--d:-0.1s"></i><i style="--h:47%;--d:-0.8s"></i><i style="--h:21%;--d:-0.4s"></i><i style="--h:76%;--d:0.0s"></i><i style="--h:92%;--d:-0.7s"></i><i style="--h:47%;--d:-0.3s"></i><i style="--h:51%;--d:-1.0s"></i><i style="--h:71%;--d:-0.6s"></i><i style="--h:43%;--d:-0.2s"></i><i style="--h:19%;--d:-0.9s"></i><i style="--h:29%;--d:-0.5s"></i><i style="--h:52%;--d:-0.1s"></i><i style="--h:38%;--d:-0.8s"></i><i style="--h:53%;--d:-0.4s"></i><i style="--h:94%;--d:0.0s"></i><i style="--h:74%;--d:-0.7s"></i><i style="--h:24%;--d:-0.3s"></i><i style="--h:65%;--d:-1.0s"></i><i style="--h:53%;--d:-0.6s"></i><i style="--h:23%;--d:-0.2s"></i><i style="--h:23%;--d:-0.9s"></i><i style="--h:51%;--d:-0.5s"></i><i style="--h:56%;--d:-0.1s"></i><i style="--h:25%;--d:-0.8s"></i><i style="--h:82%;--d:-0.4s"></i></div><ul><li class="on">Warm</li><li>Calm</li><li>Playful</li><li>Serious</li></ul></div></div>
 </article>
-<article class="row reveal" id="pick">
-<div class="words"><h3>Choose the AI that suits you</h3><p>Some models are quick and others take more time to think. You can try a few, find the ones you enjoy, and change your mind partway through a chat.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Open models from five labs</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Switch at any point in a conversation</li></ul></div>
-<div class="scene yellow" data-field="yellow"><div class="card stage" data-figure="shift"></div></div>
+<article class="row reveal" id="music">
+<div class="words"><h3>Give it a song of its own</h3><p>Describe the mood and we’ll write the music, whether it’s a full song with vocals or a quiet track to sit behind your video.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Full songs or 30-second clips</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Made to fit under your video</li></ul></div>
+<div class="scene yellow" data-field="yellow"><div class="card beats"><div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n5" style="--at:7"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n5" style="--at:15"></i><i class="n4" style="--at:0"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n4" style="--at:8"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n3" style="--at:2"></i><i></i><i></i><i></i><i class="n3" style="--at:6"></i><i></i><i></i><i></i><i></i><i class="n3" style="--at:11"></i><i></i><i></i><i></i><i class="n3" style="--at:15"></i><i></i><i></i><i></i><i></i><i class="n2" style="--at:4"></i><i></i><i></i><i></i><i></i><i></i><i class="n2" style="--at:10"></i><i></i><i></i><i></i><i class="n2" style="--at:14"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n1" style="--at:5"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n1" style="--at:12"></i><i></i><i></i><i></i><i></i><i></i><i class="n0" style="--at:2"></i><i></i><i></i><i></i><i class="n0" style="--at:6"></i><i></i><i></i><i></i><i class="n0" style="--at:10"></i><i></i><i></i><i></i><i class="n0" style="--at:14"></i><i></i></div><p>“A sunny little tune for a picnic video”</p></div></div>
 </article>
-<article class="row reveal" id="files">
-<div class="words"><h3>Share photos, files and voice notes</h3><p>You can add a picture, a contract or a page of notes and talk it through together. If you’d rather speak than type, the microphone is there for you too.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Up to 4 photos and 5 files in a message</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Voice notes become text you can edit before sending</li></ul></div>
-<div class="scene green" data-field="green"><div class="desk"><figure><svg class="px" width="84" height="72" viewBox="0 0 14 12" aria-hidden="true"><path fill="#17161c" d="M0 0h14v1h-14zM0 1h1v1h-1zM13 1h1v1h-1zM0 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h1v1h-1zM13 10h1v1h-1zM0 11h14v1h-14z"/><path fill="#ffffff" d="M1 1h12v1h-12zM1 2h1v1h-1zM12 2h1v1h-1zM1 3h1v1h-1zM12 3h1v1h-1zM1 4h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM1 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM1 10h12v1h-12z"/><path fill="#8fc3ff" d="M2 2h8v1h-8zM2 3h8v1h-8zM2 4h10v1h-10zM2 5h3v1h-3zM6 5h6v1h-6zM2 6h2v1h-2zM7 6h2v1h-2zM10 6h2v1h-2zM2 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#ffb000" d="M10 2h2v1h-2zM10 3h2v1h-2z"/><path fill="#2fb57c" d="M5 5h1v1h-1zM4 6h3v1h-3zM9 6h1v1h-1zM3 7h8v1h-8zM2 8h10v1h-10zM2 9h10v1h-10z"/></svg><figcaption>beach.jpg</figcaption></figure><figure><svg class="px" width="72" height="78" viewBox="0 0 12 13" aria-hidden="true"><path fill="#17161c" d="M0 0h9v1h-9zM0 1h1v1h-1zM8 1h2v1h-2zM0 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM8 3h4v1h-4zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM11 11h1v1h-1zM0 12h12v1h-12z"/><path fill="#ffffff" d="M1 1h7v1h-7zM1 2h7v1h-7zM9 2h1v1h-1zM1 3h7v1h-7zM1 4h1v1h-1zM7 4h4v1h-4zM1 5h10v1h-10zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h10v1h-10zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10zM1 10h1v1h-1zM7 10h4v1h-4zM1 11h10v1h-10z"/><path fill="#e5322d" d="M2 4h5v1h-5z"/><path fill="#d9d5ca" d="M2 6h8v1h-8zM2 8h8v1h-8zM2 10h5v1h-5z"/></svg><figcaption>lease.pdf</figcaption></figure><figure><svg class="px" width="84" height="66" viewBox="0 0 14 11" aria-hidden="true"><path fill="#17161c" d="M0 0h14v1h-14zM0 1h1v1h-1zM4 1h10v1h-10zM0 2h14v1h-14zM0 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h14v1h-14z"/><path fill="#e5322d" d="M1 1h1v1h-1z"/><path fill="#ffb000" d="M2 1h1v1h-1zM2 8h4v1h-4z"/><path fill="#2fb57c" d="M3 1h1v1h-1zM7 8h3v1h-3z"/><path fill="#14307f" d="M1 3h12v1h-12zM1 4h1v1h-1zM3 4h10v1h-10zM1 5h2v1h-2zM4 5h2v1h-2zM10 5h3v1h-3zM1 6h1v1h-1zM3 6h10v1h-10zM1 7h12v1h-12zM1 8h1v1h-1zM6 8h1v1h-1zM10 8h3v1h-3zM1 9h12v1h-12z"/><path fill="#ffffff" d="M2 4h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1z"/><path fill="#8fc3ff" d="M6 5h4v1h-4z"/></svg><figcaption>app.py</figcaption></figure><figure><svg class="px" width="72" height="84" viewBox="0 0 12 14" aria-hidden="true"><path fill="#17161c" d="M4 0h4v1h-4zM3 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM4 8h4v1h-4zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6zM5 11h2v1h-2zM5 12h2v1h-2zM3 13h6v1h-6z"/><path fill="#e5322d" d="M4 1h4v1h-4zM4 2h1v1h-1zM6 2h2v1h-2zM4 3h1v1h-1zM6 3h2v1h-2zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4z"/><path fill="#ffffff" d="M5 2h1v1h-1zM5 3h1v1h-1z"/><path fill="#a3150f" d="M4 7h4v1h-4z"/></svg><figcaption>Voice note</figcaption></figure></div></div>
+<article class="row reveal" id="edits">
+<div class="words"><h3>Change anything by asking</h3><p>You can swap the background, change the season, remove something or turn day into night. Tell us in your own words and we’ll take care of the rest.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Works on your own photos and videos</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your original is always kept</li></ul></div>
+<div class="scene green" data-field="green"><div class="card shot"><canvas data-scene="evening" width="176" height="112" aria-hidden="true"></canvas><p>“Make it evening, and turn on the lights”</p></div></div>
 </article>
-<article class="row reveal" id="make">
-<div class="words"><h3>Turn an idea into a picture</h3><p>Describe the scene you have in mind and Libertino will paint it for you, whether it’s for a book cover, a gift or your own enjoyment.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>15 pictures a day on the free plan</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Square, portrait and landscape, with tall and wide on Pro</li></ul></div>
-<div class="scene sky" data-field="sky"><div class="card shot"><canvas width="64" height="48" data-painting></canvas><p>a hot-air balloon over lavender at sunset</p></div></div>
+<article class="row reveal" id="choose">
+<div class="words"><h3>We’ll help you choose the model</h3><p>Every model is good at something different. We’ll suggest one that suits your idea and your budget, and you’re always free to pick another.</p><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Try the same idea on several models</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>See the price of each before you start</li></ul></div>
+<div class="scene sand" data-field="sand"><div class="card stage" data-figure="shift"></div></div>
 </article>
 </div>
-</div>
-</section>
-
-<section class="painting" aria-label="Liberty Leading the People">
-<figure><img src="/img/liberty-hero.jpg" width="1848" height="1556" loading="lazy" alt="Liberty Leading the People by Delacroix, with the French flag rebuilt from red, white and blue squares"><figcaption>Eugène Delacroix, Liberty Leading the People, 1830. Public domain.</figcaption></figure>
-<div><h2>A little more liberty in everyday life</h2><p>When Delacroix painted Liberty in 1830, he gave her the ease of someone who knows exactly who she is. We’d love for you to feel some of that here, whether you’re writing a novel or just thinking something through.</p><figure class="right"><blockquote>Liberty consists in the freedom to do everything which injures no one else.</blockquote><figcaption>Declaration of the Rights of Man and of the Citizen, 1789, Article 4</figcaption></figure><a href="/chat/agent" class="btn">Start a conversation<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
-</section>
-
-<section id="good-life" class="declare">
-<div class="show" data-show>
-<div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="shout"><h2>The art of doing what you want</h2><p>Everyone deserves a place where they can be fully themselves. We built Libertino to be one of them, and we’re glad you’re here.</p><a href="/chat/agent" class="btn">Start chatting<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
-<button type="button" class="star" data-star aria-label="Rooster on stage"><svg class="px" width="341" height="330" viewBox="0 0 31 30" aria-hidden="true"><path fill="#e5322d" d="M12 0h2v1h-2zM15 0h1v1h-1zM11 1h6v1h-6zM11 2h6v1h-6zM8 9h2v1h-2zM8 10h2v1h-2zM18 13h1v1h-1zM18 14h1v1h-1zM18 15h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 18h1v1h-1zM27 18h2v1h-2zM18 19h1v1h-1zM26 19h2v1h-2zM25 20h2v1h-2zM24 21h2v1h-2zM15 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM14 25h1v1h-1zM20 25h1v1h-1zM14 26h1v1h-1zM20 26h1v1h-1zM14 27h1v1h-1zM20 27h1v1h-1z"/><path fill="#14307f" d="M25 1h2v1h-2zM24 2h1v1h-1zM27 2h1v1h-1zM10 3h7v1h-7zM24 3h1v1h-1zM27 3h1v1h-1zM9 4h9v1h-9zM24 4h1v1h-1zM27 4h1v1h-1zM9 5h1v1h-1zM12 5h6v1h-6zM24 5h3v1h-3zM9 6h1v1h-1zM12 6h6v1h-6zM9 7h9v1h-9zM9 8h8v1h-8zM10 9h7v1h-7zM11 10h10v1h-10zM12 11h6v1h-6zM26 15h2v1h-2zM25 16h1v1h-1zM28 16h1v1h-1zM4 17h3v1h-3zM24 17h1v1h-1zM27 17h2v1h-2zM4 18h4v1h-4zM22 18h2v1h-2zM26 18h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM22 21h2v1h-2zM23 22h1v1h-1z"/><path fill="#2456e6" d="M25 2h2v1h-2zM25 3h2v1h-2zM25 4h2v1h-2zM26 16h2v1h-2zM25 17h2v1h-2zM24 18h2v1h-2zM23 19h2v1h-2zM23 20h1v1h-1z"/><path fill="#ffffff" d="M10 5h2v1h-2zM10 6h1v1h-1zM12 12h5v1h-5zM13 13h3v1h-3zM13 14h2v1h-2zM13 15h2v1h-2zM13 16h2v1h-2zM13 17h2v1h-2zM13 18h2v1h-2zM13 19h2v1h-2zM12 21h10v1h-10zM12 22h3v1h-3zM16 22h4v1h-4zM21 22h1v1h-1zM12 23h3v1h-3zM17 23h3v1h-3zM21 23h1v1h-1zM12 24h3v1h-3zM17 24h3v1h-3zM21 24h1v1h-1zM12 25h2v1h-2zM17 25h3v1h-3zM12 26h2v1h-2zM18 26h2v1h-2zM12 27h2v1h-2zM18 27h2v1h-2z"/><path fill="#ffb000" d="M7 6h2v1h-2zM24 6h3v1h-3zM5 7h4v1h-4zM23 7h3v1h-3zM7 8h2v1h-2zM23 8h3v1h-3zM22 9h3v1h-3zM21 10h4v1h-4zM11 11h1v1h-1zM18 11h6v1h-6zM10 12h2v1h-2zM17 12h6v1h-6zM9 13h4v1h-4zM16 13h2v1h-2zM19 13h3v1h-3zM8 14h5v1h-5zM15 14h3v1h-3zM19 14h3v1h-3zM7 15h3v1h-3zM12 15h1v1h-1zM15 15h3v1h-3zM19 15h3v1h-3zM6 16h3v1h-3zM12 16h1v1h-1zM15 16h3v1h-3zM19 16h3v1h-3zM7 17h1v1h-1zM12 17h1v1h-1zM15 17h3v1h-3zM19 17h3v1h-3zM12 18h1v1h-1zM15 18h3v1h-3zM19 18h3v1h-3zM12 19h1v1h-1zM15 19h3v1h-3zM19 19h3v1h-3zM11 28h3v1h-3zM18 28h3v1h-3zM10 29h2v1h-2zM13 29h2v1h-2zM17 29h2v1h-2zM20 29h2v1h-2z"/><path fill="#17161c" d="M11 6h1v1h-1zM0 9h1v1h-1zM1 10h2v1h-2zM2 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM4 14h1v1h-1zM4 15h1v1h-1zM5 16h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM12 20h10v1h-10zM7 21h1v1h-1zM7 22h1v1h-1zM8 23h1v1h-1zM8 24h1v1h-1z"/><path fill="#8d897f" d="M1 7h2v1h-2zM0 8h3v1h-3zM1 9h2v1h-2z"/><path fill="#ffe08a" d="M26 7h1v1h-1zM26 8h1v1h-1zM25 9h1v1h-1zM25 10h1v1h-1zM24 11h1v1h-1zM23 12h1v1h-1zM22 13h1v1h-1zM10 15h1v1h-1zM9 16h1v1h-1zM8 17h1v1h-1z"/><path fill="#d9d5ca" d="M3 8h1v1h-1zM3 9h1v1h-1z"/></svg></button>
-<div class="crowd" aria-hidden="true"><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg></div>
-</div>
-<ul><li><figure class="pop yellow"><span class="photo" data-sharpen><img src="/img/people/darwin.webp" width="720" height="655" loading="lazy" alt="Charles Darwin"></span><figcaption>Charles Darwin</figcaption></figure><h3>Follow your curiosity</h3><p>Good questions tend to lead to more good questions, and you’re welcome to follow them for as long as you like.</p></li><li><figure class="pop red"><span class="photo" data-sharpen><img src="/img/people/wilde.webp" width="720" height="655" loading="lazy" alt="Oscar Wilde"></span><figcaption>Oscar Wilde</figcaption></figure><h3>Write in your own voice</h3><p>Your story can be tender, dark, funny or a little strange. Libertino will help you tell it the way you hear it in your head.</p></li><li><figure class="pop green"><span class="photo" data-sharpen><img src="/img/people/douglass.webp" width="720" height="655" loading="lazy" alt="Frederick Douglass"></span><figcaption>Frederick Douglass</figcaption></figure><h3>Enjoy changing your mind</h3><p>It can be a real pleasure to hear the strongest case for another view and find that you see things a little differently.</p></li><li><figure class="pop pink"><span class="photo" data-sharpen><img src="/img/people/sand.webp" width="720" height="655" loading="lazy" alt="George Sand"></span><figcaption>George Sand</figcaption></figure><h3>Love what you love</h3><p>Everyone has their own tastes and their own idea of a good story, and you won’t have to explain yours here.</p></li><li><figure class="pop sky"><span class="photo" data-sharpen><img src="/img/people/hugo-rodin.webp" width="720" height="655" loading="lazy" alt="Victor Hugo"></span><figcaption>Victor Hugo</figcaption></figure><h3>Keep some things to yourself</h3><p>Your chats stay on your device, so it’s always up to you what you share and with whom.</p></li><li><figure class="pop orange"><span class="photo" data-sharpen><img src="/img/people/truth.webp" width="720" height="655" loading="lazy" alt="Sojourner Truth"></span><figcaption>Sojourner Truth</figcaption></figure><h3>Look after other people</h3><p>We care about the safety and dignity of others, and that care is part of how Libertino answers.</p></li></ul>
-</section>
-
-<section id="examples">
-<div class="top"><h2>A few conversations to give you an idea</h2><a href="/chat/agent" class="btn">Ask your own question<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
-<div class="tabs" data-tabs="7000">
-<div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical"><button type="button" role="tab" id="tab-fiction" aria-controls="say-fiction" aria-selected="true"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg>Fiction</button><button type="button" role="tab" id="tab-debate" aria-controls="say-debate" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM9 3h2v1h-2zM1 4h4v1h-4zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM10 9h2v1h-2zM11 10h1v1h-1z"/></svg>Debate</button><button type="button" role="tab" id="tab-health" aria-controls="say-health" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h-3zM7 1h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h11v1h-11zM0 4h3v1h-3zM4 4h7v1h-7zM0 5h2v1h-2zM3 5h1v1h-1zM5 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM1 7h6v1h-6zM8 7h1v1h-1zM2 8h7v1h-7zM3 9h5v1h-5zM4 10h3v1h-3zM5 11h1v1h-1z"/></svg>Health</button><button type="button" role="tab" id="tab-law" aria-controls="say-law" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM1 1h10v1h-10zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM5 4h2v1h-2zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h4v1h-4zM5 5h2v1h-2zM8 5h4v1h-4zM1 6h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM3 10h6v1h-6z"/></svg>Law</button><button type="button" role="tab" id="tab-code" aria-controls="say-code" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1z"/></svg>Code</button></div>
-<div class="panels">
-<div class="sample" role="tabpanel" id="say-fiction" aria-labelledby="tab-fiction">
-<div class="ask-card"><span>You ask</span><p>Could you write the moment a confident woman walks into a crowded ballroom?</p></div>
-<div class="ask-card"><span>Then you say</span><p>I love that. Could she fall in love with him?</p></div>
-<div class="reply red"><div><p>The band kept playing when she came in, though a little more slowly, as if the musicians wanted the evening to last.</p><p>She handed her coat to a man who didn’t work there, and he was so pleased to be asked that he carried it around for the rest of the night.</p></div><span>Libertino</span></div>
-</div>
-<div class="sample" role="tabpanel" id="say-debate" aria-labelledby="tab-debate" hidden>
-<div class="ask-card"><span>You ask</span><p>Is it better to be loved or respected? I’d like to hear both sides.</p></div>
-<div class="ask-card"><span>Then you say</span><p>Which one do you find more convincing?</p></div>
-<div class="reply blue"><div><p>There’s a good case for being loved. Respect can fill a room, but the people who love you are the ones who stay behind to help with the dishes.</p><p>There’s a good case for respect too. Love sometimes arrives for no reason at all, while respect means that somebody has really paid attention to who you are.</p></div><span>Libertino</span></div>
-</div>
-<div class="sample" role="tabpanel" id="say-health" aria-labelledby="tab-health" hidden>
-<div class="ask-card"><span>You ask</span><p>My ferritin came back high. Can you help me understand what that means?</p></div>
-<div class="ask-card"><span>Then you say</span><p>What else should I ask at my appointment?</p></div>
-<div class="reply green"><div><p>Ferritin shows how much iron your body has stored. It can also rise with inflammation, infection, liver trouble or heavy drinking, so a single high result doesn’t settle the question.</p><p>It would be worth asking your doctor about a transferrin saturation test, which helps to tell these causes apart.</p></div><span>Libertino</span></div>
-</div>
-<div class="sample" role="tabpanel" id="say-law" aria-labelledby="tab-law" hidden>
-<div class="ask-card"><span>You ask</span><p>I’m leaving my job to start a company. What should I check first?</p></div>
-<div class="ask-card"><span>Then you say</span><p>Could you help me write a gracious resignation letter?</p></div>
-<div class="reply navy"><div><p>Congratulations! Before you hand in your notice, look in your contract for the notice period, any non-compete clause, and who owns the work you do in your spare time. Whether a non-compete holds up depends on where you live.</p><p>Until you’ve left, it’s safest to work on your company with your own laptop and in your own hours.</p></div><span>Libertino</span></div>
-</div>
-<div class="sample" role="tabpanel" id="say-code" aria-labelledby="tab-code" hidden>
-<div class="ask-card"><span>You ask</span><p>Can you make me a small program that counts the days until my trip to Lisbon?</p></div>
-<div class="ask-card"><span>Then you say</span><p>Yes please, with a sunset in the background.</p></div>
-<div class="reply ink"><div><p>Of course. You can paste this line into your browser’s console and change the date to your own. If you like it, we can turn it into a proper page next.</p><code>Math.ceil((new Date("2027-06-01") - Date.now()) / 864e5)</code></div><span>Libertino</span></div>
-</div>
-</div>
-</div>
-<p class="fine">We wrote these examples to show you the style. Real replies will be different, and AI can make mistakes.</p>
-</section>
-
-<section id="uses">
-<div class="top"><h2>Some of the ways people can use Libertino</h2></div>
-<ul class="grid4"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>Write fiction</h3><p>Work on crime, romance, war or horror with a partner who is comfortable with every chapter.</p><q>Can you help me continue this scene?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM9 3h2v1h-2zM1 4h4v1h-4zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM10 9h2v1h-2zM11 10h1v1h-1z"/></svg><h3>Prepare for a debate</h3><p>Hear the best arguments on each side before you join the conversation.</p><q>What do people disagree about in modern art?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h-3zM7 1h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h11v1h-11zM0 4h3v1h-3zM4 4h7v1h-7zM0 5h2v1h-2zM3 5h1v1h-1zM5 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM1 7h6v1h-6zM8 7h1v1h-1zM2 8h7v1h-7zM3 9h5v1h-5zM4 10h3v1h-3zM5 11h1v1h-1z"/></svg><h3>Understand your health</h3><p>Go through test results, side effects and drug interactions in plain words.</p><q>What is this blood test telling me?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1h-7zM1 1h1v1h-1zM7 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM7 3h4v1h-4zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h5v1h-5zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/></svg><h3>Read a contract</h3><p>Attach the document and find out what each part means before you sign it.</p><q>Could you walk me through this lease?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1z"/></svg><h3>Build something</h3><p>Get patient help with anything from a short script to your first app.</p><q>Help me make a website for my bakery</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h-2zM1 1h8v1h-8zM1 2h1v1h-1zM3 2h7v1h-7zM1 3h1v1h-1zM3 3h8v1h-8zM1 4h1v1h-1zM3 4h7v1h-7zM1 5h1v1h-1zM3 5h6v1h-6zM1 6h1v1h-1zM3 6h7v1h-7zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM0 11h3v1h-3z"/></svg><h3>Learn security</h3><p>Practice on capture-the-flag puzzles with someone to talk through each step.</p><q>Can you give me a hint for this CTF challenge?</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM8 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h5v1h-5zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h9v1h-9zM0 8h1v1h-1zM2 8h8v1h-8zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></svg><h3>Make pictures</h3><p>Describe a cover, a character or a place, and see it take shape.</p><q>A quiet city built on the backs of whales</q></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>Talk something over</h3><p>Take your time with questions about money, family, love or grief.</p><q>I’ve had something on my mind lately</q></li></ul>
-</section>
-
-<section id="path" class="sand">
-<h2 class="big">How we look after <br>your messages</h2>
-<ol class="when-open grid4 path"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>You write a message</h3><p>Your chat is saved in your browser and encrypted with a key that our code can't export.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Our server passes it on</h3><p>We check your login and your daily limit, and we run a safety check. None of your words are written down along the way.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></svg><h3>The AI writes a reply</h3><p>The model receives your message without your account, email or IP address, from a provider that keeps no data.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>The reply comes home</h3><p>The answer goes straight to your device, which holds the only saved copy of your conversation.</p></li></ol><ol class="when-sealed grid4 path"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg><h3>You write a message</h3><p>Your chat is saved in your browser and encrypted with a key that our code can't export.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Your browser locks it</h3><p>It asks for proof that the AI runs on sealed hardware, and then encrypts your message to that hardware.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></svg><h3>Our server passes it on</h3><p>We check your login and your daily limit, and carry your message without being able to open it.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>The reply comes home</h3><p>The answer comes back locked too, and your device holds the only saved copy of your conversation.</p></li></ol>
-<div class="ledger">
-<div><h3>What we keep</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your account and email, so you can sign in</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Your plan, and when it renews</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>How many messages and tokens you used each day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Daily safety counts that aren’t linked to anyone</li></ul></div>
-<div><h3>What we never keep</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your messages, or the replies</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your photos, files and voice notes</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>The pictures you make</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your IP address</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Your card number or wallet</li></ul></div>
-<div class="more"><p>Our privacy page explains all of this in plain words, and it only takes a few minutes to read.</p><a href="/privacy" class="btn">Read the privacy page<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
 </div>
 </section>
 
 <section id="models">
-<div class="top"><h2>Meet the models</h2><p>They’re all open models, and you can switch between them whenever you like.</p></div>
-<ul class="when-open models"><li><b>GLM 5.3 Flash</b><span>Fast and good at writing</span><i>Free</i></li><li><b>Mistral Small 3.2</b><span>Relaxed and open-minded, lovely for fiction</span><i>Free</i></li><li><b>DeepSeek V4 Flash</b><span>Quick, sharp answers</span><i>Free</i></li><li><b>GPT-OSS 120B</b><span>Open model from OpenAI</span><i>Free</i></li><li><b>DeepSeek V4 Pro</b><span>Deeper thinking, longer replies</span><i class="pro">Pro</i></li><li><b>GLM 5.3</b><span>Strong at code and long tasks</span><i class="pro">Pro</i></li><li><b>Kimi K3.1 Pro</b><span>For the toughest questions</span><i class="pro">Pro</i></li></ul><ul class="when-sealed models"><li><b>Gemma 4 31B</b><span>Good all-rounder, reads pictures</span><i>Free</i></li><li><b>DeepSeek V4.1 Flash</b><span>Quick, sharp answers</span><i>Free</i></li><li><b>GPT-OSS 120B</b><span>Open model from OpenAI</span><i>Free</i></li><li><b>GLM 5.3</b><span>Strong at code and long tasks</span><i class="pro">Pro</i></li><li><b>Kimi K3.1 Pro</b><span>For the toughest questions</span><i class="pro">Pro</i></li></ul>
+<div class="top"><h2>203 models, all in one place</h2><p>You can use any of them with the same credits, and we’ll help you pick.</p></div>
+<div class="library" data-library>
+<div class="shelf">
+<div class="kinds" role="group" aria-label="Kind of model"><button type="button" data-kind="video" aria-pressed="false"><b>Video<i>37</i></b><span>Clips and ads, most of them with sound</span></button><button type="button" data-kind="picture" aria-pressed="false"><b>Pictures<i>68</i></b><span>New pictures, photo edits and vector art</span></button><button type="button" data-kind="voice" aria-pressed="false"><b>Voices<i>55</i></b><span>Voiceovers and narration</span></button><button type="button" data-kind="music" aria-pressed="false"><b>Music<i>3</i></b><span>Songs and background tracks</span></button><button type="button" data-kind="caption" aria-pressed="false"><b>Captions<i>40</i></b><span>Turn speech into text</span></button><button type="button" data-kind="all" aria-pressed="true"><b>Everything<i>203</i></b></button></div>
+<label class="find"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h4v1h-4zM2 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM8 8h3v1h-3zM9 9h3v1h-3zM10 10h2v1h-2z"/></svg><span class="sr">Find a model</span><input type="search" placeholder="Find a model or maker" autocomplete="off" spellcheck="false"></label>
+</div>
+<div>
+<ul class="names" aria-live="polite">
+<li data-kind="video"><b>Seedance 2.6</b><span>ByteDance</span><small>Up to 30 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>Veo 3.1</b><span>Google</span><small>Up to 8 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>Gemini Omni 1.2 Flash</b><span>Google</span><small>Up to 15 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>FLUX 3.1 Video</b><span>Black Forest Labs</span><small>Up to 20 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>Gen-4.5</b><span>Runway</span><small>Up to 10 seconds, 720p</small></li>
+<li data-kind="video"><b>Wan 3.0</b><span>Alibaba</span><small>Up to 30 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Grok Imagine Video 1.5</b><span>xAI</span><small>Up to 15 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Muse Video 2</b><span>Meta</span><small>Up to 30 seconds, 720p, with sound</small></li>
+<li data-kind="video"><b>Seedance 2.6 Flash</b><span>ByteDance</span><small>Up to 30 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>mischief 2</b><span>The Biological Computing Co.</span><small>Up to 15 seconds, 768p, with sound</small></li>
+<li data-kind="video"><b>HappyWan Prime</b><span>Alibaba</span><small>Up to 45 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>HappyWan</b><span>Alibaba</span><small>Up to 45 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Seedance 2.5 Flash</b><span>ByteDance</span><small>Up to 30 seconds, 720p, with sound</small></li>
+<li data-kind="video"><b>Gemini Omni 1.1 Flash</b><span>Google</span><small>Up to 10 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>mischief 1</b><span>The Biological Computing Co.</span><small>Up to 5 seconds, 720p</small></li>
+<li data-kind="video"><b>Grok Imagine Video 1.5 Lite</b><span>xAI</span><small>Up to 15 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>HeyGen Video</b><span>HeyGen</span><small>Up to 30 seconds, 2K, with sound</small></li>
+<li data-kind="video"><b>H3 Max</b><span>MiniMax</span><small>Up to 15 seconds, 768p</small></li>
+<li data-kind="video"><b>Wan 3.0 Prime</b><span>Alibaba</span><small>Up to 30 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Seedance 2.0 Mini</b><span>ByteDance</span><small>Up to 15 seconds, 720p, with sound</small></li>
+<li data-kind="video"><b>Seedance 2.5</b><span>ByteDance</span><small>Up to 30 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>FLUX 3 Video</b><span>Black Forest Labs</span><small>Up to 20 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>H3</b><span>MiniMax</span><small>Up to 15 seconds, 2K, with sound</small></li>
+<li data-kind="video"><b>HappyHorse 1.1</b><span>Alibaba</span><small>Up to 15 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>HappyHorse 1.0</b><span>Alibaba</span><small>Up to 15 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Grok Imagine Video</b><span>xAI</span><small>Up to 15 seconds, 720p, with sound</small></li>
+<li data-kind="video"><b>Veo 3.1 Fast</b><span>Google</span><small>Up to 8 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>Veo 3.1 Lite</b><span>Google</span><small>Up to 8 seconds, 1080p, with sound</small></li>
+<li data-kind="video"><b>Hailuo 2.3</b><span>MiniMax</span><small>Up to 10 seconds, 1080p</small></li>
+<li data-kind="video"><b>Seedance 2.0</b><span>ByteDance</span><small>Up to 15 seconds, 4K, with sound</small></li>
+<li data-kind="video"><b>Seedance 2.0 Fast</b><span>ByteDance</span><small>Up to 15 seconds, 720p, with sound</small></li>
+<li data-kind="video"><b>FLUX Video Upscale V2</b><span>Black Forest Labs</span><small>Sharpens and enlarges videos</small></li>
+<li data-kind="video"><b>Avatar 6 Turbo</b><span>HeyGen</span><small>Turns a photo into a talking presenter</small></li>
+<li data-kind="video"><b>Avatar 6</b><span>HeyGen</span><small>Turns a photo into a talking presenter</small></li>
+<li data-kind="video"><b>FLUX Video Edit</b><span>Black Forest Labs</span><small>Edits videos from your words</small></li>
+<li data-kind="video"><b>Avatar IV</b><span>HeyGen</span><small>Turns a photo into a talking presenter</small></li>
+<li data-kind="video"><b>Aleph 2.0</b><span>Runway</span><small>Edits videos from your words</small></li>
+<li data-kind="picture"><b>Nano Banana 3</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>GPT Image 2.6 Sunburst</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Seedream 5.5</b><span>ByteDance</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Pro</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2.7 Pro</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Muse Image 2</b><span>Meta</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V2</b><span>Recraft</span><small>Makes pictures</small></li>
+<li data-kind="picture"><b>FLUX 3.1 Image</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>MAI-Image-2.7 Flash</b><span>Microsoft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>MAI-Image-2.7</b><span>Microsoft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Flash V2</b><span>Recraft</span><small>Makes pictures</small></li>
+<li data-kind="picture"><b>HY-World 2.1 Panorama</b><span>Tencent</span><small>360-degree panoramas</small></li>
+<li data-kind="picture"><b>H3 Image Highspeed</b><span>MiniMax</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>H3 Image</b><span>MiniMax</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>GPT Image 2.6 Flare</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2.6 Pro</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Qwen Image 2.1 Turbo</b><span>Qwen</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Qwen Image 2.1 Pro</b><span>Qwen</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX 3 Image Klein</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Nano Banana 2.1</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Hy Image 3.5 Preview</b><span>Tencent</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Seedream 5.0 Flash</b><span>ByteDance</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX 3 Image</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Flash</b><span>Recraft</span><small>Makes pictures</small></li>
+<li data-kind="picture"><b>GPT Image 2.5 Sunburst</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>GPT Image 2.5 Flare</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>MAI-Image-2.6</b><span>Microsoft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>MAI-Image-2.6 Flash</b><span>Microsoft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Muse Image</b><span>Meta</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4 Styles Pro</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4 Styles Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4 Styles Pro Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4 Styles</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Seedream 5.0 Lite</b><span>ByteDance</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Seedream 5.0 Pro</b><span>ByteDance</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Grok Imagine Image 2.0</b><span>xAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Qwen Image 3</b><span>Qwen</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Qwen Image 3 Pro</b><span>Qwen</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Krea 2 Large</b><span>Krea</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Krea 2 Medium</b><span>Krea</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Krea 2 Medium Turbo</b><span>Krea</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Nano Banana 2 Lite</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>GPT Image 2</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Nano Banana 2</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Nano Banana Pro</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2.5 Pro</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2.5 Fast</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Pro Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Utility Pro</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1 Utility</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4.1</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4 Pro Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4 Vector</b><span>Recraft</span><small>Vector art you can scale</small></li>
+<li data-kind="picture"><b>Recraft V4 Pro</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V4</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Recraft V3</b><span>Recraft</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>GPT-5.4 Image 2</b><span>OpenAI</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2 Pro</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Riverflow V2 Fast</b><span>Sourceful</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX.2 Klein 4B</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Seedream 4.5</b><span>ByteDance</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX.2 Max</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX.2 Flex</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>FLUX.2 Pro</b><span>Black Forest Labs</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Nano Banana</b><span>Google</span><small>Makes and edits pictures</small></li>
+<li data-kind="picture"><b>Remove Background</b><span>Recraft</span><small>Removes backgrounds</small></li>
+<li data-kind="picture"><b>K3 Edit</b><span>Krea</span><small>Edits pictures</small></li>
+<li data-kind="voice"><b>Eleven v4</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Chatterbox Multilingual</b><span>Resemble AI</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>Chatterbox Turbo</b><span>Resemble AI</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>TTS-2 Flash</b><span>Inworld</span><small>499 voices to choose from</small></li>
+<li data-kind="voice"><b>TTS-2</b><span>Inworld</span><small>499 voices to choose from</small></li>
+<li data-kind="voice"><b>Voxtral Mini TTS 3.1</b><span>Mistral</span><small>66 voices to choose from</small></li>
+<li data-kind="voice"><b>StepAudio 3 TTS</b><span>StepFun</span><small>7 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen-Audio-3.1-TTS Next</b><span>Qwen</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>TTS 1.1</b><span>AssemblyAI</span><small>41 voices to choose from</small></li>
+<li data-kind="voice"><b>Seed Audio 1.5</b><span>ByteDance</span><small>181 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen-Audio-3.1-TTS Plus</b><span>Qwen</span><small>4 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen-Audio-3.1-TTS Flash</b><span>Qwen</span><small>153 voices to choose from</small></li>
+<li data-kind="voice"><b>S3 Pro</b><span>Fish Audio</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>Seed-TTS 3.0</b><span>ByteDance</span><small>502 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen3 TTS 1.7B</b><span>Qwen</span><small>9 voices to choose from</small></li>
+<li data-kind="voice"><b>Gemini 2.5 Pro TTS</b><span>Google</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>Gemini 2.5 Flash TTS</b><span>Google</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>Simba 3.5</b><span>Speechify</span><small>20 voices to choose from</small></li>
+<li data-kind="voice"><b>TTS 1</b><span>AssemblyAI</span><small>20 voices to choose from</small></li>
+<li data-kind="voice"><b>HeyGen Voice Turbo</b><span>HeyGen</span><small>24 voices to choose from</small></li>
+<li data-kind="voice"><b>Voxtral TTS 3</b><span>Mistral</span><small>66 voices to choose from</small></li>
+<li data-kind="voice"><b>HeyGen Voice</b><span>HeyGen</span><small>24 voices to choose from</small></li>
+<li data-kind="voice"><b>Drama 3</b><span>Fish Audio</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>Eleven v4 Turbo</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven v3</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven v3 Conversational</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven Flash v2.5</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven Turbo v2</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven Multilingual v2</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven Turbo v2.5</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>Eleven Flash v2</b><span>ElevenLabs</span><small>21 voices to choose from</small></li>
+<li data-kind="voice"><b>MAI-Voice-2.1-Flash</b><span>Microsoft</span><small>97 voices to choose from</small></li>
+<li data-kind="voice"><b>MAI-Voice-2.1</b><span>Microsoft</span><small>97 voices to choose from</small></li>
+<li data-kind="voice"><b>Seed Audio 1.0</b><span>ByteDance</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>Gemini 3.8 Flash Lite TTS</b><span>Google</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>Gemini 3.8 Flash TTS</b><span>Google</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>Flux TTS</b><span>Deepgram</span><small>239 voices to choose from</small></li>
+<li data-kind="voice"><b>S1</b><span>Fish Audio</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>S2 Pro</b><span>Fish Audio</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>S2.1 Pro</b><span>Fish Audio</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>MAI-Voice-2-Flash</b><span>Microsoft</span><small>4 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen-Audio-3.0-TTS Flash</b><span>Qwen</span><small>12 voices to choose from</small></li>
+<li data-kind="voice"><b>Qwen-Audio-3.0-TTS Plus</b><span>Qwen</span><small>2 voices to choose from</small></li>
+<li data-kind="voice"><b>Aura-2</b><span>Deepgram</span><small>90 voices to choose from</small></li>
+<li data-kind="voice"><b>Speech 2.8 HD</b><span>MiniMax</span><small>45 voices to choose from</small></li>
+<li data-kind="voice"><b>Speech 2.8 Turbo</b><span>MiniMax</span><small>45 voices to choose from</small></li>
+<li data-kind="voice"><b>MAI-Voice-2</b><span>Microsoft</span><small>4 voices to choose from</small></li>
+<li data-kind="voice"><b>Grok Voice TTS 1.0</b><span>xAI</span><small>5 voices to choose from</small></li>
+<li data-kind="voice"><b>Gemini 3.1 Flash TTS Preview</b><span>Google</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>Orpheus 3B</b><span>Canopy Labs</span><small>7 voices to choose from</small></li>
+<li data-kind="voice"><b>CSM 1B</b><span>Sesame</span><small>7 voices to choose from</small></li>
+<li data-kind="voice"><b>Kokoro 82M</b><span>Hexgrad</span><small>54 voices to choose from</small></li>
+<li data-kind="voice"><b>Voxtral Mini TTS</b><span>Mistral</span><small>30 voices to choose from</small></li>
+<li data-kind="voice"><b>GPT Audio</b><span>OpenAI</span><small>Reads your script aloud</small></li>
+<li data-kind="voice"><b>GPT Audio Mini</b><span>OpenAI</span><small>Reads your script aloud</small></li>
+<li data-kind="music"><b>Lyria 4</b><span>Google</span><small>Full-length songs</small></li>
+<li data-kind="music"><b>Lyria 3 Pro Preview</b><span>Google</span><small>Full-length songs</small></li>
+<li data-kind="music"><b>Lyria 3 Clip Preview</b><span>Google</span><small>Clips of 30 seconds</small></li>
+<li data-kind="caption"><b>STT-1.5</b><span>Inworld</span></li>
+<li data-kind="caption"><b>Voxtral Small Transcribe 3.1</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Voxtral Mini Transcribe 3.1</b><span>Mistral</span></li>
+<li data-kind="caption"><b>StepAudio 3 ASR Max</b><span>StepFun</span></li>
+<li data-kind="caption"><b>Transcribe 2 Nano</b><span>Cohere</span></li>
+<li data-kind="caption"><b>Transcribe 2</b><span>Cohere</span></li>
+<li data-kind="caption"><b>Qwen-Audio-3.1-ASR Flash Filetrans</b><span>Qwen</span></li>
+<li data-kind="caption"><b>Qwen-Audio-3.1-ASR Flash</b><span>Qwen</span></li>
+<li data-kind="caption"><b>MAI-Transcribe 2.5</b><span>Microsoft</span></li>
+<li data-kind="caption"><b>Azure LLM Speech</b><span>Microsoft</span></li>
+<li data-kind="caption"><b>Scribe v3</b><span>ElevenLabs</span></li>
+<li data-kind="caption"><b>Grok STT 2.0</b><span>xAI</span></li>
+<li data-kind="caption"><b>Parakeet Ultra</b><span>Moondream</span></li>
+<li data-kind="caption"><b>Nemotron 3.5 Transcribe</b><span>NVIDIA</span></li>
+<li data-kind="caption"><b>Voxtral Small Transcribe 3</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Voxtral Mini Transcribe 3</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Universal-3.6 Pro</b><span>AssemblyAI</span></li>
+<li data-kind="caption"><b>Scribe v2</b><span>ElevenLabs</span></li>
+<li data-kind="caption"><b>Scribe v2 Medical</b><span>ElevenLabs</span></li>
+<li data-kind="caption"><b>Gemini 3.5 Transcribe</b><span>Google</span></li>
+<li data-kind="caption"><b>Transcribe 1 Pro</b><span>Fish Audio</span></li>
+<li data-kind="caption"><b>Universal-3.5 Pro</b><span>AssemblyAI</span></li>
+<li data-kind="caption"><b>Muse Voice Transcribe 1.0</b><span>Meta</span></li>
+<li data-kind="caption"><b>MAI-Transcribe 2</b><span>Microsoft</span></li>
+<li data-kind="caption"><b>Nemotron 3.5 ASR Streaming Multilingual 0.6B</b><span>NVIDIA</span></li>
+<li data-kind="caption"><b>Voxtral Small 24B 2507 STT</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Voxtral Mini 3B 2507</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Qwen3 ASR 1.7B</b><span>Qwen</span></li>
+<li data-kind="caption"><b>Qwen3 ASR 0.6B</b><span>Qwen</span></li>
+<li data-kind="caption"><b>GPT Transcribe</b><span>OpenAI</span></li>
+<li data-kind="caption"><b>Transcribe 1</b><span>Fish Audio</span></li>
+<li data-kind="caption"><b>Nova-3</b><span>Deepgram</span></li>
+<li data-kind="caption"><b>Parakeet TDT 0.6B v3</b><span>NVIDIA</span></li>
+<li data-kind="caption"><b>Voxtral Mini Transcribe</b><span>Mistral</span></li>
+<li data-kind="caption"><b>Chirp 3</b><span>Google</span></li>
+<li data-kind="caption"><b>GPT-4o Mini Transcribe</b><span>OpenAI</span></li>
+<li data-kind="caption"><b>Whisper Large V3</b><span>OpenAI</span></li>
+<li data-kind="caption"><b>Whisper Large V3 Turbo</b><span>OpenAI</span></li>
+<li data-kind="caption"><b>Whisper 1</b><span>OpenAI</span></li>
+<li data-kind="caption"><b>GPT-4o Transcribe</b><span>OpenAI</span></li>
+</ul>
+<p class="none" hidden>We couldn’t find a model with that name. Try a maker, such as Google or ByteDance.</p>
+</div>
+</div>
+<p class="fine">This list was last checked on December 27, 2026. Names belong to the companies that make them.</p>
 </section>
 
-<section id="people" class="people">
-<div class="top"><h2>Some of the people <br>who inspire us</h2></div>
-<figure class="wide"><span class="photo" data-sharpen><img src="/img/people/washington.webp" width="1900" height="905" loading="lazy" alt="Washington Crossing the Delaware, by Emanuel Leutze, 1851"></span><figcaption><b>George Washington</b> On Christmas night in 1776 he led his army across the icy Delaware River, a moment Emanuel Leutze painted 75 years later.</figcaption></figure>
-<ul><li><span class="photo" data-sharpen><img src="/img/people/toussaint.webp" width="640" height="771" loading="lazy" alt="Toussaint Louverture"></span><h3>Toussaint Louverture</h3><p>He was born into slavery and became the leading general of the Haitian Revolution.</p></li><li><span class="photo" data-sharpen><img src="/img/people/galileo.webp" width="640" height="771" loading="lazy" alt="Galileo Galilei"></span><h3>Galileo Galilei</h3><p>What he saw through his telescope helped to show that the Earth travels around the Sun.</p></li><li><span class="photo" data-sharpen><img src="/img/people/voltaire.webp" width="640" height="771" loading="lazy" alt="Voltaire"></span><h3>Voltaire</h3><p>His satirical verses sent him to the Bastille, and he carried on writing while he was there.</p></li><li><span class="photo" data-sharpen><img src="/img/people/lincoln.webp" width="640" height="771" loading="lazy" alt="Abraham Lincoln"></span><h3>Abraham Lincoln</h3><p>He taught himself law, and years later he signed the Emancipation Proclamation.</p></li><li><span class="photo" data-sharpen><img src="/img/people/dumas.webp" width="640" height="771" loading="lazy" alt="Alexandre Dumas"></span><h3>Alexandre Dumas</h3><p>He wrote The Three Musketeers and brought the same appetite for adventure to his own life.</p></li><li><span class="photo" data-sharpen><img src="/img/people/franklin.webp" width="640" height="771" loading="lazy" alt="Benjamin Franklin"></span><h3>Benjamin Franklin</h3><p>He was a printer, an inventor and a diplomat whose good humor made him many friends in Paris.</p></li><li><span class="photo" data-sharpen><img src="/img/people/lafayette.webp" width="640" height="771" loading="lazy" alt="The Marquis de Lafayette"></span><h3>The Marquis de Lafayette</h3><p>He was nineteen when he sailed to America to join a revolution he believed in.</p></li><li><span class="photo" data-sharpen><img src="/img/people/byron.webp" width="640" height="771" loading="lazy" alt="Lord Byron"></span><h3>Lord Byron</h3><p>The poet spent his last months in Greece, supporting its fight for independence.</p></li></ul>
-<p class="fine">The portraits on this page come from the Open Access collection of The Metropolitan Museum of Art.</p>
+<section id="chat" class="along">
+<div class="talk" aria-label="An example of using Libertino inside a chat">
+<p class="you">Can you turn this photo of our cake into a short birthday video?</p><p class="it">Of course. I’ll use Libertino for this. An 8-second video with sound will use about 110 credits. Shall I go ahead?</p><p class="you">Yes please, with some confetti.</p>
+<figure><canvas data-scene="cake" width="176" height="110" aria-hidden="true"></canvas><figcaption><svg class="px" width="18" height="22" viewBox="0 0 9 11" aria-hidden="true"><path fill="#e5322d" d="M4 0h1v1h-1zM3 1h2v1h-2zM6 1h1v1h-1zM2 2h2v1h-2zM5 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM3 5h3v1h-3z"/><path fill="#ff7a00" d="M4 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1z"/><path fill="#ffb000" d="M4 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1z"/><path fill="#ffe08a" d="M4 4h1v1h-1z"/><path fill="#14307f" d="M1 6h7v1h-7zM2 7h5v1h-5zM3 8h3v1h-3zM3 9h3v1h-3zM4 10h1v1h-1z"/></svg>Made with Libertino</figcaption></figure>
+</div>
+<div class="side"><h2>It works in the chat you already use</h2><p>Connect Libertino to ChatGPT or Claude once, and then you can simply ask for what you need. Your pictures and videos appear in the conversation, and they’re saved in your gallery too.</p><a href="/chat/agent" class="btn">Connect your chat<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+</section>
+
+<section id="who" class="declare">
+<div class="show" data-show>
+<div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="shout"><h2>The art of making what you want</h2><p>You bring the idea, and we’ll help you with everything after that. It’s a lovely feeling to see something you imagined come to life.</p><a href="/chat/agent" class="btn">Start creating<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+<button type="button" class="star" data-star aria-label="Rooster on stage"><svg class="px" width="341" height="330" viewBox="0 0 31 30" aria-hidden="true"><path fill="#e5322d" d="M12 0h2v1h-2zM15 0h1v1h-1zM11 1h6v1h-6zM11 2h6v1h-6zM8 9h2v1h-2zM8 10h2v1h-2zM18 13h1v1h-1zM18 14h1v1h-1zM18 15h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 18h1v1h-1zM27 18h2v1h-2zM18 19h1v1h-1zM26 19h2v1h-2zM25 20h2v1h-2zM24 21h2v1h-2zM15 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM15 24h1v1h-1zM20 24h1v1h-1zM14 25h1v1h-1zM20 25h1v1h-1zM14 26h1v1h-1zM20 26h1v1h-1zM14 27h1v1h-1zM20 27h1v1h-1z"/><path fill="#14307f" d="M25 1h2v1h-2zM24 2h1v1h-1zM27 2h1v1h-1zM10 3h7v1h-7zM24 3h1v1h-1zM27 3h1v1h-1zM9 4h9v1h-9zM24 4h1v1h-1zM27 4h1v1h-1zM9 5h1v1h-1zM12 5h6v1h-6zM24 5h3v1h-3zM9 6h1v1h-1zM12 6h6v1h-6zM9 7h9v1h-9zM9 8h8v1h-8zM10 9h7v1h-7zM11 10h10v1h-10zM12 11h6v1h-6zM26 15h2v1h-2zM25 16h1v1h-1zM28 16h1v1h-1zM4 17h3v1h-3zM24 17h1v1h-1zM27 17h2v1h-2zM4 18h4v1h-4zM22 18h2v1h-2zM26 18h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM22 21h2v1h-2zM23 22h1v1h-1z"/><path fill="#2456e6" d="M25 2h2v1h-2zM25 3h2v1h-2zM25 4h2v1h-2zM26 16h2v1h-2zM25 17h2v1h-2zM24 18h2v1h-2zM23 19h2v1h-2zM23 20h1v1h-1z"/><path fill="#ffffff" d="M10 5h2v1h-2zM10 6h1v1h-1zM12 12h5v1h-5zM13 13h3v1h-3zM13 14h2v1h-2zM13 15h2v1h-2zM13 16h2v1h-2zM13 17h2v1h-2zM13 18h2v1h-2zM13 19h2v1h-2zM12 21h10v1h-10zM12 22h3v1h-3zM16 22h4v1h-4zM21 22h1v1h-1zM12 23h3v1h-3zM17 23h3v1h-3zM21 23h1v1h-1zM12 24h3v1h-3zM17 24h3v1h-3zM21 24h1v1h-1zM12 25h2v1h-2zM17 25h3v1h-3zM12 26h2v1h-2zM18 26h2v1h-2zM12 27h2v1h-2zM18 27h2v1h-2z"/><path fill="#ffb000" d="M7 6h2v1h-2zM24 6h3v1h-3zM5 7h4v1h-4zM23 7h3v1h-3zM7 8h2v1h-2zM23 8h3v1h-3zM22 9h3v1h-3zM21 10h4v1h-4zM11 11h1v1h-1zM18 11h6v1h-6zM10 12h2v1h-2zM17 12h6v1h-6zM9 13h4v1h-4zM16 13h2v1h-2zM19 13h3v1h-3zM8 14h5v1h-5zM15 14h3v1h-3zM19 14h3v1h-3zM7 15h3v1h-3zM12 15h1v1h-1zM15 15h3v1h-3zM19 15h3v1h-3zM6 16h3v1h-3zM12 16h1v1h-1zM15 16h3v1h-3zM19 16h3v1h-3zM7 17h1v1h-1zM12 17h1v1h-1zM15 17h3v1h-3zM19 17h3v1h-3zM12 18h1v1h-1zM15 18h3v1h-3zM19 18h3v1h-3zM12 19h1v1h-1zM15 19h3v1h-3zM19 19h3v1h-3zM11 28h3v1h-3zM18 28h3v1h-3zM10 29h2v1h-2zM13 29h2v1h-2zM17 29h2v1h-2zM20 29h2v1h-2z"/><path fill="#17161c" d="M11 6h1v1h-1zM0 9h1v1h-1zM1 10h2v1h-2zM2 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM4 14h1v1h-1zM4 15h1v1h-1zM5 16h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM12 20h10v1h-10zM7 21h1v1h-1zM7 22h1v1h-1zM8 23h1v1h-1zM8 24h1v1h-1z"/><path fill="#8d897f" d="M1 7h2v1h-2zM0 8h3v1h-3zM1 9h2v1h-2z"/><path fill="#ffe08a" d="M26 7h1v1h-1zM26 8h1v1h-1zM25 9h1v1h-1zM25 10h1v1h-1zM24 11h1v1h-1zM23 12h1v1h-1zM22 13h1v1h-1zM10 15h1v1h-1zM9 16h1v1h-1zM8 17h1v1h-1z"/><path fill="#d9d5ca" d="M3 8h1v1h-1zM3 9h1v1h-1z"/></svg></button>
+<div class="crowd" aria-hidden="true"><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="99" height="90" viewBox="0 0 11 10" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM4 2h3v1h-3zM9 2h1v1h-1zM1 3h2v1h-2zM4 3h3v1h-3zM8 3h2v1h-2zM2 4h7v1h-7zM3 5h5v1h-5zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7z"/></svg><svg class="px" width="81" height="90" viewBox="0 0 9 10" aria-hidden="true"><path fill="#ff7a00" d="M7 0h1v1h-1z"/><path fill="#ffb000" d="M7 1h1v1h-1z"/><path fill="#ffe08a" d="M7 2h1v1h-1z"/><path fill="currentColor" d="M7 3h1v1h-1zM2 4h3v1h-3zM7 4h1v1h-1zM2 5h3v1h-3zM6 5h2v1h-2zM2 6h5v1h-5zM1 7h6v1h-6zM1 8h6v1h-6zM1 9h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg><svg class="px" width="81" height="81" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M7 0h2v1h-2zM7 1h2v1h-2zM2 2h3v1h-3zM7 2h1v1h-1zM2 3h3v1h-3zM6 3h2v1h-2zM2 4h5v1h-5zM1 5h5v1h-5zM0 6h6v1h-6zM0 7h6v1h-6zM0 8h6v1h-6z"/></svg></div>
+</div>
+<ul><li><figure class="pop yellow"><canvas data-scene="bag" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Online shops</h3><p>Fill your shop with photos and videos that show each product at its best, without booking a studio.</p></li><li><figure class="pop red"><canvas data-scene="phone" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Creators</h3><p>Keep up with your posting schedule and still have time to enjoy making things.</p></li><li><figure class="pop green"><canvas data-scene="cup" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Local businesses</h3><p>Make a poster, a menu photo or a short ad for the weekend, even if you’ve never designed anything.</p></li><li><figure class="pop pink"><canvas data-scene="guitar" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Musicians</h3><p>Give your new song a cover, a video and a few clips to share before it comes out.</p></li><li><figure class="pop sky"><canvas data-scene="camera" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Filmmakers</h3><p>Try out a scene before you shoot it, or tell the whole story here from beginning to end.</p></li><li><figure class="pop orange"><canvas data-scene="globe" width="132" height="100" aria-hidden="true"></canvas></figure><h3>Teachers</h3><p>Help a lesson come alive with pictures, narration and short videos your class will remember.</p></li></ul>
+</section>
+
+<section id="examples">
+<div class="top"><h2>A few ideas to get you started</h2><a href="/chat/agent" class="btn">Try your own idea<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+<div class="tabs" data-tabs="7000">
+<div class="tablist" role="tablist" aria-label="Examples" aria-orientation="vertical"><button type="button" role="tab" id="tab-shoot" aria-controls="say-shoot" aria-selected="true"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM8 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h3v1h-3zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h5v1h-5zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h9v1h-9zM0 8h1v1h-1zM2 8h8v1h-8zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"/></svg>Product photos</button><button type="button" role="tab" id="tab-party" aria-controls="say-party" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1h3v1h-3zM7 1h3v1h-3zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h11v1h-11zM0 4h3v1h-3zM4 4h7v1h-7zM0 5h2v1h-2zM3 5h1v1h-1zM5 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM9 6h1v1h-1zM1 7h6v1h-6zM8 7h1v1h-1zM2 8h7v1h-7zM3 9h5v1h-5zM4 10h3v1h-3zM5 11h1v1h-1z"/></svg>Social video</button><button type="button" role="tab" id="tab-story" aria-controls="say-story" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M8 0h2v1h-2zM7 1h4v1h-4zM6 2h5v1h-5zM5 3h5v1h-5zM4 4h5v1h-5zM3 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM1 8h1v1h-1zM3 8h2v1h-2zM1 9h2v1h-2zM1 11h10v1h-10z"/></svg>Children’s story</button><button type="button" role="tab" id="tab-launch" aria-controls="say-launch" aria-selected="false" tabindex="-1"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM4 3h4v1h-4zM2 4h8v1h-8zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h8v1h-8zM4 8h4v1h-4zM4 9h4v1h-4zM5 10h2v1h-2zM5 11h2v1h-2z"/></svg>Launch film</button></div>
+<div class="panels">
+<div class="sample" role="tabpanel" id="say-shoot" aria-labelledby="tab-shoot">
+<div class="ask-card"><span>You ask</span><p>Here’s a photo of our new high-tops. Could you show them in a city at night?</p></div>
+<div class="ask-card"><span>Then you say</span><p>I love it. Could we have three more, each in a different place?</p></div>
+<figure class="made"><canvas data-scene="city" width="184" height="138" aria-hidden="true"></canvas><figcaption><b>A set of four pictures</b><span>Nano Banana 2, 48 credits</span></figcaption></figure>
+</div>
+<div class="sample" role="tabpanel" id="say-party" aria-labelledby="tab-party" hidden>
+<div class="ask-card"><span>You ask</span><p>We’re a small bakery. Could you make a happy little video for our birthday cakes?</p></div>
+<div class="ask-card"><span>Then you say</span><p>That’s so sweet. Can the confetti fall a bit slower?</p></div>
+<figure class="made"><canvas data-scene="cake" width="184" height="138" aria-hidden="true"></canvas><figcaption><b>An 8-second video</b><span>Seedance 2.0 Mini, 110 credits</span></figcaption></figure>
+</div>
+<div class="sample" role="tabpanel" id="say-story" aria-labelledby="tab-story" hidden>
+<div class="ask-card"><span>You ask</span><p>I’m writing a bedtime story about a whale that carries a town on its back.</p></div>
+<div class="ask-card"><span>Then you say</span><p>She’s perfect. Please use the same whale on the next page.</p></div>
+<figure class="made"><canvas data-scene="whale" width="184" height="138" aria-hidden="true"></canvas><figcaption><b>A picture for each page</b><span>Nano Banana 2, 12 credits each</span></figcaption></figure>
+</div>
+<div class="sample" role="tabpanel" id="say-launch" aria-labelledby="tab-launch" hidden>
+<div class="ask-card"><span>You ask</span><p>We’re launching our app on Tuesday. Could you make a rocket taking off, with a countdown?</p></div>
+<div class="ask-card"><span>Then you say</span><p>Great. Now a tall version for TikTok, please.</p></div>
+<figure class="made"><canvas data-scene="rocket" width="184" height="138" aria-hidden="true"></canvas><figcaption><b>A 5-second video</b><span>Seedance 2.5, 210 credits</span></figcaption></figure>
+</div>
+</div>
+</div>
+<p class="fine">We drew the pixel pictures on this page ourselves, to show the idea. What you make will be real photos and videos in any style you like.</p>
+</section>
+
+<section id="how" class="sand">
+<h2 class="big">From your idea <br>to the finished thing</h2>
+<ol class="grid4 path"><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h6v1h-6zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM9 3h2v1h-2zM1 4h4v1h-4zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM10 9h2v1h-2zM11 10h1v1h-1z"/></svg><h3>Tell us your idea</h3><p>Write it the way you’d say it to a friend, and add a photo, a link or a script if you have one.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 0h4v1h-4zM2 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM2 6h1v1h-1zM7 6h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM8 8h3v1h-3zM9 9h3v1h-3zM10 10h2v1h-2z"/></svg><h3>See the price first</h3><p>We’ll suggest a model and show you what it costs in credits, and nothing starts until you say yes.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM4 3h4v1h-4zM2 4h8v1h-8zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h8v1h-8zM4 8h4v1h-4zM4 9h4v1h-4zM5 10h2v1h-2zM5 11h2v1h-2z"/></svg><h3>We make it for you</h3><p>Pictures usually arrive quickly, and videos take a little longer. You can close the page and come back.</p></li><li><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM5 1h2v1h-2zM5 2h2v1h-2zM5 3h2v1h-2zM3 4h6v1h-6zM4 5h4v1h-4zM5 6h2v1h-2zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h10v1h-10z"/></svg><h3>Keep it or change it</h3><p>Download your work, share it, or ask for changes until you’re happy with it.</p></li></ol>
+<div class="ledger">
+<div><h3>What you pay for</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Finished pictures, videos, voices and songs</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Changes you ask for after that</li></ul></div>
+<div><h3>What you never pay for</h3><ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Anything that fails to finish, since the credits come back to you</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>Looking around, planning and asking for prices</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M1 1h1v1h-1zM6 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM3 3h2v1h-2zM3 4h2v1h-2zM2 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1z"/></svg>A monthly subscription</li></ul></div>
+</div>
 </section>
 
 <section id="different">
-<div class="top"><h2>How Libertino compares</h2></div>
+<div class="top"><h2>Why it’s easier with Libertino</h2></div>
 <table class="versus">
-<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Libertino</th><th scope="col">Most AI chats</th></tr></thead>
+<thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Libertino</th><th scope="col">Separate tools</th></tr></thead>
 <tbody>
-<tr><th scope="row">Where your chats are saved</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Only on your device, encrypted</span></td><td data-who="Most AI chats">Usually on the company's servers</td></tr>
-<tr class="when-open"><th scope="row">Whether they are logged</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>We never log them</span></td><td data-who="Most AI chats">They usually are</td></tr>
-<tr class="when-sealed"><th scope="row">Who can read them</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Only you, since they're sealed in your browser</span></td><td data-who="Most AI chats">The company often can</td></tr>
-<tr><th scope="row">Whether they train AI</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>We never use them for training</span></td><td data-who="Most AI chats">They often do, unless you opt out</td></tr>
-<tr><th scope="row">Difficult subjects</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Welcome here</span></td><td data-who="Most AI chats">Often refused</td></tr>
-<tr><th scope="row">Which AI you talk to</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>The open model you choose</span></td><td data-who="Most AI chats">Usually the company's own</td></tr>
+<tr><th scope="row">Accounts to look after</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>One, for every model</span></td><td data-who="Separate tools">Often one for each company</td></tr>
+<tr><th scope="row">How you pay</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Only for what you make</span></td><td data-who="Separate tools">Often a monthly plan for each</td></tr>
+<tr><th scope="row">Choosing a model</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>We suggest one, and you decide</span></td><td data-who="Separate tools">You try them one by one</td></tr>
+<tr><th scope="row">When a new model comes out</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>You’ll find it here</span></td><td data-who="Separate tools">You sign up somewhere new</td></tr>
+<tr><th scope="row">Pictures, video, voice and music</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>All in the same place</span></td><td data-who="Separate tools">Usually kept apart</td></tr>
 </tbody>
 </table>
 </section>
 
 <section id="pricing">
-<div class="top"><h2>Simple plans, with a free one to start</h2>
-<fieldset class="switch" aria-label="Billing period"><label><input type="radio" name="period" value="month" checked>Monthly</label><label><input type="radio" name="period" value="year">Yearly</label></fieldset>
-</div>
+<div class="top"><h2>You only pay for what you make</h2><p>One credit is one cent, and there’s no subscription.</p></div>
 <div class="plans">
 <div class="plan">
-<h3>Free</h3><p class="for">For getting to know Libertino</p>
-<p class="price">$0</p><p class="bill">Free for as long as you like</p>
+<h3>Try it</h3><p class="for">For getting to know Libertino</p>
+<p class="price">$0</p><p class="bill">50 credits to begin with</p>
 <a href="/chat/agent" class="btn">Start for free<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a>
-<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>25 messages a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>15 pictures a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>All of the free models</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Photos, files and voice notes</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Chats saved only on your device</li></ul>
+<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>50 free credits when you join</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Enough for about four pictures</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Every model is included</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>No card needed</li></ul>
 </div>
-<div class="plan plan-pro" data-period="month">
-<h3>Pro</h3><p class="for">For when you use it every day</p>
-<p class="price"><b class="monthly">$18</b><b class="yearly">$15</b><span> a month</span></p>
-<p class="bill"><span class="monthly">You can cancel at any time</span><span class="yearly">$180 a year, which gives you 2 months free</span></p>
-<a href="/chat/agent" class="btn dark" data-get-pro>Get Pro<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a>
-<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>500 messages a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>1,000 pictures a day</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Every model, including the largest</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Longer and more detailed replies</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Four times more memory in each chat</li></ul>
+<div class="plan plan-pro">
+<h3>Credits</h3><p class="for">For when you’re ready to make more</p>
+<p class="price">$10</p><p class="bill">1,000 credits, yours to keep</p>
+<a href="/chat/agent" class="btn dark">Get credits<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a>
+<ul><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>1,000 credits for $10</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Credits that never expire</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Every model, at any time</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>Add more whenever you need them</li><li><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>No subscription to cancel</li></ul>
 </div>
 <div class="limits"><table>
-<caption>Every limit, side by side</caption>
-<thead><tr><th scope="col"><span class="sr">Limit</span></th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
-<tbody><tr><th scope="row">Messages a day</th><td>25</td><td>500</td></tr><tr><th scope="row">Pictures a day</th><td>15</td><td>1,000</td></tr><tr><th scope="row">Longest reply</th><td>About 1,100 words</td><td>About 3,000 words</td></tr><tr><th scope="row">Memory in each chat</th><td>About 6,000 words</td><td>About 24,000 words</td></tr><tr><th scope="row">Picture shapes</th><td>3</td><td>5</td></tr><tr><th scope="row">Picture detail</th><td>Fast</td><td>Fast or detailed</td></tr><tr><th scope="row">Photos in a message</th><td>4</td><td>4</td></tr><tr><th scope="row">Files in a message</th><td>5</td><td>5</td></tr></tbody>
+<caption>What your credits can make</caption>
+<thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $10</th></tr></thead>
+<tbody><tr><th scope="row">A picture<small>Nano Banana 3</small></th><td>7</td><td>About 142</td></tr><tr><th scope="row">A detailed picture<small>Nano Banana 2</small></th><td>12</td><td>About 83</td></tr><tr><th scope="row">One minute of speech<small>Eleven v4</small></th><td>13</td><td>About 76</td></tr><tr><th scope="row">A full song<small>Lyria 4</small></th><td>18</td><td>About 55</td></tr><tr><th scope="row">A 5-second video with sound<small>Veo 3.1 Lite</small></th><td>45</td><td>About 22</td></tr><tr><th scope="row">An 8-second video with sound<small>Seedance 2.0 Mini</small></th><td>110</td><td>About 9</td></tr><tr><th scope="row">A 5-second video for an ad<small>Seedance 2.5</small></th><td>210</td><td>About 4</td></tr></tbody>
 </table></div>
 </div>
 </section>
@@ -629,38 +824,36 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 <section id="questions" class="asks">
 <div class="lead-in"><h2>Common questions</h2><p>If yours isn’t here, please write to us at <a href="mailto:support@libertino.chat">support@libertino.chat</a>.</p></div>
 <div>
-<details><summary>Is Libertino free?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, you can use it for free with 25 messages and 15 pictures a day. If you’d like more messages, every model and longer replies, Pro is $18 a month or $180 a year.</p></details>
-<details><summary>How is it private?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p class="when-open">Your chats are encrypted and saved only on your device. To answer you, we pass your message to an AI provider that keeps no data and never receives your account, email or IP address. We don’t store or log what you write.</p><p class="when-sealed">Your browser checks that the AI runs on sealed hardware, then locks your message so that only that hardware can open it. We pass it along without being able to read it. Your chats are encrypted and saved only on your device. Pictures you ask Libertino to make are not sealed.</p></details>
-<details><summary>What devices does it work on?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>It works on any phone, tablet or computer with a browser, and there’s nothing to install.</p></details>
-<details><summary>Can I use it on two devices?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, you can sign in with the same account on both. Your chats won't move between them by themselves, because we don't have a copy to send, but you can export them on one device and import them on the other.</p></details>
-<details><summary>Is anything off limits?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Libertino is open to most subjects, and it tries to answer without judging you for asking. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.</p></details>
-<details><summary>Can the AI be wrong?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, all AI makes mistakes sometimes. Please check with a professional before you act on an answer about your health, a legal matter or your money.</p></details>
-<details><summary>When do my daily limits reset?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>They reset every day at midnight UTC.</p></details>
-<details><summary>How do I delete everything?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Open the account menu and choose "Delete all chats on this device". If you’d like us to delete your account as well, write to <a href="mailto:support@libertino.chat">support@libertino.chat</a> from the address you signed in with.</p></details>
-<details><summary>What if I clear my browser?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Clearing your browser removes your chats too, and we can't bring them back, because we never had a copy. If you'd like to keep them, please export them first.</p></details>
-<details><summary>Can I cancel Pro?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, you can cancel at any time from the account menu, and Pro will stay on until the end of the period you’ve paid for.</p></details>
+<details><summary>What can I make with Libertino?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>You can make pictures, videos, voiceovers, songs and captions, and you can edit the photos and videos you already have. You describe what you’d like in your own words, and we take care of the rest.</p></details>
+<details><summary>Do I need to know how to use AI?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Not at all. If you can describe your idea to a friend, you can use Libertino. We’ll ask if anything is unclear, and suggest a model that suits it.</p></details>
+<details><summary>How do credits work?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>One credit is worth one cent, so $10 gives you 1,000 credits. You’ll always see the price before anything is made, and your credits don’t expire.</p></details>
+<details><summary>What if something doesn’t work?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>If a picture or video fails to finish, your credits come back to you automatically. If it finishes but isn’t what you hoped for, you can ask for changes, which use credits in the same way.</p></details>
+<details><summary>Which model should I choose?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>You don’t have to choose at all, because we’ll suggest one for you. If you have a favorite, you can ask for it by name.</p></details>
+<details><summary>Can I use what I make for my business?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes, in most cases. A few models have their own rules about commercial use, and we’ll let you know before you start if that’s the case.</p></details>
+<details><summary>Can I use it in ChatGPT or Claude?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Yes. Once you connect your Libertino account, you can ask for pictures and videos without leaving your chat. Your credits work in both places.</p></details>
+<details><summary>Who can see my work?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Your gallery is private, and only you can open it unless you choose to share something. We don’t use your work to train AI, and you can delete it whenever you like.</p></details>
+<details><summary>Is anything off limits?<svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM0 3h8v1h-8zM0 4h8v1h-8zM3 5h2v1h-2zM3 6h2v1h-2zM3 7h2v1h-2z"/></svg></summary><p>Libertino is open to most ideas. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.</p></details>
 </div>
 </section>
 
 <section class="call">
 <div class="sky-show" data-fireworks aria-hidden="true"></div>
-<div><h2>What would you like to talk about?</h2><a href="/chat/agent" class="btn">Start a conversation<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
+<div><h2>What would you like to make?</h2><a href="/chat/agent" class="btn">Start creating<svg class="px go" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg></a></div>
 </section>
 
 <section class="night">
 <h2>If you’d like to know more</h2>
-<div><a href="/privacy"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>Privacy</h3><p>Find out what we keep, what we don’t, and who sees your messages.</p></a><a href="/rules"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Rules</h3><p>See what Libertino is happy to write and the few things it won’t.</p></a><a href="/terms"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1h-7zM1 1h1v1h-1zM7 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM7 3h4v1h-4zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h5v1h-5zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/></svg><h3>Terms</h3><p>Read how plans, payments and refunds work.</p></a></div>
+<div><a href="/privacy"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1h6v1h-6zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></svg><h3>Privacy</h3><p>Find out what we keep, what we don’t, and who can see your work.</p></a><a href="/rules"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h10v1h-10zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4zM5 11h2v1h-2z"/></svg><h3>Rules</h3><p>See what you’re welcome to make and the few things we don’t allow.</p></a><a href="/terms"><svg class="px" width="24" height="24" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 0h7v1h-7zM1 1h1v1h-1zM7 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM7 3h4v1h-4zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM3 5h5v1h-5zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM10 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h10v1h-10z"/></svg><h3>Terms</h3><p>Read how credits, payments and refunds work.</p></a></div>
 </section>
 </main>
 
 <footer>
 <div class="cols">
-<nav aria-label="Product"><h3>Product</h3><a href="/chat/agent">Chat</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="#good-life">Our philosophy</a><a href="#examples">Examples</a><a href="#path">How privacy works</a><a href="#questions">Questions</a></nav>
+<nav aria-label="Product"><h3>Product</h3><a href="#features">What you can make</a><a href="#models">Models</a><a href="#pricing">Pricing</a><a href="/login">Log in</a></nav>
+<nav aria-label="Learn"><h3>Learn</h3><a href="#how">How it works</a><a href="#chat">In ChatGPT and Claude</a><a href="#examples">Examples</a><a href="#questions">Questions</a></nav>
 <nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
 <div class="small">
-<p>If you need to talk to someone right now, you can find a free helpline at <a href="https://findahelpline.com">findahelpline.com</a>.</p>
 <p>Run by Perceptric LLC. For adults 18 and over.</p>
 </div>
 <div class="sign" aria-hidden="true"><svg class="px perch" width="115" height="110" viewBox="0 0 23 22" aria-hidden="true"><path fill="#e5322d" d="M5 0h1v1h-1zM8 0h1v1h-1zM4 1h6v1h-6zM4 2h6v1h-6zM18 6h1v1h-1zM2 7h2v1h-2zM18 7h2v1h-2zM2 8h2v1h-2zM17 8h3v1h-3zM2 9h1v1h-1zM17 9h2v1h-2zM17 10h2v1h-2zM18 11h1v1h-1z"/><path fill="#14307f" d="M19 1h2v1h-2zM17 2h2v1h-2zM21 2h1v1h-1zM4 3h5v1h-5zM16 3h2v1h-2zM22 3h1v1h-1zM3 4h7v1h-7zM15 4h2v1h-2zM22 4h1v1h-1zM3 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM3 6h7v1h-7zM14 6h2v1h-2zM4 7h7v1h-7zM14 7h2v1h-2zM5 8h7v1h-7zM14 8h2v1h-2zM7 9h9v1h-9zM8 10h9v1h-9zM9 11h9v1h-9zM9 12h2v1h-2zM15 12h3v1h-3zM9 13h3v1h-3zM15 13h3v1h-3zM10 14h7v1h-7zM11 15h6v1h-6zM11 16h5v1h-5zM11 17h3v1h-3z"/><path fill="#2456e6" d="M19 2h2v1h-2zM18 3h4v1h-4zM17 4h2v1h-2zM21 4h1v1h-1zM16 5h2v1h-2zM22 5h1v1h-1zM16 6h1v1h-1zM21 6h1v1h-1zM16 7h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM11 12h4v1h-4zM12 13h3v1h-3z"/><path fill="#ffffff" d="M20 4h1v1h-1zM4 5h1v1h-1zM19 5h3v1h-3zM19 6h2v1h-2zM22 6h1v1h-1zM20 7h3v1h-3zM4 8h1v1h-1zM21 8h2v1h-2zM4 9h3v1h-3zM22 9h1v1h-1zM4 10h4v1h-4zM4 11h5v1h-5zM5 12h4v1h-4zM5 13h4v1h-4zM6 14h4v1h-4zM7 15h4v1h-4zM8 16h3v1h-3zM9 17h2v1h-2z"/><path fill="#ffb000" d="M2 5h1v1h-1zM1 6h2v1h-2zM9 18h1v1h-1zM12 18h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM8 20h2v1h-2zM11 20h2v1h-2zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h2v1h-2z"/><path fill="#17161c" d="M5 5h1v1h-1z"/><path fill="#d9d5ca" d="M4 12h1v1h-1zM4 13h1v1h-1zM5 14h1v1h-1zM5 15h2v1h-2zM6 16h2v1h-2zM8 17h1v1h-1z"/></svg><b>Libertino</b></div>

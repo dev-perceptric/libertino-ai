@@ -55,8 +55,7 @@ export default function LoginPage() {
     <div className="auth">
       <aside className="auth-brand">
         {/* eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at */}
-        <img src="/img/people/wilde-velvet.webp" alt="Oscar Wilde in a velvet jacket, resting his head on his hand" width={1100} height={1028} />
-        <p>Oscar Wilde, by Napoleon Sarony, New York, 1882</p>
+        <img src="/img/drive.webp" alt="A rooster driving a red convertible along the coast at sunset" width={1056} height={984} />
         <span className="auth-blocks" aria-hidden><i /><i /><i /><Pixel name="rooster" size={BIRD_SIZE} /></span>
       </aside>
       <div className="auth-side">

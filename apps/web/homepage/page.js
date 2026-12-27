@@ -1,4 +1,4 @@
-// Runs the homepage: the figures, squares, pictures, moods, examples, stage and fireworks, and the privacy text that is true right now.
+// Runs the homepage: the figures, squares, scenes, typed ideas, tabs, model list, stage and fireworks.
 (() => {
   const EACH = 0.5;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +46,7 @@
 
   document.querySelectorAll('[data-fireworks]').forEach((sky) => fireworks(sky, still));
   document.querySelectorAll('[data-field]').forEach((scene) => squares(scene, still));
-  document.querySelectorAll('[data-painting]').forEach((canvas) => painting(canvas, still));
+  const arrive = new Map([...document.querySelectorAll('[data-scene]')].map((canvas) => [canvas, scene(canvas, still)]));
 
   // Runs `step` every `ms` while `el` is on screen. Nothing moves by itself for people who asked for less motion.
   const whileSeen = (el, ms, step) => {
@@ -60,36 +60,6 @@
     return () => { clearInterval(timer); eye.disconnect(); };
   };
 
-  // Pictures arrive in big squares and sharpen: once when first seen, and again each time a mood is picked.
-  const sharpen = (box) => {
-    const img = box.querySelector('img'), STEPS = [9, 16, 30, 60, 110], HOLD = 95;
-    if (still) return () => {};
-    const canvas = document.createElement('canvas'), ink = canvas.getContext('2d');
-    let timer = 0;
-    const draw = (across) => {
-      canvas.width = across; canvas.height = Math.round((across * img.naturalHeight) / img.naturalWidth);
-      ink.drawImage(img, 0, 0, canvas.width, canvas.height);
-    };
-    const cover = () => { draw(STEPS[0]); if (!canvas.isConnected) box.append(canvas); };
-    const play = () => {
-      if (!img.complete || !img.naturalWidth) return;
-      clearInterval(timer);
-      cover();
-      let i = 0;
-      timer = setInterval(() => {
-        i += 1;
-        if (i < STEPS.length) return draw(STEPS[i]);
-        clearInterval(timer);
-        canvas.remove();
-      }, HOLD);
-    };
-    const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting && img.naturalWidth) { eye.disconnect(); play(); } }, { threshold: 0.25 });
-    const ready = () => { cover(); eye.observe(box); };
-    if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
-    return play;
-  };
-  const again = new Map([...document.querySelectorAll('[data-sharpen]')].map((box) => [box, sharpen(box)]));
-
   // Moods and examples are tabs. The examples turn by themselves until somebody picks one. The moods turn as the page scrolls.
   document.querySelectorAll('[data-tabs]').forEach((board) => {
     const tabs = [...board.querySelectorAll('[role=tab]')];
@@ -98,7 +68,7 @@
       tab.setAttribute('aria-selected', String(i === j));
       tab.tabIndex = i === j ? 0 : -1;
       panel.hidden = i !== j;
-      if (opens) again.get(panel.querySelector('[data-sharpen]'))?.();
+      if (opens) arrive.get(panel.querySelector('[data-scene]'))?.();
     });
     const current = () => tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
     let pick = show;
@@ -118,13 +88,6 @@
       addEventListener('scroll', follow, { passive: true });
       addEventListener('resize', follow);
       follow();
-      // Fetch every picture shortly before the section arrives, so none is late.
-      const near = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        board.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
-      }, { rootMargin: '100% 0px' });
-      near.observe(board);
     } else {
       const stop = whileSeen(board, Number(board.dataset.tabs), () => show((current() + 1) % tabs.length));
       const settle = () => { stop(); board.classList.add('picked'); };
@@ -168,31 +131,42 @@
     bird.classList.add('hop');
   });
 
-  // Monthly or yearly. The choice goes along in the link, so the chat can open on it.
-  const plan = document.querySelector('.plan-pro');
-  const getPro = document.querySelector('[data-get-pro]');
-  const choose = () => {
-    const period = document.querySelector('[name=period]:checked').value;
-    plan.dataset.period = period;
-    getPro.search = `?pro=${period}`;
-  };
-  document.querySelectorAll('[name=period]').forEach((input) => input.addEventListener('change', choose));
-  choose();
+  // The box under the headline types out one idea after another.
+  const typed = document.querySelector('[data-typed]'), ideas = JSON.parse(typed.dataset.typed);
+  const LETTER = 38, READ = 60;
+  let idea = 0, letters = ideas[0].length, rest = READ;
+  whileSeen(typed, LETTER, () => {
+    if (rest > 0) { rest -= 1; return; }
+    if (letters >= ideas[idea].length) { idea = (idea + 1) % ideas.length; letters = 0; }
+    letters += 1;
+    typed.textContent = ideas[idea].slice(0, letters);
+    if (letters === ideas[idea].length) rest = READ;
+  });
 
-  const arrive = new IntersectionObserver((entries) => {
+  // The model list shows one kind at a time. Typing looks through all of them.
+  const library = document.querySelector('[data-library]'), find = library.querySelector('input');
+  const kinds = [...library.querySelectorAll('button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase() }));
+  const list = (kind) => {
+    const wanted = find.value.trim().toLowerCase(), from = wanted ? 'all' : kind;
+    let found = 0;
+    names.forEach(({ li, words }) => {
+      const fits = (from === 'all' || li.dataset.kind === from) && words.includes(wanted);
+      li.hidden = !fits;
+      found += Number(fits);
+    });
+    kinds.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === from)));
+    library.querySelector('.none').hidden = found > 0;
+  };
+  kinds.forEach((b) => b.addEventListener('click', () => { find.value = ''; list(b.dataset.kind); }));
+  find.addEventListener('input', () => list('video'));
+  list('video');
+
+  const reveal = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       e.target.classList.add('in');
-      arrive.unobserve(e.target);
+      reveal.unobserve(e.target);
     }
   }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.reveal').forEach((el) => arrive.observe(el));
-
-  // The page may only promise sealed chats while the server says they are on.
-  fetch('https://api.libertino.chat/sealed/status')
-    .then((res) => (res.ok ? res.json() : null))
-    .then((status) => {
-      if (status?.enabled) document.documentElement.dataset.sealed = '';
-    })
-    .catch(() => {});
+  document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
 })();

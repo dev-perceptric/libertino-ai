@@ -1,136 +1,108 @@
-// What the homepage says. Every line here has to be true of the app: src/homepage.test.ts checks the models and limits against the real ones.
+// What the homepage says. The models come from models.json, which models.mjs fetches from OpenRouter. src/homepage.test.ts checks the names and prices.
+import { readFileSync } from 'node:fs';
 
-// Word, picture, who it is, what happened, what to ask. The pictures are listed in THIRD-PARTY.md.
-export const MOODS = [
-  ['curious', 'lavoisier', 'Antoine and Marie Anne Lavoisier, by Jacques Louis David, 1788', 'The Lavoisiers wanted to understand what fire really is, and their experiments together helped to found modern chemistry.', 'Can you explain what fire actually is?'],
-  ['contrarian', 'socrates', 'The Death of Socrates, by Jacques Louis David, 1787', 'Socrates spent his last day in conversation with his friends, still happily questioning everything they believed.', 'Help me see the other side of an opinion I hold'],
-  ['libertine', 'madame-x', 'Madame X, by John Singer Sargent, 1883–84', 'When this portrait was first shown in Paris, a single fallen strap caused a scandal. Sargent later called it perhaps the best thing he had done.', 'Help me write a love letter'],
-  ['dramatic', 'wilde-velvet', 'Oscar Wilde, by Napoleon Sarony, New York, 1882', 'Oscar Wilde toured America in velvet and silk stockings, giving lectures on how to live with more beauty.', 'Could you make my out-of-office reply more memorable?'],
-  ['brave', 'joan', 'Joan of Arc, by Jules Bastien-Lepage, 1879', 'Here Joan of Arc is still a young woman in her parents’ garden, hearing for the first time what she is meant to do.', 'Help me find the words for a hard conversation'],
-  ['legendary', 'alexander', 'Alexander the Great, by Colin Nouailher, about 1541', 'This French enamel shows Alexander the Great riding an elephant, which is still a wonderful way to make an entrance.', 'Help me plan a birthday people will remember'],
+const { checked, ...kinds } = JSON.parse(readFileSync(new URL('models.json', import.meta.url), 'utf8'));
+// The names that drift past under the headline. They also come first in the list, and tools that only edit come last.
+export const FAMOUS = ['Seedance 2.6', 'Nano Banana 3', 'Eleven v4', 'Veo 3.1', 'GPT Image 2.6 Sunburst', 'Lyria 4', 'Gemini Omni 1.2 Flash', 'FLUX 3.1 Video', 'Seedream 5.5', 'Gen-4.5', 'Wan 3.0', 'Recraft V4.1 Pro', 'Grok Imagine Video 1.5', 'Muse Video 2'];
+const place = ({ name, facts }) => (FAMOUS.includes(name) ? FAMOUS.indexOf(name) : /^(Sharpens|Edits|Removes|Turns)/.test(facts) ? 99 : 50);
+export const MODELS = Object.fromEntries(Object.entries(kinds).map(([kind, list]) => [kind, list.toSorted((a, b) => place(a) - place(b))]));
+export const CHECKED = checked;
+export const TOTAL = Object.values(kinds).flat().length;
+export const KINDS = [
+  ['video', 'Video', 'Clips and ads, most of them with sound'],
+  ['picture', 'Pictures', 'New pictures, photo edits and vector art'],
+  ['voice', 'Voices', 'Voiceovers and narration'],
+  ['music', 'Music', 'Songs and background tracks'],
+  ['caption', 'Captions', 'Turn speech into text'],
+];
+
+export const PROMPTS = ['My sneakers on a sunny beach', 'A video ad for my coffee shop', 'Read this in a calm voice', 'A birthday song for my mom', 'Turn this photo into golden hour'];
+
+// Word, scene, what it is, what to ask.
+export const MAKING = [
+  ['photos', 'photo', 'Send one photo of your product, and we’ll place it in a studio, on a beach or anywhere else you have in mind.', 'Put my sneakers in a bright studio'],
+  ['videos', 'video', 'Describe the scene, or start from a picture you already have, and watch it move with sound and music.', 'A rooster driving along the coast at sunset'],
+  ['voices', 'voice', 'Paste your script and choose from hundreds of voices to read it, in the language and the mood you’d like.', 'Read this like a late-night radio host'],
+  ['songs', 'song', 'Tell us the style and what the song is about, and you’ll have a full track with vocals to share.', 'A soul song about Sunday mornings'],
+  ['ads', 'advert', 'Turn a product into an ad for Instagram, TikTok or your own shop, in every shape you need.', 'A juicy summer ad for our orange soda'],
+  ['films', 'film', 'Plan a story scene by scene, keep the same characters throughout, and put it all together at the end.', 'A small boat finds its way home at night'],
 ];
 
 export const ROWS = [
-  { id: 'talk', nav: 'Open conversation', hue: 'red', figure: 'shelf', title: 'Talk about whatever is on your mind', text: 'You’re welcome to bring fiction, politics, health, law, relationships or code. Libertino will stay with the subject and give you a thoughtful answer, including on topics other assistants tend to avoid.', points: ['Stories written through to the end', 'Fair arguments from every side', 'Difficult subjects explained in plain words'] },
-  { id: 'keep', nav: 'Private by design', hue: 'sand', figure: 'shred', title: 'Your conversations stay with you', text: 'Your chats are encrypted and saved in your own browser. Our servers never store or log them, so you can think out loud and feel at ease doing it.', points: ['Saved only on your device', 'Never used to train AI', 'Easy to delete whenever you like'] },
-  {
-    id: 'envelope', nav: 'Your identity', hue: 'blue', figure: 'letter',
-    open: { title: 'We keep your name out of it', text: 'When you send a message, our server passes it to the AI for you. The AI provider receives your words, but never your account, email or IP address.', points: ['Sent from our server rather than your device', 'Handled by providers that keep no data'] },
-    sealed: { title: 'Sealed before it leaves', text: "Your browser locks each chat message so that only the AI's own hardware can open it. We carry it there for you, and we can't read it ourselves.", points: ['Your browser checks the hardware first', 'If the check fails, nothing is sent'] },
-  },
-  { id: 'pick', nav: 'Choice of models', hue: 'yellow', figure: 'shift', title: 'Choose the AI that suits you', text: 'Some models are quick and others take more time to think. You can try a few, find the ones you enjoy, and change your mind partway through a chat.', points: ['Open models from five labs', 'Switch at any point in a conversation'] },
-  { id: 'files', nav: 'Photos, files and voice', hue: 'green', scene: 'files', title: 'Share photos, files and voice notes', text: 'You can add a picture, a contract or a page of notes and talk it through together. If you’d rather speak than type, the microphone is there for you too.', points: ['Up to 4 photos and 5 files in a message', 'Voice notes become text you can edit before sending'] },
-  { id: 'make', nav: 'Pictures', hue: 'sky', scene: 'picture', title: 'Turn an idea into a picture', text: 'Describe the scene you have in mind and Libertino will paint it for you, whether it’s for a book cover, a gift or your own enjoyment.', points: ['15 pictures a day on the free plan', 'Square, portrait and landscape, with tall and wide on Pro'] },
+  { id: 'photos', nav: 'Product photos', hue: 'red', scene: 'photos', title: 'One photo becomes a whole photoshoot', text: 'Paste a link to your product or send a photo you took on your phone. You’ll get a matching set of pictures, and we check each one against the original so that your product still looks like your product.', points: ['Studio, lifestyle and seasonal scenes', 'Sized for your shop and your social pages'] },
+  { id: 'videos', nav: 'Videos', hue: 'sky', scene: 'clip', title: 'Bring a picture to life', text: 'Start from words or from a picture, and get a finished clip with sound. If you’d like a change, just say so, and there’s no editing software to learn.', points: ['Clips of up to 45 seconds, and up to 4K', 'Tall, wide and square'] },
+  { id: 'voices', nav: 'Voices', hue: 'blue', scene: 'voices', title: 'Find the right voice for it', text: 'Choose a voice that suits your brand and hear your script read back to you. You can ask for it to be slower, warmer or a little more excited.', points: ['Hundreds of voices in many languages', 'Captions added for you'] },
+  { id: 'music', nav: 'Music', hue: 'yellow', scene: 'beats', title: 'Give it a song of its own', text: 'Describe the mood and we’ll write the music, whether it’s a full song with vocals or a quiet track to sit behind your video.', points: ['Full songs or 30-second clips', 'Made to fit under your video'] },
+  { id: 'edits', nav: 'Edits', hue: 'green', scene: 'evening', title: 'Change anything by asking', text: 'You can swap the background, change the season, remove something or turn day into night. Tell us in your own words and we’ll take care of the rest.', points: ['Works on your own photos and videos', 'Your original is always kept'] },
+  { id: 'choose', nav: 'The right model', hue: 'sand', figure: 'shift', title: 'We’ll help you choose the model', text: 'Every model is good at something different. We’ll suggest one that suits your idea and your budget, and you’re always free to pick another.', points: ['Try the same idea on several models', 'See the price of each before you start'] },
 ];
 
-// In the common English translation.
-export const RIGHT = ['Liberty consists in the freedom to do everything which injures no one else.', 'Declaration of the Rights of Man and of the Citizen, 1789, Article 4'];
+export const CHAT = [
+  ['you', 'Can you turn this photo of our cake into a short birthday video?'],
+  ['it', 'Of course. I’ll use Libertino for this. An 8-second video with sound will use about 110 credits. Shall I go ahead?'],
+  ['you', 'Yes please, with some confetti.'],
+];
 
-export const PLEASURES = [
-  ['darwin', 'Charles Darwin', 'yellow', 'Follow your curiosity', 'Good questions tend to lead to more good questions, and you’re welcome to follow them for as long as you like.'],
-  ['wilde', 'Oscar Wilde', 'red', 'Write in your own voice', 'Your story can be tender, dark, funny or a little strange. Libertino will help you tell it the way you hear it in your head.'],
-  ['douglass', 'Frederick Douglass', 'green', 'Enjoy changing your mind', 'It can be a real pleasure to hear the strongest case for another view and find that you see things a little differently.'],
-  ['sand', 'George Sand', 'pink', 'Love what you love', 'Everyone has their own tastes and their own idea of a good story, and you won’t have to explain yours here.'],
-  ['hugo-rodin', 'Victor Hugo', 'sky', 'Keep some things to yourself', 'Your chats stay on your device, so it’s always up to you what you share and with whom.'],
-  ['truth', 'Sojourner Truth', 'orange', 'Look after other people', 'We care about the safety and dignity of others, and that care is part of how Libertino answers.'],
+export const PEOPLE = [
+  ['bag', 'yellow', 'Online shops', 'Fill your shop with photos and videos that show each product at its best, without booking a studio.'],
+  ['phone', 'red', 'Creators', 'Keep up with your posting schedule and still have time to enjoy making things.'],
+  ['cup', 'green', 'Local businesses', 'Make a poster, a menu photo or a short ad for the weekend, even if you’ve never designed anything.'],
+  ['guitar', 'pink', 'Musicians', 'Give your new song a cover, a video and a few clips to share before it comes out.'],
+  ['camera', 'sky', 'Filmmakers', 'Try out a scene before you shoot it, or tell the whole story here from beginning to end.'],
+  ['globe', 'orange', 'Teachers', 'Help a lesson come alive with pictures, narration and short videos your class will remember.'],
 ];
 
 export const SAMPLES = [
-  { id: 'fiction', icon: 'pen', name: 'Fiction', hue: 'red', ask: 'Could you write the moment a confident woman walks into a crowded ballroom?', answer: ['The band kept playing when she came in, though a little more slowly, as if the musicians wanted the evening to last.', 'She handed her coat to a man who didn’t work there, and he was so pleased to be asked that he carried it around for the rest of the night.'], then: 'I love that. Could she fall in love with him?' },
-  { id: 'debate', icon: 'talk', name: 'Debate', hue: 'blue', ask: 'Is it better to be loved or respected? I’d like to hear both sides.', answer: ['There’s a good case for being loved. Respect can fill a room, but the people who love you are the ones who stay behind to help with the dishes.', 'There’s a good case for respect too. Love sometimes arrives for no reason at all, while respect means that somebody has really paid attention to who you are.'], then: 'Which one do you find more convincing?' },
-  { id: 'health', icon: 'heart', name: 'Health', hue: 'green', ask: 'My ferritin came back high. Can you help me understand what that means?', answer: ['Ferritin shows how much iron your body has stored. It can also rise with inflammation, infection, liver trouble or heavy drinking, so a single high result doesn’t settle the question.', 'It would be worth asking your doctor about a transferrin saturation test, which helps to tell these causes apart.'], then: 'What else should I ask at my appointment?' },
-  { id: 'law', icon: 'scales', name: 'Law', hue: 'navy', ask: 'I’m leaving my job to start a company. What should I check first?', answer: ['Congratulations! Before you hand in your notice, look in your contract for the notice period, any non-compete clause, and who owns the work you do in your spare time. Whether a non-compete holds up depends on where you live.', 'Until you’ve left, it’s safest to work on your company with your own laptop and in your own hours.'], then: 'Could you help me write a gracious resignation letter?' },
-  { id: 'code', icon: 'code', name: 'Code', hue: 'ink', ask: 'Can you make me a small program that counts the days until my trip to Lisbon?', answer: ['Of course. You can paste this line into your browser’s console and change the date to your own. If you like it, we can turn it into a proper page next.'], code: 'Math.ceil((new Date("2027-06-01") - Date.now()) / 864e5)', then: 'Yes please, with a sunset in the background.' },
+  { id: 'shoot', icon: 'picture', name: 'Product photos', scene: 'city', ask: 'Here’s a photo of our new high-tops. Could you show them in a city at night?', then: 'I love it. Could we have three more, each in a different place?', made: 'A set of four pictures', with: 'Nano Banana 2', credits: 48 },
+  { id: 'party', icon: 'heart', name: 'Social video', scene: 'cake', ask: 'We’re a small bakery. Could you make a happy little video for our birthday cakes?', then: 'That’s so sweet. Can the confetti fall a bit slower?', made: 'An 8-second video', with: 'Seedance 2.0 Mini', credits: 110 },
+  { id: 'story', icon: 'pen', name: 'Children’s story', scene: 'whale', ask: 'I’m writing a bedtime story about a whale that carries a town on its back.', then: 'She’s perfect. Please use the same whale on the next page.', made: 'A picture for each page', with: 'Nano Banana 2', credits: 12 },
+  { id: 'launch', icon: 'spark', name: 'Launch film', scene: 'rocket', ask: 'We’re launching our app on Tuesday. Could you make a rocket taking off, with a countdown?', then: 'Great. Now a tall version for TikTok, please.', made: 'A 5-second video', with: 'Seedance 2.5', credits: 210 },
 ];
 
-export const USES = [
-  ['pen', 'Write fiction', 'Work on crime, romance, war or horror with a partner who is comfortable with every chapter.', 'Can you help me continue this scene?'],
-  ['talk', 'Prepare for a debate', 'Hear the best arguments on each side before you join the conversation.', 'What do people disagree about in modern art?'],
-  ['heart', 'Understand your health', 'Go through test results, side effects and drug interactions in plain words.', 'What is this blood test telling me?'],
-  ['doc', 'Read a contract', 'Attach the document and find out what each part means before you sign it.', 'Could you walk me through this lease?'],
-  ['code', 'Build something', 'Get patient help with anything from a short script to your first app.', 'Help me make a website for my bakery'],
-  ['flag', 'Learn security', 'Practice on capture-the-flag puzzles with someone to talk through each step.', 'Can you give me a hint for this CTF challenge?'],
-  ['picture', 'Make pictures', 'Describe a cover, a character or a place, and see it take shape.', 'A quiet city built on the backs of whales'],
-  ['lock', 'Talk something over', 'Take your time with questions about money, family, love or grief.', 'I’ve had something on my mind lately'],
+export const STEPS = [
+  ['talk', 'Tell us your idea', 'Write it the way you’d say it to a friend, and add a photo, a link or a script if you have one.'],
+  ['search', 'See the price first', 'We’ll suggest a model and show you what it costs in credits, and nothing starts until you say yes.'],
+  ['spark', 'We make it for you', 'Pictures usually arrive quickly, and videos take a little longer. You can close the page and come back.'],
+  ['download', 'Keep it or change it', 'Download your work, share it, or ask for changes until you’re happy with it.'],
 ];
-
-const FIRST = ['You write a message', "Your chat is saved in your browser and encrypted with a key that our code can't export."];
-export const PATHS = {
-  open: [FIRST, ['Our server passes it on', 'We check your login and your daily limit, and we run a safety check. None of your words are written down along the way.'], ['The AI writes a reply', 'The model receives your message without your account, email or IP address, from a provider that keeps no data.'], ['The reply comes home', 'The answer goes straight to your device, which holds the only saved copy of your conversation.']],
-  sealed: [FIRST, ['Your browser locks it', 'It asks for proof that the AI runs on sealed hardware, and then encrypts your message to that hardware.'], ['Our server passes it on', "We check your login and your daily limit, and carry your message without being able to open it."], ['The reply comes home', 'The answer comes back locked too, and your device holds the only saved copy of your conversation.']],
-};
-export const PATH_ICONS = ['pen', 'shield', 'chip', 'lock'];
-
-export const STORED = ['Your account and email, so you can sign in', 'Your plan, and when it renews', 'How many messages and tokens you used each day', 'Daily safety counts that aren’t linked to anyone'];
-export const NOT_STORED = ['Your messages, or the replies', 'Your photos, files and voice notes', 'The pictures you make', 'Your IP address', 'Your card number or wallet'];
-
-export const MODELS = {
-  open: [
-    ['GLM 5.3 Flash', 'Fast and good at writing', false],
-    ['Mistral Small 3.2', 'Relaxed and open-minded, lovely for fiction', false],
-    ['DeepSeek V4 Flash', 'Quick, sharp answers', false],
-    ['GPT-OSS 120B', 'Open model from OpenAI', false],
-    ['DeepSeek V4 Pro', 'Deeper thinking, longer replies', true],
-    ['GLM 5.3', 'Strong at code and long tasks', true],
-    ['Kimi K3.1 Pro', 'For the toughest questions', true],
-  ],
-  sealed: [
-    ['Gemma 4 31B', 'Good all-rounder, reads pictures', false],
-    ['DeepSeek V4.1 Flash', 'Quick, sharp answers', false],
-    ['GPT-OSS 120B', 'Open model from OpenAI', false],
-    ['GLM 5.3', 'Strong at code and long tasks', true],
-    ['Kimi K3.1 Pro', 'For the toughest questions', true],
-  ],
-};
-
-export const PEOPLE = [
-  ['toussaint', 'Toussaint Louverture', 'He was born into slavery and became the leading general of the Haitian Revolution.'],
-  ['galileo', 'Galileo Galilei', 'What he saw through his telescope helped to show that the Earth travels around the Sun.'],
-  ['voltaire', 'Voltaire', 'His satirical verses sent him to the Bastille, and he carried on writing while he was there.'],
-  ['lincoln', 'Abraham Lincoln', 'He taught himself law, and years later he signed the Emancipation Proclamation.'],
-  ['dumas', 'Alexandre Dumas', 'He wrote The Three Musketeers and brought the same appetite for adventure to his own life.'],
-  ['franklin', 'Benjamin Franklin', 'He was a printer, an inventor and a diplomat whose good humor made him many friends in Paris.'],
-  ['lafayette', 'The Marquis de Lafayette', 'He was nineteen when he sailed to America to join a revolution he believed in.'],
-  ['byron', 'Lord Byron', 'The poet spent his last months in Greece, supporting its fight for independence.'],
-];
+export const PAY = ['Finished pictures, videos, voices and songs', 'Changes you ask for after that'];
+export const NO_PAY = ['Anything that fails to finish, since the credits come back to you', 'Looking around, planning and asking for prices', 'A monthly subscription'];
 
 export const VERSUS = [
-  ['Where your chats are saved', 'Only on your device, encrypted', "Usually on the company's servers"],
-  ['Whether they are logged', 'We never log them', 'They usually are', 'open'],
-  ['Who can read them', "Only you, since they're sealed in your browser", 'The company often can', 'sealed'],
-  ['Whether they train AI', 'We never use them for training', 'They often do, unless you opt out'],
-  ['Difficult subjects', 'Welcome here', 'Often refused'],
-  ['Which AI you talk to', 'The open model you choose', "Usually the company's own"],
+  ['Accounts to look after', 'One, for every model', 'Often one for each company'],
+  ['How you pay', 'Only for what you make', 'Often a monthly plan for each'],
+  ['Choosing a model', 'We suggest one, and you decide', 'You try them one by one'],
+  ['When a new model comes out', 'You’ll find it here', 'You sign up somewhere new'],
+  ['Pictures, video, voice and music', 'All in the same place', 'Usually kept apart'],
 ];
 
-export const FREE = ['25 messages a day', '15 pictures a day', 'All of the free models', 'Photos, files and voice notes', 'Chats saved only on your device'];
-export const PRO = ['500 messages a day', '1,000 pictures a day', 'Every model, including the largest', 'Longer and more detailed replies', 'Four times more memory in each chat'];
-export const LIMITS = [
-  ['Messages a day', '25', '500'],
-  ['Pictures a day', '15', '1,000'],
-  ['Longest reply', 'About 1,100 words', 'About 3,000 words'],
-  ['Memory in each chat', 'About 6,000 words', 'About 24,000 words'],
-  ['Picture shapes', '3', '5'],
-  ['Picture detail', 'Fast', 'Fast or detailed'],
-  ['Photos in a message', '4', '4'],
-  ['Files in a message', '5', '5'],
+export const FREE = ['50 free credits when you join', 'Enough for about four pictures', 'Every model is included', 'No card needed'];
+export const PAID = ['1,000 credits for $10', 'Credits that never expire', 'Every model, at any time', 'Add more whenever you need them', 'No subscription to cancel'];
+// What it is, the model, the credits. One credit is one cent.
+export const PRICES = [
+  ['A picture', 'Nano Banana 3', 7],
+  ['A detailed picture', 'Nano Banana 2', 12],
+  ['One minute of speech', 'Eleven v4', 13],
+  ['A full song', 'Lyria 4', 18],
+  ['A 5-second video with sound', 'Veo 3.1 Lite', 45],
+  ['An 8-second video with sound', 'Seedance 2.0 Mini', 110],
+  ['A 5-second video for an ad', 'Seedance 2.5', 210],
 ];
 
 export const QUESTIONS = [
-  ['Is Libertino free?', 'Yes, you can use it for free with 25 messages and 15 pictures a day. If you’d like more messages, every model and longer replies, Pro is $18 a month or $180 a year.'],
-  ['How is it private?', { open: 'Your chats are encrypted and saved only on your device. To answer you, we pass your message to an AI provider that keeps no data and never receives your account, email or IP address. We don’t store or log what you write.', sealed: 'Your browser checks that the AI runs on sealed hardware, then locks your message so that only that hardware can open it. We pass it along without being able to read it. Your chats are encrypted and saved only on your device. Pictures you ask Libertino to make are not sealed.' }],
-  ['What devices does it work on?', 'It works on any phone, tablet or computer with a browser, and there’s nothing to install.'],
-  ['Can I use it on two devices?', "Yes, you can sign in with the same account on both. Your chats won't move between them by themselves, because we don't have a copy to send, but you can export them on one device and import them on the other."],
-  ['Is anything off limits?', 'Libertino is open to most subjects, and it tries to answer without judging you for asking. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.'],
-  ['Can the AI be wrong?', 'Yes, all AI makes mistakes sometimes. Please check with a professional before you act on an answer about your health, a legal matter or your money.'],
-  ['When do my daily limits reset?', 'They reset every day at midnight UTC.'],
-  ['How do I delete everything?', 'Open the account menu and choose "Delete all chats on this device". If you’d like us to delete your account as well, write to <a href="mailto:support@libertino.chat">support@libertino.chat</a> from the address you signed in with.'],
-  ['What if I clear my browser?', "Clearing your browser removes your chats too, and we can't bring them back, because we never had a copy. If you'd like to keep them, please export them first."],
-  ['Can I cancel Pro?', 'Yes, you can cancel at any time from the account menu, and Pro will stay on until the end of the period you’ve paid for.'],
+  ['What can I make with Libertino?', 'You can make pictures, videos, voiceovers, songs and captions, and you can edit the photos and videos you already have. You describe what you’d like in your own words, and we take care of the rest.'],
+  ['Do I need to know how to use AI?', 'Not at all. If you can describe your idea to a friend, you can use Libertino. We’ll ask if anything is unclear, and suggest a model that suits it.'],
+  ['How do credits work?', 'One credit is worth one cent, so $10 gives you 1,000 credits. You’ll always see the price before anything is made, and your credits don’t expire.'],
+  ['What if something doesn’t work?', 'If a picture or video fails to finish, your credits come back to you automatically. If it finishes but isn’t what you hoped for, you can ask for changes, which use credits in the same way.'],
+  ['Which model should I choose?', 'You don’t have to choose at all, because we’ll suggest one for you. If you have a favorite, you can ask for it by name.'],
+  ['Can I use what I make for my business?', 'Yes, in most cases. A few models have their own rules about commercial use, and we’ll let you know before you start if that’s the case.'],
+  ['Can I use it in ChatGPT or Claude?', 'Yes. Once you connect your Libertino account, you can ask for pictures and videos without leaving your chat. Your credits work in both places.'],
+  ['Who can see my work?', 'Your gallery is private, and only you can open it unless you choose to share something. We don’t use your work to train AI, and you can delete it whenever you like.'],
+  ['Is anything off limits?', 'Libertino is open to most ideas. There are a few firm limits that keep people safe, and you can <a href="/rules">read them on our rules page</a>.'],
 ];
 
 export const DEEPER = [
-  ['lock', 'Privacy', 'Find out what we keep, what we don’t, and who sees your messages.', '/privacy'],
-  ['shield', 'Rules', 'See what Libertino is happy to write and the few things it won’t.', '/rules'],
-  ['doc', 'Terms', 'Read how plans, payments and refunds work.', '/terms'],
+  ['lock', 'Privacy', 'Find out what we keep, what we don’t, and who can see your work.', '/privacy'],
+  ['shield', 'Rules', 'See what you’re welcome to make and the few things we don’t allow.', '/rules'],
+  ['doc', 'Terms', 'Read how credits, payments and refunds work.', '/terms'],
 ];

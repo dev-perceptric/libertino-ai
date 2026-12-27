@@ -1,11 +1,12 @@
-// Builds the homepage: its HTML, and one script with the figure engine, the figures and the page code. Run: node homepage/build.mjs
+// Builds the homepage: its HTML, and one script with the figure engine, the figures, the scenes and the page code. Run: node homepage/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from './page.mjs';
+import { shapesOf } from './pixels.mjs';
 
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const read = (name) => readFileSync(here(name), 'utf8').trim();
-const FIGURES = ['shelf', 'shred', 'letter', 'shift'];
+const FIGURES = ['shift'];
 
 const script = () =>
   [
@@ -19,6 +20,8 @@ const script = () =>
     ...FIGURES.map((name) => `(() => {\n${read(`figures/${name}.js`)}\n})();`),
     read('fireworks.js'),
     read('squares.js'),
+    `const SPRITES = ${JSON.stringify(Object.fromEntries(['rooster', 'torch'].map((name) => [name, shapesOf(name)])))};`,
+    read('scenes.js'),
     read('page.js'),
     '})();',
     '',
