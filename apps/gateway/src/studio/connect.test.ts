@@ -179,7 +179,7 @@ describe('using it from a chat', () => {
     expect((await call(client, 'list_models', { kind: 'video', search: 'veo' })).content[0].text).toContain('google/veo-3.1-lite');
     expect((await call(client, 'list_models', { kind: 'voice', search: 'elevenlabs/eleven-v4' })).content[0].text).toContain('george');
     const price = await call(client, 'check_price', { image: { resolution: '4K' }, video: { seconds: 8 }, count: 2 });
-    expect(price.content[0].text).toContain('Total for 2: 172 credits ($1.72). There are 1000 credits left.');
+    expect(price.content[0].text).toContain('Total for 2: 186 credits ($1.86). There are 1000 credits left.');
     await client.close();
   });
 
