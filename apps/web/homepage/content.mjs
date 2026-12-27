@@ -103,6 +103,28 @@ export const PRICES = [
   ['A 5-second video for an ad', 'Seedance 2.5', 209],
 ];
 
+// One monthly plan from each company, in dollars: the cheapest that makes media for work, paid monthly, without first-month offers.
+// Checked on the companies' own pages on PLANS_CHECKED. Look again before changing the date.
+export const PLANS_CHECKED = '2026-12-27';
+export const PLANS = [
+  ['Grok Premium', 'grok', 30],
+  ['HeyGen Creator', 'heygen', 29],
+  ['ChatGPT Plus', 'openai', 20],
+  ['Google AI Pro', 'google', 19.99],
+  ['Runway Standard', 'runway', 15],
+  ['Dreamina Basic', 'bytedance', 15],
+  ['Recraft Basic', 'recraft', 12],
+  ['Krea Basic', 'krea', 9],
+  ['ElevenLabs Starter', 'elevenlabs', 6],
+];
+// A small month here: how many of which example in PRICES, and what to call them.
+export const MONTH = [
+  [40, 'A picture', '40 pictures'],
+  [4, 'An 8-second video with sound', 'Four 8-second videos'],
+  [3, 'One minute of speech', 'Three minutes of speech'],
+  [1, 'A full song', 'One full song'],
+];
+
 export const QUESTIONS = [
   ['Which chats does it work in?', 'Libertino works in Claude on every plan, and in Codex, Grok Bot and other apps that can connect to an MCP server. ChatGPT allows it on Business, Enterprise and Edu plans for now. You connect once with your Libertino account, and after that you can simply ask.'],
   ['What can I make with Libertino?', 'You can make pictures, videos, voiceovers, songs and captions, and you can edit the photos and videos you already have. You describe what you’d like in your own words, and we take care of the rest.'],

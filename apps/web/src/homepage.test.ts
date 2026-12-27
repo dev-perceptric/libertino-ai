@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { creditsFor } from '@libertino/contracts';
 import { OUTPUTS } from '../homepage/build.mjs';
-import { FAMOUS, KINDS, MODELS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
+import { FAMOUS, KINDS, MODELS, MONTH, PLANS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
 
 type Model = { name: string; maker: string; id: string };
 const all = Object.values(MODELS as Record<string, Model[]>).flat();
@@ -42,4 +42,14 @@ const COST: Record<string, number> = {
 };
 it('every example shows the price the studio charges', () => {
   for (const [what, , credits] of PRICES as [string, string, number][]) expect(credits, what).toBe(creditsFor(COST[what]! / 100));
+});
+
+it('the two bills add up', () => {
+  // The heading says nine.
+  expect(PLANS).toHaveLength(9);
+  const html = readFileSync(OUTPUTS[1]!.file, 'utf8');
+  const plans = (PLANS as [string, string, number][]).reduce((sum, [, , dollars]) => sum + dollars, 0);
+  const credits = (MONTH as [number, string, string][]).reduce((sum, [n, what]) => sum + n * (PRICES as [string, string, number][]).find((p) => p[0] === what)![2], 0);
+  expect(html).toContain(`<span>Every month</span><b>$${Math.round(plans)}</b>`);
+  expect(html).toContain(`<span>That month</span><b>$${(credits / 100).toFixed(2)}</b>`);
 });

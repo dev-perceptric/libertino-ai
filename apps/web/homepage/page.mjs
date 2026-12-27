@@ -42,6 +42,16 @@ const sample = (s, i) => `<div class="sample" role="tabpanel" id="say-${s.id}" a
 </div>`;
 
 const model = (kind) => ({ name, maker, facts }) => `<li data-kind="${kind}" data-maker="${C.slug(maker)}">${logo(C.logoOf({ name, maker }))}<b>${name}</b><span>${maker}</span>${facts ? `<small>${facts}</small>` : ''}</li>`;
+// Two bills side by side: a plan at every company, and a small month here.
+const money = (n) => `$${n.toFixed(2)}`;
+const month = C.MONTH.map(([n, what, label]) => { const [, name, credits] = C.PRICES.find((p) => p[0] === what); return { label, name, dollars: (n * credits) / 100 }; });
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const line = (mark, label, note, dollars) => `<li>${mark}<span>${label}${note ? `<small>${note}</small>` : ''}</span><b>${money(dollars)}</b></li>`;
+const bills = () => `<div class="bills">
+<div class="bill-card"><h3>A plan at each company</h3><ul>${C.PLANS.map(([name, id, dollars]) => line(logo(id), name, '', dollars)).join('')}</ul><p class="sum"><span>Every month</span><b>$${Math.round(sum(C.PLANS.map((p) => p[2])))}</b></p></div>
+<div class="bill-card ours"><h3>A small month with Libertino</h3><ul>${month.map((m) => line(logoFor(m.name), m.label, m.name, m.dollars)).join('')}</ul><p>You’d add $10, use this much of it, and keep the rest for whenever you like. All ${C.TOTAL} models are included, and a month when you make nothing costs nothing.</p><p class="sum"><span>That month</span><b>${money(sum(month.map((m) => m.dollars)))}</b></p></div>
+</div>
+<p class="fine">Prices are for monthly billing in US dollars, from each company’s website on ${new Date(C.PLANS_CHECKED).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}. Each plan has its own allowance, and some include other things, such as a chatbot. If you use one tool all day, its own plan may suit you better.</p>`;
 const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
 export const render = () => `<!doctype html>
@@ -169,6 +179,8 @@ ${each(C.SAMPLES, sample)}
 ${each(C.VERSUS, ([what, us, them]) => `<tr><th scope="row">${what}</th><td data-who="Libertino"><span class="yes">${pixel('check', 2)}${us}</span></td><td data-who="Separate tools">${them}</td></tr>`)}
 </tbody>
 </table>
+<div class="top"><h3 class="h2">Nine subscriptions, or one balance</h3><p>Here’s what a plan at each company would cost you.</p></div>
+${bills()}
 </section>
 
 <section id="pricing">

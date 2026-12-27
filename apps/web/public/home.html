@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .logo{display:block;flex:none;object-fit:contain}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 section{border-top:1px solid var(--line)}
-h2{font-size:clamp(32px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em}
+h2,.h2{font-size:clamp(32px,3.6vw,52px);line-height:1.1;letter-spacing:-.02em}
 h2.big{padding:var(--air) var(--side) clamp(40px,5.4vw,80px);font-size:clamp(34px,4.2vw,60px);line-height:1.07;text-align:center}
 h3{font-size:clamp(24px,2.2vw,32px);line-height:1.22;letter-spacing:-.01em}
 .sand{background:var(--sand)}
@@ -281,6 +281,18 @@ canvas[data-scene]{display:block;width:100%;height:auto;image-rendering:pixelate
 .versus thead th{padding-block:14px;font:500 16px var(--head);color:var(--muted)}
 .versus tbody th{width:32%;font:500 19px/1.35 var(--head)}
 .versus td{width:34%;color:var(--muted)}
+/* Two bills side by side. */
+#different .versus+.top{border-top:1px solid var(--line)}
+.bills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 var(--side);border:1px solid var(--line)}
+.bill-card{display:flex;flex-direction:column;padding:clamp(22px,2.6vw,38px)}.bill-card.ours{border-left:1px solid var(--line);background:#ffe9b8}
+.bill-card h3{font-size:clamp(21px,1.8vw,26px);line-height:1.2;margin-bottom:14px}
+.bill-card li{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
+.bill-card li span{flex:1}.bill-card small{display:block;font-size:14px;color:var(--muted)}.bill-card li b{font-weight:500;font-variant-numeric:tabular-nums}
+.ours li{border-color:#e8cd8c}.ours li,.ours small{color:var(--ink)}.ours li{min-height:68px}
+.bill-card>p{margin:22px 0;text-wrap:pretty}
+.bill-card .sum{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:auto 0 0;padding-top:20px;font:500 clamp(18px,1.5vw,21px) var(--head)}
+.sum b{font:500 clamp(48px,5.6vw,84px)/1 var(--head);letter-spacing:-.04em}.ours .sum b{color:var(--blue)}
+.bills+.fine{border:0}
 .versus td:nth-child(2){padding-inline:24px;background:var(--sand);color:var(--ink);font-weight:500}
 .versus thead th:nth-child(2){padding-inline:24px;background:var(--sand);color:var(--ink)}
 .versus tr>:nth-child(3){padding-left:24px}
@@ -437,6 +449,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .versus td:nth-child(2){padding:0 16px 18px 0;background:none}.versus tr>:nth-child(3){padding-left:0}
   .versus td::before{content:attr(data-who);display:block;margin-bottom:2px;font-size:14px;font-weight:400;color:var(--muted)}
   .versus .px{display:none}
+  .bills{grid-template-columns:minmax(0,1fr)}.bill-card.ours{border-left:0;border-top:1px solid var(--line)}
   .plan{border-right:0;border-bottom:1px solid var(--line)}
   .limits th,.limits td{padding-inline:8px}.limits tr>:first-child{padding-left:16px}.limits tbody tr>:first-child{padding-left:56px}.limits tbody .logo{left:16px}.limits caption{padding-inline:16px}
   .lead-in{position:static}.asks>div:last-child{margin-inline:0;border-inline:0;border-top:1px solid var(--line)}
@@ -827,6 +840,12 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 <tr><th scope="row">Pictures, video, voice and music</th><td data-who="Libertino"><span class="yes"><svg class="px" width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M6 1h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM4 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM1 5h3v1h-3zM2 6h1v1h-1z"/></svg>All in the same place</span></td><td data-who="Separate tools">Usually kept apart</td></tr>
 </tbody>
 </table>
+<div class="top"><h3 class="h2">Nine subscriptions, or one balance</h3><p>Here’s what a plan at each company would cost you.</p></div>
+<div class="bills">
+<div class="bill-card"><h3>A plan at each company</h3><ul><li><img class="logo" src="/logos/grok.svg" alt="" width="28" height="28" loading="lazy"><span>Grok Premium</span><b>$30.00</b></li><li><img class="logo" src="/logos/heygen.svg" alt="" width="28" height="28" loading="lazy"><span>HeyGen Creator</span><b>$29.00</b></li><li><img class="logo" src="/logos/openai.svg" alt="" width="28" height="28" loading="lazy"><span>ChatGPT Plus</span><b>$20.00</b></li><li><img class="logo" src="/logos/google.svg" alt="" width="28" height="28" loading="lazy"><span>Google AI Pro</span><b>$19.99</b></li><li><img class="logo" src="/logos/runway.svg" alt="" width="28" height="28" loading="lazy"><span>Runway Standard</span><b>$15.00</b></li><li><img class="logo" src="/logos/bytedance.svg" alt="" width="28" height="28" loading="lazy"><span>Dreamina Basic</span><b>$15.00</b></li><li><img class="logo" src="/logos/recraft.svg" alt="" width="28" height="28" loading="lazy"><span>Recraft Basic</span><b>$12.00</b></li><li><img class="logo" src="/logos/krea.svg" alt="" width="28" height="28" loading="lazy"><span>Krea Basic</span><b>$9.00</b></li><li><img class="logo" src="/logos/elevenlabs.svg" alt="" width="28" height="28" loading="lazy"><span>ElevenLabs Starter</span><b>$6.00</b></li></ul><p class="sum"><span>Every month</span><b>$156</b></p></div>
+<div class="bill-card ours"><h3>A small month with Libertino</h3><ul><li><img class="logo" src="/logos/nano-banana.svg" alt="" width="28" height="28" loading="lazy"><span>40 pictures<small>Nano Banana 3</small></span><b>$2.80</b></li><li><img class="logo" src="/logos/bytedance.svg" alt="" width="28" height="28" loading="lazy"><span>Four 8-second videos<small>Seedance 2.0 Mini</small></span><b>$4.36</b></li><li><img class="logo" src="/logos/elevenlabs.svg" alt="" width="28" height="28" loading="lazy"><span>Three minutes of speech<small>Eleven v4</small></span><b>$0.39</b></li><li><img class="logo" src="/logos/google.svg" alt="" width="28" height="28" loading="lazy"><span>One full song<small>Lyria 4</small></span><b>$0.18</b></li></ul><p>You’d add $10, use this much of it, and keep the rest for whenever you like. All 203 models are included, and a month when you make nothing costs nothing.</p><p class="sum"><span>That month</span><b>$7.73</b></p></div>
+</div>
+<p class="fine">Prices are for monthly billing in US dollars, from each company’s website on December 27, 2026. Each plan has its own allowance, and some include other things, such as a chatbot. If you use one tool all day, its own plan may suit you better.</p>
 </section>
 
 <section id="pricing">
