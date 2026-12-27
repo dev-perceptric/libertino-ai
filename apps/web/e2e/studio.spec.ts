@@ -80,6 +80,7 @@ test('coming back from a payment shows the new credits as they land', async ({ p
   const state = await setup(page);
   await page.goto('/studio?paid=1');
   await expect(page.getByText('We’re adding your credits now.')).toBeVisible();
+  await expect(page.locator('.studio-credits')).toHaveText('0 credits');
   state.info.credits = 500;
   await expect(page.getByText('Your credits are ready to use.')).toBeVisible();
   await expect(page.locator('.studio-credits')).toHaveText('500 credits');

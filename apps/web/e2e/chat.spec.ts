@@ -383,8 +383,11 @@ test('Create image makes a picture that stays after reload and can be downloaded
   await expect(page.getByRole('img', { name: 'a lighthouse at dusk' })).toBeVisible();
   expect(sent).toEqual([{ prompt: 'a lighthouse at dusk', model: 'flux-schnell', size: 'square' }]);
   await expect(page.getByRole('link', { name: 'Download picture' })).toHaveAttribute('download', 'libertino-picture.png');
+  // The chat is in the list once it's saved.
+  const saved = page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'a lighthouse at dusk', exact: true });
+  await expect(saved).toBeVisible();
   await page.reload();
-  await page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'a lighthouse at dusk', exact: true }).click();
+  await saved.click();
   await expect(page.getByRole('img', { name: 'a lighthouse at dusk' })).toBeVisible();
 });
 
