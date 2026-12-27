@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Logo } from '@/components/Logo';
 import { Pixel } from '@/components/Pixel';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
-import { CHAT_PATH, SITE_URL, STUDIO_PATH } from '@/lib/addresses';
+import { CHAT_OPEN, CHAT_PATH, SITE_URL, STUDIO_PATH } from '@/lib/addresses';
 
 const SEMIBOLD = 600;
 const ROUND = '6px';
@@ -54,7 +54,7 @@ export default function LoginPage() {
   const router = useRouter();
   const account = useAccount();
   const address = useAddress();
-  const toStudio = address?.get('to') === 'studio';
+  const toStudio = !CHAT_OPEN || address?.get('to') === 'studio';
   const next = toStudio ? STUDIO_PATH : CHAT_PATH;
   // ChatGPT, Claude and other apps send people here to sign in, and Clerk's box takes them back.
   const goingBack = address?.has('redirect_url') ?? true;

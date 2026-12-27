@@ -7,7 +7,7 @@ import './app.css';
 
 export const metadata: Metadata = {
   title: 'Libertino',
-  description: 'A private, open-minded AI chat. Your chats stay on your device.',
+  description: 'Make pictures, videos, voices and songs from the AI chat you already use.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

@@ -5,8 +5,11 @@ const local = process.env.NODE_ENV !== 'production';
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? (local ? 'http://libertino.localhost:3000' : 'https://libertino.chat');
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? (local ? 'http://app.libertino.localhost:3000' : 'https://app.libertino.chat');
 
-// On APP_URL. next.config.ts shows the page in src/app/(account)/chat/agent here.
+// The private chat from before the studio is closed. Only its own tests open it.
+export const CHAT_OPEN = process.env.NEXT_PUBLIC_CHAT_OPEN === '1';
+
+// On APP_URL. next.config.ts shows the page in src/app/(account)/chat/agent here, or leads to the studio while the chat is closed.
 export const CHAT_PATH = '/';
 export const STUDIO_PATH = '/studio';
-// Sign-in leads to the chat, or to the studio when the address asks for it.
+// Sign-in leads to the studio. While the chat is open it leads there, unless the address asks for the studio.
 export const STUDIO_LOGIN = '/login?to=studio';

@@ -112,6 +112,7 @@ export const fakeSafety = () => {
 };
 
 export const testConfig = loadConfig({
+  CHAT_OPEN: '1',
   DATABASE_URL: 'postgres://unused',
   REDIS_URL: 'redis://unused',
   CLERK_ISSUER: 'https://clerk.test',

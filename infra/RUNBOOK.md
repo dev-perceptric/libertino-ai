@@ -102,9 +102,13 @@ Restore a dump into the live database (stop the gateway first):
 gunzip -c /var/backups/libertino/daily/<file>.sql.gz | docker exec -i sb-libertino-db-1 psql -h localhost -U supabase_admin -d postgres
 ```
 
+## The old private chat
+
+It is closed: app.libertino.chat leads to the studio, its gateway routes answer 410 `chat_closed`, and Pro can't be bought. To open it again, set `CHAT_OPEN=1` for the gateway and build the web image with `NEXT_PUBLIC_CHAT_OPEN=1`. The privacy, terms and rules pages no longer describe it, and it allows adult writing, which Stripe restricts.
+
 ## Payments
 
-Pro is $18 a month or $180 a year. Studio credits start at $5, Creator is $29 a month and Agency $59, both by card only. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices for 31 or 366 days. Stripe and NOWPayments only ever see a random checkout ID. The prices live in `packages/contracts/src/billing.ts` and `social.ts`; there are no price IDs to set up in Stripe.
+Pro (closed with the private chat) was $18 a month or $180 a year. Studio credits start at $5, Creator is $29 a month and Agency $59, both by card only. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices for 31 or 366 days. Stripe and NOWPayments only ever see a random checkout ID. The prices live in `packages/contracts/src/billing.ts` and `social.ts`; there are no price IDs to set up in Stripe.
 
 Stripe, once:
 

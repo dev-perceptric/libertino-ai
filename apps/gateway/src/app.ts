@@ -123,6 +123,9 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/billing/nowpayments', webhookLimit, createNowPaymentsWebhook(deps));
 
   app.use('/v1/*', requireAuth(deps.auth));
+  // The private chat has closed: nothing on it answers, and its Pro plan can't be bought.
+  const onlyWithChat: MiddlewareHandler = async (c, next) => (deps.config.chatOpen ? next() : c.json({ error: 'chat_closed' }, 410));
+  for (const path of ['/v1/chat', '/v1/images', '/v1/transcribe', '/v1/billing/checkout', '/v1/billing/crypto', '/sealed/*']) app.use(path, onlyWithChat);
   // Once chats are sealed, the open routes close, so an old tab can't send a message in the clear by mistake.
   const onlyUnsealed: MiddlewareHandler = async (c, next) => (deps.sealed ? c.json({ error: 'sealed_only' }, 410) : next());
   app.use('/v1/chat', onlyUnsealed);

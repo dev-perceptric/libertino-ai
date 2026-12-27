@@ -8,6 +8,8 @@ export type Config = {
   // Clerk's Frontend API URL, e.g. https://example.clerk.accounts.dev. Session tokens are checked against its keys.
   clerkIssuer: string;
   deepinfraApiKey: string;
+  // The private chat from before the studio, and its Pro plan. Closed unless CHAT_OPEN is 1.
+  chatOpen: boolean;
   // Turns on sealed chat. Null means the app chats through DeepInfra.
   tinfoilApiKey: string | null;
   modelFast: string;
@@ -47,6 +49,7 @@ const EnvSchema = z.object({
   REDIS_URL: required,
   CLERK_ISSUER: z.string().url(),
   DEEPINFRA_API_KEY: required,
+  CHAT_OPEN: z.string().optional(),
   TINFOIL_API_KEY: required.optional(),
   // Where finished pictures, videos and sounds are kept.
   MEDIA_DIR: required.default('/tmp/libertino-media'),
@@ -87,6 +90,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     redisUrl: e.REDIS_URL,
     clerkIssuer: e.CLERK_ISSUER.replace(/\/+$/, ''),
     deepinfraApiKey: e.DEEPINFRA_API_KEY,
+    chatOpen: e.CHAT_OPEN === '1',
     tinfoilApiKey: e.TINFOIL_API_KEY ?? null,
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,

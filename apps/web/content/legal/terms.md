@@ -11,11 +11,11 @@ Libertino is for adults 18 and over. By using it you confirm you are at least 18
 
 ## Content rules
 
-You agree to follow the [content rules](/rules). In short, Libertino is open to adult sexual writing, dark fiction, hard questions and frank answers, and it never produces sexual content involving minors, sexual content without consent or about real named people, sexual pictures or videos, weapons capable of mass casualties, suicide or self-harm methods, working malware aimed at real systems, invented crimes or sexual claims about real named people, or help tracking or exposing private people. We may block replies, limit or close accounts that break these rules.
+You agree to follow the [content rules](/rules). In short, don't use Libertino to make or post sexual content of any kind, anything that harms or exploits children, false claims about real people, instructions for weapons, suicide or self-harm, or working malware, or to track or expose private people. We may block requests, and limit or close accounts that break these rules.
 
-## Your chats and AI answers
+## AI can be wrong
 
-AI answers can be wrong. Don't rely on them for medical, legal, financial or safety decisions without checking with a qualified person. You are responsible for how you use what Libertino writes.
+Don't rely on what AI writes or makes for medical, legal, financial or safety decisions without checking with a qualified person. You are responsible for how you use what you make with Libertino.
 
 ## What you make in the studio
 
@@ -38,14 +38,7 @@ Basic costs nothing a month. Creator costs $29 a month, with 5 connected social 
 
 These plans are paid by card and renew each month until you cancel, which you can do under "Billing" on the studio page. Your plan stays on until the end of the month you paid for. If you move to a higher plan, you pay the difference for the rest of the month right away. If you move to a lower one, the difference comes off your next bills. When a plan ends, scheduled posts are cancelled.
 
-## Private chat plans
-
-Free accounts get 25 messages a day on the free models. Pro accounts get 500 messages a day and every model. Limits reset at midnight UTC.
-
-Pro costs $18 a month or $180 a year, in US dollars. It is for the private chat and doesn't include credits or social posting. Prices may change; we will tell you before a change reaches your plan.
-
-- **Card.** A card payment starts a subscription that renews at the end of each month or year until you cancel. Cancel any time from "Your Pro plan" in the account menu. Pro stays on until the end of the period you paid for. Stripe processes card payments.
-- **Crypto.** A crypto payment buys one month (31 days) or one year (366 days) of Pro up front. It never renews and nothing is charged again. A second payment adds time after the first. NOWPayments processes crypto payments.
+Prices are in US dollars and may change. We will tell you before a change reaches your plan.
 
 ## Payments
 

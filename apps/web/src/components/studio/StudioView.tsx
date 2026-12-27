@@ -6,7 +6,7 @@ import { Logo } from '@/components/Logo';
 import { useSocial } from '@/hooks/useSocial';
 import { useStudio } from '@/hooks/useStudio';
 import { useAccount, type Account } from '@/lib/account';
-import { CHAT_PATH, SITE_URL, STUDIO_LOGIN } from '@/lib/addresses';
+import { SITE_URL, STUDIO_LOGIN } from '@/lib/addresses';
 import { Balance } from './Balance';
 import { Connect } from './Connect';
 import { Gallery } from './Gallery';
@@ -23,7 +23,6 @@ function Studio({ account }: { account: SignedIn }) {
       <header className="studio-top">
         <a href={SITE_URL} className="lb-home"><Logo /></a>
         <nav aria-label="Account">
-          <a href={CHAT_PATH}>Private chat</a>
           <span className="studio-email">{account.email}</span>
           <button type="button" onClick={() => void account.signOut()}>Sign out</button>
         </nav>

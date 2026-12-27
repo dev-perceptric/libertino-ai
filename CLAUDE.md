@@ -1,6 +1,6 @@
 # Libertino
 
-Private, open-minded AI chat for adults. Spec: `docs/superpowers/specs/2026-12-16-libertino-design.md`.
+AI studio for pictures, videos, voices and songs, used from ChatGPT, Claude and other chats, with social posting. The private chat it started as is closed (`CHAT_OPEN`, `NEXT_PUBLIC_CHAT_OPEN`). Spec: `docs/superpowers/specs/2026-12-16-libertino-design.md`.
 
 ## Rules that must never break
 

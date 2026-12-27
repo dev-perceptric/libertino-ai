@@ -9,6 +9,7 @@ const STRIPE_SECRET = 'whsec_test';
 const IPN_SECRET = 'ipn_test';
 
 const config = loadConfig({
+  CHAT_OPEN: '1',
   DATABASE_URL: 'postgres://unused',
   REDIS_URL: 'redis://unused',
   CLERK_ISSUER: 'https://clerk.test',
