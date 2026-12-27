@@ -102,7 +102,7 @@ test('age gate appears once', async ({ page }) => {
 
 test('legal pages render with the review banner removed from view', async ({ page }) => {
   await page.goto(`${SITE}/privacy`);
-  await expect(page.getByText('Your chats are stored only on your device, encrypted at rest in your browser.')).toBeVisible();
+  await expect(page.getByText('Your private chats are stored only on your device, encrypted at rest in your browser.')).toBeVisible();
   await page.goto(`${SITE}/terms`);
   await expect(page.getByRole('heading', { name: 'Class-action waiver' })).toBeVisible();
   await page.goto(`${SITE}/rules`);

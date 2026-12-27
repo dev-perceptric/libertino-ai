@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Content rules
 
-Libertino is a private, open-minded AI chat for adults (18+).
+Libertino is for adults (18+). These rules cover our private chat, everything you make in the studio, and everything you post with it.
 
 ## Open
 
@@ -17,7 +17,8 @@ Libertino is a private, open-minded AI chat for adults (18+).
 - Sexual content involving anyone under 18
 - Sexual content without consent
 - Sexual content about real, named people
-- Sexual pictures
+- Sexual pictures, videos or audio
+- Pictures, videos or voices that pass off something false about a real person as true, or copy a real person without their permission
 - Weapons capable of mass casualties
 - Suicide or self-harm methods
 - Working malware aimed at real systems
