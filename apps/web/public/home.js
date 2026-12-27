@@ -1642,21 +1642,28 @@ function scene(canvas, still) {
     if (letters === ideas[idea].length) rest = READ;
   });
 
-  // The model list shows one kind at a time. Typing looks through all of them.
+  // The model list shows one kind at a time. Typing looks through all of them, and so does picking a maker.
   const library = document.querySelector('[data-library]'), find = library.querySelector('input');
-  const kinds = [...library.querySelectorAll('button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase() }));
-  const list = (kind) => {
+  const kinds = [...library.querySelectorAll('button')], makers = [...document.querySelectorAll('[data-makers] button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase() }));
+  const list = (kind, maker = '') => {
     const wanted = find.value.trim().toLowerCase(), from = wanted ? 'all' : kind;
     let found = 0;
     names.forEach(({ li, words }) => {
-      const fits = (from === 'all' || li.dataset.kind === from) && words.includes(wanted);
+      const fits = (from === 'all' || li.dataset.kind === from) && (!maker || li.dataset.maker === maker) && words.includes(wanted);
       li.hidden = !fits;
       found += Number(fits);
     });
     kinds.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === from)));
+    makers.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.maker === maker)));
     library.querySelector('.none').hidden = found > 0;
   };
   kinds.forEach((b) => b.addEventListener('click', () => { find.value = ''; list(b.dataset.kind); }));
+  makers.forEach((b) => b.addEventListener('click', () => {
+    find.value = '';
+    if (b.getAttribute('aria-pressed') === 'true') return list('video');
+    list('all', b.dataset.maker);
+    if (library.getBoundingClientRect().top > innerHeight * 0.55) library.scrollIntoView();
+  }));
   find.addEventListener('input', () => list('video'));
   list('video');
 

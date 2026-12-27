@@ -10,6 +10,9 @@ const go = (href, label, cls = '', extra = '') => `<a href="${href}" class="btn$
 const SIGN_UP = '/chat/agent';
 const scene = (name, w = 176, h = 164, alt = '') => `<canvas data-scene="${name}" width="${w}" height="${h}"${alt ? ` role="img" aria-label="${alt}"` : ' aria-hidden="true"'}></canvas>`;
 const marked = (mark, list) => `<ul>${list.map((t) => `<li>${pixel(mark, 2)}${t}</li>`).join('')}</ul>`;
+// The name is always written next to the logo, so the logo itself stays quiet for screen readers.
+const logo = (id, lazy = true) => `<img class="logo" src="/logos/${id}.${id === 'resemble-ai' ? 'png' : 'svg'}" alt="" width="28" height="28"${lazy ? ' loading="lazy"' : ''}>`;
+const logoFor = (name, lazy) => logo(C.logoOf(C.modelNamed(name)), lazy);
 const count = (n) => n.toLocaleString('en-US');
 
 // A tune on a grid: which of the six notes sounds at each of the sixteen beats, and what plays with it.
@@ -29,15 +32,15 @@ const row = (r) => `<article class="row reveal" id="${r.id}">
 <div class="scene ${r.hue}" data-field="${r.hue}">${r.scene ? SCENES[r.scene] : `<div class="card stage" data-figure="${r.figure}"></div>`}</div>
 </article>`;
 
-const strip = [0, 1].map((copy) => `<ul${copy ? ' aria-hidden="true"' : ''}>${C.FAMOUS.map((name) => `<li>${name}</li>`).join('')}</ul>`).join('');
+const strip = [0, 1].map((copy) => `<ul${copy ? ' aria-hidden="true"' : ''}>${C.FAMOUS.map((name) => `<li>${logoFor(name, false)}${name}</li>`).join('')}</ul>`).join('');
 
 const sample = (s, i) => `<div class="sample" role="tabpanel" id="say-${s.id}" aria-labelledby="tab-${s.id}"${i ? ' hidden' : ''}>
 <div class="ask-card"><span>You ask</span><p>${s.ask}</p></div>
 <div class="ask-card"><span>Then you say</span><p>${s.then}</p></div>
-<figure class="made">${scene(s.scene, 184, 138)}<figcaption><b>${s.made}</b><span>${s.with}, ${s.credits} credits${s.id === 'story' ? ' each' : ''}</span></figcaption></figure>
+<figure class="made">${scene(s.scene, 184, 138)}<figcaption>${logoFor(s.with)}<b>${s.made}</b><span>${s.with}, ${s.credits} credits${s.id === 'story' ? ' each' : ''}</span></figcaption></figure>
 </div>`;
 
-const model = (kind) => ({ name, maker, facts }) => `<li data-kind="${kind}"><b>${name}</b><span>${maker}</span>${facts ? `<small>${facts}</small>` : ''}</li>`;
+const model = (kind) => ({ name, maker, facts }) => `<li data-kind="${kind}" data-maker="${C.slug(maker)}">${logo(C.logoOf({ name, maker }))}<b>${name}</b><span>${maker}</span>${facts ? `<small>${facts}</small>` : ''}</li>`;
 const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
 export const render = () => `<!doctype html>
@@ -103,6 +106,7 @@ ${each(C.ROWS, row)}
 
 <section id="models">
 <div class="top"><h2>${C.TOTAL} models, all in one place</h2><p>You can use any of them with the same credits, and we’ll help you pick.</p></div>
+<div class="makers" role="group" aria-label="Maker" data-makers>${C.MAKERS.map((m) => `<button type="button" data-maker="${C.slug(m)}" aria-pressed="false">${logo(C.slug(m))}<span>${m}</span></button>`).join('')}</div>
 <div class="library" data-library>
 <div class="shelf">
 <div class="kinds" role="group" aria-label="Kind of model">${C.KINDS.map(([kind, label, about]) => `<button type="button" data-kind="${kind}" aria-pressed="false"><b>${label}<i>${C.MODELS[kind].length}</i></b><span>${about}</span></button>`).join('')}<button type="button" data-kind="all" aria-pressed="true"><b>Everything<i>${C.TOTAL}</i></b></button></div>
@@ -115,7 +119,7 @@ ${C.KINDS.map(([kind]) => C.MODELS[kind].map(model(kind)).join('\n')).join('\n')
 <p class="none" hidden>We couldn’t find a model with that name. Try a maker, such as Google or ByteDance.</p>
 </div>
 </div>
-<p class="fine">This list was last checked on ${new Date(C.CHECKED).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}. Names belong to the companies that make them.</p>
+<p class="fine">This list was last checked on ${new Date(C.CHECKED).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}. Names and logos belong to the companies that make them.</p>
 </section>
 
 <section id="chat" class="along">
@@ -123,7 +127,7 @@ ${C.KINDS.map(([kind]) => C.MODELS[kind].map(model(kind)).join('\n')).join('\n')
 ${C.CHAT.map(([who, text]) => `<p class="${who}">${text}</p>`).join('')}
 <figure>${scene('cake', 176, 110)}<figcaption>${pixel('mark', 2)}Made with Libertino</figcaption></figure>
 </div>
-<div class="side"><h2>It works in the chat you already use</h2><p>Connect Libertino to ChatGPT or Claude once, and then you can simply ask for what you need. Your pictures and videos appear in the conversation, and they’re saved in your gallery too.</p>${go(SIGN_UP, 'Connect your chat')}</div>
+<div class="side"><ul class="chats"><li>${logo('openai')}ChatGPT</li><li>${logo('claude')}Claude</li></ul><h2>It works in the chat you already use</h2><p>Connect Libertino to ChatGPT or Claude once, and then you can simply ask for what you need. Your pictures and videos appear in the conversation, and they’re saved in your gallery too.</p>${go(SIGN_UP, 'Connect your chat')}</div>
 </section>
 
 <section id="who" class="declare">
@@ -184,7 +188,7 @@ ${marked('check', C.PAID)}
 <div class="limits"><table>
 <caption>What your credits can make</caption>
 <thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $10</th></tr></thead>
-<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${what}<small>${name}</small></th><td>${credits}</td><td>About ${count(Math.floor(1000 / credits))}</td></tr>`).join('')}</tbody>
+<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${what}<small>${name}</small></th><td>${credits}</td><td>About ${count(Math.floor(1000 / credits))}</td></tr>`).join('')}</tbody>
 </table></div>
 </div>
 </section>

@@ -491,7 +491,7 @@ test('the words hold still while scrolling goes through every one of them', asyn
   expect(seen).toEqual(['photos', 'videos', 'voices', 'songs', 'ads', 'films']);
 });
 
-test('the model list shows one kind at a time and can be searched', async ({ page }) => {
+test('the model list shows one kind or maker at a time and can be searched', async ({ page }) => {
   await page.goto(SITE);
   const models = page.locator('#models'), shown = models.locator('.names li:not([hidden])');
   await expect(shown.first()).toHaveAttribute('data-kind', 'video');
@@ -500,6 +500,12 @@ test('the model list shows one kind at a time and can be searched', async ({ pag
   await models.getByRole('searchbox').fill('nano banana');
   await expect(shown.first()).toContainText('Nano Banana');
   await expect(models.getByRole('button', { name: /^Everything/ })).toHaveAttribute('aria-pressed', 'true');
+  await models.getByRole('button', { name: 'Recraft', exact: true }).click();
+  await expect(models.getByRole('searchbox')).toHaveValue('');
+  await expect(models.locator('.names li:not([hidden]):not([data-maker=recraft])')).toHaveCount(0);
+  await expect(shown.first()).toContainText('Recraft');
+  await models.getByRole('button', { name: 'Recraft', exact: true }).click();
+  await expect(models.getByRole('button', { name: /^Video/ })).toHaveAttribute('aria-pressed', 'true');
   await models.getByRole('searchbox').fill('no such model');
   await expect(shown).toHaveCount(0);
   await expect(models.getByText('We couldn’t find a model')).toBeVisible();

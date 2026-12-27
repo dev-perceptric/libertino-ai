@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { OUTPUTS } from '../homepage/build.mjs';
 import { FAMOUS, KINDS, MODELS, PRICES, SAMPLES, TOTAL } from '../homepage/content.mjs';
@@ -17,6 +17,12 @@ it('the homepage lists every model once', () => {
   expect(new Set(all.map((m) => m.maker + m.name)).size).toBe(TOTAL);
   expect(html.match(/<li data-kind=/g)).toHaveLength(TOTAL);
   expect(Object.keys(MODELS)).toEqual(KINDS.map(([kind]) => kind));
+});
+
+it('every logo on the homepage has its file', () => {
+  const logos = [...new Set(readFileSync(OUTPUTS[1]!.file, 'utf8').match(/\/logos\/[\w.-]+/g))];
+  expect(logos.length).toBeGreaterThan(30);
+  for (const src of logos) expect(existsSync(new URL(`../public${src}`, import.meta.url)), `${src} is missing`).toBe(true);
 });
 
 it('the homepage only names models that are on the list', () => {

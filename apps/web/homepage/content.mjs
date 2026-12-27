@@ -8,6 +8,15 @@ const place = ({ name, facts }) => (FAMOUS.includes(name) ? FAMOUS.indexOf(name)
 export const MODELS = Object.fromEntries(Object.entries(kinds).map(([kind, list]) => [kind, list.toSorted((a, b) => place(a) - place(b))]));
 export const CHECKED = checked;
 export const TOTAL = Object.values(kinds).flat().length;
+
+// Everyone who makes a model here, the ones with the most models first. Their logos are in public/logos.
+export const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+const made = Object.groupBy(Object.values(kinds).flat(), (m) => m.maker);
+export const MAKERS = Object.keys(made).toSorted((a, b) => made[b].length - made[a].length);
+// Some models are better known by a logo of their own.
+const OWN = ['Nano Banana', 'Gemini', 'Hailuo', 'Grok'];
+export const logoOf = ({ name, maker }) => slug(OWN.find((own) => name.startsWith(own)) ?? maker);
+export const modelNamed = (name) => Object.values(kinds).flat().find((m) => m.name === name);
 export const KINDS = [
   ['video', 'Video', 'Clips and ads, most of them with sound'],
   ['picture', 'Pictures', 'New pictures, photo edits and vector art'],
