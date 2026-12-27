@@ -36,5 +36,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: bash infra/server/watch.test.sh
+      # A mistake in a server file would otherwise show up only during a release.
+      - run: |
+          for app in libertino sb-libertino; do
+            touch "infra/server/$app/.env"
+            docker compose -f "infra/server/$app/docker-compose.yml" config --quiet
+          done
       - run: pnpm --filter @libertino/web exec playwright install --with-deps chromium
       - run: pnpm --filter @libertino/web e2e

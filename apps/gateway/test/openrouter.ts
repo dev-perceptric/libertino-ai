@@ -3,11 +3,13 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// A stand-in for OpenRouter: its real model lists (saved 2026-12-27, trimmed) and small real files made with ffmpeg.
+// A stand-in for OpenRouter and fal: OpenRouter's real model lists (saved 2026-12-27, trimmed) and small real files made with ffmpeg.
 // Tests never reach the real one, so they cost nothing.
 
 const LISTS = JSON.parse(readFileSync(new URL('./openrouter.json', import.meta.url), 'utf8'));
 const API = 'https://openrouter.ai/api/v1';
+const FAL = 'https://queue.fal.run';
+const FAL_JOB = `${FAL}/some/model/requests/f1`;
 
 const made = (name: string, args: string[]): Buffer => {
   const folder = mkdtempSync(path.join(tmpdir(), 'libertino-sample-'));
@@ -28,11 +30,11 @@ export const samples = () => ({
 });
 export type Samples = ReturnType<typeof samples>;
 
-export type Sent = { url: string; key: string | null; body: any };
+export type Sent = { url: string; key: string | null; headers: Headers; body: any };
 
 export const fakeOpenRouter = (files: Samples) => {
   const sent: Sent[] = [];
-  const state = { failWith: 0, videoPolls: 1, videoFails: false };
+  const state = { failWith: 0, videoPolls: 1, videoFails: false, falAnswers: 200 };
   const json = (data: unknown) => Response.json(data);
   const list = (data: unknown) => json({ data });
   let polls = 0;
@@ -48,7 +50,8 @@ export const fakeOpenRouter = (files: Samples) => {
     const priced = /^\/images\/models\/(.+)\/endpoints$/.exec(at)?.[1];
     if (priced) return json({ endpoints: LISTS.imagePrices[priced] });
 
-    sent.push({ url, key: new Headers(init.headers).get('authorization'), body: init.body ? JSON.parse(String(init.body)) : undefined });
+    const headers = new Headers(init.headers);
+    sent.push({ url, key: headers.get('authorization'), headers, body: init.body ? JSON.parse(String(init.body)) : undefined });
     if (state.failWith && init.method === 'POST') return new Response('{"error":"no"}', { status: state.failWith });
     if (at === '/images') return json({ data: [{ b64_json: files.picture.toString('base64') }], usage: { cost: 0.0339 } });
     if (at === '/videos') { polls = 0; return json({ id: 'v1', polling_url: `${API}/videos/v1`, status: 'pending' }); }
@@ -57,6 +60,9 @@ export const fakeOpenRouter = (files: Samples) => {
       if (polls < state.videoPolls) return json({ id: 'v1', status: 'in_progress' });
       return json(state.videoFails ? { id: 'v1', status: 'failed' } : { id: 'v1', status: 'completed', unsigned_urls: ['https://files.example/v1.mp4'], usage: { cost: 0.2 } });
     }
+    if (url === FAL_JOB) return state.falAnswers === 200 ? json({ video: { url: 'https://files.example/v1.mp4' } }) : new Response('{"detail":"no"}', { status: state.falAnswers });
+    if (url === `${FAL_JOB}/status`) { polls += 1; return json({ status: polls < state.videoPolls ? 'IN_PROGRESS' : 'COMPLETED' }); }
+    if (url.startsWith(`${FAL}/`) && init.method === 'POST') { polls = 0; return json({ request_id: 'f1', status: 'IN_QUEUE', response_url: FAL_JOB, status_url: `${FAL_JOB}/status` }); }
     if (url === 'https://files.example/v1.mp4') return new Response(new Uint8Array(files.video));
     if (at === '/audio/speech') return new Response(new Uint8Array(files.voice), { headers: { 'content-type': 'audio/mpeg' } });
     if (at === '/chat/completions') {

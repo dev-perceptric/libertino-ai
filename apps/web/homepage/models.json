@@ -37,7 +37,10 @@
     {"name":"Hailuo 2.3","maker":"MiniMax","facts":"Up to 10 seconds, 1080p","id":"minimax/hailuo-2.3"},
     {"name":"Seedance 2.0","maker":"ByteDance","facts":"Up to 15 seconds, 4K, with sound","id":"bytedance/seedance-2.0"},
     {"name":"Seedance 2.0 Fast","maker":"ByteDance","facts":"Up to 15 seconds, 720p, with sound","id":"bytedance/seedance-2.0-fast"},
-    {"name":"Veo 3.1","maker":"Google","facts":"Up to 8 seconds, 4K, with sound","id":"google/veo-3.1"}
+    {"name":"Veo 3.1","maker":"Google","facts":"Up to 8 seconds, 4K, with sound","id":"google/veo-3.1"},
+    {"name":"H3 Max Turbo","maker":"MiniMax","facts":"Up to 15 seconds, 1080p, with sound","id":"fal/h3-max-turbo"},
+    {"name":"Kling 4.0","maker":"Kling","facts":"Up to 30 seconds, 1080p, with sound","id":"fal/kling-4"},
+    {"name":"HeyGen Video Agent","maker":"HeyGen","facts":"Plans and presents a video for you","id":"fal/heygen-video-agent"}
   ],
   "picture": [
     {"name":"Riverflow V2.7 Pro","maker":"Sourceful","facts":"Makes and edits pictures","id":"sourceful/riverflow-v2.7-pro"},

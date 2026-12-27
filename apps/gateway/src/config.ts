@@ -20,8 +20,9 @@ export type Config = {
   transcribeModel: string;
   // The OpenRouter backup. Null means DeepInfra runs alone.
   openrouter: { apiKey: string; modelFast: string; modelSmart: string } | null;
-  // Pictures, videos, voices and songs through OpenRouter. Null until OPENROUTER_API_KEY is set.
-  studio: { apiKey: string; mediaDir: string } | null;
+  // Pictures, videos, voices and songs through OpenRouter. Null until OPENROUTER_API_KEY is set. A fal key adds three
+  // more video models.
+  studio: { apiKey: string; falKey: string | null; mediaDir: string } | null;
   guardModel: string;
   outputCheckChars: number;
   // The web addresses that may call this gateway: the chat, and the homepage it used to share an address with.
@@ -48,6 +49,7 @@ const EnvSchema = z.object({
   // Where finished pictures, videos and sounds are kept.
   MEDIA_DIR: required.default('/tmp/libertino-media'),
   OPENROUTER_API_KEY: required.optional(),
+  FAL_KEY: required.optional(),
   MODEL_FAST: required.default('deepseek-ai/DeepSeek-V4-Flash-0731'),
   MODEL_SMART: required.default('deepseek-ai/DeepSeek-V4-Pro'),
   FALLBACK_MODEL_FAST: required.optional(),
@@ -100,7 +102,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     openrouter: e.OPENROUTER_API_KEY && e.FALLBACK_MODEL_FAST && e.FALLBACK_MODEL_SMART
       ? { apiKey: e.OPENROUTER_API_KEY, modelFast: e.FALLBACK_MODEL_FAST, modelSmart: e.FALLBACK_MODEL_SMART }
       : null,
-    studio: e.OPENROUTER_API_KEY ? { apiKey: e.OPENROUTER_API_KEY, mediaDir: e.MEDIA_DIR } : null,
+    studio: e.OPENROUTER_API_KEY ? { apiKey: e.OPENROUTER_API_KEY, falKey: e.FAL_KEY ?? null, mediaDir: e.MEDIA_DIR } : null,
     guardModel: e.GUARD_MODEL,
     outputCheckChars: e.OUTPUT_CHECK_CHARS,
     allowedOrigins: [appUrl, siteUrl],

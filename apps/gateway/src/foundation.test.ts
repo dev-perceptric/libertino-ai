@@ -33,7 +33,8 @@ it('config reads the OpenRouter backup when its key is set', () => {
 it('config starts with only the OpenRouter key: the studio is on and the chat has no backup', () => {
   const c = loadConfig({ ...base, FALLBACK_MODEL_FAST: '', FALLBACK_MODEL_SMART: '', MEDIA_DIR: '/media' });
   expect(c.openrouter).toBeNull();
-  expect(c.studio).toEqual({ apiKey: 'x', mediaDir: '/media' });
+  expect(c.studio).toEqual({ apiKey: 'x', falKey: null, mediaDir: '/media' });
+  expect(loadConfig({ ...base, FAL_KEY: 'f' }).studio?.falKey).toBe('f');
   expect(loadConfig({ ...base, OPENROUTER_API_KEY: '' }).studio).toBeNull();
 });
 

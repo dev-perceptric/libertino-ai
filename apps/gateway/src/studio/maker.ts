@@ -34,9 +34,9 @@ export type Maker = {
 };
 
 const API = 'https://openrouter.ai/api/v1';
-const MAKE_TIMEOUT_MS = 8 * 60_000;
-const ASK_TIMEOUT_MS = 30_000;
-const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+export const MAKE_TIMEOUT_MS = 8 * 60_000;
+export const ASK_TIMEOUT_MS = 30_000;
+export const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
 // 4xx answers that say the request itself was the trouble, not the key, the balance or the traffic.
 const REFUSED = [400, 403, 422, 451];
 
@@ -53,7 +53,7 @@ const isOpenRouter = (address: string): boolean => {
   return url.protocol === 'https:' && (url.hostname === 'openrouter.ai' || url.hostname.endsWith('.openrouter.ai'));
 };
 
-const toStream = (response: Response): Readable => {
+export const toStream = (response: Response): Readable => {
   if (!response.body) throw new MakerError(false);
   return Readable.fromWeb(response.body as unknown as WebStream);
 };
@@ -85,13 +85,16 @@ const readSong = async (response: Response): Promise<{ sound: Buffer; costUsd: n
   return { sound: Buffer.concat(pieces), costUsd };
 };
 
-export const createMaker = (apiKey: string, fetchImpl: typeof fetch = fetch): Maker => {
-  const send = async (url: string, body: unknown, timeoutMs: number): Promise<Response> => {
+export type Send = (url: string, body: unknown, timeoutMs: number) => Promise<Response>;
+
+// `keyFor` answers the headers that carry the key, and none for an address the key must not go to.
+export const createSend = (keyFor: (url: string) => Record<string, string>, refused: number[], fetchImpl: typeof fetch): Send =>
+  async (url, body, timeoutMs) => {
     let response: Response;
     try {
       response = await fetchImpl(url, {
         method: body === undefined ? 'GET' : 'POST',
-        headers: { ...(isOpenRouter(url) ? { Authorization: `Bearer ${apiKey}` } : {}), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        headers: { ...keyFor(url), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -100,18 +103,21 @@ export const createMaker = (apiKey: string, fetchImpl: typeof fetch = fetch): Ma
     }
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
-      throw new MakerError(REFUSED.includes(response.status), new Error(`answered ${response.status}`));
+      throw new MakerError(refused.includes(response.status), new Error(`answered ${response.status}`));
     }
     return response;
   };
 
-  const guarded = async <T>(work: () => Promise<T>): Promise<T> => {
-    try {
-      return await work();
-    } catch (error) {
-      throw error instanceof MakerError ? error : new MakerError(false, error);
-    }
-  };
+export const guarded = async <T>(work: () => Promise<T>): Promise<T> => {
+  try {
+    return await work();
+  } catch (error) {
+    throw error instanceof MakerError ? error : new MakerError(false, error);
+  }
+};
+
+export const createMaker = (apiKey: string, fetchImpl: typeof fetch = fetch): Maker => {
+  const send = createSend((url): Record<string, string> => (isOpenRouter(url) ? { Authorization: `Bearer ${apiKey}` } : {}), REFUSED, fetchImpl);
 
   return {
     image: (r) => guarded(async () => {

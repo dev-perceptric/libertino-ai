@@ -14,6 +14,7 @@ import { createModelRouter } from './router.js';
 import { createSealedHosts, createSealedSpend, createSealedUpstream } from './sealedUpstream.js';
 import { createCatalog } from './studio/catalog.js';
 import { downloadPublic } from './studio/download.js';
+import { FAL_MODELS, withFal } from './studio/fal.js';
 import { createMaker } from './studio/maker.js';
 import { createMedia } from './studio/media.js';
 import { createStudio } from './studio/studio.js';
@@ -29,7 +30,8 @@ const guard = createGuard(config);
 const media = config.studio ? createMedia(config.studio.mediaDir) : null;
 const studio = config.studio && media
   ? createStudio({
-      apiUrl: config.billing.apiUrl, appUrl: config.billing.appUrl, catalog: createCatalog(), maker: createMaker(config.studio.apiKey), media, store: stores.studio, guard,
+      apiUrl: config.billing.apiUrl, appUrl: config.billing.appUrl, media, store: stores.studio, guard,
+      catalog: createCatalog(fetch, Date.now, config.studio.falKey ? FAL_MODELS : []), maker: withFal(createMaker(config.studio.apiKey), config.studio.falKey),
       safety: stores.safety, download: downloadPublic, logger, now, card: Boolean(config.billing.stripe), crypto: Boolean(config.billing.nowpayments),
     })
   : null;

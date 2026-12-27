@@ -66,6 +66,8 @@ export type VideoAsk = {
   seconds: number;
   audio: boolean;
   images: number;
+  // How many of those pictures are references and not a first or last frame.
+  references?: number;
   // Seconds of source video that go in, for edits and references. Zero when none.
   inputSeconds: number;
 };

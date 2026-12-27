@@ -1,7 +1,7 @@
 import { imageCost, listenCost, songCost, videoCost, voiceCost, type ImageAsk, type ImagePrice, type TextPrice, type VideoAsk } from './prices.js';
 
 // Every model the studio offers, read live from OpenRouter so a new model shows up without a release. A model whose
-// price can't be worked out is left out.
+// price can't be worked out is left out. Models from elsewhere are passed in as `more`.
 
 export type ModelKind = 'image' | 'video' | 'voice' | 'song' | 'listen';
 
@@ -12,7 +12,10 @@ export type ImageModel = Base & {
 };
 export type VideoModel = Base & {
   kind: 'video'; resolutions: string[]; aspects: string[]; seconds: number[]; frames: string[]; tasks: string[]; audio: boolean;
-  takes: string[]; needs: string[]; upscales: boolean; cost: (ask: VideoAsk) => number | null;
+  takes: string[]; needs: string[]; upscales: boolean;
+  // Set when a video can start or end on a picture, or follow references, but not both.
+  oneWay?: true;
+  cost: (ask: VideoAsk) => number | null;
 };
 export type VoiceModel = Base & { kind: 'voice'; voices: string[]; cost: (text: string) => number | null };
 export type SongModel = Base & { kind: 'song'; cost: () => number | null };
@@ -101,7 +104,7 @@ const inTurn = async <T, R>(items: T[], work: (item: T) => Promise<R>): Promise<
   return results;
 };
 
-export const createCatalog = (fetchImpl: typeof fetch = fetch, now: () => number = Date.now): Catalog => {
+export const createCatalog = (fetchImpl: typeof fetch = fetch, now: () => number = Date.now, more: StudioModel[] = []): Catalog => {
   const read = async (path: string): Promise<any> => {
     const response = await fetchImpl(`${API}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) throw new Error(`openrouter answered ${response.status}`);
@@ -127,7 +130,7 @@ export const createCatalog = (fetchImpl: typeof fetch = fetch, now: () => number
       ...imageModels, ...(videos.data as Raw[]).map((m) => toVideoModel(m, keeps)), ...text(speech, 'voice'), ...text(audio, 'song'), ...text(listening, 'listen'),
     ].filter((m) => samplePrice(m) !== null);
     if (models.length === 0) throw new Error('no models');
-    return models;
+    return [...models, ...more];
   };
 
   let models: StudioModel[] | null = null;

@@ -151,7 +151,8 @@ canvas[data-scene]{display:block;width:100%;height:auto;image-rendering:pixelate
 @keyframes beat{0%,6%{filter:brightness(1.45);transform:scale(1.22)}9%,to{filter:none;transform:none}}
 
 /* Every maker. A click shows what they make. */
-.makers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:0 var(--side);border:1px solid var(--line);border-width:1px 1px 0;overflow:hidden}
+/* 33 makers: 11 or 3 to a row leaves none over. */
+.makers{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:0 var(--side);border:1px solid var(--line);border-width:1px 1px 0;overflow:hidden}
 .makers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;padding:14px 8px;box-shadow:1px 1px 0 var(--line);font-size:14px;line-height:1.25;text-align:center;text-wrap:balance;color:var(--soft);transition:background-color 160ms ease}
 .makers [aria-pressed=true]{background:var(--sand);color:var(--ink);box-shadow:1px 1px 0 var(--line),inset 0 -4px 0 var(--yellow)}
 
@@ -390,6 +391,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   summary .px,.index .px{transition:none}.wave i,.grid [style]{animation:none}.tracks .head{animation:none;transform:translateX(38%)}.who b{transition:none}.play i{animation:none;transform:scaleX(.4)}
 }
 @media (max-width:1100px){
+  .makers{grid-template-columns:repeat(6,minmax(0,1fr))}
   .bar nav{display:none}.bar .name{margin-right:auto}
   .row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
   .row:nth-child(even) .words{order:0}
@@ -422,7 +424,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .ledger>div+div{border-left:1px solid var(--line)}
   .shelf{z-index:2;border-bottom:1px solid var(--line)}.library>div+div{border-left:0}
   .kinds{display:flex;overflow-x:auto;scrollbar-width:none}.kinds button{flex:none;width:auto;min-height:52px;padding:0 16px;border-right:1px solid var(--line)}.kinds span{display:none}.kinds [aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--yellow)}
-  .makers{grid-template-columns:repeat(4,minmax(0,1fr))}.makers button{min-height:84px;padding:12px 4px;font-size:13px;gap:8px}
+  .makers{grid-template-columns:repeat(3,minmax(0,1fr))}.makers button{min-height:84px;padding:12px 4px;font-size:13px;gap:8px}
   .names li{display:flex;flex-direction:column;min-height:92px;padding:14px 16px}.names .logo{margin-bottom:10px}.names small{align-self:start;margin-top:auto}.names b{font-size:17px}
   .talk p,.talk figure{font-size:16px;max-width:92%}
   .shoot{gap:10px}.shoot figure{padding:6px 6px 0}

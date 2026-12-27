@@ -51,9 +51,9 @@ services:
     environment:
       PORT: "8080"
       MEDIA_DIR: /media
+      REDIS_URL: redis://valkey:6379
     # Finished pictures, videos and sounds. The gateway deletes each after 30 days.
     volumes: ["media:/media"]
-      REDIS_URL: redis://valkey:6379
     depends_on: [valkey]
     networks: [default, sb-libertino]
     labels:

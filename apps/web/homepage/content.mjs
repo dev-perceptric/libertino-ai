@@ -1,9 +1,9 @@
-// What the homepage says. The models come from models.json, which models.mjs fetches from OpenRouter. src/homepage.test.ts checks the names and prices.
+// What the homepage says. The models come from models.json, which models.mjs fetches from OpenRouter, with the few we get from fal. src/homepage.test.ts checks the names and prices.
 import { readFileSync } from 'node:fs';
 
 const { checked, ...kinds } = JSON.parse(readFileSync(new URL('models.json', import.meta.url), 'utf8'));
 // The names that drift past under the headline. They also come first in the list, and tools that only edit come last.
-export const FAMOUS = ['Seedance 2.6', 'Nano Banana 3', 'Eleven v4', 'Veo 3.1', 'GPT Image 2.6 Sunburst', 'Lyria 4', 'Gemini Omni 1.2 Flash', 'FLUX 3.1 Video', 'Seedream 5.5', 'Gen-4.5', 'Wan 3.0', 'Recraft V4.1 Pro', 'Grok Imagine Video 1.5', 'Muse Video 2'];
+export const FAMOUS = ['Seedance 2.6', 'Nano Banana 3', 'Eleven v4', 'Kling 4.0', 'Veo 3.1', 'GPT Image 2.6 Sunburst', 'Lyria 4', 'Gemini Omni 1.2 Flash', 'FLUX 3.1 Video', 'Seedream 5.5', 'Gen-4.5', 'Wan 3.0', 'Recraft V4.1 Pro', 'Grok Imagine Video 1.5', 'Muse Video 2'];
 const place = ({ name, facts }) => (FAMOUS.includes(name) ? FAMOUS.indexOf(name) : /^(Sharpens|Edits|Removes|Turns)/.test(facts) ? 99 : 50);
 export const MODELS = Object.fromEntries(Object.entries(kinds).map(([kind, list]) => [kind, list.toSorted((a, b) => place(a) - place(b))]));
 export const CHECKED = checked;
@@ -98,6 +98,7 @@ export const PRICES = [
   ['A detailed picture', 'Nano Banana 2', 13],
   ['One minute of speech', 'Eleven v4', 13],
   ['A full song', 'Lyria 4', 18],
+  ['A quick 5-second video', 'H3 Max Turbo', 36],
   ['A 5-second video with sound', 'Veo 3.1 Lite', 45],
   ['An 8-second video with sound', 'Seedance 2.0 Mini', 109],
   ['A 5-second video for an ad', 'Seedance 2.5', 209],

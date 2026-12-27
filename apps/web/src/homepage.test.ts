@@ -30,12 +30,13 @@ it('the homepage only names models that are on the list', () => {
   for (const name of [...FAMOUS, ...PRICES.map(([, model]) => model), ...SAMPLES.map((s) => s.with)]) expect(names, `${name} is not on the list`).toContain(name);
 });
 
-// What each example costs us on OpenRouter, in cents, from its prices on 2026-12-27.
+// What each example costs us on OpenRouter or fal, in cents, from their prices on 2026-12-27.
 const COST: Record<string, number> = {
   'A picture': 3.4,
   'A detailed picture': 6.7,
   'One minute of speech': 7.2,
   'A full song': 10,
+  'A quick 5-second video': 20,
   'A 5-second video with sound': 25,
   'An 8-second video with sound': 60.5,
   'A 5-second video for an ad': 115.6,

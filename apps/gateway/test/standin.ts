@@ -8,6 +8,7 @@ import { serve } from '@hono/node-server';
 import { loadConfig } from '../src/config.js';
 import { createCatalog } from '../src/studio/catalog.js';
 import { downloadPublic } from '../src/studio/download.js';
+import { FAL_MODELS, withFal } from '../src/studio/fal.js';
 import { createMaker } from '../src/studio/maker.js';
 import { createMedia } from '../src/studio/media.js';
 import { createStudioStore } from '../src/studio/store.js';
@@ -29,7 +30,7 @@ const media = createMedia(await mkdtemp(path.join(tmpdir(), 'libertino-standin-'
 await media.init();
 const router = fakeOpenRouter(samples());
 const studio = createStudio({
-  apiUrl, appUrl, catalog: createCatalog(router.fetch), maker: createMaker('x', router.fetch), media, store, guard: fakeGuard(), safety: fakeSafety(),
+  apiUrl, appUrl, catalog: createCatalog(router.fetch, Date.now, FAL_MODELS), maker: withFal(createMaker('x', router.fetch), 'x', router.fetch), media, store, guard: fakeGuard(), safety: fakeSafety(),
   download: downloadPublic, logger: silentLogger(), now: () => new Date(), card: true, crypto: true, pollMs: 200,
 });
 await store.purchase(await store.createCheckout(TEST_USER_ID, 'stripe', 10), TEST_USER_ID, 1000);

@@ -10,6 +10,7 @@ import { fakeOpenRouter, samples, type Samples } from '../../test/openrouter.js'
 import { setupTestDb } from '../../test/pg.js';
 import { createCatalog } from './catalog.js';
 import { captionFile, captionsFrom } from './editor.js';
+import { FAL_MODELS, withFal } from './fal.js';
 import { createMaker } from './maker.js';
 import { createMedia, probe, type Media } from './media.js';
 import { createStudioStore, type StudioStore } from './store.js';
@@ -58,7 +59,7 @@ const setup = (more: Partial<StudioDeps> = {}) => {
   const guard = fakeGuard();
   const safety = fakeSafety();
   const studio = createStudio({
-    apiUrl: 'https://api.test', appUrl: 'https://app.test', catalog: createCatalog(router.fetch), maker: createMaker('secret', router.fetch), media, store, guard, safety,
+    apiUrl: 'https://api.test', appUrl: 'https://app.test', catalog: createCatalog(router.fetch, Date.now, FAL_MODELS), maker: withFal(createMaker('secret', router.fetch), 'secret', router.fetch), media, store, guard, safety,
     download: async () => Readable.from([files.picture]), logger: silentLogger(), now: () => new Date(), card: true, crypto: false, pollMs: 5, ...more,
   });
   const make = async (order: Order): Promise<Creation> => {
@@ -107,6 +108,22 @@ describe('credits', () => {
 });
 
 describe('making', () => {
+  it('makes a video through fal, and gives the credits back when fal turns it down', async () => {
+    const { make, state } = setup();
+    const video = await make({ kind: 'video', prompt: 'A red kite', model: 'fal/h3-max-turbo' });
+    expect(video).toMatchObject({ status: 'done', kind: 'video', credits: 36 });
+    expect(await store.balance(user)).toBe(START - 36);
+    state.falAnswers = 422;
+    expect(await make({ kind: 'video', prompt: 'A red kite', model: 'fal/kling-4' })).toMatchObject({ status: 'failed', refunded: true });
+    expect(await store.balance(user)).toBe(START - 36);
+  });
+  it('says when a model can’t both start from a picture and follow references', async () => {
+    const { studio, make } = setup();
+    const { id } = await make({ kind: 'image', prompt: 'A kite' });
+    await expect(studio.quote(user, { kind: 'video', prompt: 'x', model: 'fal/h3-max-turbo', firstFrame: id, references: [id] })).rejects.toThrow('not both at once');
+    expect((await studio.quote(user, { kind: 'video', prompt: 'x', model: 'fal/h3-max-turbo', references: [id] })).credits).toBe(72);
+    expect((await studio.quote(user, { kind: 'video', prompt: 'x', model: 'fal/h3-max-turbo', firstFrame: id })).credits).toBe(36);
+  });
   it('makes a picture, takes its price and says nothing about who asked', async () => {
     const { make, sent } = setup();
     const done = await make({ kind: 'image', prompt: 'a red door', aspect: '16:9' });

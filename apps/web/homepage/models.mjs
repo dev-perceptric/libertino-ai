@@ -1,4 +1,4 @@
-// Fetches every model the studio can use from OpenRouter and writes models.json, which the homepage lists. Run: node homepage/models.mjs
+// Fetches every model the studio can use from OpenRouter, adds the ones from fal, and writes models.json, which the homepage lists. Run: node homepage/models.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -48,12 +48,19 @@ const list = (models, facts) => {
     .filter(({ name, maker }) => !seen.has(maker + name) && seen.add(maker + name));
 };
 
+// Models the studio gets from fal (apps/gateway/src/studio/fal.ts).
+const FROM_FAL = [
+  { name: 'H3 Max Turbo', maker: 'MiniMax', facts: 'Up to 15 seconds, 1080p, with sound', id: 'fal/h3-max-turbo' },
+  { name: 'Kling 4.0', maker: 'Kling', facts: 'Up to 30 seconds, 1080p, with sound', id: 'fal/kling-4' },
+  { name: 'HeyGen Video Agent', maker: 'HeyGen', facts: 'Plans and presents a video for you', id: 'fal/heygen-video-agent' },
+];
+
 const kind = (output) => get(`/models?output_modalities=${output}`);
 const [video, image, speech, audio, transcription] = await Promise.all([get('/videos/models'), kind('image'), kind('speech'), kind('audio'), kind('transcription')]);
 const isMusic = (m) => /lyria/.test(m.id);
 const models = {
   checked: new Date().toISOString().slice(0, 10),
-  video: list(video, videoFacts),
+  video: [...list(video, videoFacts), ...FROM_FAL],
   picture: list(image, imageFacts),
   voice: list([...speech, ...audio.filter((m) => !isMusic(m))], voiceFacts),
   music: list(audio.filter(isMusic), musicFacts),

@@ -298,6 +298,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
     if (pictures.length > 0 && !model.takes.includes('image')) throw new OrderProblem(`${model.name} works from words only.`);
     if (first && !model.frames.includes('first_frame')) throw new OrderProblem(`${model.name} can’t start from a picture.`);
     if (last && !model.frames.includes('last_frame')) throw new OrderProblem(`${model.name} can’t end on a picture.`);
+    if (model.oneWay && pictures.length > 0 && (first || last)) throw new OrderProblem(`${model.name} can start or end on a picture, or follow references, but not both at once.`);
     // A talking picture lasts as long as its voice.
     const talks = model.needs.includes('audio');
     const seconds = talks ? Math.ceil(voice?.info.seconds ?? 0) : pickSeconds(model, o.seconds);
@@ -306,7 +307,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
     const aspect = oneOf('aspect', o.aspect, model.aspects, model);
     const audio = model.audio ? (o.sound ?? true) : undefined;
     const all = [first, last, ...pictures].filter((p) => p !== null);
-    const cost = priced(model.cost({ resolution: resolution ?? null, seconds, audio: audio ?? false, images: all.length, inputSeconds: 0 }), model);
+    const cost = priced(model.cost({ resolution: resolution ?? null, seconds, audio: audio ?? false, images: all.length, references: pictures.length, inputSeconds: 0 }), model);
     return {
       makes: 'video', source: 'model', model: model.id, ...cost, words: [o.prompt], ownServer: false,
       work: async (id) => videoWork({
