@@ -104,12 +104,12 @@ gunzip -c /var/backups/libertino/daily/<file>.sql.gz | docker exec -i sb-liberti
 
 ## Payments
 
-Pro is $18 a month or $180 a year. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices for 31 or 366 days. Stripe and NOWPayments only ever see a random checkout ID. The prices live in `packages/contracts/src/billing.ts`; there are no price IDs to set up in Stripe.
+Pro is $18 a month or $180 a year. Studio credits start at $5, Creator is $29 a month and Agency $59, both by card only. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices for 31 or 366 days. Stripe and NOWPayments only ever see a random checkout ID. The prices live in `packages/contracts/src/billing.ts` and `social.ts`; there are no price IDs to set up in Stripe.
 
 Stripe, once:
 
-1. Developers → API keys → Create restricted key. Give it Write on Checkout Sessions, Customer portal and Customers, and Read on Subscriptions. Save it as the `STRIPE_SECRET_KEY` secret.
-2. Developers → Webhooks → Add endpoint: `https://api.libertino.chat/billing/stripe`, with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Save its signing secret (`whsec_…`) as `STRIPE_WEBHOOK_SECRET`.
+1. Developers → API keys → Create restricted key. Give it Write on Checkout Sessions, Customer portal, Customers, Products, Prices and Subscriptions. The last three are for the Creator and Agency plans. Save it as the `STRIPE_SECRET_KEY` secret.
+2. Developers → Webhooks → Add endpoint: `https://api.libertino.chat/billing/stripe`, with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Save its signing secret (`whsec_…`) as `STRIPE_WEBHOOK_SECRET`.
 3. Settings → Billing → Customer portal: allow canceling, and save the page once. The "Manage subscription" button fails until it has been saved.
 
 NOWPayments, once:
