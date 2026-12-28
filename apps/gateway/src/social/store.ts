@@ -20,6 +20,8 @@ export type SocialStore = {
   cancelled(id: string): Promise<void>;
   post(userId: string, id: string): Promise<PostRow | null>;
   posts(userId: string, options: { limit: number; waiting?: boolean }): Promise<PostRow[]>;
+  // Posts whose time falls in this stretch, soonest first.
+  between(userId: string, from: Date, to: Date, limit: number): Promise<PostRow[]>;
   // Whether a post that hasn't gone out yet needs this creation.
   isWaitingFor(userId: string, creationId: string): Promise<boolean>;
   // Waiting posts of people whose plan has ended.
@@ -92,6 +94,12 @@ export const createSocialStore = (sql: Sql): SocialStore => ({
     const rows = await sql<Raw[]>`
       select * from public.social_posts where user_id = ${userId} and cancelled_at is null
       ${waiting ? sql`and goes_out_at > now() order by goes_out_at` : sql`order by created_at desc`} limit ${limit}`;
+    return rows.map(toRow);
+  },
+  async between(userId, from, to, limit) {
+    const rows = await sql<Raw[]>`
+      select * from public.social_posts where user_id = ${userId} and cancelled_at is null and goes_out_at >= ${from} and goes_out_at < ${to}
+      order by goes_out_at, id limit ${limit}`;
     return rows.map(toRow);
   },
   async isWaitingFor(userId, creationId) {

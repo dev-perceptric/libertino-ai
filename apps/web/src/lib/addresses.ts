@@ -11,5 +11,8 @@ export const CHAT_OPEN = process.env.NEXT_PUBLIC_CHAT_OPEN === '1';
 // On APP_URL. next.config.ts shows the page in src/app/(account)/chat/agent here, or leads to the studio while the chat is closed.
 export const CHAT_PATH = '/';
 export const STUDIO_PATH = '/studio';
+export const SOCIAL_PATH = '/studio/social';
+export const CREDITS_PATH = '/studio/credits';
+export const CONNECT_PATH = '/studio/connect';
 // Sign-in leads to the studio. While the chat is open it leads there, unless the address asks for the studio.
 export const STUDIO_LOGIN = '/login?to=studio';

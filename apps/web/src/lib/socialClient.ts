@@ -1,4 +1,4 @@
-import type { ConnectRequest, RedirectResponse, SocialInfo, SocialPlanRequest, SocialPlanResponse } from '@libertino/contracts';
+import type { ConnectRequest, RedirectResponse, SocialInfo, SocialPlanRequest, SocialPlanResponse, SocialPosts } from '@libertino/contracts';
 import { PAYMENT_FAILED } from './billingClient';
 import { call, problemOf, read } from './studioClient';
 
@@ -11,6 +11,8 @@ const post = (path: string, body: unknown, token: string) =>
   call(path, token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 export const getSocial = (token: string) => read<SocialInfo>('/v1/social', token);
+
+export const getPosts = (from: Date, to: Date, token: string) => read<SocialPosts>(`/v1/social/posts?${new URLSearchParams({ from: from.toISOString(), to: to.toISOString() })}`, token);
 
 // The payment page for a new plan. Null when it changed the plan someone already has.
 export const choosePlan = async (request: SocialPlanRequest, changing: boolean, token: string): Promise<string | null> => {

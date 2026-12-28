@@ -12,7 +12,7 @@ const PLAN_POLL_MS = 2000;
 
 export const SOCIAL_COPY = {
   waiting: 'Thank you! We’re setting up your plan now.',
-  ready: 'Thank you! Your plan is ready, and you can connect your accounts below.',
+  ready: 'Thank you! Your plan is ready, and you can connect your accounts now.',
   pending: 'Your payment is still being confirmed. Your plan will appear here once it clears.',
   connected: 'Your account is connected. You can ask your chat to post to it now.',
   notConnected: 'That account wasn’t connected. Please try again, and allow everything the network asks for. Instagram needs a professional or creator account.',
@@ -31,18 +31,20 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const useSocial = (withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null>) => {
   const [social, setSocial] = useState<SocialInfo | null>(null);
+  const [failed, setFailed] = useState(false);
   const [back] = useState(() => returnedFrom(location.search));
   const [notice, setNotice] = useState<string | null>(back && NOTICES[back]);
 
   const refresh = useCallback(async () => {
     const info = await withToken(getSocial);
     if (info) setSocial(info);
+    setFailed(!info);
     return info;
   }, [withToken]);
 
   useEffect(() => {
     let live = true;
-    if (back) history.replaceState(null, '', `${location.pathname}#social`);
+    if (back) history.replaceState(null, '', location.pathname);
     const follow = async () => {
       let info = await refresh();
       if (back !== 'plan') return;
@@ -58,5 +60,5 @@ export const useSocial = (withToken: <T>(run: (token: string) => Promise<T>) => 
     };
   }, [back, refresh]);
 
-  return { social, notice, refresh };
+  return { social, failed, notice, refresh };
 };

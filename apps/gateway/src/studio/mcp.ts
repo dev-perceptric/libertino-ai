@@ -326,7 +326,7 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string, soci
     inputSchema: z.object({}), annotations: READS,
   }, () => answer(async () => {
     const { credits: balance } = await studio.info(userId);
-    return say(`${balance} credits left ($${(balance / 100).toFixed(2)}). More can be added from $5 on the studio page at app.libertino.chat/studio.`);
+    return say(`${balance} credits left ($${(balance / 100).toFixed(2)}). More can be added from $5 at app.libertino.chat/studio/credits.`);
   }));
 
   server.registerTool('get_recipe', {

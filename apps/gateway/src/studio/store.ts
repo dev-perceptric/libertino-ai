@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql } from 'postgres';
-import type { Creation, CreationKind } from '@libertino/contracts';
+import type { Creation, CreationKind, CreditLine } from '@libertino/contracts';
 import { KEEP_DAYS } from '@libertino/contracts';
 import type { PaymentProvider } from '../db.js';
 
@@ -41,6 +41,10 @@ export type Started = { ok: true; id: string; credits: number } | { ok: false; r
 export type StudioStore = {
   balance(userId: string): Promise<number>;
   hasPaid(userId: string): Promise<boolean>;
+  // The lines behind the balance, newest first.
+  lines(userId: string, options: { limit: number; before?: string }): Promise<CreditLine[]>;
+  // What was spent and not given back, by the hour.
+  used(userId: string, days: number): Promise<{ at: string; credits: number }[]>;
   createCheckout(userId: string, provider: PaymentProvider, dollars: number): Promise<string>;
   checkout(id: string): Promise<{ userId: string; provider: PaymentProvider; dollars: number } | null>;
   // Adds bought credits. The second call for the same checkout adds nothing and answers false.
@@ -66,6 +70,13 @@ export type StudioStore = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const LINE_ID = /^\d{1,18}$/;
+
+type LineRaw = {
+  id: string; kind: CreditLine['kind']; credits: number; created_at: Date;
+  made_kind: CreationKind | null; source: Creation['source'] | null; model: string | null; provider: PaymentProvider | null;
+};
+
 type Raw = {
   id: string; user_id: string; kind: CreationKind; source: Creation['source']; model: string | null; status: Creation['status']; credits: number;
   refunded: boolean; provider_job: string | null; file: string | null; mime: string | null; seconds: number | null; width: number | null;
@@ -89,6 +100,28 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
           or exists (select 1 from public.subscriptions where user_id = ${userId} and product <> 'pro'
                      and status in ('active', 'trialing', 'past_due') and current_period_end > now()) as paid`;
     return rows[0].paid;
+  },
+  async lines(userId, { limit, before }) {
+    const older = before && LINE_ID.test(before) ? sql`and e.id < ${before}::bigint` : sql``;
+    const rows = await sql<LineRaw[]>`
+      select e.id::text as id, e.kind, e.credits, e.created_at, c.kind as made_kind, c.source, c.model, p.provider
+      from public.credit_entries e
+      left join public.creations c on e.kind in ('spend', 'refund') and c.id::text = e.ref and c.user_id = e.user_id
+      left join public.credit_checkouts p on e.kind in ('purchase', 'reversal') and p.id::text = split_part(e.ref, ':', 1) and p.user_id = e.user_id
+      where e.user_id = ${userId} ${older} order by e.id desc limit ${limit}`;
+    return rows.map((r) => ({
+      id: r.id, kind: r.kind, credits: r.credits, at: r.created_at.toISOString(),
+      made: r.made_kind && r.source ? { kind: r.made_kind, source: r.source, model: r.model } : null,
+      way: r.provider ? (r.provider === 'stripe' ? 'card' : 'crypto') : null,
+    }));
+  },
+  async used(userId, days) {
+    const rows = await sql<{ at: Date; credits: number }[]>`
+      select date_trunc('hour', e.created_at) as at, -sum(e.credits)::int as credits from public.credit_entries e
+      where e.user_id = ${userId} and e.kind = 'spend' and e.created_at > now() - make_interval(days => ${days}::int)
+        and not exists (select 1 from public.credit_entries r where r.kind = 'refund' and r.ref = e.ref)
+      group by 1 order by 1`;
+    return rows.map((r) => ({ at: r.at.toISOString(), credits: r.credits }));
   },
   async createCheckout(userId, provider, dollars) {
     const rows = await sql<{ id: string }[]>`

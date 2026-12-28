@@ -1,5 +1,5 @@
 import {
-  accountsIn, NETWORKS, postsIn, SOCIAL_PLANS, type ConnectRequest, type Creation, type Network, type SocialAccount, type SocialInfo, type SocialPost,
+  accountsIn, NETWORKS, postsIn, SOCIAL_PLANS, type ConnectRequest, type Creation, type Network, type SocialAccount, type SocialInfo, type SocialPost, type SocialPosts,
 } from '@libertino/contracts';
 import type { Logger } from '../logger.js';
 import { OrderProblem } from '../studio/studio.js';
@@ -42,6 +42,7 @@ export type Social = {
   accounts(userId: string): Promise<{ plan: SocialPlanRow | null; accounts: SocialAccount[]; used: number }>;
   post(userId: string, order: PostOrder): Promise<{ id: string; at: Date | null; places: SocialAccount[] }>;
   posts(userId: string, limit: number): Promise<SocialPost[]>;
+  calendar(userId: string, from: Date, to: Date): Promise<SocialPosts>;
   cancel(userId: string, id: string): Promise<void>;
   numbers(userId: string, accountId: string, limit: number): Promise<Numbers[]>;
   isWaitingFor(userId: string, creationId: string): Promise<boolean>;
@@ -53,6 +54,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const MAX_DAYS_AHEAD = 90;
 const UPCOMING = 20;
+const MOST_IN_CALENDAR = 150;
 const SIGN_OUT_DAYS = 30;
 const NEEDS_MEDIA: Network[] = ['instagram', 'tiktok', 'youtube', 'pinterest'];
 const WITH_TITLE: Network[] = ['youtube', 'pinterest', 'tiktok'];
@@ -66,7 +68,7 @@ const monthStart = (now: Date): Date => new Date(Date.UTC(now.getUTCFullYear(), 
 
 export const createSocial = (deps: SocialDeps): Social => {
   const { poster, store } = deps;
-  const page = `${deps.appUrl}/studio#social`;
+  const page = `${deps.appUrl}/studio/social`;
 
   // Anything that goes wrong at Post for Me becomes words the person can act on.
   const tried = async <T>(work: () => Promise<T>, refused = TROUBLE): Promise<T> => {
@@ -227,6 +229,10 @@ export const createSocial = (deps: SocialDeps): Social => {
     },
     async posts(userId, limit) {
       return shown(await store.posts(userId, { limit }));
+    },
+    async calendar(userId, from, to) {
+      const rows = await store.between(userId, from, to, MOST_IN_CALENDAR + 1);
+      return { posts: await shown(rows.slice(0, MOST_IN_CALENDAR)), more: rows.length > MOST_IN_CALENDAR };
     },
     async cancel(userId, id) {
       const row = await store.post(userId, id);

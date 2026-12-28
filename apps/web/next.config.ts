@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-import { APP_URL, CHAT_OPEN, SITE_URL, STUDIO_PATH } from "./src/lib/addresses.ts";
+import { APP_URL, CHAT_OPEN, SITE_URL, SOCIAL_PATH, STUDIO_PATH } from "./src/lib/addresses.ts";
 
 const onApp = [{ type: 'host' as const, value: new URL(APP_URL).hostname }];
 
@@ -25,7 +25,9 @@ const nextConfig: NextConfig = {
     ...(CHAT_OPEN
       ? [{ source: '/chat/agent', missing: onApp, destination: `${APP_URL}/`, permanent: false }, { source: '/chat/agent', has: onApp, destination: '/', permanent: false }]
       : [{ source: '/chat/agent', destination: `${APP_URL}${STUDIO_PATH}`, permanent: false }, { source: '/', has: onApp, destination: STUDIO_PATH, permanent: false }]),
-    { source: '/studio', missing: onApp, destination: `${APP_URL}/studio`, permanent: false },
+    { source: '/studio/:path*', missing: onApp, destination: `${APP_URL}/studio/:path*`, permanent: false },
+    // Post for Me sends people back to /studio after a network's sign-in, and so did Stripe for a new plan.
+    ...['isSuccess', 'plan'].map((key) => ({ source: '/studio', has: [...onApp, { type: 'query' as const, key }], destination: SOCIAL_PATH, permanent: false })),
     { source: '/login', missing: onApp, destination: `${APP_URL}/login`, permanent: false },
     { source: '/home.html', has: onApp, destination: `${SITE_URL}/`, permanent: false },
     { source: '/:page(privacy|terms|rules)', has: onApp, destination: `${SITE_URL}/:page`, permanent: false },

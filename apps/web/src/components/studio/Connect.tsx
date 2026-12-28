@@ -1,6 +1,7 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { Pixel } from '@/components/Pixel';
+import { useStudioState } from '@/hooks/studioContext';
 
 const COPIED_MS = 2000;
 
@@ -42,12 +43,16 @@ const APPS: App[] = [
   },
 ];
 
-export function Connect({ url }: { url: string | undefined }) {
+export function Connect() {
+  const url = useStudioState().studio?.connectUrl;
   const [picked, setPicked] = useState(APPS[0]!);
   return (
-    <section className="studio-connect" aria-labelledby="connect">
-      <h2 id="connect">Use it in your chat</h2>
-      <p>Connect Libertino once, and then just say what you want. For example: “Make a 6-second video of my coffee shop at sunrise, with soft music.”</p>
+    <div className="studio-page studio-connect">
+      <div className="studio-head"><div>
+        <h1>Connect your chat</h1>
+        <p>Connect Libertino once, and then just say what you want. For example: “Make a 6-second video of my coffee shop at sunrise, with soft music.”</p>
+      </div></div>
+      <section className="card" aria-label="How to connect">
       {url ? <Copy text={url} label="Copy the address" /> : <span className="studio-copy" />}
       <div className="studio-apps" role="tablist" aria-label="Where you chat">
         {APPS.map((app) => (
@@ -62,6 +67,7 @@ export function Connect({ url }: { url: string | undefined }) {
         {picked.steps(url ?? '').map((step, i) => <li key={`${picked.id}${i}`}>{step}</li>)}
       </ol>
       {picked.note ? <p className="studio-note">{picked.note}</p> : null}
-    </section>
+      </section>
+    </div>
   );
 }

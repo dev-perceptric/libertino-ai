@@ -1,4 +1,4 @@
-import type { Creation, CreationList, CreditAmount, RedirectResponse, StudioInfo } from '@libertino/contracts';
+import type { Creation, CreationList, CreditAmount, CreditHistory, RedirectResponse, StudioInfo } from '@libertino/contracts';
 import { PAYMENT_FAILED } from './billingClient';
 
 // Talks to the gateway's studio routes: the balance, top-ups, the gallery and uploads.
@@ -20,6 +20,9 @@ export const read = async <T>(path: string, token: string): Promise<T | null> =>
 export const getStudio = (token: string) => read<StudioInfo>('/v1/studio', token);
 
 export const getCreations = (token: string, before?: string) => read<CreationList>(`/v1/studio/creations${before ? `?before=${encodeURIComponent(before)}` : ''}`, token);
+
+// The newest lines with the chart, or the older lines after `before`.
+export const getCreditHistory = (token: string, before?: string) => read<CreditHistory>(`/v1/studio/credits${before ? `?before=${encodeURIComponent(before)}` : ''}`, token);
 
 // What went wrong, in words to show. Null once it's gone.
 export const problemOf = async (res: Response | null, otherwise: string): Promise<string | null> =>

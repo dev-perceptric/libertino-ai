@@ -51,4 +51,20 @@ export type StudioInfo = {
   connectUrl: string;
 };
 
+// One change to the balance. What was made is known until its creation is deleted.
+export type CreditLine = {
+  id: string;
+  kind: 'purchase' | 'spend' | 'refund' | 'reversal';
+  // Below zero when credits went out.
+  credits: number;
+  at: string;
+  made: { kind: CreationKind; source: Creation['source']; model: string | null } | null;
+  way: 'card' | 'crypto' | null;
+};
+
+export const USAGE_DAYS = 30;
+// `used` holds what was spent over the last USAGE_DAYS, by the hour, so each person can see it in their own days. Things that
+// failed and gave their credits back aren't in it.
+export type CreditHistory = { lines: CreditLine[]; next: string | null; used: { at: string; credits: number }[] };
+
 export type CreationList = { creations: Creation[]; next: string | null };

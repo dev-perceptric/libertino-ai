@@ -119,7 +119,7 @@ export const createPortalRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) 
   if (!deps.config.billing.stripe) return unavailable(c);
   const customer = await deps.billing.customerFor(c.get('userId'));
   if (!customer) return c.json({ error: 'no_subscription' }, HTTP.notFound);
-  const back = c.req.query('from') === 'studio' ? `${deps.config.billing.appUrl}/studio` : chatUrl(deps);
+  const back = c.req.query('from') === 'studio' ? `${deps.config.billing.appUrl}/studio/social` : chatUrl(deps);
   return redirectOrFail(c, deps, async () => {
     const session = await stripeCall(deps, '/billing_portal/sessions', { customer, return_url: back });
     return String(session.url);
@@ -149,7 +149,7 @@ export const createCreditsRoute = (deps: AppDeps): Handler<AuthEnv> => async (c)
   const { stripe, nowpayments, appUrl, apiUrl } = deps.config.billing;
   if (!deps.studio || !(way === 'card' ? stripe : nowpayments)) return unavailable(c);
   const checkoutId = await deps.credits.createCheckout(c.get('userId'), way === 'card' ? 'stripe' : 'nowpayments', dollars);
-  const [thanks, back] = [`${appUrl}/studio?paid=1`, `${appUrl}/studio`];
+  const [thanks, back] = [`${appUrl}/studio/credits?paid=1`, `${appUrl}/studio/credits`];
   const words = `${dollars * CREDITS_PER_DOLLAR} credits`;
   if (way === 'card') {
     return redirectOrFail(c, deps, async () => {

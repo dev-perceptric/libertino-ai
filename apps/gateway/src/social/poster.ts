@@ -11,7 +11,10 @@ const BUSY = 429;
 const BUSY_TRIES = 4;
 const MAX_WAIT_S = 5;
 const PAGE = 100;
-const MAX_PAGES = 5;
+// Forty posts on thirty accounts each make twelve pages of results.
+const MAX_PAGES = 12;
+// Ids travel in the address, which can only be so long.
+const IDS_AT_ONCE = 40;
 const MAX_PROBLEM = 300;
 // How deep to look for numbers in a network's own report.
 const METRIC_DEPTH = 3;
@@ -109,6 +112,12 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch, ga
     return found;
   };
 
+  const allOf = async (path: string, filter: string, ids: string[]): Promise<any[]> => {
+    const found: any[] = [];
+    for (let i = 0; i < ids.length; i += IDS_AT_ONCE) found.push(...(await all(path, ids.slice(i, i + IDS_AT_ONCE).map((id) => [filter, id]))));
+    return found;
+  };
+
   return {
     accounts: async (ref) => (await all('/social-accounts', [['external_id', ref], ['status', 'connected']]))
       // Checked again here, so a filter that changes over there can never show someone else's account.
@@ -131,13 +140,13 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch, ga
       external_id: post.ref, caption: post.caption, social_accounts: post.accountIds, scheduled_at: post.at?.toISOString() ?? null,
       media: post.media.map((url) => ({ url })), platform_configurations: post.networks,
     })).id),
-    posts: async (refs) => (refs.length === 0 ? [] : (await all('/social-posts', refs.map((ref) => ['external_id', ref])))
+    posts: async (refs) => (await allOf('/social-posts', 'external_id', refs))
       .filter((p) => refs.includes(p.external_id))
-      .map((p) => ({ id: String(p.id), ref: p.external_id, status: p.status, caption: String(p.caption ?? ''), accounts: (p.social_accounts ?? []).map(toAccount) }))),
+      .map((p) => ({ id: String(p.id), ref: p.external_id, status: p.status, caption: String(p.caption ?? ''), accounts: (p.social_accounts ?? []).map(toAccount) })),
     cancel: async (id) => { await call('DELETE', `/social-posts/${encodeURIComponent(id)}`); },
-    results: async (postIds) => (postIds.length === 0 ? [] : (await all('/social-post-results', postIds.map((id) => ['post_id', id])))
+    results: async (postIds) => (await allOf('/social-post-results', 'post_id', postIds))
       .filter((r) => postIds.includes(r.post_id))
-      .map((r) => ({ postId: r.post_id, accountId: String(r.social_account_id), ok: r.success === true, url: r.platform_data?.url ?? null, problem: r.success ? null : wordsOf(r.error) ?? 'The network turned it down.' }))),
+      .map((r) => ({ postId: r.post_id, accountId: String(r.social_account_id), ok: r.success === true, url: r.platform_data?.url ?? null, problem: r.success ? null : wordsOf(r.error) ?? 'The network turned it down.' })),
     numbers: async (accountId, limit) => ((await call('GET', `/social-account-feeds/${encodeURIComponent(accountId)}?${new URLSearchParams({ expand: 'metrics', limit: String(limit) })}`))?.data ?? [])
       .map((p: any) => {
         const metrics: Record<string, number> = {};

@@ -18,10 +18,10 @@ import type { StudioStore } from './studio/store.js';
 import type { Studio } from './studio/studio.js';
 import { MAX_UPLOAD_BYTES } from './studio/studio.js';
 import type { Media } from './studio/media.js';
-import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createSocialPlanRoute, createSocialRoute } from './social/routes.js';
+import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createSocialPlanRoute, createSocialPostsRoute, createSocialRoute } from './social/routes.js';
 import type { Social } from './social/social.js';
 import type { SocialStore } from './social/store.js';
-import { createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
+import { createCreditHistoryRoute, createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
 import { createMcpRoute, createMetadataRoute, RESOURCE_METADATA_PATH } from './studio/mcp.js';
 import {
   createCheckoutRoute,
@@ -143,8 +143,10 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get('/v1/studio/creations', createGalleryRoute(deps));
   app.delete('/v1/studio/creations/:id', createRemoveRoute(deps));
   app.post('/v1/studio/upload', bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: (c) => c.json({ error: 'too_big' }, 413) }), createUploadRoute(deps));
+  app.get('/v1/studio/credits', createCreditHistoryRoute(deps));
   app.post('/v1/studio/credits', createCreditsRoute(deps));
   app.get('/v1/social', createSocialRoute(deps));
+  app.get('/v1/social/posts', createSocialPostsRoute(deps));
   app.post('/v1/social/plan', createSocialPlanRoute(deps));
   app.post('/v1/social/connect', createConnectAccountRoute(deps));
   app.delete('/v1/social/accounts/:id', createDisconnectRoute(deps));

@@ -432,7 +432,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
     }
   };
 
-  const topUp = () => `Credits can be added at ${deps.appUrl}/studio, from $5.`;
+  const topUp = () => `Credits can be added at ${deps.appUrl}/studio/credits, from $5.`;
 
   // ---- Making ----
 

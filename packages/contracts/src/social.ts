@@ -45,6 +45,9 @@ export type SocialInfo = {
   upcoming: SocialPost[];
 };
 
+// The posts of one stretch of the calendar. `more` when there were too many to show them all.
+export type SocialPosts = { posts: SocialPost[]; more: boolean };
+
 export type SocialPlanRequest = { plan: SocialPlanId; extra: number };
 // A new plan leads to a payment page. Changing a plan someone already has answers with no address.
 export type SocialPlanResponse = { url: string | null };

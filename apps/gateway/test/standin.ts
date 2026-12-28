@@ -36,6 +36,6 @@ const studio = createStudio({
 await store.purchase(await store.createCheckout(TEST_USER_ID, 'stripe', 10), TEST_USER_ID, 1000);
 const app = makeTestApp({
   config, studio, media, credits: store, connectAuth: { verify: async () => ({ userId: TEST_USER_ID }) },
-  billingFetch: (async () => Response.json({ url: `${appUrl}/studio?paid=1`, invoice_url: `${appUrl}/studio?paid=1` })) as typeof fetch,
+  billingFetch: (async () => Response.json({ url: `${appUrl}/studio/credits?paid=1`, invoice_url: `${appUrl}/studio/credits?paid=1` })) as typeof fetch,
 });
 serve({ fetch: app.fetch, port: PORT }, () => process.stdout.write(`The stand-in studio is at ${apiUrl}\n`));

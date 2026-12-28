@@ -1,5 +1,5 @@
 import type { Context, Handler } from 'hono';
-import { EXTRA_ACCOUNT_DOLLARS, MAX_EXTRA_ACCOUNTS, NETWORK_IDS, SOCIAL_PLANS, type Network, type SocialInfo, type SocialPlanId, type SocialPlanResponse } from '@libertino/contracts';
+import { EXTRA_ACCOUNT_DOLLARS, MAX_EXTRA_ACCOUNTS, NETWORK_IDS, SOCIAL_PLANS, type Network, type SocialInfo, type SocialPlanId, type SocialPlanResponse, type SocialPosts } from '@libertino/contracts';
 import { z } from 'zod';
 import type { AppDeps } from '../app.js';
 import type { AuthEnv } from '../auth.js';
@@ -25,6 +25,18 @@ const act = async (c: Context<AuthEnv>, deps: AppDeps, work: (social: Social) =>
     if (error instanceof OrderProblem) return c.json({ error: 'problem', message: error.message }, HTTP.unprocessable);
     throw error;
   }
+};
+
+// The calendar asks for the weeks it shows. No month needs more than six of them.
+const DAY_MS = 86_400_000;
+const MAX_CALENDAR_DAYS = 45;
+const RangeSchema = z.object({ from: z.string().datetime(), to: z.string().datetime() }).transform((r) => ({ from: new Date(r.from), to: new Date(r.to) }))
+  .refine(({ from, to }) => to > from && to.getTime() - from.getTime() <= MAX_CALENDAR_DAYS * DAY_MS);
+
+export const createSocialPostsRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const parsed = RangeSchema.safeParse(c.req.query());
+  if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  return act(c, deps, async (social) => c.json(await social.calendar(c.get('userId'), parsed.data.from, parsed.data.to) satisfies SocialPosts));
 };
 
 const ConnectSchema = z.object({
@@ -105,8 +117,8 @@ export const createSocialPlanRoute = (deps: AppDeps): Handler<AuthEnv> => async 
       ...Object.assign({}, ...lines.map((line, i) => priceOf(`line_items[${i}]`, line))),
       client_reference_id: checkoutId,
       'subscription_data[metadata][checkout_id]': checkoutId,
-      success_url: `${appUrl}/studio?plan=1`,
-      cancel_url: `${appUrl}/studio#social`,
+      success_url: `${appUrl}/studio/social?plan=1`,
+      cancel_url: `${appUrl}/studio/social`,
       ...(customer ? { customer } : {}),
     }, checkoutId);
     return c.json({ url: String(session.url) } satisfies SocialPlanResponse);

@@ -101,6 +101,27 @@ describe('credits', () => {
     await store.reverse(id, user, 500);
     expect(await store.balance(user)).toBe(0);
   });
+  it('shows where they went, newest first, and leaves out what was given back', async () => {
+    const start = async (kind: 'image' | 'video', credits: number) => {
+      const s = await store.start({ userId: user, kind, source: 'model', model: 'maker/m-1', credits, costUsd: 1 }, 6);
+      if (!s.ok) throw new Error('did not start');
+      return s.id;
+    };
+    const gone = await start('image', 7);
+    await store.finish(gone, { file: 'gone', mime: 'image/png', bytes: 1, seconds: null, width: 1, height: 1 }, 1);
+    await store.remove(user, gone);
+    await store.fail(await start('video', 90), 'x');
+    const heard = await store.charge(user, 3);
+    expect(heard.ok).toBe(true);
+    const lines = await store.lines(user, { limit: 10 });
+    const video = { kind: 'video', source: 'model', model: 'maker/m-1' };
+    expect(lines.map((l) => [l.kind, l.credits, l.made, l.way])).toEqual([
+      ['spend', -3, null, null], ['refund', 90, video, null], ['spend', -90, video, null], ['spend', -7, null, null], ['purchase', START, null, 'card'],
+    ]);
+    expect((await store.lines(user, { limit: 2, before: lines[1].id })).map((l) => l.id)).toEqual([lines[2].id, lines[3].id]);
+    expect((await store.used(user, 30)).reduce((n, h) => n + h.credits, 0)).toBe(10);
+    expect(await store.lines('someone else', { limit: 10 })).toEqual([]);
+  });
   it('balances always equal the sum of their entries', async () => {
     const rows = await sql`select b.user_id from credit_balances b join (select user_id, sum(credits) as total from credit_entries group by 1) e using (user_id) where b.credits <> e.total`;
     expect(rows).toHaveLength(0);
@@ -199,7 +220,7 @@ describe('making', () => {
   it('says how much is missing when credits run short, without asking the safety check', async () => {
     const { studio, guard } = setup();
     user = 'user_broke';
-    await expect(studio.start(user, { kind: 'image', prompt: 'x' })).rejects.toThrow(/7 credits and there are 0 left.*app\.test\/studio/);
+    await expect(studio.start(user, { kind: 'image', prompt: 'x' })).rejects.toThrow(/7 credits and there are 0 left.*app\.test\/studio\/credits/);
     await expect(studio.start(user, { kind: 'edit', clips: [{ id: 'x' }] })).rejects.toThrow(OrderProblem);
     expect(guard.checks).toHaveLength(0);
   });

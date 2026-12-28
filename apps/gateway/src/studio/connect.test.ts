@@ -7,7 +7,7 @@ import { Writable } from 'node:stream';
 import { Readable } from 'node:stream';
 import type { Hono } from 'hono';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Creation, CreationList } from '@libertino/contracts';
+import type { Creation, CreationList, CreditHistory } from '@libertino/contracts';
 import { fakeGuard, fakeSafety, makeTestApp, silentLogger, TEST_TOKEN, TEST_USER_ID } from '../../test/fakes.js';
 import { fakeOpenRouter, samples, type Samples } from '../../test/openrouter.js';
 import { setupTestDb } from '../../test/pg.js';
@@ -221,6 +221,18 @@ describe('using it from a chat', () => {
     await client.close();
     expect(logged).toContain('/files/*');
     expect(logged).not.toMatch(/walrus|[0-9a-f]{64}/);
+  });
+});
+
+describe('credits', () => {
+  it('come with their history, a page at a time', async () => {
+    expect(await (await ask('/v1/studio/credits')).json()).toEqual({ lines: [], next: null, used: [] });
+    await db.sql`insert into credit_entries (user_id, kind, ref, credits) select ${TEST_USER_ID}, 'spend', 'line-' || n, -2 from generate_series(1, 25) n`;
+    const first = (await (await ask('/v1/studio/credits')).json()) as CreditHistory;
+    expect([first.lines.length, first.used.reduce((n, h) => n + h.credits, 0)]).toEqual([24, 50]);
+    const second = (await (await ask(`/v1/studio/credits?before=${first.next}`)).json()) as CreditHistory;
+    expect([second.lines.length, second.next, second.used]).toEqual([1, null, []]);
+    expect((await app.request('/v1/studio/credits')).status).toBe(401);
   });
 });
 

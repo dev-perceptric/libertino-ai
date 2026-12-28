@@ -216,6 +216,33 @@ describe('posting', () => {
   });
 });
 
+describe('the calendar', () => {
+  beforeEach(() => subscribe('creator'));
+
+  it('shows the posts of the days asked for, and only the person’s own', async () => {
+    const x = await join('x');
+    const [second, first] = [await social.post(USER, { caption: 'Second', accounts: [x], at: later(6).toISOString() }), await social.post(USER, { caption: 'First', accounts: [x], at: later(5).toISOString() })];
+    const stopped = await social.post(USER, { caption: 'Stopped', accounts: [x], at: later(5).toISOString() });
+    await social.cancel(USER, stopped.id);
+    await social.post(USER, { caption: 'Later', accounts: [x], at: later(40).toISOString() });
+    const { posts, more } = await social.calendar(USER, later(1), later(30));
+    expect(posts.map((p) => p.id)).toEqual([first.id, second.id]);
+    expect(more).toBe(false);
+    expect(await social.calendar('other', later(1), later(30))).toEqual({ posts: [], more: false });
+  });
+  it('asks Post for Me in batches, and says when a month has too many', async () => {
+    const x = await join('x');
+    await db.sql`insert into social_posts (user_id, accounts, goes_out_at) select ${USER}, 1, ${later(3)} from generate_series(1, 151)`;
+    for (const { id } of await db.sql<{ id: string }[]>`select id from social_posts`) {
+      pfm.posts.push({ id: `sp_${id}`, external_id: id, status: 'scheduled', caption: '', social_accounts: pfm.accounts.filter((a) => a.id === x) });
+    }
+    pfm.sent.length = 0;
+    const { posts, more } = await social.calendar(USER, later(1), later(5));
+    expect([posts.length, more]).toEqual([150, true]);
+    expect(pfm.sent.map((s) => s.query.getAll('external_id').length)).toEqual([40, 40, 40, 30]);
+  });
+});
+
 describe('tidying', () => {
   it('stops waiting posts once the plan ends, and signs accounts out a month later', async () => {
     await subscribe('creator');
@@ -256,7 +283,7 @@ describe('the page and Stripe', () => {
     expect(await (await ask('POST', '/v1/social/plan', { plan: 'agency', extra: 4 })).json()).toEqual({ url: 'https://pay.test/1' });
     expect(calls.at(-1)!.form).toMatchObject({
       mode: 'subscription', 'line_items[0][price_data][product]': 'libertino-agency', 'line_items[0][price_data][unit_amount]': '5900', 'line_items[0][quantity]': '1',
-      'line_items[1][price_data][product]': 'libertino-extra-account', 'line_items[1][price_data][unit_amount]': '300', 'line_items[1][quantity]': '4', success_url: 'https://app.test/studio?plan=1',
+      'line_items[1][price_data][product]': 'libertino-extra-account', 'line_items[1][price_data][unit_amount]': '300', 'line_items[1][quantity]': '4', success_url: 'https://app.test/studio/social?plan=1',
     });
     expect(JSON.stringify(calls)).not.toContain(USER);
   });
@@ -292,6 +319,17 @@ describe('the page and Stripe', () => {
     pfm.state.down = true;
     expect(((await (await ask('GET', '/v1/social')).json()) as SocialInfo).accounts).toBeNull();
   });
+  it('answers the calendar, and refuses a stretch that is too long', async () => {
+    await subscribe('creator');
+    const { ask } = setup({});
+    await social.post(USER, { caption: 'Soon', accounts: [await join('x')], at: later(2).toISOString() });
+    const range = (from: Date, to: Date) => `/v1/social/posts?from=${from.toISOString()}&to=${to.toISOString()}`;
+    expect(await (await ask('GET', range(later(0), later(42)))).json()).toMatchObject({ posts: [{ caption: 'Soon' }], more: false });
+    expect((await ask('GET', range(later(0), later(60)))).status).toBe(422);
+    expect((await ask('GET', '/v1/social/posts?from=x')).status).toBe(422);
+    pfm.state.down = true;
+    expect((await ask('GET', range(later(0), later(42)))).status).toBe(422);
+  });
   it('is closed without a Post for Me key', async () => {
     const app = makeTestApp({ config });
     expect(await (await app.request('/v1/social', { headers: { Authorization: `Bearer ${TEST_TOKEN}` } })).json()).toMatchObject({ open: false });
@@ -312,7 +350,7 @@ describe('from a chat', () => {
   it('lists, posts, looks and cancels', async () => {
     const client = await connect(social);
     expect(client.getInstructions()).toContain('wait for a clear yes');
-    expect(await call(client, 'list_accounts')).toContain('https://app.test/studio#social');
+    expect(await call(client, 'list_accounts')).toContain('https://app.test/studio/social');
     await subscribe('creator');
     const x = await join('x');
     expect(await call(client, 'list_accounts')).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);

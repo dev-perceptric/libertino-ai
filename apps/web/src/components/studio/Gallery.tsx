@@ -1,18 +1,18 @@
 'use client';
 import { KEEP_DAYS, type Creation, type CreationKind } from '@libertino/contracts';
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Pixel } from '@/components/Pixel';
+import { useStudioState } from '@/hooks/studioContext';
+import { CONNECT_PATH, CREDITS_PATH } from '@/lib/addresses';
 import { formatDay } from '@/lib/billingClient';
 import { uploadFile, UPLOAD_FAILED } from '@/lib/studioClient';
+import { modelName, nameOf } from './names';
 
-const NAMES: Record<CreationKind, string> = { image: 'Picture', video: 'Video', voice: 'Voice', song: 'Song' };
 const ICONS: Record<CreationKind, string> = { image: 'picture', video: 'next', voice: 'mic', song: 'spark' };
 const SECONDS_PER_MINUTE = 60;
 
 const clock = (seconds: number) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(Math.round(seconds) % SECONDS_PER_MINUTE).padStart(2, '0')}`;
-const titleOf = (c: Creation) => (c.source === 'upload' ? `Your ${NAMES[c.kind].toLowerCase()}` : c.source === 'editor' ? `Edited ${NAMES[c.kind].toLowerCase()}` : NAMES[c.kind]);
-// "google/veo-3.1-lite" reads as "veo 3.1 lite".
-const modelOf = (c: Creation) => c.model?.split('/').at(-1)?.replaceAll('-', ' ');
 
 function Shown({ creation }: { creation: Creation }) {
   const { kind, url, status } = creation;
@@ -21,12 +21,12 @@ function Shown({ creation }: { creation: Creation }) {
     return (
       <a href={url} target="_blank" rel="noreferrer">
         {/* eslint-disable-next-line @next/next/no-img-element -- comes from the gateway as it is */}
-        <img src={url} alt={`${titleOf(creation)} from ${formatDay(creation.createdAt)}`} loading="lazy" />
+        <img src={url} alt={`${nameOf(creation)} from ${formatDay(creation.createdAt)}`} loading="lazy" />
       </a>
     );
   }
-  if (kind === 'video') return <video src={url} controls playsInline preload="metadata" aria-label={titleOf(creation)} />;
-  return <span className="made-wait"><Pixel name={ICONS[kind]} size={36} /><audio src={url} controls preload="metadata" aria-label={titleOf(creation)} /></span>;
+  if (kind === 'video') return <video src={url} controls playsInline preload="metadata" aria-label={nameOf(creation)} />;
+  return <span className="made-wait"><Pixel name={ICONS[kind]} size={36} /><audio src={url} controls preload="metadata" aria-label={nameOf(creation)} /></span>;
 }
 
 function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: string) => Promise<string | null> }) {
@@ -46,8 +46,8 @@ function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: strin
     <li className="made">
       <div className="made-shown"><Shown creation={creation} /></div>
       <div className="made-about">
-        <b>{titleOf(creation)}{creation.seconds ? <span>{clock(creation.seconds)}</span> : null}</b>
-        <small>{[modelOf(creation), price].filter(Boolean).join(', ')}</small>
+        <b>{nameOf(creation)}{creation.seconds ? <span>{clock(creation.seconds)}</span> : null}</b>
+        <small>{[modelName(creation.model), price].filter(Boolean).join(', ')}</small>
         {creation.url ? <small>Kept until {formatDay(creation.expiresAt)}</small> : null}
         {problem ? <small className="error" role="alert">{problem}</small> : null}
       </div>
@@ -67,16 +67,8 @@ function Tile({ creation, onRemove }: { creation: Creation; onRemove: (id: strin
   );
 }
 
-type Props = {
-  gallery: { creations: Creation[]; next: string | null } | null;
-  canAdd: boolean;
-  onAdded: () => Promise<unknown>;
-  onMore: () => Promise<void>;
-  onRemove: (id: string) => Promise<string | null>;
-  withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null>;
-};
-
-export function Gallery({ gallery, canAdd, onAdded, onMore, onRemove, withToken }: Props) {
+export function Gallery() {
+  const { studio, gallery, refresh, more, remove, withToken } = useStudioState();
   const picker = useRef<HTMLInputElement>(null);
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -86,7 +78,7 @@ export function Gallery({ gallery, canAdd, onAdded, onMore, onRemove, withToken 
     setProblem(null);
     try {
       if (!(await withToken((t) => uploadFile(file, t)))) throw new Error(UPLOAD_FAILED);
-      await onAdded();
+      await refresh();
     } catch (e) {
       setProblem(e instanceof Error ? e.message : UPLOAD_FAILED);
     }
@@ -94,13 +86,13 @@ export function Gallery({ gallery, canAdd, onAdded, onMore, onRemove, withToken 
   };
 
   return (
-    <section className="studio-gallery" aria-labelledby="gallery">
+    <section className="studio-page studio-gallery" aria-labelledby="gallery">
       <div className="studio-head">
         <div>
-          <h2 id="gallery">Your gallery</h2>
+          <h1 id="gallery">Your gallery</h1>
           <p>Everything you make in your chats is here for {KEEP_DAYS} days, so please download anything you’d like to keep. Anyone you give a link to can open that file.</p>
         </div>
-        {canAdd ? <button type="button" className="btn btn-line" disabled={adding} onClick={() => picker.current?.click()}><Pixel name="plus" />{adding ? 'Adding…' : 'Add a file'}</button> : null}
+        {studio?.open ? <button type="button" className="btn btn-line" disabled={adding} onClick={() => picker.current?.click()}><Pixel name="plus" />{adding ? 'Adding…' : 'Add a file'}</button> : null}
         <input
           ref={picker}
           type="file"
@@ -116,9 +108,18 @@ export function Gallery({ gallery, canAdd, onAdded, onMore, onRemove, withToken 
         />
       </div>
       {problem ? <p className="error" role="alert">{problem}</p> : null}
-      {gallery?.creations.length ? <ul>{gallery.creations.map((c) => <Tile key={c.id} creation={c} onRemove={onRemove} />)}</ul> : null}
-      {gallery && !gallery.creations.length ? <p className="studio-empty">There’s nothing here yet. Once you’ve added credits and connected your chat, ask for a picture and it will show up here.</p> : null}
-      {gallery?.next ? <button type="button" className="btn btn-line" onClick={() => void onMore()}>Show more</button> : null}
+      {gallery?.creations.length ? <ul>{gallery.creations.map((c) => <Tile key={c.id} creation={c} onRemove={remove} />)}</ul> : null}
+      {gallery && !gallery.creations.length ? (
+        <div className="card studio-empty">
+          <h2>There’s nothing here yet.</h2>
+          <p>Once you’ve added credits and connected your chat, ask for a picture and it will show up here.</p>
+          <div className="studio-pay">
+            <Link href={CONNECT_PATH} className="btn btn-dark">Connect your chat</Link>
+            <Link href={CREDITS_PATH} className="btn btn-line">Add credits</Link>
+          </div>
+        </div>
+      ) : null}
+      {gallery?.next ? <button type="button" className="btn btn-line" onClick={() => void more()}>Show more</button> : null}
     </section>
   );
 }

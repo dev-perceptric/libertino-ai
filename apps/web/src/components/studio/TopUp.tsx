@@ -1,14 +1,14 @@
 'use client';
 import { CREDIT_AMOUNTS, CREDITS_PER_DOLLAR, type CreditAmount, type StudioInfo } from '@libertino/contracts';
 import { useState } from 'react';
+import type { WithToken } from '@/hooks/studioContext';
 import { PAYMENT_FAILED } from '@/lib/billingClient';
+import { count } from '@/lib/numbers';
 import { buyCredits, type PayWay } from '@/lib/studioClient';
 
-type Props = { studio: StudioInfo | null; withToken: <T>(run: (token: string) => Promise<T>) => Promise<T | null> };
+type Props = { studio: StudioInfo | null; withToken: WithToken };
 
-const count = (n: number) => n.toLocaleString('en-US');
-
-export function Balance({ studio, withToken }: Props) {
+export function TopUp({ studio, withToken }: Props) {
   const [dollars, setDollars] = useState<CreditAmount>(CREDIT_AMOUNTS[0]);
   const [opening, setOpening] = useState<PayWay | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -28,14 +28,12 @@ export function Balance({ studio, withToken }: Props) {
   const canPay = studio?.open && (studio.card || studio.crypto);
 
   return (
-    <section className="studio-balance" aria-labelledby="balance">
-      <h1 id="balance">Your credits</h1>
-      <p className="studio-credits"><b>{studio ? count(studio.credits) : '…'}</b> credits</p>
-      <p>One credit is one cent, and your credits don’t expire. You’ll see the price of everything before it’s made.</p>
+    <section className="card" aria-labelledby="add-credits">
+      <h2 id="add-credits">Add credits</h2>
       {canPay ? (
         <>
           <fieldset className="studio-amounts">
-            <legend>Add credits</legend>
+            <legend className="sr-only">Amount</legend>
             {CREDIT_AMOUNTS.map((amount) => (
               <label key={amount}>
                 <input type="radio" name="amount" checked={amount === dollars} onChange={() => setDollars(amount)} />
@@ -48,8 +46,9 @@ export function Balance({ studio, withToken }: Props) {
             {studio.crypto ? <button type="button" className="btn btn-line" disabled={opening !== null} onClick={() => void pay('crypto')}>{opening === 'crypto' ? 'Opening…' : 'Pay with crypto'}</button> : null}
           </div>
         </>
-      ) : studio ? <p className="studio-soon">You’ll be able to add credits here soon.</p> : null}
+      ) : studio ? <p>You’ll be able to add credits here soon.</p> : null}
       {problem ? <p className="error" role="alert">{problem}</p> : null}
+      <p className="studio-note">You pay once and nothing renews. Your credits don’t expire.</p>
     </section>
   );
 }

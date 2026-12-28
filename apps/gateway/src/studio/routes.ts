@@ -3,7 +3,7 @@ import { stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import type { ReadableStream as WebStream } from 'node:stream/web';
 import type { Handler } from 'hono';
-import { CREATION_KINDS, type CreationKind, type CreationList, type StudioInfo } from '@libertino/contracts';
+import { CREATION_KINDS, USAGE_DAYS, type CreationKind, type CreationList, type CreditHistory, type StudioInfo } from '@libertino/contracts';
 import type { AppDeps } from '../app.js';
 import type { AuthEnv } from '../auth.js';
 import { typeOfName, type Media } from './media.js';
@@ -28,6 +28,14 @@ export const createGalleryRoute = (deps: AppDeps): Handler<AuthEnv> => async (c)
   const found = (await deps.studio?.list(c.get('userId'), { limit: PAGE + 1, before: c.req.query('before'), kind: kind as CreationKind | undefined })) ?? [];
   const body: CreationList = { creations: found.slice(0, PAGE), next: found.length > PAGE ? found[PAGE - 1].id : null };
   return c.json(body);
+};
+
+// Where the credits went. It also answers while the studio is closed, because the balance is still there.
+export const createCreditHistoryRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const [userId, before] = [c.get('userId'), c.req.query('before')];
+  // The chart comes with the first page only.
+  const [found, used] = await Promise.all([deps.credits.lines(userId, { limit: PAGE + 1, before }), before ? [] : deps.credits.used(userId, USAGE_DAYS + 1)]);
+  return c.json({ lines: found.slice(0, PAGE), next: found.length > PAGE ? found[PAGE - 1].id : null, used } satisfies CreditHistory);
 };
 
 export const createRemoveRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {

@@ -132,6 +132,8 @@ export const fakeCredits = (): StudioStore => ({
   checkout: async () => null,
   purchase: async () => false,
   reverse: async () => {},
+  lines: async () => [],
+  used: async () => [],
   start: async () => ({ ok: false, reason: 'not_enough', credits: 0 }),
   charge: async () => ({ ok: false, credits: 0 }),
   giveBack: async () => {},

@@ -1,10 +1,8 @@
-'use client';
-import dynamic from 'next/dynamic';
-import './studio.css';
+import type { Metadata } from 'next';
+import { Gallery } from '@/components/studio/Gallery';
 
-// Reads the address and localStorage, so it never renders on the server.
-const StudioView = dynamic(() => import('@/components/studio/StudioView').then((m) => m.StudioView), { ssr: false });
+export const metadata: Metadata = { title: 'Gallery | Libertino' };
 
-export default function StudioPage() {
-  return <StudioView />;
+export default function Page() {
+  return <Gallery />;
 }
