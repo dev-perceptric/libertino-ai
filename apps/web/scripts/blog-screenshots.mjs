@@ -11,9 +11,9 @@ const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const tools = JSON.parse(readFileSync(here('../content/blog-tools.json'), 'utf8'));
 const FOLDER = here('../public/blog/tools/');
 const VIEW = { width: 1280, height: 800 }, SAVED = { width: 1200, height: 750 };
-const AT_ONCE = 4;
+const AT_ONCE = 8, SETTLE = 7000;
 const REFUSE = /^(reject|decline|refuse|deny)( all)?( cookies)?$|^(only |use )?(necessary|essential)( cookies)?( only)?$|^continue without accepting$/i;
-const CLOSE = /^(accept|allow|agree)( all)?( cookies)?$|^(got it|ok|okay|i agree|close|dismiss)!?$/i;
+const CLOSE = /^(accept|allow|agree)( all)?( cookies)?$|^(ok, )?(got it|ok|okay|i agree|close|dismiss)!?$/i;
 
 mkdirSync(FOLDER, { recursive: true });
 const asked = process.argv.slice(2);
@@ -25,6 +25,8 @@ let failed = 0;
 
 const shoot = async (slug) => {
   const page = await context.newPage(), missing = [];
+  // Some opening animations never end when motion is reduced.
+  if (tools[slug].motion) await page.emulateMedia({ reducedMotion: 'no-preference' });
   page.on('requestfailed', (request) => { if (['stylesheet', 'font', 'image'].includes(request.resourceType())) missing.push(new URL(request.url()).hostname); });
   try {
     const answer = await page.goto(tools[slug].url, { waitUntil: 'domcontentloaded', timeout: 45_000 });
@@ -34,7 +36,12 @@ const shoot = async (slug) => {
       const button = page.getByRole('button', { name: words }).first();
       if (await button.isVisible().catch(() => false)) { await button.click({ timeout: 3000 }).catch(() => {}); break; }
     }
-    await page.waitForTimeout(2500);
+    // Offers open a few seconds in, and opening animations need time to finish.
+    await page.waitForTimeout(SETTLE);
+    await page.keyboard.press('Escape');
+    const close = page.locator('[role=dialog] button[aria-label*=close i], [aria-label="Close" i], [aria-label*="close popup" i], [aria-label*="close modal" i], [aria-label*="close dialog" i]');
+    for (const button of await close.all()) if (await button.isVisible().catch(() => false)) await button.click({ timeout: 1500 }).catch(() => {});
+    await page.waitForTimeout(1500);
     const png = (await page.screenshot({ timeout: 30_000 })).toString('base64');
     const webp = await shrink.evaluate(async ([data, { width, height }]) => {
       const image = new Image();
