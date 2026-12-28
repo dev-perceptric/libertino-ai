@@ -55,7 +55,7 @@ const bills = () => `<div class="bills">
 <p class="fine">Prices are for monthly billing in US dollars, from each company’s website on ${new Date(C.PLANS_CHECKED).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}. Each plan has its own allowance, and some include other things, such as a chatbot. If you use one tool all day, its own plan may suit you better.</p>`;
 const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
-const tier = (t) => `<div class="tier ${t.id}"><h3>${t.name}</h3><p class="for">${t.about}</p><p class="price">$${t.dollars}<span> a month</span></p>${go(t.dollars ? `${SIGN_UP}#social` : SIGN_UP, t.dollars ? `Choose ${t.name}` : 'Start with Basic', t.id === 'creator' ? 'dark' : '')}${marked('check', t.points)}</div>`;
+const tier = (t) => `<div class="tier ${t.id}"><h3>${t.name}</h3><p class="for">${t.about}</p><p class="price">$${t.dollars}<span> a month</span></p>${go(t.dollars ? `${SIGN_UP}/social` : SIGN_UP, t.dollars ? `Choose ${t.name}` : 'Start with Basic', t.id === 'creator' ? 'dark' : '')}${marked('check', t.points)}</div>`;
 
 // The blog shares these. There, the homepage's sections are on another page, so home is "/".
 const bar = (home) => `<header class="bar">

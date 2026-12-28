@@ -285,6 +285,22 @@ test('the credits page shows what was used each day and where every credit went'
   await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0);
 });
 
+test('someone who chose a plan on the homepage is still on Social after signing in', async ({ page }) => {
+  const state = await setup(page);
+  state.social.open = true;
+  await page.goto('http://libertino.localhost:3100/');
+  await expect(page.getByRole('link', { name: 'Choose Creator' })).toHaveAttribute('href', '/studio/social');
+  await page.goto('/studio/social');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login\?to=social$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/studio\/social$/);
+  await expect(page.getByRole('button', { name: 'Choose Creator' })).toBeVisible();
+  // Only the studio's own pages can be named.
+  await page.goto('/login?to=https://example.com');
+  await expect(page).toHaveURL('http://app.libertino.localhost:3100/');
+});
+
 test('links to the one long page this used to be lead to the right place', async ({ page }) => {
   const state = await setup(page);
   state.social = onCreator();

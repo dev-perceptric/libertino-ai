@@ -562,7 +562,7 @@ test('the homepage shows at / and leads to the app', async ({ page }) => {
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await page.getByRole('link', { name: 'Describe what you’d like to make' }).click();
   await expect(page).toHaveURL(`${APP}/studio`);
-  await expect(page.getByRole('heading', { name: 'Your credits' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your gallery' })).toBeVisible();
 });
 
 test('on a phone, the model menu fits the screen and the Pro window opens over the chat list', async ({ page }) => {

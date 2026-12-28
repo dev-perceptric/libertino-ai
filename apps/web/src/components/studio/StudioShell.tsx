@@ -8,7 +8,7 @@ import { Pixel } from '@/components/Pixel';
 import { StudioContext } from '@/hooks/studioContext';
 import { useStudio } from '@/hooks/useStudio';
 import { useAccount, type Account } from '@/lib/account';
-import { CONNECT_PATH, CREDITS_PATH, SITE_URL, SOCIAL_PATH, STUDIO_LOGIN, STUDIO_PATH } from '@/lib/addresses';
+import { CONNECT_PATH, CREDITS_PATH, SITE_URL, SOCIAL_PATH, loginFor, STUDIO_PATH } from '@/lib/addresses';
 import { count } from '@/lib/numbers';
 
 type SignedIn = Extract<Account, { status: 'signed-in' }>;
@@ -61,9 +61,10 @@ function Studio({ account, children }: { account: SignedIn; children: ReactNode 
 export function StudioShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const account = useAccount();
+  const here = usePathname();
   useEffect(() => {
-    if (account.status === 'signed-out') router.replace(STUDIO_LOGIN);
-  }, [account.status, router]);
+    if (account.status === 'signed-out') router.replace(loginFor(here));
+  }, [account.status, here, router]);
   // A new person on the same browser starts from an empty page.
   return account.status === 'signed-in' ? <Studio key={account.userId} account={account}>{children}</Studio> : null;
 }
