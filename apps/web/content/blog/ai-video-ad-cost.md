@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-02T12:54-05:00
 checked: 2026-12-27
 related: ai-ugc-ad-cost, best-ai-video-generators-for-ads, ai-video-cost-per-second
+shows: libertino
 ---
 A 15-second AI video ad costs about $3 to $22 to make if you pay for each clip, and the budget we work through below lands at $9.36. Roughly two thirds of that goes on takes that never appear in the ad. Leave them out, as many price examples do, and the same ad looks like it costs $3.26.
 

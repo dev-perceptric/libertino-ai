@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-14T08:30-05:00
 checked: 2026-12-27
 related: freepik-alternatives, openart-pricing, nano-banana-pricing
+shows: magnific
 ---
 Magnific is the new name of Freepik, and its paid plans cost $20, $45, $110 or $280 a month. The company changed its name on April 28, 2026. If you had a Freepik account, it still works: accounts, plans and credits moved over.
 

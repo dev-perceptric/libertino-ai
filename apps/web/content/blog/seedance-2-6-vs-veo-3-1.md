@@ -6,6 +6,7 @@ kind: compare
 published: 2027-01-04T19:44-05:00
 checked: 2026-12-27
 related: seedance-pricing, veo-3-1-pricing, veo-3-1-vs-kling-4-0
+shows: dreamina, google-flow
 ---
 Seedance 2.6 is the stronger model by public ranking and the cheaper one at 720p, where 8 seconds cost $3.64 on our price list against $5.76 for Veo 3.1. At 1080p the prices swap places: $9.03 for Seedance and still $5.76 for Veo. If you don't need the best of either family, Seedance 2.6 Flash and Veo 3.1 Fast both make those 8 seconds at 720p for about $1.45.
 

@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-09T19:08-05:00
 checked: 2026-12-27
 related: ai-image-generator-pricing, pay-as-you-go-ai-image-generator, gpt-image-pricing
+shows: recraft
 ---
 Recraft costs $12 a month for its Basic plan with 1,000 credits, or $10 a month if you pay for a year. You can also buy its models by the file: through Recraft's developer API a standard picture is $0.035 and a standard vector is $0.08. If you make fewer than about 80 vector files a month, paying per file usually comes to less than the cheapest plan. After that, the plan starts to deserve a look.
 

@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-07T10:35-05:00
 checked: 2026-12-27
 related: ai-music-generator-pricing, kling-pricing, suno-vs-lyria
+shows: libertino
 ---
 An AI music video for a three-minute song costs about $7 if you loop a handful of clips, about $73 if every second is a new scene, and about $282 for a fast-cut video with an expensive model. The song is 180 seconds long in all three. What changes the price is how many seconds of video you make, how often you try again, and what a second costs on the model you picked.
 

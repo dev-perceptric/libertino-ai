@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-28T19:14-05:00
 checked: 2026-12-27
 related: midjourney-alternatives, midjourney-vs-nano-banana-3, ai-image-generator-pricing
+shows: midjourney
 ---
 Midjourney costs $10, $30, $60 or $120 a month, and most people who use it for work are best off on the $30 Standard plan. It's the first plan where you can keep making pictures after your monthly allowance runs out. The $10 Basic plan suits someone who makes a small batch now and then, and the two larger plans are mainly for private work, heavy video use and bigger companies.
 

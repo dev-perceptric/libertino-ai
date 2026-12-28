@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-29T15:22-05:00
 checked: 2026-12-27
 related: higgsfield-alternatives, libertino-vs-higgsfield, ai-video-cost-per-second
+shows: higgsfield
 ---
 Higgsfield costs $19 a month for 270 credits, $59 for 1,200 credits, or $129 and up for 3,000 credits or more. In clips, that's about 14, 64 or 160 five-second videos a month with Kling 4.0 in 1080p, and roughly half as many with Seedance 2.5 in 720p. There is a free plan, but it doesn't come with any monthly credits.
 

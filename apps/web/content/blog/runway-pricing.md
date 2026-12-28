@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-28T20:09-05:00
 checked: 2026-12-27
 related: runway-alternatives, higgsfield-vs-runway, ai-video-cost-per-second
+shows: runway
 ---
 Runway has three paid plans for one person: Standard at $15 a month, Pro at $35 and Max at $95. A five-second clip with Gen-4.5, its own video model, costs about $1.44 on Standard, $0.93 on Pro and $0.60 on Max if you use up the plan. Changing five seconds of footage you already have, with Aleph 2.0, costs a little over twice as much.
 

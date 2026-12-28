@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-11T10:43-05:00
 checked: 2026-12-27
 related: canva-ai-pricing, ai-image-generator-pricing, best-ai-image-generator-for-small-business
+shows: adobe-firefly
 ---
 If you already pay Adobe for something, look at your account before you buy Firefly, because some Adobe plans come with a small number of AI credits. If you don't, Firefly has a free version, and paid plans start at $9.99 a month for 2,000 credits. Adobe says that's about 400 pictures or 20 five-second videos.
 

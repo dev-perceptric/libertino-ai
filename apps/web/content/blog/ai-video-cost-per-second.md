@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-03T12:31-05:00
 checked: 2026-12-27
 related: cheapest-ai-video-generator, veo-3-1-pricing, seedance-pricing
+shows: kling-ai, heygen, grok-imagine
 ---
 One second of AI video costs between $0.018 and $0.72 on the 30 models below, at 720p or the nearest size each model offers. Most of them sit between $0.12 and $0.28, so a normal 5-second clip with sound usually comes to somewhere from $0.60 to $1.40.
 

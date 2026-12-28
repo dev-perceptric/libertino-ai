@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-01T09:03-05:00
 checked: 2026-12-27
 related: ai-product-photography-vs-studio, best-ai-product-photography-tools, photoroom-pricing
+shows: photoroom, pebblely
 ---
 AI product photography costs roughly 2 to 55 cents per attempt when you pay by the picture, or about $10 to $59 a month on a subscription. For a store with 20 products and three pictures each, our worked budget comes to $6.96 with retakes included. The same 60 pictures cost about $500 to $3,000 with a photographer you book for a day, and more with a studio that charges by the picture.
 

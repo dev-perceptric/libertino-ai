@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-05T13:00-05:00
 checked: 2026-12-27
 related: elevenlabs-pricing, gemini-tts-pricing, best-ai-voice-generator-for-videos
+shows: elevenlabs, murf, fish-audio
 ---
 A minute of AI voiceover costs between 1 and 17 cents on the 20 voice models in this comparison, and half of them sit at 3 to 5 cents. A human narrator is usually quoted at $30 to $55 per finished minute, often with a minimum of $350 or more for the whole job. The gap is so wide that price rarely settles the question, and we'll come back to that further down.
 

@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-12T19:44-05:00
 checked: 2026-12-27
 related: ai-product-photography-cost, best-ai-product-photography-tools, best-ai-tools-for-shopify-product-photos
+shows: photoroom
 ---
 Photoroom Pro costs about $12.99 a month and lets you export 1,000 finished pictures. For a shop with 50 products and four pictures of each, that's about 6.5 cents a picture. With 500 products and four pictures each you'd need the Max plan at $34.99, and the price falls to about 1.7 cents.
 

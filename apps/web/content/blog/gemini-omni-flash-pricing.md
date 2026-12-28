@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-16T10:46-05:00
 checked: 2026-12-27
 related: veo-3-1-pricing, ai-video-cost-per-second, cheapest-ai-video-generator
+shows: google-flow
 ---
 A 10-second Gemini Omni 1.2 Flash clip at 720p costs $0.70 at Google's developer price, about $0.75 in Google's Flow app on the $4.99 plan, and $1.26 on Libertino, where you pay per clip. The previous version, Omni 1.1 Flash, is listed by Google at a higher price and is being switched off, so 1.2 is the one to look at.
 

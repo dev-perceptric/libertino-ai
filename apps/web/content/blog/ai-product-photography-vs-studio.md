@@ -6,6 +6,7 @@ kind: compare
 published: 2027-01-15T09:41-05:00
 checked: 2026-12-27
 related: ai-product-photography-cost, best-ai-product-photography-tools, best-ai-tools-for-shopify-product-photos
+shows: libertino
 ---
 Book a photo studio for clothes that people wear, for jewelry and texture in close-up, and for the few pictures that represent your brand. Use AI for backgrounds, seasonal scenes and simple packaged products. For 30 pictures, AI comes to about $9 with retakes, and a studio at a listed $35 per photo comes to $1,050.
 

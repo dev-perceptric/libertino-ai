@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-06T07:21-05:00
 checked: 2026-12-27
 related: nano-banana-3-vs-gpt-image-2-6, ai-image-generator-pricing, flux-image-pricing
+shows: chatgpt
 ---
 A square picture from GPT Image 2.6, bought straight from OpenAI by a developer, comes to roughly $0.025 at low quality, $0.043 at medium and $0.053 at high. Those are estimates, because OpenAI charges by the amount of work the model does and has no fixed price per picture. In an app that sells pictures one at a time, you'll see a flat price instead: on ours it's $0.04 for low, $0.15 for medium and $0.47 for high.
 

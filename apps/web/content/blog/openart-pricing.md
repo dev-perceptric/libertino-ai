@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-05T18:36-05:00
 checked: 2026-12-27
 related: krea-pricing, magnific-pricing, social-media-content-cost
+shows: openart
 ---
 OpenArt costs $14, $34, $56 or $240 a month, and if you run a business you should start counting at $34. The $14 Starter plan doesn't include commercial use, so pictures made on it aren't meant for ads, shop pages or client work.
 

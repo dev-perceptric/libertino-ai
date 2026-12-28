@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-02T14:20-05:00
 checked: 2026-12-27
 related: nano-banana-pricing, gpt-image-pricing, pay-as-you-go-ai-image-generator
+shows: recraft, krea, adobe-firefly
 ---
 An AI picture costs anywhere from about 1 cent to just under two dollars at the very top setting, and most business pictures land between 3 and 15 cents. Three things move the price: the model that makes the picture, the size you ask for, and who you buy it from. The third one is easy to miss, because the same model can cost 3 cents from its maker and 7 cents inside an app.
 

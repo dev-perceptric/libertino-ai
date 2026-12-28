@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-13T17:58-05:00
 checked: 2026-12-27
 related: nano-banana-pricing, flux-image-pricing, best-ai-tools-for-shopify-product-photos
+shows: libertino
 ---
 Seedream 5.5 costs $0.02 for a picture up to 1.5K and $0.035 at 2K, when a developer buys it from ByteDance, the company that makes it. Seedream 4.5, which is older, is a flat $0.04. The range runs from about $0.018 for the smallest model, 5.0 Flash, to $0.09 for 5.0 Pro at 2K.
 

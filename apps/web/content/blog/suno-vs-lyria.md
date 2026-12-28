@@ -6,6 +6,7 @@ kind: compare
 published: 2027-01-12T18:09-05:00
 checked: 2026-12-27
 related: suno-pricing, lyria-4-pricing, suno-alternatives
+shows: suno, google-lyria-4
 ---
 Choose Suno if you make songs often, or if you need commercial rights that are written down clearly. Choose Lyria 4 if you need a few songs now and then and would rather pay $0.10 to $0.18 for each one than $10 every month. On which of them sounds better, we can't give you a verdict: we haven't compared them by ear, and we found no public ranking that we'd trust with the question.
 

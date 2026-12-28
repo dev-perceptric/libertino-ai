@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-17T08:44-05:00
 checked: 2026-12-27
 related: synthesia-pricing, ai-voiceover-cost, best-ai-avatar-video-generator
+shows: libertino, heygen, synthesia
 ---
 A 60-second AI explainer video costs about $20 in clips, pictures, voice and music, or about $25 once you've paid for a round of changes. If a presenter talking to the camera is enough, it can be under $8. Explainer studios are in another price class: when a [2026 survey asked 125 companies](https://www.yumyumvideos.com/blog/how-much-does-an-explainer-video-cost/) for a 60-second quote, the median was $9,680, with answers from $2,800 to $27,000.
 

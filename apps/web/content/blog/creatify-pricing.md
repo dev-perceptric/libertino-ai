@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-09T07:33-05:00
 checked: 2026-12-27
 related: arcads-pricing, best-ai-video-generators-for-ads, ai-video-ad-cost
+shows: creatify
 ---
 A 15-second product video with an AI presenter costs between about $0.65 and $1.36 on Creatify, depending on your plan, because it takes around 5 credits and the plans sell credits at different rates. The paid plans start at $15 a month. That's inexpensive for a video ad, provided you make enough of them to use what you've bought.
 

@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-10T15:35-05:00
 checked: 2026-12-27
 related: krea-pricing, midjourney-alternatives, ai-image-generator-pricing
+shows: leonardo-ai
 ---
 Leonardo AI is free for up to 150 tokens a day, and its paid plans cost $12, $30 or $60 a month for 8,500, 25,000 or 60,000 tokens. A token is Leonardo's unit of payment. Each picture or video uses some, and the exact amount is shown on the Generate button before you press it.
 

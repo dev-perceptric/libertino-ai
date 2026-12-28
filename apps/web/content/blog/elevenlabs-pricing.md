@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-04T15:33-05:00
 checked: 2026-12-27
 related: ai-voiceover-cost, elevenlabs-alternatives, best-ai-voice-generator-for-videos
+shows: elevenlabs
 ---
 ElevenLabs costs $6 a month for about 30 minutes of speech, $22 for about 121 minutes and $99 for about 600. There's a free plan with roughly 10 minutes a month, but you can't use what you make on it for business. Once you've used up a paid plan, another minute costs between $0.17 and $0.20.
 

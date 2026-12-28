@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-30T16:26-05:00
 checked: 2026-12-27
 related: heygen-vs-synthesia, heygen-alternatives, best-ai-avatar-video-generator
+shows: heygen
 ---
 HeyGen costs $29 a month for the Creator plan, which gives you 600 credits, and those credits turn into anything from 12 to 150 finished minutes depending on the avatar you pick. That range is the reason HeyGen's pricing confuses people. The plans themselves are simple, but Avatar V uses twelve times the credits of the cheapest Avatar III.
 

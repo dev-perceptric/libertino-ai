@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-11T14:58-05:00
 checked: 2026-12-27
 related: synthesia-alternatives, heygen-vs-synthesia, ai-explainer-video-cost
+shows: synthesia
 ---
 A finished minute of training video on Synthesia costs about $1.09 on the $19 Starter plan and about $1.37 on the $89 Pro plan, if you use all the credits you've paid for. Synthesia counts roughly 100 credits for each minute, so once you know how many minutes your course needs, the rest is division.
 

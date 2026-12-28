@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-16T12:22-05:00
 checked: 2026-12-27
 related: ai-video-cost-per-second, ai-image-generator-pricing, best-image-to-video-ai
+shows: grok-imagine
 ---
 Grok Imagine comes with a paid X subscription. Pictures start on the Plus plan at $8 a month, video is reported to start on Premium at $30, and 1080p video starts on Super at $100. If you'd rather pay for each item, xAI charges developers $0.04 for a picture and $0.14 a second for 720p video on its main model.
 

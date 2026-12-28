@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-08T09:49-05:00
 checked: 2026-12-27
 related: ai-voiceover-cost, elevenlabs-pricing, elevenlabs-alternatives
+shows: google-gemini-tts
 ---
 A minute of speech from Gemini TTS costs between one and three cents, depending on the model. Gemini 3.8 Flash TTS, the one most people should look at first, is about $0.0135 a minute until December 31, 2026, and about $0.027 from January 1, 2027, when Google doubles its price. Gemini 3.8 Flash-Lite TTS goes from about $0.009 to $0.018 on the same day.
 

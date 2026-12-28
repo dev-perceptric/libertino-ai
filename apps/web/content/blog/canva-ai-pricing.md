@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-17T18:25-05:00
 checked: 2026-12-27
 related: adobe-firefly-pricing, best-ai-image-generator-for-small-business, social-media-content-cost
+shows: canva
 ---
 Canva doesn't sell its AI separately at first. It comes with your plan: the free plan has up to 20 AI uses a month, Pro at $18 a month has about ten times that, and Business at $25 per person has about twenty times. If you run out, Canva has an add-on called AI Pass, listed at $100 per person a month.
 

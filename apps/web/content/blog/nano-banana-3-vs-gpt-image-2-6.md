@@ -6,6 +6,7 @@ kind: compare
 published: 2027-01-07T19:15-05:00
 checked: 2026-12-27
 related: gpt-image-pricing, nano-banana-pricing, midjourney-vs-nano-banana-3
+shows: gemini, chatgpt
 ---
 GPT Image 2.6 makes the pictures people prefer, going by public votes, and Nano Banana 3 costs less and goes up to 8K. On the Arena ranking of December 16, 2026, GPT Image 2.6 Sunburst stood 2nd out of 90 models and Nano Banana 3 stood 8th. On our price list, a standard Nano Banana 3 picture is 7 credits ($0.07) and a GPT Image 2.6 picture at medium quality is 15 credits ($0.15).
 

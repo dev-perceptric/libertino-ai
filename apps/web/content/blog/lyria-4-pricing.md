@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-07T13:48-05:00
 checked: 2026-12-27
 related: suno-vs-lyria, suno-pricing, ai-music-generator-pricing
+shows: google-lyria-4
 ---
 Lyria 4 costs $0.10 per song when you order it through an API, and the price is the same for a 45-second song and a five-minute one. There is no monthly plan attached to that price and no free amount on the API. Every new version you ask for is another song on the bill, and that detail decides whether Lyria is cheaper than a music subscription for you.
 

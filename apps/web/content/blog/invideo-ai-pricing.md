@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-15T07:47-05:00
 checked: 2026-12-27
 related: invideo-alternatives, runway-pricing, faceless-youtube-channel-cost
+shows: invideo-ai
 ---
 InVideo AI costs $20 a month for Starter, $60 for Plus and from $150 for Max, and each plan comes with a set number of credits: 400, 2,000 or 5,000. What it doesn't publish is how many credits a finished 60-second video takes, because that depends on the models and footage in it. So the useful question is how many videos you'll get through in a month, and that part you can work out before you pay.
 

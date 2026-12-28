@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-16T07:43-05:00
 checked: 2026-12-27
 related: buffer-alternatives, blotato-pricing, best-ai-social-media-scheduler
+shows: buffer
 ---
 Buffer charges $6 a month for each account you connect on its Essentials plan, which makes 5 accounts $30, 10 accounts $60 and 30 accounts $135. The total for 30 is lower than you'd expect because the price per account drops after the tenth. There's also a free plan for up to 3 accounts, and it's a proper plan with no end date.
 

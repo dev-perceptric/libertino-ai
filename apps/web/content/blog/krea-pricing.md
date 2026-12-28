@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-17T07:13-05:00
 checked: 2026-12-27
 related: openart-pricing, leonardo-ai-pricing, midjourney-alternatives
+shows: krea
 ---
 Krea's paid plans start at $9 a month for 5,000 compute units, and Krea says that's enough for about 200 pictures with Nano Banana 2.1 or about 550 with its own Krea 2 model. That's about 4.5 cents for a Nano Banana picture, provided you use everything you paid for.
 

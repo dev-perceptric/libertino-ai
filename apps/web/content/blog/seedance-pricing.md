@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-27T17:36-05:00
 checked: 2026-12-27
 related: seedance-2-6-vs-veo-3-1, ai-video-cost-per-second, best-image-to-video-ai
+shows: dreamina, capcut
 ---
 A 5-second Seedance clip at 720p costs between $0.69 and $2.28 when you pay per clip on Libertino, depending on which of the seven versions you choose. In Dreamina, the app from Seedance's own maker, the same length on Seedance 2.5 or 2.6 works out at about $1.76 on the $15 plan.
 

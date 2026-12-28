@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import nextConfig from '../next.config';
-import { allPosts, blogPage, livePosts, parsePost, sitemap } from './lib/blog';
+import { allPosts, blogPage, hasPicture, livePosts, parsePost, sitemap, toolIn, TOOLS } from './lib/blog';
 import { APP_URL, SITE_URL } from './lib/addresses';
 
 const posts = allPosts();
@@ -51,6 +51,25 @@ it('every page is whole once all posts are live', () => {
     const html = blogPage(post.slug, last.time)!;
     expect(html, post.slug).toContain('"@type":"FAQPage"');
     expect(html, post.slug).not.toMatch(/\{\{|undefined/);
+  }
+});
+
+it('every post names the tools it is about, and each is on the list', () => {
+  for (const post of posts) {
+    const headings = [...post.body.matchAll(/^###? (\d+\. .+)$/gm)].map((m) => m[1]!);
+    expect(headings.filter((heading) => !toolIn(heading)), post.slug).toEqual([]);
+    expect(post.shows.filter((slug) => !TOOLS[slug]), post.slug).toEqual([]);
+    expect(headings.length + post.shows.length, `${post.slug} needs a numbered list or "shows:"`).toBeGreaterThan(0);
+  }
+});
+
+it('a post shows the homepage of each of its tools once, and two banners', () => {
+  for (const post of livePosts(last.time)) {
+    const html = blogPage(post.slug, last.time)!;
+    const named = [...post.body.matchAll(/^###? (\d+\. .+)$/gm)].map((m) => toolIn(m[1]!)!);
+    const wanted = [...post.shows, ...named].filter(hasPicture).sort();
+    expect([...html.matchAll(/src="\/blog\/tools\/([a-z0-9-]+)\.webp"/g)].map((m) => m[1]!).sort(), post.slug).toEqual(wanted);
+    expect(html.match(/<aside class="promo"/g), post.slug).toHaveLength(2);
   }
 });
 

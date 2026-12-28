@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-17T19:42-05:00
 checked: 2026-12-27
 related: ai-that-creates-and-posts-content, buffer-pricing, best-ai-tools-for-social-media-agencies
+shows: libertino, buffer
 ---
 Social media content costs a small business about $500 to $5,000 a month with an agency or full program, before any paid ads. That range is from [Sprout Social's cost guide](https://sproutsocial.com/insights/social-media-management-cost/), dated April 2026. Freelancers charge about $20 to $150 an hour. Making 20 posts yourself with AI comes to about $20 in credits, plus the hours you put in, which are the real price of doing it yourself.
 

@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-06T14:04-05:00
 checked: 2026-12-27
 related: ai-video-cost-per-second, cheapest-ai-video-generator, kling-pricing
+shows: hailuo-ai
 ---
 Hailuo AI's first paid plan has a list price of $14.99 a month for 1,000 credits, and was reported at $10.50 at the checkout in November 2026. On the older Hailuo 2.3 model that's about 40 clips of 6 seconds at 768p, or roughly $0.37 each at list price. The newer H3 model is priced at around $0.10 a second in 2K, so 5 seconds come to about 50 cents.
 

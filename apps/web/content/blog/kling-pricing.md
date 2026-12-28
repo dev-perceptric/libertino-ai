@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-30T11:57-05:00
 checked: 2026-12-27
 related: veo-3-1-vs-kling-4-0, kling-ai-alternatives, ai-video-cost-per-second
+shows: kling-ai
 ---
 Kling's cheapest paid plan is $6.99 for the first month and $8.80 a month after that, for 660 credits. A 10-second Kling 4.0 clip at 720p is reported to use 100 of those credits, so the plan covers about six clips at roughly $1.33 to $1.47 each. Below four clips a month, paying per clip costs less.
 

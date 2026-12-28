@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-29T09:47-05:00
 checked: 2026-12-27
 related: gemini-omni-flash-pricing, veo-3-1-vs-kling-4-0, ai-video-cost-per-second
+shows: google-flow
 ---
 An 8-second Veo 3.1 clip at 720p with sound costs $3.20 at the developer rate. The same clip is $0.80 on Veo 3.1 Fast and $0.40 on Veo 3.1 Lite. In Flow, Google's own video app, only Lite is left, and a clip works out at about $0.25 on the $4.99 plan.
 

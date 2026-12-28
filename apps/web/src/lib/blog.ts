@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Marked, type Tokens } from 'marked';
 import { SITE_URL } from './addresses';
@@ -15,9 +15,10 @@ type Kind = keyof typeof POST_KINDS;
 
 export type Post = {
   slug: string; title: string; description: string; kind: Kind; published: string | null; time: number; checked: string;
-  minutes: number; body: string; questions: [question: string, answer: string][]; related: string[];
+  minutes: number; body: string; questions: [question: string, answer: string][]; related: string[]; shows: string[];
 };
 
+const list = (words = ''): string[] => words.split(',').map((s) => s.trim()).filter(Boolean);
 const NEVER = Number.POSITIVE_INFINITY;
 
 export const parsePost = (slug: string, source: string): Post => {
@@ -34,7 +35,7 @@ export const parsePost = (slug: string, source: string): Post => {
     slug, title: need('title'), description: need('desc'), kind, published: about.published ?? null, time, checked: need('checked'),
     minutes: Math.max(1, Math.round(parts[2]!.split(/\s+/).length / WORDS_A_MINUTE)), body: body.trim(),
     questions: [...faq.matchAll(/^### (.+)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)].map((m) => [m[1]!.trim(), m[2]!.trim()]),
-    related: (about.related ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    related: list(about.related), shows: list(about.shows),
   };
 };
 
@@ -70,6 +71,36 @@ const headFor = (title: string, description: string, address: string, image: str
   extra,
 ].filter(Boolean).join('\n');
 
+// The homepage of each tool, as a picture. A numbered heading ("### 2. Kling AI") gets the picture of the tool it names,
+// and a post without such a list names its tools in `shows:`. A tool with no picture yet is left out of the page.
+// scripts/blog-screenshots.mjs takes the pictures.
+export type Tool = { name: string; url: string; also?: string[] };
+export const TOOLS = JSON.parse(readFileSync(path.join(CONTENT, 'blog-tools.json'), 'utf8')) as Record<string, Tool>;
+const SLUGS = new Map(Object.entries(TOOLS).flatMap(([slug, tool]) => [tool.name, ...(tool.also ?? [])].map((name) => [name, slug] as const)));
+export const toolIn = (heading: string): string | undefined => SLUGS.get(/^\d+\. (.+)$/.exec(heading)?.[1] ?? '');
+export const hasPicture = (slug: string): boolean => existsSync(path.join(process.cwd(), 'public/blog/tools', `${slug}.webp`));
+const homepage = (slug: string): string => {
+  const { name, url } = TOOLS[slug]!, own = url.startsWith(SITE_URL);
+  return `<figure class="site"><a href="${own ? '/' : esc(url)}"${own ? '' : ' target="_blank" rel="noopener nofollow"'}><img src="/blog/tools/${slug}.webp" alt="The ${esc(name)} website" width="1200" height="750" loading="lazy"></a><figcaption>${esc(name)}, ${new URL(url).hostname.replace(/^www\./, '')}</figcaption></figure>\n`;
+};
+
+// Two banners inside each post, besides the one at the foot of every page.
+const BANNERS: Record<Kind, [title: string, text: string]> = {
+  pricing: ['Pay for what you make, not for the month', 'Libertino starts at $5 with no subscription. You see the price before anything runs, and credits don’t expire.'],
+  best: ['Try several models on one balance', 'Ask for a picture, a video, a voice or a song in the chat you already use. Start with $5, no subscription.'],
+  alternatives: ['Try several models on one balance', 'Ask for a picture, a video, a voice or a song in the chat you already use. Start with $5, no subscription.'],
+  compare: ['See for yourself with your own idea', 'Libertino has more than 200 AI models on one balance. Start with $5, no subscription, and see every price first.'],
+};
+const LAST_BANNER: [string, string] = ['Make your first one today', 'Connect Libertino to Claude, ChatGPT or another chat, then say what you want. You see the price before you agree to it.'];
+const banner = ([title, text]: [string, string]): string => `<aside class="promo" aria-label="Libertino"><div><b>${title}</b><p>${text}</p></div><a href="/studio" class="btn">Start creating</a></aside>\n`;
+// In a list of tools the first banner comes after the third tool. Elsewhere it comes before the third section.
+const withBanner = (article: string, kind: Kind): string => {
+  const at = article.search(/<h[23] id="[^"]+">4\. /);
+  const sections = [...article.matchAll(/<h2 /g)].map((m) => m.index);
+  const place = at > 0 ? at : (sections[2] ?? sections.at(-1) ?? article.length);
+  return article.slice(0, place) + banner(BANNERS[kind]) + article.slice(place);
+};
+
 const writer = (live: Set<string>) => {
   const seen = new Map<string, number>();
   const markdown = new Marked({ gfm: true });
@@ -78,7 +109,8 @@ const writer = (live: Set<string>) => {
       heading({ tokens, depth, text }: Tokens.Heading) {
         const base = headingId(text), times = (seen.get(base) ?? 0) + 1;
         seen.set(base, times);
-        return `<h${depth} id="${times > 1 ? `${base}-${times}` : base}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+        const tool = toolIn(text);
+        return `<h${depth} id="${times > 1 ? `${base}-${times}` : base}">${this.parser.parseInline(tokens)}</h${depth}>\n${tool && hasPicture(tool) ? homepage(tool) : ''}`;
       },
       link({ href, tokens }: Tokens.Link) {
         const words = this.parser.parseInline(tokens), post = /^\/blog\/([a-z0-9-]+)\/?(#.*)?$/.exec(href);
@@ -100,7 +132,9 @@ const relatedTo = (post: Post, live: Post[]): Post[] => {
 
 const renderPost = (post: Post, live: Post[]): string => {
   const write = writer(new Set(live.map((other) => other.slug)));
-  const article = write(post.body);
+  const shown = post.shows.filter(hasPicture).map(homepage), text = write(post.body), start = text.indexOf('<h2 ');
+  const sites = shown.length > 1 ? `<div class="sites">${shown.join('')}</div>` : shown.join('');
+  const article = withBanner(start < 0 ? text + sites : text.slice(0, start) + sites + text.slice(start), post.kind) + banner(LAST_BANNER);
   const jump = [...article.matchAll(/<h([23]) id="([^"]+)">(.*?)<\/h\1>/g)]
     .filter(([, level, , words]) => level === '2' || /^\d+\. /.test(words!))
     .map(([, level, id, words]) => `<li${level === '3' ? ' class="in"' : ''}><a href="#${id}">${words!.replace(/<[^>]+>/g, '')}</a></li>`).join('');

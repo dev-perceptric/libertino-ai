@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-16T15:35-05:00
 checked: 2026-12-27
 related: lyria-4-pricing, suno-pricing, best-ai-song-generator
+shows: suno, elevenlabs-music
 ---
 One finished AI song costs somewhere between $0.07 and $3, depending on the tool and on how much of your plan you use. Google's Lyria 4 is $0.10 a song if you order it through the API. Suno's $10 plan works out to $0.50 for each song you're allowed to download. At the top end, some background-music plans come to $2 or $3 a track because they include only ten or twenty downloads.
 

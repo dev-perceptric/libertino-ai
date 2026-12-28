@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-15T16:18-05:00
 checked: 2026-12-27
 related: suno-alternatives, suno-vs-lyria, ai-music-generator-pricing
+shows: suno
 ---
 Suno Pro costs $10 a month and makes about 500 songs, of which you can download 20. Premier is $30 for about 2,000 songs and 60 downloads, and the new Platinum plan is $120 for about 3,000 songs and 120 downloads. The free plan makes around ten songs a day for personal use, with no downloads by the latest reports.
 

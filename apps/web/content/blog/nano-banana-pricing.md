@@ -6,6 +6,7 @@ kind: pricing
 published: 2026-12-31T12:29-05:00
 checked: 2026-12-27
 related: nano-banana-3-vs-gpt-image-2-6, ai-image-generator-pricing, seedream-pricing
+shows: gemini
 ---
 Nano Banana 3 costs $0.0336 for a 1K picture and $0.113 for a 4K one when a developer buys it from Google. Older versions cost the same or more: Nano Banana 2 is $0.067 at 1K, and Nano Banana Pro is $0.134. If you'd rather not deal with Google's developer side, you can use Nano Banana inside the Gemini app, starting at $0, or buy it by the picture from a service like ours.
 

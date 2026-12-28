@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-17T16:30-05:00
 checked: 2026-12-27
 related: best-ai-voice-generator-for-videos, ai-voiceover-cost, invideo-ai-pricing
+shows: libertino, elevenlabs, invideo-ai
 ---
 A faceless YouTube channel that publishes eight videos a month costs roughly $22 to $319 a month in AI tools, with about $90 as a reasonable middle. Hiring people for all of it runs from about $400 to $3,200 a month, based on guides that put one finished video at $50 to $400. Both figures leave out the hours you spend yourself, and on the AI route there are plenty of them.
 

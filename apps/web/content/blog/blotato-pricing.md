@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-13T14:14-05:00
 checked: 2026-12-27
 related: libertino-vs-blotato, blotato-alternatives, buffer-pricing
+shows: blotato
 ---
 Blotato costs $29 a month for 5 connected accounts, $97 for 50 accounts, or $197 for 100. Those are the plans that have been on sale since November 24, 2026, and they're billed monthly only, so there is no cheaper yearly price waiting behind a switch.
 

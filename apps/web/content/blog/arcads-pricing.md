@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-12T12:51-05:00
 checked: 2026-12-27
 related: arcads-alternatives, ai-ugc-ad-cost, creatify-pricing
+shows: arcads
 ---
 One AI ad on Arcads costs about $11 on the monthly Starter and Creator plans, and a little over $9 on Pro. You can work that out because Arcads charges the same amount for every talking video, 800 credits for anything up to two minutes long. The harder part is finding the plan prices, since Arcads doesn't show dollars on its public website until you've signed up.
 

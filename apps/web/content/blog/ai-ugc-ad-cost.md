@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-14T12:54-05:00
 checked: 2026-12-27
 related: best-ai-ugc-video-generator, arcads-pricing, ai-video-ad-cost
+shows: creatify, arcads, heygen, billo
 ---
 An AI UGC ad of 30 seconds costs about $12 the first time and about $6 for each new script with the same presenter, going by the budget below. Subscription tools work out at anywhere from about $3 to $12 per ad. A human creator typically charges $150 to $350 for a video, according to several 2026 price guides, and beginners start around $75.
 

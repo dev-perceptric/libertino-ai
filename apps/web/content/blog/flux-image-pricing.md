@@ -6,6 +6,7 @@ kind: pricing
 published: 2027-01-10T11:41-05:00
 checked: 2026-12-27
 related: ai-image-generator-pricing, seedream-pricing, gpt-image-pricing
+shows: libertino, krea
 ---
 FLUX 3.1 Image costs $0.015 for a 1K picture in Fast mode and $0.03 in Quality mode, at the developer prices of its maker, Black Forest Labs. At 4K those become $0.11 and $0.28. The version before it, FLUX 3, is $0.048 at 1K and $0.607 at 4K, so with FLUX the newest model is also the one with the lower bill.
 
