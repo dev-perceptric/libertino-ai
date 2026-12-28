@@ -3,7 +3,7 @@ title: How Much Does an AI Explainer Video Cost?
 desc: A 60-second AI explainer video costs about $20 to $25 in credits, against a studio median of $9,680. A scene-by-scene budget with retakes and one revision.
 keyword: ai explainer video cost
 kind: pricing
-published: 2027-01-17T08:44-05:00
+published: 2027-01-22T11:20-05:00
 checked: 2026-12-27
 related: synthesia-pricing, ai-voiceover-cost, best-ai-avatar-video-generator
 shows: libertino, heygen, synthesia

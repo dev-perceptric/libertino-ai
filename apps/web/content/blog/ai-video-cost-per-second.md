@@ -3,7 +3,7 @@ title: AI Video Cost per Second: 30 Models Compared
 desc: AI video cost per second for 30 models in one table, from $0.018 to $0.72, with the size, the sound and the price of a 5-second clip for each one.
 keyword: ai video cost per second
 kind: pricing
-published: 2027-01-03T12:31-05:00
+published: 2027-01-05T20:03-05:00
 checked: 2026-12-27
 related: cheapest-ai-video-generator, veo-3-1-pricing, seedance-pricing
 shows: kling-ai, heygen, grok-imagine

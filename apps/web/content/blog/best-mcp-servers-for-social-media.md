@@ -3,7 +3,7 @@ title: 7 Best MCP Servers for Social Media Posting in 2027
 desc: 7 MCP servers that schedule social posts from Claude or ChatGPT, with networks, limits and the price for 5, 10 and 30 accounts. Five accounts cost $20 to $30.
 keyword: best mcp servers for social media
 kind: best
-published: 2027-01-03T08:06-05:00
+published: 2027-01-04T19:07-05:00
 checked: 2026-12-27
 related: best-ai-social-media-scheduler, ai-that-creates-and-posts-content, libertino-vs-blotato
 ---

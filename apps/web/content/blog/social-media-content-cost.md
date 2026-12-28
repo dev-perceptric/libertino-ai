@@ -3,7 +3,7 @@ title: How Much Does Social Media Content Cost for a Small Business?
 desc: Social media content for a small business costs $500 to $5,000 a month with an agency, or about $20 in AI credits plus your time. 20 posts, fully priced.
 keyword: social media content cost
 kind: pricing
-published: 2027-01-17T19:42-05:00
+published: 2027-01-22T21:33-05:00
 checked: 2026-12-27
 related: ai-that-creates-and-posts-content, buffer-pricing, best-ai-tools-for-social-media-agencies
 shows: libertino, buffer

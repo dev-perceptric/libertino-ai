@@ -3,7 +3,7 @@ title: Lyria 4 Pricing: What a Full Song Costs
 desc: Lyria 4 costs $0.10 per song through Google's API, whatever the length up to 5 minutes. See the bill for 5, 20 and 100 songs a month next to a Suno plan.
 keyword: lyria 4 pricing
 kind: pricing
-published: 2027-01-07T13:48-05:00
+published: 2027-01-10T18:00-05:00
 checked: 2026-12-27
 related: suno-vs-lyria, suno-pricing, ai-music-generator-pricing
 shows: google-lyria-4

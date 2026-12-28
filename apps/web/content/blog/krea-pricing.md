@@ -3,7 +3,7 @@ title: Krea Pricing: What the Compute Units Buy
 desc: Krea pricing starts at $9 a month for 5,000 compute units, about 200 Nano Banana 2.1 pictures. See what each plan makes in pictures and clips.
 keyword: krea pricing
 kind: pricing
-published: 2027-01-17T07:13-05:00
+published: 2027-01-22T08:16-05:00
 checked: 2026-12-27
 related: openart-pricing, leonardo-ai-pricing, midjourney-alternatives
 shows: krea

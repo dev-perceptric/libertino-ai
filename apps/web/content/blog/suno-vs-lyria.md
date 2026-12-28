@@ -3,7 +3,7 @@ title: Suno vs Lyria 4: Price, Song Rights and Which to Pick
 desc: Suno vs Lyria 4 compared: $10 a month for 20 downloads or $0.10 to $0.18 a song. Price, length, editing and rights, plus a fair test for your own ears.
 keyword: suno vs lyria
 kind: compare
-published: 2027-01-12T18:09-05:00
+published: 2027-01-16T09:03-05:00
 checked: 2026-12-27
 related: suno-pricing, lyria-4-pricing, suno-alternatives
 shows: suno, google-lyria-4

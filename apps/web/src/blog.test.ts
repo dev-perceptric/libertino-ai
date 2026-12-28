@@ -39,9 +39,11 @@ it('every link between posts leads to a post, and every post has its cover', () 
   }
 });
 
-it('posts go out four or five a day, never two at once', () => {
-  const byDay = Object.values(Object.groupBy(scheduled, (post) => post.published!.slice(0, 10))).map((list) => list!.length);
-  expect(byDay.every((count) => count === 4 || count === 5), byDay.join()).toBe(true);
+it('three to five posts go out every day, never two at once', () => {
+  const days = Object.groupBy(scheduled, (post) => post.published!.slice(0, 10)), byDay = Object.values(days).map((list) => list!.length);
+  expect(byDay.every((count) => count >= 3 && count <= 5), byDay.join()).toBe(true);
+  const dates = Object.keys(days).map((date) => Date.parse(date));
+  expect(dates.slice(1).every((date, i) => date - dates[i]! === 24 * 60 * MINUTE), 'a day has no post').toBe(true);
   const gaps = scheduled.slice(1).map((post, i) => post.time - scheduled[i]!.time);
   expect(Math.min(...gaps)).toBeGreaterThanOrEqual(30 * MINUTE);
 });

@@ -3,7 +3,7 @@ title: 7 Best AI Video Generators That Work in Claude
 desc: 7 AI video generators you can use inside Claude, with the price of one 5-second Kling 4.0 clip on each, from about $1.32 to $2.12, and which plan you need.
 keyword: ai video generator for claude
 kind: best
-published: 2027-01-09T13:52-05:00
+published: 2027-01-13T06:01-05:00
 checked: 2026-12-27
 related: best-mcp-servers-for-image-and-video-generation, cheapest-ai-video-generator, ai-image-generator-for-claude
 ---

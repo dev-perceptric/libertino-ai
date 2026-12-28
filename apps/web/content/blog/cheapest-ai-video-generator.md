@@ -3,7 +3,7 @@ title: 7 Cheapest AI Video Generators in 2027
 desc: The cheapest AI video generator depends on how many clips you keep. We rank 7 by price per usable clip, from free in Google Flow to about $1.33 in Kling.
 keyword: cheapest ai video generator
 kind: best
-published: 2027-01-05T11:04-05:00
+published: 2027-01-07T10:22-05:00
 checked: 2026-12-27
 related: ai-video-cost-per-second, pay-as-you-go-ai-video-generator, ai-tools-with-credits-that-never-expire
 ---

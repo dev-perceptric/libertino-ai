@@ -3,7 +3,7 @@ title: InVideo AI Pricing: Minutes, Credits and Plans
 desc: InVideo AI pricing starts at $20 a month for 400 credits. Work out what one finished 60-second video costs on each plan, and what to check first.
 keyword: invideo ai pricing
 kind: pricing
-published: 2027-01-15T07:47-05:00
+published: 2027-01-19T23:27-05:00
 checked: 2026-12-27
 related: invideo-alternatives, runway-pricing, faceless-youtube-channel-cost
 shows: invideo-ai

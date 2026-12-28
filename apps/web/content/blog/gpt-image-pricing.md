@@ -3,7 +3,7 @@ title: GPT Image Pricing: What Each Quality Setting Costs
 desc: GPT Image pricing by quality setting. On GPT Image 2.6, OpenAI's rate works out at about $0.025 for low and $0.053 for high. See every setting and seller.
 keyword: gpt image pricing
 kind: pricing
-published: 2027-01-06T07:21-05:00
+published: 2027-01-08T09:11-05:00
 checked: 2026-12-27
 related: nano-banana-3-vs-gpt-image-2-6, ai-image-generator-pricing, flux-image-pricing
 shows: chatgpt

@@ -3,7 +3,7 @@ title: Recraft Pricing: Plans or Pay per Vector
 desc: Recraft pricing for designers. Plans start at $12 a month, a single vector file costs $0.08 through the API, and there's a break-even point worth knowing.
 keyword: recraft pricing
 kind: pricing
-published: 2027-01-09T19:08-05:00
+published: 2027-01-13T08:49-05:00
 checked: 2026-12-27
 related: ai-image-generator-pricing, pay-as-you-go-ai-image-generator, gpt-image-pricing
 shows: recraft

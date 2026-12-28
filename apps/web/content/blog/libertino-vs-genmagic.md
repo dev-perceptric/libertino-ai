@@ -3,7 +3,7 @@ title: Libertino vs GenMagic: Models, Prices and Posting
 desc: Libertino vs GenMagic compared. GenMagic has 450+ models and charges $0.60 for a clip that's $0.72 with us. Libertino edits and posts. See which fits you.
 keyword: libertino vs genmagic
 kind: compare
-published: 2027-01-12T10:31-05:00
+published: 2027-01-15T19:49-05:00
 checked: 2026-12-27
 related: genmagic-alternatives, libertino-vs-creativeclaw, best-mcp-servers-for-social-media
 shows: libertino, genmagic

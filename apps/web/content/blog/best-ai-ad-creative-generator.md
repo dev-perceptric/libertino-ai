@@ -3,7 +3,7 @@ title: 8 Best AI Ad Creative Generators in 2027
 desc: Compare 8 AI ad creative generators on one job: 20 versions of a coffee ad in 5 sizes. See which plans cover all 100 files, and where they cost $2.
 keyword: best ai ad creative generator
 kind: best
-published: 2027-01-09T12:32-05:00
+published: 2027-01-12T16:05-05:00
 checked: 2026-12-27
 related: best-ai-video-generators-for-ads, canva-ai-pricing, best-ai-image-generator-for-small-business
 ---

@@ -3,7 +3,7 @@ title: 6 Best AI Image Generators That Work in Claude
 desc: Claude needs a connector to make pictures. Compare 6 AI image generators for Claude, with prices from about 6 to 12 cents a picture and five free ways to start.
 keyword: ai image generator for claude
 kind: best
-published: 2027-01-08T10:59-05:00
+published: 2027-01-11T21:34-05:00
 checked: 2026-12-27
 related: best-claude-connectors-for-creative-work, ai-video-generator-for-claude, best-mcp-servers-for-image-and-video-generation
 ---

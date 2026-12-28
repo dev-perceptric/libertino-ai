@@ -3,7 +3,7 @@ title: Seedance 2.6 vs Veo 3.1: Quality and Price Compared
 desc: Seedance 2.6 vs Veo 3.1 compared on price, length and rankings. Eight seconds cost $3.64 or $5.76 at 720p, but Veo is the cheaper one at 1080p.
 keyword: seedance 2.6 vs veo 3.1
 kind: compare
-published: 2027-01-04T19:44-05:00
+published: 2027-01-06T22:18-05:00
 checked: 2026-12-27
 related: seedance-pricing, veo-3-1-pricing, veo-3-1-vs-kling-4-0
 shows: dreamina, google-flow

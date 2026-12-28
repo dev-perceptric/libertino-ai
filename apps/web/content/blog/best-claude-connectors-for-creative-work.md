@@ -3,7 +3,7 @@ title: 8 Best Claude Connectors for Creative Work in 2027
 desc: 8 Claude connectors for pictures, video, voice and design, with what each costs. Canva and Adobe start free, and a small launch kit is about $2.70 in credits.
 keyword: best claude connectors for creative work
 kind: best
-published: 2026-12-29T07:19-05:00
+published: 2026-12-29T11:25-05:00
 checked: 2026-12-27
 related: best-mcp-servers-for-image-and-video-generation, ai-image-generator-for-claude, best-mcp-servers-for-social-media
 ---

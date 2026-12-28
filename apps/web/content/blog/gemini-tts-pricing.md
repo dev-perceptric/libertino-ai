@@ -3,7 +3,7 @@ title: Gemini TTS Pricing: Cost per Minute of Speech
 desc: Gemini TTS pricing in dollars per minute: Gemini 3.8 Flash costs about $0.0135 until December 31, 2026 and $0.027 from January 1. All five models compared.
 keyword: gemini tts pricing
 kind: pricing
-published: 2027-01-08T09:49-05:00
+published: 2027-01-11T12:07-05:00
 checked: 2026-12-27
 related: ai-voiceover-cost, elevenlabs-pricing, elevenlabs-alternatives
 shows: google-gemini-tts

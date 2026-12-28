@@ -3,7 +3,7 @@ title: AI Voiceover Cost per Minute: 20 Voices Compared
 desc: AI voiceover costs 1 to 17 cents a minute across the 20 voices we compared. A human narrator is usually $30 to $55 a minute, often with a $350 minimum.
 keyword: ai voiceover cost
 kind: pricing
-published: 2027-01-05T13:00-05:00
+published: 2027-01-07T11:24-05:00
 checked: 2026-12-27
 related: elevenlabs-pricing, gemini-tts-pricing, best-ai-voice-generator-for-videos
 shows: elevenlabs, murf, fish-audio

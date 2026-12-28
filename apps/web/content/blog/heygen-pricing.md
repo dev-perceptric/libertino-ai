@@ -3,7 +3,7 @@ title: HeyGen Pricing: Plans or Pay per Avatar Video
 desc: HeyGen pricing starts free, then $29 a month for 600 credits. See what one minute of each avatar costs and when paying per video is cheaper.
 keyword: heygen pricing
 kind: pricing
-published: 2026-12-30T16:26-05:00
+published: 2026-12-31T21:03-05:00
 checked: 2026-12-27
 related: heygen-vs-synthesia, heygen-alternatives, best-ai-avatar-video-generator
 shows: heygen

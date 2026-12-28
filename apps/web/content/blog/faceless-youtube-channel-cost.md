@@ -3,7 +3,7 @@ title: How Much Does It Cost to Run a Faceless YouTube Channel?
 desc: A faceless YouTube channel with 8 videos a month costs about $22 to $319 with AI, or $400 to $3,200 hired out. Voice, pictures, clips and editing priced.
 keyword: faceless youtube channel cost
 kind: pricing
-published: 2027-01-17T16:30-05:00
+published: 2027-01-22T15:43-05:00
 checked: 2026-12-27
 related: best-ai-voice-generator-for-videos, ai-voiceover-cost, invideo-ai-pricing
 shows: libertino, elevenlabs, invideo-ai

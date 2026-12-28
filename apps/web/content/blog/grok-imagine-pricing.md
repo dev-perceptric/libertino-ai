@@ -3,7 +3,7 @@ title: Grok Imagine Pricing: Plans, Pictures and Video
 desc: Grok Imagine pricing after the October 2026 change: pictures from $8 a month, video from $30, and what one picture or clip costs if you skip the plan.
 keyword: grok imagine pricing
 kind: pricing
-published: 2027-01-16T12:22-05:00
+published: 2027-01-21T14:15-05:00
 checked: 2026-12-27
 related: ai-video-cost-per-second, ai-image-generator-pricing, best-image-to-video-ai
 shows: grok-imagine

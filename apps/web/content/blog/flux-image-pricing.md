@@ -3,7 +3,7 @@ title: FLUX Image Pricing: FLUX.2, FLUX 3 and FLUX 3.1
 desc: FLUX image pricing explained. FLUX 3.1 costs $0.015 to $0.28 a picture from Black Forest Labs, and the older FLUX 3 costs more. See every size and mode.
 keyword: flux image pricing
 kind: pricing
-published: 2027-01-10T11:41-05:00
+published: 2027-01-13T14:57-05:00
 checked: 2026-12-27
 related: ai-image-generator-pricing, seedream-pricing, gpt-image-pricing
 shows: libertino, krea

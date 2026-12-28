@@ -3,7 +3,7 @@ title: Synthesia Pricing: Cost per Minute of Training Video
 desc: Synthesia pricing is $19 a month for Starter and $89 for Pro. We work out the cost per minute of training video, including edits and dubbing.
 keyword: synthesia pricing
 kind: pricing
-published: 2027-01-11T14:58-05:00
+published: 2027-01-14T20:50-05:00
 checked: 2026-12-27
 related: synthesia-alternatives, heygen-vs-synthesia, ai-explainer-video-cost
 shows: synthesia

@@ -3,7 +3,7 @@ title: Arcads Pricing: Cost per AI Ad
 desc: Arcads pricing is reported at $110 to $550 a month, or about $11 per AI ad. See what 20 test ads a month really cost once you count the retakes.
 keyword: arcads pricing
 kind: pricing
-published: 2027-01-12T12:51-05:00
+published: 2027-01-15T22:42-05:00
 checked: 2026-12-27
 related: arcads-alternatives, ai-ugc-ad-cost, creatify-pricing
 shows: arcads

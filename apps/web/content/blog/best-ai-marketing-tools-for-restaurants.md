@@ -3,7 +3,7 @@ title: 8 Best AI Marketing Tools for Restaurants
 desc: 8 AI marketing tools for restaurants, from $5 top-ups and $15 photo plans to $499 platforms, plus the delivery-app rules on AI food photos you should know.
 keyword: best ai marketing tools for restaurants
 kind: best
-published: 2026-12-28T13:00-05:00
+published: 2026-12-28T17:31-05:00
 checked: 2026-12-27
 related: best-ai-image-generator-for-small-business, social-media-content-cost, best-ai-social-media-scheduler
 ---

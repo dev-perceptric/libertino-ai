@@ -3,7 +3,7 @@ title: 9 Best MCP Servers for Making Images and Video in 2027
 desc: 9 MCP servers that make pictures and video from Claude or ChatGPT, compared on price, sign-in and limits. One 5-second clip is $2.09 to $2.35.
 keyword: best mcp servers for image and video generation
 kind: best
-published: 2027-01-02T20:45-05:00
+published: 2027-01-04T17:09-05:00
 checked: 2026-12-27
 related: best-claude-connectors-for-creative-work, ai-video-generator-for-claude, libertino-vs-genmagic
 ---

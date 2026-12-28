@@ -3,7 +3,7 @@ title: Midjourney Pricing: Which Plan Do You Need?
 desc: Midjourney pricing runs from $10 to $120 a month. See what a fast hour is, how much each plan gives you, and which plan fits your pictures and clips.
 keyword: midjourney pricing
 kind: pricing
-published: 2026-12-28T19:14-05:00
+published: 2026-12-28T19:49-05:00
 checked: 2026-12-27
 related: midjourney-alternatives, midjourney-vs-nano-banana-3, ai-image-generator-pricing
 shows: midjourney
