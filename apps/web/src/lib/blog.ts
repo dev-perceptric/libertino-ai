@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Marked, type Tokens } from 'marked';
+import { settle } from '../../homepage/lines.mjs';
 import { SITE_URL } from './addresses';
 
 // The blog. Every post is a file in content/blog, and `published:` is the moment it goes live. The server looks at the
@@ -50,7 +51,7 @@ export const livePosts = (now: number): Post[] => allPosts().filter((post) => po
 let shell: string | null = null;
 const page = (head: string, main: string): string => {
   shell ??= readFileSync(path.join(CONTENT, 'blog.html'), 'utf8');
-  return shell.replace('{{head}}', () => head).replace('{{main}}', () => main);
+  return shell.replace('{{head}}', () => head).replace('{{main}}', () => settle(main));
 };
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

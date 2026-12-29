@@ -1,6 +1,7 @@
 // Turns content.mjs into the homepage's HTML. build.mjs writes it to public/home.html.
 import { readFileSync } from 'node:fs';
 import * as C from './content.mjs';
+import { hold, settle } from './lines.mjs';
 import { pixel } from './pixels.mjs';
 
 const css = () => readFileSync(new URL('page.css', import.meta.url), 'utf8').trim();
@@ -36,13 +37,16 @@ const row = (r) => `<article class="row reveal" id="${r.id}">
 
 const strip = [0, 1].map((copy) => `<ul${copy ? ' aria-hidden="true"' : ''}>${C.FAMOUS.map((name) => `<li>${logoFor(name, false)}${name}</li>`).join('')}</ul>`).join('');
 
+// These cards get very narrow on a tablet, so only short runs of words are held.
+const narrow = (text) => hold(text, { all: false, longest: 13 });
 const sample = (s, i) => `<div class="sample" role="tabpanel" id="say-${s.id}" aria-labelledby="tab-${s.id}"${i ? ' hidden' : ''}>
-<div class="ask-card"><span>You ask</span><p>${s.ask}</p></div>
-<div class="ask-card"><span>Then you say</span><p>${s.then}</p></div>
+<div class="ask-card"><span>You ask</span><p>${narrow(s.ask)}</p></div>
+<div class="ask-card"><span>Then you say</span><p>${narrow(s.then)}</p></div>
 <figure class="made">${scene(s.scene, 184, 138)}<figcaption>${logoFor(s.with)}<b>${s.made}</b><span>${s.with}, ${s.credits} credits${s.id === 'story' ? ' each' : ''}</span></figcaption></figure>
 </div>`;
 
-const model = (kind) => ({ name, maker, facts }) => `<li data-kind="${kind}" data-maker="${C.slug(maker)}">${logo(C.logoOf({ name, maker }))}<b>${name}</b><span>${maker}</span>${facts ? `<small>${facts}</small>` : ''}</li>`;
+// The long list of models goes in after the lines are settled: a name may break anywhere in its narrow column.
+const model = (kind) => ({ name, maker, facts }) => `<li data-kind="${kind}" data-maker="${C.slug(maker)}">${logo(C.logoOf({ name, maker }))}<b>${name}</b><span>${maker}</span>${facts ? `<small>${hold(facts)}</small>` : ''}</li>`;
 // Two bills side by side: a plan at every company, and a small month here.
 const money = (n) => `$${n.toFixed(2)}`;
 const month = C.MONTH.map(([n, what, label]) => { const [, name, credits] = C.PRICES.find((p) => p[0] === what); return { label, name, dollars: (n * credits) / 100 }; });
@@ -75,7 +79,7 @@ const footer = (home) => `<footer>
 <div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>
 </footer>`;
 
-export const render = () => `<!doctype html>
+export const render = () => settle(`<!doctype html>
 <!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
 <html lang="en">
 <head>
@@ -142,7 +146,7 @@ ${each(C.ROWS, row)}
 </div>
 <div>
 <ul class="names" aria-live="polite">
-${C.KINDS.map(([kind]) => C.MODELS[kind].map(model(kind)).join('\n')).join('\n')}
+{{names}}
 </ul>
 <p class="none" hidden>We couldn’t find a model with that name. Try a maker, such as Google or ByteDance.</p>
 </div>
@@ -214,7 +218,7 @@ ${marked('check', C.PAID)}
 <div class="limits"><table>
 <caption>What your credits can make</caption>
 <thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $<span data-dollars>${C.AMOUNTS[0]}</span></th></tr></thead>
-<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${what}<small>${name}</small></th><td>${credits}</td><td>About <span data-each="${credits}">${count(Math.floor((C.AMOUNTS[0] * 100) / credits))}</span></td></tr>`).join('')}</tbody>
+<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${hold(what, { longest: 14 })}<small>${name}</small></th><td>${credits}</td><td>About <span data-each="${credits}">${count(Math.floor((C.AMOUNTS[0] * 100) / credits))}</span></td></tr>`).join('')}</tbody>
 </table></div>
 </div>
 </section>
@@ -232,7 +236,7 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 </section>
 
 <section class="night">
-<h2>If you’d like to know more</h2>
+<h2>If you’d like ${hold('to know more')}</h2>
 <div>${C.DEEPER.map(([i, title, text, href]) => `<a href="${href}">${icon(i)}<h3>${title}</h3><p>${text}</p></a>`).join('')}</div>
 </section>
 </main>
@@ -240,10 +244,10 @@ ${each(C.QUESTIONS, ([q, a]) => `<details><summary>${q}${pixel('plus', 2)}</summ
 ${footer('')}
 </body>
 </html>
-`;
+`).replace('{{names}}', () => C.KINDS.map(([kind]) => C.MODELS[kind].map(model(kind)).join('\n')).join('\n'));
 
 // The page around every blog post. src/lib/blog.ts fills in {{head}} and {{main}} when someone asks for a page.
-export const renderShell = () => `<!doctype html>
+export const renderShell = () => settle(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -265,6 +269,6 @@ ${bar('/')}
 ${footer('/')}
 </body>
 </html>
-`;
+`);
 
 export const renderBlogCss = () => `/* Built by homepage/build.mjs from page.css and blog.css. */\n${css()}\n${readFileSync(new URL('blog.css', import.meta.url), 'utf8').trim()}\n`;

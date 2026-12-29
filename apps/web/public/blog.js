@@ -8,7 +8,7 @@ const show = () => {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0;
   for (const post of posts) {
-    const text = post.textContent.toLowerCase();
+    const text = post.textContent.toLowerCase().replaceAll('\u00a0', ' ');
     post.hidden = !((kind === 'all' || post.dataset.kind === kind) && words.every((word) => text.includes(word)));
     if (!post.hidden) shown += 1;
   }

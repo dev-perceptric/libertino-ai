@@ -50,7 +50,7 @@ export function Connect() {
     <div className="studio-page studio-connect">
       <div className="studio-head"><div>
         <h1>Connect your chat</h1>
-        <p>Connect Libertino once, and then just say what you want. For example: “Make a 6-second video of my coffee shop at sunrise, with soft music.”</p>
+        <p>Connect Libertino once, and then just say what you want. For example: “Make a <span className="nowrap">6-second video</span> of my coffee shop at sunrise, with soft music.”</p>
       </div></div>
       <section className="card" aria-label="How to connect">
       {url ? <Copy text={url} label="Copy the address" /> : <span className="studio-copy" />}

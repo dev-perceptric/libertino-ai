@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { hold } from '../../homepage/lines.mjs';
 
 // A small renderer for our own legal pages: headings, paragraphs, lists, **bold** and [links](url).
 // HTML comments are dropped. It never renders raw HTML.
@@ -55,10 +56,10 @@ export function Markdown({ source }: { source: string }) {
       {parse(source).map((b, i) => {
         if ('items' in b) {
           const List = b.kind;
-          return <List key={i}>{b.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</List>;
+          return <List key={i}>{b.items.map((item, j) => <li key={j}>{inline(hold(item, { all: false }))}</li>)}</List>;
         }
         const { kind: Tag, text } = b;
-        return <Fragment key={i}><Tag>{inline(text)}</Tag></Fragment>;
+        return <Fragment key={i}><Tag>{inline(hold(text, { all: Tag !== 'p' }))}</Tag></Fragment>;
       })}
     </>
   );

@@ -60,7 +60,7 @@ it('the plans and networks are the ones the app sells', () => {
 it('the two bills add up', () => {
   // The heading says nine.
   expect(PLANS).toHaveLength(9);
-  const html = readFileSync(OUTPUTS[1]!.file, 'utf8');
+  const html = readFileSync(OUTPUTS[1]!.file, 'utf8').replaceAll('\u00a0', ' ');
   const plans = (PLANS as [string, string, number][]).reduce((sum, [, , dollars]) => sum + dollars, 0);
   const credits = (MONTH as [number, string, string][]).reduce((sum, [n, what]) => sum + n * (PRICES as [string, string, number][]).find((p) => p[0] === what)![2], 0);
   expect(html).toContain(`<span>Every month</span><b>$${Math.round(plans)}</b>`);

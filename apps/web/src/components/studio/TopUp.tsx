@@ -48,7 +48,7 @@ export function TopUp({ studio, withToken }: Props) {
         </>
       ) : studio ? <p>You’ll be able to add credits here soon.</p> : null}
       {problem ? <p className="error" role="alert">{problem}</p> : null}
-      <p className="studio-note">You pay once and nothing renews. Your credits don’t expire.</p>
+      <p className="studio-note">You pay once and nothing renews. Your credits don’t{'\u00a0'}expire.</p>
     </section>
   );
 }

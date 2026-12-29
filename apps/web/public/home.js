@@ -1655,7 +1655,7 @@ function scene(canvas, still) {
 
   // The model list shows one kind at a time. Typing looks through all of them, and so does picking a maker.
   const library = document.querySelector('[data-library]'), find = library.querySelector('input');
-  const kinds = [...library.querySelectorAll('button')], makers = [...document.querySelectorAll('[data-makers] button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase() }));
+  const kinds = [...library.querySelectorAll('button')], makers = [...document.querySelectorAll('[data-makers] button')], names = [...library.querySelectorAll('.names li')].map((li) => ({ li, words: li.textContent.toLowerCase().replaceAll('\u00a0', ' ') }));
   const list = (kind, maker = '') => {
     const wanted = find.value.trim().toLowerCase(), from = wanted ? 'all' : kind;
     let found = 0;
