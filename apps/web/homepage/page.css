@@ -462,3 +462,4 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .bar .in{padding-inline:12px}
 }
 @keyframes across{from{transform:scaleX(0)}}
+@media (max-width:360px){.limits tbody tr>:first-child{padding-left:16px}.limits tbody .logo{display:none}}

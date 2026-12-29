@@ -463,6 +463,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .bar .in{padding-inline:12px}
 }
 @keyframes across{from{transform:scaleX(0)}}
+@media (max-width:360px){.limits tbody tr>:first-child{padding-left:16px}.limits tbody .logo{display:none}}
 /* The blog: the list of posts, and one post. */
 .blog-top{padding:clamp(56px,7vw,112px) var(--side) clamp(36px,4vw,64px)}
 .blog-top h1{max-width:12em;font-size:clamp(40px,5.6vw,84px)}

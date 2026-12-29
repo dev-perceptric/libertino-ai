@@ -69,7 +69,7 @@ const HEADING = /^(h[1-6]|summary|caption|th|b)$/;
 const BLOCK = /^(h[1-6]|p|li|td|th|div|figcaption|summary|small|button|caption|blockquote|dd|dt)$/;
 const LEAVE = new Set(['script', 'style', 'pre', 'code', 'svg', 'textarea', 'title']);
 // Pay-as-You-Go and 5-second also stay in one piece. Only where words flow: in a flex row the span would become a column.
-const FLOWS = /^(p|h[1-4]|td|blockquote)$/;
+const FLOWS = /^(p|h[1-4]|td|th|blockquote)$/;
 const hyphens = (text) => text.replace(/(?<![\w-])[\w$]+(?:-\w+(?:\.\d+)*)+(?![\w-]|\.\d)/g, (word) => (word.length <= LONGEST ? `<span class="nowrap">${word}</span>` : word));
 // "Suno Pricing: Songs per Plan" moves to a new line after the colon before it breaks anywhere else.
 const parts = (text) => {

@@ -218,7 +218,7 @@ ${marked('check', C.PAID)}
 <div class="limits"><table>
 <caption>What your credits can make</caption>
 <thead><tr><th scope="col">For example</th><th scope="col">Credits</th><th scope="col">With $<span data-dollars>${C.AMOUNTS[0]}</span></th></tr></thead>
-<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${hold(what, { longest: 14 })}<small>${name}</small></th><td>${credits}</td><td>About <span data-each="${credits}">${count(Math.floor((C.AMOUNTS[0] * 100) / credits))}</span></td></tr>`).join('')}</tbody>
+<tbody>${C.PRICES.map(([what, name, credits]) => `<tr><th scope="row">${logoFor(name)}${what}<small>${name}</small></th><td>${credits}</td><td>About <span data-each="${credits}">${count(Math.floor((C.AMOUNTS[0] * 100) / credits))}</span></td></tr>`).join('')}</tbody>
 </table></div>
 </div>
 </section>
