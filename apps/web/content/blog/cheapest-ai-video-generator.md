@@ -1,17 +1,17 @@
 ---
-title: 7 Cheapest AI Video Generators in 2027
-desc: The cheapest AI video generator depends on how many clips you keep. We rank 7 by price per usable clip, from free in Google Flow to about $1.33 in Kling.
+title: 12 Cheapest AI Video Generators in 2027
+desc: The cheapest AI video generator depends on how many clips you keep. We rank 12 by price per usable clip, from free in Google Flow to about $1.33 in Kling.
 keyword: cheapest ai video generator
 kind: best
-published: 2027-01-07T10:22-05:00
-checked: 2026-12-27
+published: 2027-01-01T05:32-05:00
+checked: 2026-12-28
 related: ai-video-cost-per-second, pay-as-you-go-ai-video-generator, ai-tools-with-credits-that-never-expire
 ---
-The cheapest AI video generator for most people is Google Flow, which gives everyone 50 free credits a day, enough for five short clips with sound on Veo 3.1 Lite. Among the paid plans, Vidu and Pika come to about $0.13 and $0.17 for a 5-second clip if you use up the month. If you only need a few clips now and then, paying for each one costs less than any of those plans.
+The cheapest AI video generator for most people is Google Flow, which gives everyone 50 free credits a day, enough for five short clips with sound on Veo 3.1 Lite. Among the paid plans, Midjourney, Vidu and Pika come to about $0.10, $0.13 and $0.17 for a 5-second clip if you use up the month. If you only need a few clips now and then, paying for each one costs less than any of those plans.
 
-The trouble with "price per clip" is that you don't keep every clip. Some come out wrong, some have a watermark, and some are too small or not allowed in an ad. So we rank these seven by the price of a usable clip: one that you'd put on your page and are permitted to.
+The trouble with "price per clip" is that you don't keep every clip. Some come out wrong, some have a watermark, and some are too small or not allowed in an ad. So we rank these twelve by the price of a usable clip: one that you'd put on your page and are permitted to.
 
-We compared them from pricing pages, help pages and a few outside guides in December 2026, and we haven't tested them. Libertino is made by us. It's first on the list because it's ours and because it wins one specific case, and the other six follow in order of price per usable clip. If you want the lowest bill and don't mind a daily limit, go straight to number 2.
+We compared them from pricing pages, help pages and a few outside guides in December 2026, and we haven't tested them. Libertino is made by us. It's first on the list because it's ours and because it wins one specific case, and the other eleven follow in order of price per usable clip. If you want the lowest bill and don't mind a daily limit, go straight to number 2.
 
 ## How we worked out the price of a usable clip
 
@@ -30,15 +30,20 @@ We only included tools you can start using for under $15. The unit is a clip of 
 | Libertino | mischief 2, 5 s | 768p | $0.18 | $0.36 |
 | Google Flow, no plan | Veo 3.1 Lite, up to 8 s | 720p | $0 | $0 |
 | Google Flow, Plus | Veo 3.1 Lite, up to 8 s | 720p | $0.25 | $0.50 |
+| Midjourney Basic | Its own, 5 s, silent | SD | $0.10 | $0.20 |
 | Vidu Standard | Q4, 5 s | 540p | $0.13 | $0.25 |
 | Pika Starter | H3 Flex, 5 s | 768p | $0.17 | $0.33 |
 | PixVerse Standard | V7 Flash, 5 s | 720p | $0.33 | $0.67 |
 | Hailuo Standard | Hailuo 2.3, 6 s | 768p | $0.37 | $0.75 |
+| Adobe Firefly Standard | Firefly, 5 s | Couldn't confirm | $0.50 | $1.00 |
+| GenMagic, no plan | Veo 3.1 Lite, 8 s | 720p | $0.60 | $1.20 |
+| Magic Hour, $10 pack | LTX-2.5, 5 s | 720p | $0.60 | $1.20 |
+| CreativeClaw, no plan | Gemini Omni Flash, 5 s | 720p | $0.50 to $0.65 | up to $1.30 |
 | Kling Standard | Kling 4.0, 5 s | 720p | $0.67 | $1.33 |
 
 The plan prices are what a clip costs if you use every credit in the month. Most people don't, and the table near the end shows what happens then.
 
-## The 7 cheapest AI video generators in 2027
+## The 12 cheapest AI video generators in 2027
 
 ### 1. Libertino
 
@@ -87,7 +92,30 @@ With a plan, the $4.99 Plus account has 200 credits a month, which is 20 clips a
 - Pro: $19.99/month, 1,000 credits
 - Current prices on [Google's plan page](https://gemini.google/subscriptions/)
 
-### 3. Vidu
+### 3. Midjourney
+
+**Best for:** silent mood clips made from pictures you already have there
+
+Midjourney is an AI picture generator that can also set a picture in motion for 5 seconds. A clip in standard quality takes about 2 minutes of fast time, by [its video guide](https://docs.midjourney.com/hc/en-us/articles/37460773864589-Video), and the $10 Basic plan has about 200 minutes. If you made nothing but video, that's 100 clips at ten cents.
+
+A florist could make a bunch of tulips sway in the wind this way, as a background behind some text. For a clip that sells one exact bouquet it's a weaker choice, since the picture is small and we found no mention of sound. Pictures and clips also eat from the same minutes.
+
+**Pros:**
+- The lowest price per clip among the paid plans here
+- Pictures and clips in the same style
+- Commercial use on paid plans for smaller companies
+
+**Cons:**
+- HD starts on the $30 plan and takes far more time
+- No sound that we could find
+- Companies above $1 million a year need Pro or Mega
+
+**Pricing:**
+- Basic: $10/month, about 200 fast minutes
+- Standard: $30/month
+- More in our [Midjourney pricing guide](/blog/midjourney-pricing/)
+
+### 4. Vidu
 
 **Best for:** many small clips for stories and tests
 
@@ -96,7 +124,7 @@ Vidu is an AI video generator from the company ShengShu, with its own models. Th
 The size is the catch. At 540p a clip looks fine on part of a phone screen and soft anywhere larger. We couldn't find the credit rate for bigger sizes, so check it in the app before you count on 80. On the positive side, all three paid plans allow commercial use.
 
 **Pros:**
-- The lowest price per clip of these first paid plans
+- One of the lowest prices per clip of these first paid plans
 - Commercial use from the first paid plan
 - Extra credits last two years, by outside reports
 
@@ -111,7 +139,7 @@ The size is the catch. At 540p a clip looks fine on part of a phone screen and s
 - Premium: reported at $43/month, 3,500 credits
 - Details on [Vidu's pricing page](https://www.vidu.com/pricing)
 
-### 4. Pika
+### 5. Pika
 
 **Best for:** clean clips for business at a low fixed price
 
@@ -135,7 +163,7 @@ Among the subscriptions, this is the one we'd compare first if the clips are for
 - Fancy: from $95/month, from 8,550 credits
 - All plans are on [Pika's pricing page](https://pika.art/pricing)
 
-### 5. PixVerse
+### 6. PixVerse
 
 **Best for:** people who want either a small plan or a small pack
 
@@ -159,7 +187,7 @@ It also sells credit packs that don't expire, starting at $5 for 500. That's 12 
 - Packs: $5 for 500 credits, $20 for 2,000
 - Plans are listed [in the PixVerse app](https://app.pixverse.ai/subscribe)
 
-### 6. Hailuo AI
+### 7. Hailuo AI
 
 **Best for:** silent product clips in larger numbers
 
@@ -182,7 +210,97 @@ We list Hailuo 2.3 as a silent model, so plan on adding your own music. The newe
 - Pro: $54.99/month at list price, 4,500 credits
 - Prices on [Hailuo's subscription page](https://hailuoai.video/subscribe/modal)
 
-### 7. Kling AI
+### 8. Adobe Firefly
+
+**Best for:** a few safe clips next to a lot of pictures
+
+Adobe Firefly is Adobe's generator for pictures, video and sound. Adobe does the math for you: Standard's 2,000 credits are up to 20 five-second videos, so $0.50 each. That's only ten clips to keep in a month if every second one fails.
+
+What you pay for is mostly peace of mind. Adobe says its own model learned from licensed and public domain content, which helps if a client ever asks. Partner models in the same app aren't covered by it. The next step up doubles the clips for $19.99 and adds Photoshop on web and mobile.
+
+**Pros:**
+- Clips per plan are published
+- Clear about the training data of its own model
+- Pictures, music and sound effects from the same credits
+
+**Cons:**
+- Twenty clips is a small month
+- Adobe's plan page doesn't state the size of the videos
+- Thirty finished clips would need the $49.99 plan
+
+**Pricing** (from [Adobe's Firefly plans](https://www.adobe.com/products/firefly/plans.html)):
+- Standard: $9.99/month, 2,000 credits
+- Pro: $19.99/month, 4,000 credits
+- Pro Plus: $49.99/month, 10,000 credits
+
+### 9. GenMagic
+
+**Best for:** paying in dollars, one clip at a time, on a website
+
+GenMagic is a pay-per-result service with more than 450 AI models. Prices are in dollars, so there are no credits to convert. Eight seconds of Veo 3.1 Lite in 720p are $0.60, and that's 12 cents less than we charge for the same clip with sound.
+
+Per second it's one of the better deals here, because the clip is longer than the 5 seconds we priced elsewhere. Our florist could trim one into two short bouquets. Look at the price of the exact model before you press the button, since the "from" prices on the page belong to the simplest ones.
+
+**Pros:**
+- Failed renders aren't charged
+- Top-ups never expire
+- Also works from Claude and ChatGPT
+
+**Cons:**
+- A $10 plan elsewhere costs less if you make many clips
+- Credit from its own monthly plans doesn't carry over
+- So many models that choosing takes time
+
+**Pricing** (from [GenMagic's pricing page](https://genmagic.co/pricing)):
+- Top-ups from $5
+- Optional plans from $18/month
+
+### 10. Magic Hour
+
+**Best for:** a watermark-free pack that waits for you
+
+Magic Hour is a web app for AI video and pictures. We've listed it for its packs and not its plans: $10 buys 4,000 credits once, with commercial use and no watermark. LTX-2.5, one of its cheaper models with sound, is 48 credits a second in 720p, so 5 seconds are 240 credits, or $0.60.
+
+That's 16 clips from the first pack. They could be spread from Valentine's Day to Christmas, because nothing expires. Free accounts can run LTX-2.5 as well, at 480p and with a watermark, which is enough to see whether petals come out looking like petals.
+
+**Pros:**
+- Commercial use without a plan
+- Plan credits don't expire either
+- A public list of credits per second
+
+**Cons:**
+- $10 is the smallest pack
+- Not cheap for thirty clips a month
+- Some older pages show other prices
+
+**Pricing** (from [Magic Hour's pricing page](https://magichour.ai/pricing)):
+- Packs: $10 for 4,000 credits, $27 for 12,000
+- Creator: $19/month, or $12 paid yearly
+- Credits per model are in [its documentation](https://docs.magichour.ai/api-reference/models)
+
+### 11. CreativeClaw
+
+**Best for:** two clips for free, without a card
+
+CreativeClaw is a service that makes video, pictures and sound from inside Claude or ChatGPT, much like ours. New accounts start with 100 credits. A 5-second Gemini Omni Flash clip in 720p is 50 credits on one of its pages and 65 on another, so that's one bouquet for sure and maybe a second.
+
+After the free credits, it's $10 for 1,000, and those don't expire. We took the higher figure for our tables. Our cheapest models cost less per clip, but we don't give anyone free credits to try them.
+
+**Pros:**
+- 100 free credits
+- No plan needed
+- Works in personal ChatGPT accounts
+
+**Cons:**
+- Its pages disagree on some prices
+- The final cost can differ from the estimate on some models
+- The first payment is $10
+
+**Pricing** (from [CreativeClaw's pricing page](https://creativeclaw.co/pricing/)):
+- $10 for 1,000 credits
+- Optional plans from $50/month
+
+### 12. Kling AI
 
 **Best for:** longer clips with speech on a small budget
 
@@ -215,13 +333,18 @@ Here's a florist who wants 5-second clips of bouquets, and keeps one in two. The
 | Libertino, Grok 1.5 Lite | $1.62 | $5.40 | $16.20 |
 | Google Flow, no plan | $0, in 2 days | $0, in 4 days | $0, in 12 days |
 | Google Flow, paid | $4.99 | $4.99 | $19.99 |
+| Midjourney, SD | $10 | $10 | $10 |
 | Vidu, 540p | $10 | $10 | $10 |
 | Pika | $10 | $10 | $10 |
 | PixVerse | $5 pack | $10 | $25 in packs, or $30 on Pro |
 | Hailuo 2.3 | $14.99 | $14.99 | $54.99, on Pro |
+| Adobe Firefly | $9.99 | $9.99 | $49.99, on Pro Plus |
+| GenMagic, 8 s clips | $3.60 | $12 | $36 |
+| Magic Hour, LTX-2.5 | $10 pack | $20 in packs | $37 in packs |
+| CreativeClaw, at $0.65 a clip | $3.90 | $13 | $39 |
 | Kling 4.0 | $8.80 | About $13.95, with extra credits | $32.56, on Pro |
 
-For three clips around Valentine's Day, a plan is mostly paying for clips you didn't make. For thirty clips every month, Pika and Vidu are the hardest paid plans to beat, and Pika gives you the larger picture. With Libertino you'd add $5 the first time, and what's left stays for Mother's Day.
+For three clips around Valentine's Day, a plan is mostly paying for clips you didn't make. For thirty clips every month, Midjourney, Pika and Vidu are the hardest paid plans to beat, and Pika gives you the largest picture of the three. The two pay-per-clip services, GenMagic and CreativeClaw, show what the clips use, but the first payment is $5 and $10. With Libertino you'd add $5 the first time, and what's left stays for Mother's Day.
 
 ## When does a dearer model cost less?
 
@@ -246,16 +369,16 @@ Begin with Google Flow, because it costs nothing to find out whether 8 seconds a
 ## FAQ
 
 ### What is the cheapest AI video generator?
-Google Flow, since it has free credits every day that cover about five Veo 3.1 Lite clips. Of the paid plans we compared, Vidu is lowest per clip at about $0.13 for 5 seconds in 540p, and Pika is next at about $0.17 in 768p.
+Google Flow, since it has free credits every day that cover about five Veo 3.1 Lite clips. Of the paid plans we compared, Midjourney is lowest per clip at about $0.10 for 5 silent seconds in SD. Vidu is next at about $0.13 in 540p, then Pika at about $0.17 in 768p.
 
 ### Is there a free AI video generator without a watermark?
 Pika says no current plan adds a watermark, including the free one, but the free plan has no monthly credits and no commercial use. Free clips from Vidu, PixVerse, Hailuo and Kling are watermarked.
 
 ### How much does a 5-second AI video cost?
-Between about $0.13 and $0.67 on the paid plans in this list, if you use all your credits. Paid one at a time on Libertino, most models with sound cost between $0.18 and $1.42 for 5 seconds at around 720p.
+Between about $0.10 and $0.67 on the paid plans in this list, if you use all your credits. Paid one at a time on Libertino, most models with sound cost between $0.18 and $1.42 for 5 seconds at around 720p.
 
 ### Is a subscription cheaper than paying per clip?
 Yes, once you use most of it each month. At $10 a month, Pika beats an 18-cent clip from about 56 clips onward, and beats a 27-cent clip from about 38. Below that, paying per clip costs less.
 
 ### Can I use cheap AI videos in ads?
-Only if the plan includes commercial use. Pika, Vidu and Kling include it on their paid plans and exclude it on the free ones. For Flow, PixVerse and Hailuo, read the current terms before you run the ad.
+Only if the plan includes commercial use. Pika, Vidu and Kling include it on their paid plans and exclude it on the free ones. Magic Hour includes it with a pack, and Midjourney asks companies above $1 million in yearly revenue to take Pro or Mega. For Flow, PixVerse and Hailuo, read the current terms before you run the ad.

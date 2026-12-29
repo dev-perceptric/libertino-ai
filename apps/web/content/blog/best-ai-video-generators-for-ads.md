@@ -1,17 +1,17 @@
 ---
-title: 10 Best AI Video Generators for Ads in 2027
-desc: The 10 best AI video generators for ads, and what the same 15-second drink ad costs where rates are public: from about $0.75 to $6.36 before retakes.
+title: 14 Best AI Video Generators for Ads in 2027
+desc: The 14 best AI video generators for ads, and what the same 15-second drink ad costs where rates are public: from about $0.53 to $6.36 before retakes.
 keyword: best ai video generators for ads
 kind: best
-published: 2026-12-30T08:49-05:00
-checked: 2026-12-27
+published: 2026-12-29T09:35-05:00
+checked: 2026-12-28
 related: ai-video-ad-cost, best-ai-ad-creative-generator, higgsfield-vs-runway
 ---
-The best AI video generator for an ad depends mostly on how often you make ads. If it's a few times a year, pay per clip on Libertino or use Google Flow's daily free credits. If it's every week, a plan from Kling, Higgsfield or Runway brings the price of a clip down. A 15-second ad made of three 5-second shots costs somewhere between $0.75 and $6.36 in video, before you count the takes you throw away.
+The best AI video generator for an ad depends mostly on how often you make ads. If it's a few times a year, pay per clip on Libertino or use Google Flow's daily free credits. If it's every week, a plan from Kling, Higgsfield or Runway brings the price of a clip down. A 15-second ad made of three 5-second shots costs somewhere between $0.53 and $6.36 in video, before you count the takes you throw away.
 
 To keep the comparison fair, we priced one imaginary ad on every tool whose rates we could find. The client is a small brand of canned lemon iced tea. The ad has three shots: the can lifted out of a bucket of ice, the tea poured into a glass, and the can on a picnic table with the label facing us.
 
-We worked from pricing pages, help pages and public rankings in December 2026, and we didn't make the ad ourselves, so nothing here is a verdict on the pictures. There's a brief further down that you can paste into any of these tools to judge that part. Libertino is our own product and it's first on the list, with its limits written out like everyone else's.
+We worked from pricing pages, help pages and public rankings in December 2026, and we didn't make the ad ourselves, so nothing here is a verdict on the pictures. There's a brief further down that you can paste into any of these tools to judge that part. Two of the tools are ours. Libertino is our own product and it's first on the list, and Punchy Mango is its sister product from the same company. Their limits are written out like everyone else's.
 
 ## What does the same 15-second ad cost on each tool?
 
@@ -26,13 +26,17 @@ The dollar figures below assume you use up the whole monthly plan. If you use ha
 | Runway | Standard, $15 | 180 credits (Gen-4.5) | about $4.32 |
 | Adobe Firefly | Standard, $9.99 | about 3 of 20 clips | about $1.50 |
 | Luma AI | Plus, $30 | 300 credits (720p) or 1,200 (1080p) | $0.90 or $3.60 |
+| Dreamina | Basic, $15 | 555 credits (Seedance 2.6, 720p) | about $5.29 |
+| Magic Hour | None, $10 pack | 720 credits (LTX-2.5, 720p) or 1,800 (Kling 4.0, 1080p) | $1.80 or $4.50 |
 | Topview | Plus, $24 | Depends on the model | Couldn't confirm |
+| Creatify | Standard, $15 | about 2 credits (Boreal-H3, 768p) or 21 (Kling 4.0, 720p) | about $0.53 or $5.73 |
+| Punchy Mango | Free, with $1 of AI credit once | 5-second video from $0.30, model not stated | from about $0.90 |
 | InVideo AI | Starter, $20 (reported) | Depends on the model | Couldn't confirm |
 | LTX Studio | Standard, $35 | Couldn't confirm | Couldn't confirm |
 
 Pouring liquid and readable labels are hard for these models, so plan on keeping one take in three. That triples every number above, and it's still a small amount next to a freelancer, where 2026 price guides put a short video ad at [$1,000 to $5,000](https://vidico.com/news/promo-video-pricing/). We go through the full budget, script to captions, in [what an AI video ad costs](/blog/ai-video-ad-cost/).
 
-## The 10 best AI video generators for ads
+## The 14 best AI video generators for ads
 
 ### 1. Libertino
 
@@ -58,7 +62,7 @@ It isn't a normal editor. There's no timeline to drag things around on, and you 
 
 ### 2. Google Flow
 
-**Best for:** the lowest cost per clip
+**Best for:** cheap clips with sound, and some free ones every day
 
 Google Flow is Google's AI video tool, and it comes with the Google AI plans. Even without a plan you get 50 credits a day, and a Veo 3.1 Lite clip of up to 8 seconds uses 10. That's all three iced tea shots, with two retakes left over.
 
@@ -191,7 +195,51 @@ It's also a good place to sketch. A 5-second draft at 360p is 20 credits, so the
 - Pro: $90/month, or $75 paid yearly, 40,000 credits
 - Ultra: $300/month, or $250 paid yearly, 150,000 credits
 
-### 8. Topview
+### 8. Dreamina
+
+**Best for:** one striking shot from a top-ranked model
+
+Dreamina is CapCut's AI generator and ByteDance's own place for its Seedance models. Seedance 2.6 takes up to 30 reference pictures, so the can, the label up close and the picnic table could all go in with the same request. That gives the model less to guess about your packaging.
+
+At the list rate a second in 720p is 37 credits. The whole tea ad would use 555 of the 1,575 on Basic, which leaves enough for one more complete set and part of a third. For an ad you should also read the license terms, because a download without a watermark isn't automatically cleared for business.
+
+**Pros:**
+- Seedance 2.6 was near the top of both public votes in December 2026
+- Single clips of up to 30 seconds
+- 120 free credits a day in the US
+
+**Cons:**
+- More expensive per clip than most plans here
+- First-year prices renew much higher
+- Monthly credits expire
+
+**Pricing** (US, from [Dreamina's pricing page](https://dreamina.capcut.com/pricing/dreamina-price)):
+- Basic: $15/month, 1,575 credits
+- Standard: $36/month, 3,885 credits
+
+### 9. Magic Hour
+
+**Best for:** a one-off ad made on a normal website
+
+Magic Hour is a web app for AI video and pictures that sells credit packs as well as plans. For a summer drink that gets one campaign a year, the pack is the interesting part: you pay $10 once, commercial use is included, there's no watermark, and the credits don't expire.
+
+[Its model list](https://docs.magichour.ai/api-reference/models) gives credits per second. You could draft the ice bucket, the pour and the picnic table with LTX-2.5 at 720p for 720 credits, then remake all three in Kling 4.0 at 1080p for 1,800. Together that's 2,520 of the 4,000 in the pack. It has Kling 4.5 Preview too, which wasn't in our own list when we checked.
+
+**Pros:**
+- Commercial use without a subscription
+- Credits stay, even after you cancel a plan
+- Credit rates are published for each model
+
+**Cons:**
+- Free video is 480p with a watermark
+- Kling 4.0 needs a pack or a paid plan
+- Prices differ on some of its older pages
+
+**Pricing** (from [Magic Hour's pricing page](https://magichour.ai/pricing)):
+- Packs: $10 for 4,000 credits, $27 for 12,000
+- Creator: $19/month, or $12 paid yearly, 12,000 credits a month
+
+### 10. Topview
 
 **Best for:** product ads with somebody talking to the camera
 
@@ -213,7 +261,53 @@ The list prices are higher than the ones you'll be shown, because the page usual
 - Business: $58/month on offer, list $75, 250 credits
 - Ultra: $112/month on offer, list $150, 500 credits
 
-### 9. InVideo AI
+### 11. Creatify
+
+**Best for:** online shops with a product page for everything they sell
+
+Creatify is an AI ad generator that starts from a product link. You'd paste the address of the lemon tea's page and get a short ad with a presenter, instead of describing three shots one at a time. If you sell twelve flavors, that saves a lot of typing.
+
+It can make plain clips as well, and the price depends heavily on the model. By Creatify's own estimates, Standard's 55 credits make 84 five-second clips with its Boreal-H3 model or 7 with Kling 4.0 in 720p. Boreal-H3 is listed as text to video there, so don't expect it to copy your label. The plans are explained in our [Creatify pricing guide](/blog/creatify-pricing/).
+
+**Pros:**
+- Builds the ad from a product page
+- Shows the credit cost before you confirm
+- No watermark on any paid plan
+
+**Cons:**
+- Few clips with the big models on Standard
+- Unused credits last only one extra month
+- You have to check every claim it takes from your page
+
+**Pricing** (list prices from [Creatify's pricing page](https://creatify.ai/pricing), sales are common):
+- Standard: $15/month, or $10 paid yearly, 55 credits
+- Pro: $55/month, 280 credits
+- Ultra: $95/month, 730 credits
+
+### 12. Punchy Mango
+
+**Best for:** people who need the ad made and the campaign looked after
+
+Punchy Mango is an AI agent that runs paid ads from inside ChatGPT or Claude. It's our sister product, made by the same company as Libertino, so weigh this entry accordingly. Making the video is only part of its job. It also sets up the campaign on platforms such as Meta, Google and TikTok, watches the spending, and suggests changes that wait for your approval.
+
+For the tea brand, that would mean asking for the pour, getting a price, and then having it placed in a paused campaign. Five seconds of video start at $0.30 and a nine-second talking ad is about $0.92. The page doesn't say which model the lowest price belongs to. If all you want is a file to hand to somebody else, this is more tool than you need.
+
+**Pros:**
+- Makes the ad and builds the campaign around it
+- Ten ad platforms, and no fee on your ad spend
+- Extra AI credit you buy doesn't run out
+
+**Cons:**
+- Credit included in a plan starts fresh each month
+- Not for ordinary, unpaid posts
+- Free has one ad account and 15 tasks a month
+
+**Pricing** (from [Punchy Mango's site](https://punchymango.com/)):
+- Free: $0, with $1 of AI credit once
+- Plus: $29/month, or $24 paid yearly, $5 of AI credit a month
+- Pro: $99/month, or $82 paid yearly, $20 of AI credit a month
+
+### 13. InVideo AI
 
 **Best for:** ads built from stock footage and a voiceover
 
@@ -236,7 +330,7 @@ It has a timeline editor on every plan, so you can fix a cut by hand. We couldn'
 - Plus: $60/month, 2,000 credits
 - Max: $150/month, 5,000 credits
 
-### 10. LTX Studio
+### 14. LTX Studio
 
 **Best for:** planning an ad with several scenes before making any of it
 
@@ -276,12 +370,12 @@ On TikTok, yes, if the ad was fully made or significantly changed with AI. There
 
 ## Which one should you choose?
 
-Work out how many ads you'll make between now and summer. Under ten, stay away from subscriptions: start with Flow's daily credits, and use Libertino when you want a different model or a finished edit with captions. For a steady flow of clips, Kling is the cheapest way into Kling 4.0 and Higgsfield is the more practical one when several versions have to be ready together. Runway earns its place when you already have footage. The rest each solve one specific problem, and you'll probably know if you have it.
+Work out how many ads you'll make between now and summer. Under ten, stay away from subscriptions: start with Flow's daily credits, and use Libertino when you want a different model or a finished edit with captions. For a steady flow of clips, Kling is the cheapest way into Kling 4.0 and Higgsfield is the more practical one when several versions have to be ready together. Runway earns its place when you already have footage. If the ads exist and nobody has time to run the campaigns, that's the gap Punchy Mango is made for. The rest each solve one specific problem, and you'll probably know if you have it.
 
 ## FAQ
 
 ### What is the cheapest AI video generator for ads?
-Google Flow, on the numbers we found. Three clips on Veo 3.1 Lite use 30 credits, which is about $0.75 on the $4.99 plan, and 50 credits a day are free without a plan. Check Google's current terms before you use free clips in a paid campaign.
+Google Flow for most people, on the numbers we found. Three clips on Veo 3.1 Lite use 30 credits, which is about $0.75 on the $4.99 plan, and 50 credits a day are free without a plan. Creatify's Boreal-H3 model is lower per clip, at about $0.53 for three, but it's listed as text to video and it needs a $15 plan. Check Google's current terms before you use free clips in a paid campaign.
 
 ### Can I use AI-made video in paid ads?
 Usually yes, on a paid plan. Kling's free plan and LTX Studio's Free and Lite plans don't allow commercial use, while Runway allows it on every plan. Read the license line on the plan you're buying.

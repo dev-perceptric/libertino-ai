@@ -1,17 +1,17 @@
 ---
-title: 7 Best AI Video Generators That Work in Claude
-desc: 7 AI video generators you can use inside Claude, with the price of one 5-second Kling 4.0 clip on each, from about $1.32 to $2.12, and which plan you need.
+title: 13 Best AI Video Generators That Work in Claude
+desc: 13 AI video generators you can use inside Claude, what one 5-second Kling 4.0 clip costs where we found it, from $1.18 to $2.12, and which plan you need.
 keyword: ai video generator for claude
 kind: best
-published: 2027-01-13T06:01-05:00
-checked: 2026-12-27
+published: 2027-01-02T12:37-05:00
+checked: 2026-12-28
 related: best-mcp-servers-for-image-and-video-generation, cheapest-ai-video-generator, ai-image-generator-for-claude
 ---
-An AI video generator works in Claude when its maker offers a connector, which is a sign-in link between Claude and the video service. You describe the clip in the chat, the service makes it, and you get it back without opening another tab. A 5-second Kling 4.0 clip at 1080p comes to about $1.32 on Higgsfield's first plan, about $1.97 on Pika's, and $2.12 on Libertino, where there's no plan to buy.
+An AI video generator works in Claude when its maker offers a connector, which is a sign-in link between Claude and the video service. You describe the clip in the chat, the service makes it, and you get it back without opening another tab. A 5-second Kling 4.0 clip at 1080p comes to about $1.18 on fal, about $1.32 on Higgsfield's first plan, about $1.97 on Pika's, and $2.12 on Libertino, where there's no plan to buy.
 
-Seven generators are worth knowing about, and they suit rather different people. One makes presenters, one edits footage you already have, and a few give you a long list of models to choose from.
+Thirteen generators are worth knowing about, and they suit rather different people. One makes presenters, one edits footage you already have, one is there for paid ads, and several give you a long list of models to choose from.
 
-The prices and limits below are from company pages we read in December 2026. We didn't generate clips to compare them. We're the makers of Libertino, which is number one, and you'll see that it isn't the cheapest for every clip.
+The prices and limits below are from company pages we read in December 2026. We didn't generate clips to compare them. Two of the tools are ours. We're the makers of Libertino, which is number one, and you'll see that it isn't the cheapest for every clip. Punchy Mango, at number 13, is its sister product.
 
 ## What you need before you start
 
@@ -23,7 +23,7 @@ The prices and limits below are from company pages we read in December 2026. We 
 
 You'll also meet the letters MCP. They stand for Model Context Protocol, the technical standard that connectors are built on, and you can safely ignore them after this sentence.
 
-## The 7 best AI video generators for Claude
+## The 13 best AI video generators for Claude
 
 | Your situation | Start with |
 |---|---|
@@ -34,6 +34,12 @@ You'll also meet the letters MCP. They stand for Model Context Protocol, the tec
 | Occasional clips at a low price | GenMagic |
 | Changing footage you already shot | Runway |
 | Trying one clip for free | CreativeClaw |
+| The lowest price for our example clip | fal |
+| Credits that stay after you cancel | Magic Hour |
+| Stock footage in the same subscription | Magnific |
+| Many models on a $15 plan | Pollo AI |
+| Mostly pictures, and a clip now and then | Krea |
+| Clips for ads, with the campaign run for you | Punchy Mango |
 
 ### 1. Libertino
 
@@ -185,6 +191,139 @@ After that it works much like us: $10 for 1,000 credits, no plan needed, nothing
 - [$10 for 1,000 credits](https://creativeclaw.co/pricing/)
 - Optional plans from $50 a month
 
+### 8. fal
+
+**Best for:** paying the developer price without writing code
+
+fal is a developer platform with more than 1,000 picture, video and audio models. Its [connector](https://fal.ai/mcp) is free, works with a normal browser sign-in, and charges the usual rates. Kling 4.0 is $0.235 a second at 1080p, so the example clip is about $1.18. That's the lowest price for it on this page.
+
+It won't hold your hand. The documentation is written for programmers, and there's no captioning or cutting service waiting at the end like the one we offer. You can have Claude look up a price before it runs anything, and with this many models, do that every time.
+
+**Pros:**
+- Lowest price we found for the Kling clip
+- No plan to buy
+- Can look up a model's price from the chat
+
+**Cons:**
+- Bought credits end after 365 days
+- Technical names and settings
+- We couldn't confirm the smallest top-up
+
+**Pricing:**
+- [Pay per run](https://fal.ai/pricing), no monthly fee
+- Kling 4.0 at 720p: $0.157 a second
+
+### 9. Magic Hour
+
+**Best for:** people who want a plan and a chat, and hate losing credits
+
+Magic Hour is a web app for AI video and pictures with [its own connector](https://magichour.ai/mcp) for Claude. You sign in through the browser, no key needed. Besides making clips, it can join scenes into one narrated video, make speech and music, and use face and lip-sync tools.
+
+At 120 credits a second, 5 seconds of Kling 4.0 at 1080p are 600 credits. With the $10 pack that's $1.50, and with the monthly Creator plan about $0.95. Credits don't expire on either, so the bicycle shop could subscribe in spring and still be using them in October.
+
+**Pros:**
+- Credits stay after you cancel
+- Joins clips with narration too
+- You can connect from a free account
+
+**Cons:**
+- Kling 4.0 needs a pack or a paid plan
+- Free video is 480p with a watermark
+- We found no promise of a price estimate before each clip, so ask for one
+
+**Pricing:**
+- [Packs](https://magichour.ai/pricing) from $10 for 4,000 credits
+- Creator: $19 a month, or $12 paid yearly, 12,000 credits
+
+### 10. Magnific
+
+**Best for:** offices that already pay for stock photos and footage
+
+Magnific, known as Freepik until April 2026, is a stock library with an AI studio. Its Claude connector comes with every paid plan, and clips made this way can be up to 30 seconds long.
+
+Its pages give two prices for our clip. The pricing page works out at 280 credits a second for Kling 4.0 at 1080p, and [the credit table](https://www.magnific.com/ai/docs/ai-video-generator-credits) says 330. So 5 seconds are 1,400 or 1,650 credits, which is $1.40 to $1.65 on Premium. Its Veo 3.1 Lite is the bargain, at 40 credits a second. Eight seconds of that are about $0.32.
+
+**Pros:**
+- Stock files and AI clips on one bill
+- Very low price for Veo 3.1 Lite
+- Good tools for enlarging pictures
+
+**Cons:**
+- No connector on the free plan
+- Models that are unlimited on the website use credits from a chat
+- Premium can't buy extra credits
+
+**Pricing:**
+- [Premium](https://www.magnific.com/pricing): $20 a month, or $14.50 paid yearly, 20,000 credits
+- Plus: $45 a month, or $33.75 paid yearly, 45,000 credits
+
+### 11. Pollo AI
+
+**Best for:** hopping between models on a small subscription
+
+Pollo AI is a video and picture generator that sells more than 100 models under one plan. Its page has an [Add to Claude button](https://pollo.ai/mcp?tab=claude), you sign in with your Pollo account, and Claude can check your balance and estimate the cost before it starts. It can also send off up to a dozen jobs in one go.
+
+The connector page names Kling 3 and Seedance 2.5, and we couldn't confirm what Kling 4.0 costs here. The older Kling 3.0 Standard was reported at 30 credits for 5 silent seconds, so the $15 plan would hold about 13. Ignore any guide that tells you to install something and paste a key, because that describes the older setup.
+
+**Pros:**
+- Cost estimate before a job runs
+- Bonus credits for connecting
+- Plans that go up in small steps
+
+**Cons:**
+- No confirmed price for Kling 4.0
+- Monthly credits don't carry over
+- Extra credits reportedly only on larger plans
+
+**Pricing:**
+- [Lite](https://pollo.ai/pricing): $15 a month, or $12 paid yearly, 400 credits
+- Pro: from $29 a month, 800 credits
+
+### 12. Krea
+
+**Best for:** picture people who sometimes need movement
+
+Krea is a web studio for pictures, video and 3D. Its connection offers Kling 4.0 and Veo 3.1 among others, takes from the same "compute units" as the website, and [can return a quote](https://www.krea.ai/docs/developers/mcp) without starting the job.
+
+Video isn't where its plans shine. A 4-second clip at 480p is about 305 units, and Kling 4.0 is listed at about 467 without saying for how many seconds. The $9 Basic plan has 5,000. For the bicycle shop that's roughly ten Kling clips of unknown length, so ask for the quote first and you'll know more than we do.
+
+**Pros:**
+- A quote before you spend
+- Low first plan
+- Free accounts can connect, with 100 units a day
+
+**Cons:**
+- The free units don't cover a 4-second clip in one day
+- No commercial license on Free
+- Units reset every month
+
+**Pricing:**
+- [Basic](https://www.krea.ai/pricing): $9 a month, or $5.25 paid yearly, 5,000 units
+- Pro: $35 a month, or $21 paid yearly, 20,000 units
+
+### 13. Punchy Mango
+
+**Best for:** clips that are going straight into paid ads
+
+Punchy Mango is an AI agent for paid advertising that works in Claude and ChatGPT, and it's our sister product, from the same company as Libertino. It does make video, with models such as Kling 4.5 Preview, Seedance 2.6 Flash and Muse Video 2, and it shows the price first. But the clip is a means to an end. The agent's real work is building campaigns on ten ad platforms and changing them once you've said yes.
+
+If the spring sale is going to be advertised, one conversation could cover the clip, the ad text and the budget. If you want a film for your website or your Instagram page, choose something else from this list. It doesn't do unpaid posts, and the plan would be wasted.
+
+**Pros:**
+- The clip and the campaign in one chat
+- Nothing goes live without your approval
+- Free plan with $1 of AI credit to start
+
+**Cons:**
+- Pointless if you don't buy ads
+- Monthly AI credit starts fresh each month, though credit you buy stays
+- We found a "from" price for video, not a price per model
+
+**Pricing:**
+- [Free](https://punchymango.com/): $0, 1 ad account, 15 tasks a month
+- Plus: $29 a month, or $24 paid yearly, with $5 of AI credit a month
+- Video: from $0.30 for 5 seconds
+
 ## Which is cheapest for the clips you'd make?
 
 A bicycle shop wants eight 5-second Kling 4.0 clips at 1080p this month, for a spring sale.
@@ -194,10 +333,13 @@ A bicycle shop wants eight 5-second Kling 4.0 clips at 1080p this month, for a s
 | Higgsfield | 8 × 18.75 = 150 credits, fits in Starter | $19, with 120 credits left |
 | Libertino | 8 × 212 = 1,696 credits | $16.96 |
 | Pika | 8 × 118 = 944 credits, too many for Starter | $25 pack or $35 Creator plan |
+| fal | 8 × about $1.18 | about $9.40 |
+| Magic Hour | 8 × 600 = 4,800 credits | $19 Creator plan, with 7,200 credits left |
+| Magnific | 8 × up to 1,650 = 13,200 credits | $20 Premium plan |
 
-At eight clips, paying per clip is still slightly cheaper than the plan. At ten it's $21.20 against $19, and Higgsfield wins. With one or two clips a month, no plan makes sense.
+At eight clips, fal is well below everyone else, and paying us per clip is still slightly cheaper than Higgsfield's plan. At ten it's $21.20 against $19, and Higgsfield beats us. With one or two clips a month, no plan makes sense.
 
-If you're comfortable with developer tools, fal also has a connector for Claude, and it charges about $1.18 for the same clip. The [cheapest AI video generators](/blog/cheapest-ai-video-generator/) list covers more options like that, and [Kling 4.0 pricing](/blog/kling-pricing/) covers this model alone.
+We couldn't find what this clip uses at GenMagic, Pollo AI, Krea or Punchy Mango, so they're not in the table. The [cheapest AI video generators](/blog/cheapest-ai-video-generator/) list covers other models and prices, and [Kling 4.0 pricing](/blog/kling-pricing/) covers this model alone.
 
 ## How to ask for a clip so you don't pay twice
 
@@ -211,7 +353,7 @@ The fourth step saves the most. A 27-credit draft that shows you the idea is wro
 
 ## Conclusion
 
-Pick HeyGen if you need a face, Runway if you have footage to change, and Higgsfield or Pika if you make enough clips to finish a plan. GenMagic is a good first choice for low prices without a plan. Libertino is for the times when a clip is only the start, and it still needs cutting, a voice and captions.
+Pick HeyGen if you need a face, Runway if you have footage to change, and Higgsfield or Pika if you make enough clips to finish a plan. GenMagic is a good first choice for low prices without a plan, and fal is cheaper still for Kling if its technical side doesn't bother you. Libertino is for the times when a clip is only the start, and it still needs cutting, a voice and captions.
 
 Since Claude Free takes one custom connector, try them one at a time. Use the same photo and the same sentence each time, and note what you were charged.
 
@@ -221,7 +363,7 @@ Since Claude Free takes one custom connector, try them one at a time. Use the sa
 The videos on this page come from outside services that Claude reaches through a connector. Claude helps you write the description and passes it along. The video company makes the clip and charges you.
 
 ### Is there a free AI video generator for Claude?
-HeyGen's free plan allows up to three short videos a month with a watermark, and CreativeClaw's 100 free credits cover about one short clip. Pika's Free plan has no monthly credits. Libertino has no free credits.
+HeyGen's free plan allows up to three short videos a month with a watermark, and CreativeClaw's 100 free credits cover about one short clip. Pollo AI's page offers 20 bonus credits for connecting, and says they're enough for up to 4 videos. Magic Hour can be used from a free account at 480p. Pika's Free plan has no monthly credits, and Libertino has no free credits.
 
 ### Do I need Claude Pro?
 No. Anthropic says custom connectors work on Free, limited to one. If you want two video tools connected at once, you'll need a paid plan.

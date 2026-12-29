@@ -3,7 +3,7 @@ title: AI Product Photos vs a Photo Studio: Cost and Quality
 desc: AI product photos cost about $9 for 30 pictures, a studio about $1,050 at $35 each. When AI is good enough, when to book the studio, and how to mix both.
 keyword: ai product photography vs studio
 kind: compare
-published: 2027-01-20T06:16-05:00
+published: 2027-01-17T20:25-05:00
 checked: 2026-12-27
 related: ai-product-photography-cost, best-ai-product-photography-tools, best-ai-tools-for-shopify-product-photos
 shows: libertino

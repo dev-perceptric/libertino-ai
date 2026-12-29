@@ -3,7 +3,7 @@ title: Photoroom Pricing: Plans for Online Sellers
 desc: Photoroom pricing starts at about $12.99 a month for 1,000 exports. See the cost per product picture for a shop with 50 products and one with 500.
 keyword: photoroom pricing
 kind: pricing
-published: 2027-01-16T13:10-05:00
+published: 2027-01-15T21:53-05:00
 checked: 2026-12-27
 related: ai-product-photography-cost, best-ai-product-photography-tools, best-ai-tools-for-shopify-product-photos
 shows: photoroom

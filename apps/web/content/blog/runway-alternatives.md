@@ -1,10 +1,10 @@
 ---
-title: 9 Best Runway Alternatives in 2027
-desc: 9 Runway alternatives compared on the same job, one minute of AI video a month. Prices run from $4.99 to $35, and one tool sells Runway's own models per clip.
+title: 13 Best Runway Alternatives in 2027
+desc: 13 Runway alternatives compared on the same job, one minute of AI video a month. Prices run from $4.99 to $36, and one tool sells Runway's own models per clip.
 keyword: runway alternatives
 kind: alternatives
-published: 2027-01-03T19:22-05:00
-checked: 2026-12-27
+published: 2027-01-05T05:33-05:00
+checked: 2026-12-28
 related: runway-pricing, higgsfield-vs-runway, best-image-to-video-ai
 ---
 If you like Runway's models but not its plans, Libertino sells the same Gen-4.5 and Aleph 2.0 one clip at a time, at $1.08 and $2.52 for five seconds. If you want the lowest monthly bill for ordinary clips, Google Flow starts at $4.99. For cinema-style files with more color information, Luma is the closest match, and for planning whole scenes it's LTX Studio.
@@ -24,7 +24,7 @@ It helps to know which part of Runway you were using, because no single tool rep
 
 People also stay for good reasons. Runway allows commercial use even on its free plan, extra credits don't expire, and Max is cheap per clip if you fill it. We go through that math in the [Runway pricing guide](/blog/runway-pricing/).
 
-## The 9 best Runway alternatives in 2027
+## The 13 best Runway alternatives in 2027
 
 ### Quick match
 
@@ -39,6 +39,10 @@ People also stay for good reasons. Runway allows commercial use even on its free
 | Free tries without a watermark | Pika |
 | Cheap drafts in large numbers | PixVerse |
 | AI clips inside a normal editor | CapCut |
+| One of the best-ranked models, for more money | Dreamina |
+| Something that sits well with Photoshop | Adobe Firefly |
+| 2K shots | Hailuo AI |
+| Rough drafts for almost nothing | Vidu |
 
 Our example is a small architecture office that turns its renderings into moving shots: six clips a month, ten seconds each, so one minute in total. On Runway that's 720 credits of Gen-4.5. Standard has 625, so the office needs a pack of extra credits or the $35 Pro plan.
 
@@ -73,9 +77,9 @@ We don't have Runway's editor, and we aren't cheaper for everybody. If you use u
 
 [Luma AI](https://lumalabs.ai/pricing) is an AI video and picture generator, and its current app is called Luma Agents. You may know it as Dream Machine. It uses Luma's own Ray models and adds some from other companies.
 
-Its specialty is HDR and EXR output, meaning files that keep more light and color information for somebody to work with later. For most small businesses that's more than Instagram will ever show. For a film editor it's the reason to be here. A normal five-second Ray clip costs 100 credits in 720p or 400 in 1080p, and HDR has been reported to double that.
+Its specialty is HDR and EXR output, meaning files that keep more light and color information for somebody to work with later. For most small businesses that's more than Instagram will ever show. For a film editor it's the reason to be here. A normal five-second Ray clip costs 100 credits in 720p or 400 in 1080p, ten seconds cost three times as much, and HDR doubles the price.
 
-Plus has 10,000 credits for $30. The architects would use 1,200 of them in 720p, or 4,800 in 1080p, so there's room for plenty of retakes.
+Plus has 10,000 credits for $30. The architects' six ten-second shots would use 1,800 of them in 720p, or 7,200 in 1080p, so there's room for plenty of retakes at the smaller size.
 
 **Pros:**
 - HDR and EXR files
@@ -259,13 +263,103 @@ Pro is $19.99 a month with 1,200 AI credits in the US. That has been reported to
 - Pro: $19.99/month, 1,200 AI credits
 - Ultra: reported at $79/month
 
+### 10. Dreamina
+
+**Best for:** a model from the very top of the rankings, if the budget allows
+
+[Dreamina](https://dreamina.capcut.com/pricing/dreamina-price) is CapCut's AI video generator and the home of ByteDance's Seedance models. Seedance 2.6 was second on Arena's picture-to-video board in December, well above Gen-4.5. It accepts up to 30 pictures as reference, so the architects could hand over every rendering of the building at once, along with its materials.
+
+Quality has its price here. At the list rate of 37 credits a second in 720p, their minute is 2,220 credits. That's too much for the $15 plan and leads to the $36 one, a dollar more than Runway Pro.
+
+**Pros:**
+- Clips of up to 30 seconds
+- Pictures, videos and sound files as reference
+- 120 free credits a day in the US
+
+**Cons:**
+- As expensive as Runway for this job
+- Yearly offers renew at a much higher price
+- Nothing carries over to the next month
+
+**Pricing (US, monthly):**
+- Basic: $15, 1,575 credits
+- Standard: $36, 3,885 credits
+
+### 11. Adobe Firefly
+
+**Best for:** offices that already live in Photoshop
+
+[Adobe Firefly](https://www.adobe.com/products/firefly/plans.html) is Adobe's generator for pictures, video and sound. Every plan includes a video editor with several tracks, even the free one, so clips can be made and put in order in the same window. That covers the part of Runway many alternatives leave out.
+
+Adobe counts 20 five-second clips on the $9.99 plan. The office needs twelve of those for its minute, which leaves eight for retakes. The app also offers partner models, with Runway, Kling and Luma among them. They use up the same credits, and Adobe's statement that its own model is trained on licensed and public domain content doesn't cover them.
+
+**Pros:**
+- An editor on every plan
+- Clear number of videos per plan
+- Photoshop on the web and mobile from $19.99
+
+**Cons:**
+- Ten seconds have to be joined from two clips by that count
+- Legal protection isn't part of the individual plans
+- The free daily amount isn't published
+
+**Pricing (monthly):**
+- Standard: $9.99, 2,000 credits
+- Pro: $19.99, 4,000 credits
+- Pro Plus: $49.99, 10,000 credits
+
+### 12. Hailuo AI
+
+**Best for:** renderings that have to stay sharp on a large screen
+
+[Hailuo AI](https://hailuoai.video/subscribe/modal) is MiniMax's video app. Gen-4.5 stops at 720p, and the H3 model here goes up to 2K. On a projector in a client's meeting room, that's a difference people can see without being told.
+
+A second in 2K costs about $0.10 on the Standard plan, so the office's six shots use roughly $6 worth of credits out of a $14.99 month. Single clips run up to 15 seconds, with stereo sound. We couldn't confirm a tool like Aleph here, so think of it for new shots only.
+
+**Pros:**
+- 2K on the first paid plan
+- Enough credits left to redo most shots
+- Longer clips than Gen-4.5
+
+**Cons:**
+- Trial credits end after three days
+- Reported to give no refunds
+- Unused credits expire each month
+
+**Pricing (list prices, monthly):**
+- Standard: $14.99, 1,000 credits
+- Pro: $54.99, 4,500 credits
+
+### 13. Vidu
+
+**Best for:** rough versions, before you spend real money
+
+[Vidu](https://www.vidu.com/vidu-q4) is an AI video generator from ShengShu. Its Q4 model has been reported at 2 credits a second in 540p, which makes the whole minute 120 of the 800 credits on the $10 plan. You could try six different camera paths for every shot and still have credits left over.
+
+540p isn't something to show a client. The model goes up to 4K, but we couldn't find the credit rate for the larger sizes. Use it to choose the movement, then make the final shot wherever the walls stay straight.
+
+**Pros:**
+- Among the cheapest drafts we found
+- Up to 16 seconds a clip, with sound
+- Takes up to 15 reference pictures
+
+**Cons:**
+- Cost of large clips isn't clear
+- Free clips are for personal use, with a watermark
+- Reports disagree on the price of the second plan
+
+**Pricing (reported, monthly):**
+- Standard: $10, 800 credits
+- Premium: $43, 3,500 credits
+- [Vidu's pricing page](https://www.vidu.com/pricing)
+
 ## One minute of video a month, side by side
 
 | Tool | Model | What you'd pay | Longest single clip |
 |---|---|---|---|
 | Runway | Gen-4.5, 720p | $35 on Pro, or $15 plus extra credits | 10 seconds |
 | Libertino | Gen-4.5, 720p | $12.96 | 10 seconds |
-| Luma AI | Ray, 720p | $30 | Couldn't confirm |
+| Luma AI | Ray, 720p | $30 | 10 seconds |
 | Google Flow | Omni 1.2 Flash, 720p | $4.99 | 15 seconds |
 | Kling AI | Kling 4.0, 720p | $8.80 | 30 seconds |
 | Higgsfield | Kling 4.0, 1080p | $19 | Depends on the model |
@@ -273,6 +367,10 @@ Pro is $19.99 a month with 1,200 AI credits in the US. That has been reported to
 | Pika | Pika H3 Flex, 768p | $10 | Depends on the model |
 | PixVerse | V7 Flash, 720p | $5 pack, or the $10 plan if you need one for 720p | Couldn't confirm |
 | CapCut | Seedance 2.5, 720p | $19.99 | Depends on the model |
+| Dreamina | Seedance 2.6, 720p | $36 | 30 seconds |
+| Adobe Firefly | Adobe's count of 5-second videos | $9.99 | Depends on the model |
+| Hailuo AI | H3, 2K | $14.99 list price | 15 seconds |
+| Vidu | Q4, 540p | $10 | 16 seconds |
 
 The Libertino row can go lower. The same minute with Muse Video 2 is 864 credits ($8.64), but then you've changed the model, and keeping it was the idea.
 
@@ -285,13 +383,13 @@ If Gen-4.5 still wins for you, keep the model and pay for it by the clip or on t
 ## FAQ
 
 ### What is the best free alternative to Runway?
-Google Flow gives 50 credits a day without a plan. Pika's free clips have no watermark, but there are no monthly credits and no commercial use. Runway's own free plan does allow commercial use, with a watermark.
+Google Flow gives 50 credits a day without a plan, and Adobe Firefly has a video editor and a few generations a day for free. Pika's free clips have no watermark, but there are no monthly credits and no commercial use. Runway's own free plan does allow commercial use, with a watermark.
 
 ### Can I use Runway Gen-4.5 without a subscription?
 Yes. Libertino sells it per clip, at 108 credits ($1.08) for five seconds. Developers can also use Runway's API at $0.12 per second, which is cheaper if you can write the code.
 
 ### Is there an alternative to Runway Aleph?
-Gemini Omni 1.2 Flash and FLUX Video Edit can both change existing video by instruction. On Libertino, FLUX Video Edit costs 27 credits ($0.27) for five seconds, against 252 for Aleph 2.0. Try the same shot on both before you decide that they're equal.
+Gemini Omni 1.2 Flash and FLUX Video Edit can both change existing video by instruction, and Luma has a [tool called Modify Video](https://lumalabs.ai/ray.md) for the same purpose. On Libertino, FLUX Video Edit costs 27 credits ($0.27) for five seconds, against 252 for Aleph 2.0. Try the same shot on both before you decide that they're equal.
 
 ### Which Runway alternative makes the longest clips?
 Kling 4.0 and Seedance reach 30 seconds in one clip. On Libertino, Alibaba's HappyWan goes up to 45. Gen-4.5 stops at 10.

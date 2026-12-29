@@ -1,13 +1,13 @@
 ---
-title: 8 Best Magnific and Freepik Alternatives in 2027
-desc: 8 Freepik alternatives, now that Freepik is called Magnific. Sorted by what you'd replace, stock files or AI tools, with prices from $0 to $20 a month.
+title: 12 Best Magnific and Freepik Alternatives in 2027
+desc: 12 Freepik alternatives, now that Freepik is called Magnific. Sorted by what you'd replace, stock files or AI tools, with prices from $0 to $39 a month.
 keyword: freepik alternatives
 kind: alternatives
-published: 2027-01-17T16:40-05:00
-checked: 2026-12-27
+published: 2027-01-07T11:20-05:00
+checked: 2026-12-28
 related: magnific-pricing, best-ai-image-generator-for-small-business, all-in-one-ai-creative-platform
 ---
-Before you replace Freepik, which has been called Magnific since April 2026, find out which half of it you use. It's a stock library and a set of AI tools in one subscription, from $20 a month, and few other products cover both. If you use the AI half, most of the tools below can take over, some for $10 a month or less. If you live in the stock library, your best options are Canva, Adobe Express or staying where you are.
+Before you replace Freepik, which has been called Magnific since April 2026, find out which half of it you use. It's a stock library and a set of AI tools in one subscription, from $20 a month, and few other products cover both. If you use the AI half, most of the tools below can take over, some for $10 a month or less. If you live in the stock library, look at Envato, Vecteezy or Adobe Stock, or at Canva if it was mostly templates. Staying where you are is an option too.
 
 We sorted the list that way because it saves the most disappointment. The information comes from pricing pages, help centers and a few price trackers, read in December 2026, without hands-on testing. The first tool, Libertino, is made by us. It replaces only the AI part, and it has no stock files at all.
 
@@ -18,16 +18,17 @@ Open your download history and look at the last three months. Then find yourself
 | What you mostly did | What you need | Look at |
 |---|---|---|
 | Made pictures or video with AI | An AI tool | Libertino, OpenArt, Krea, ImagineArt |
-| Downloaded templates and filled them in | A design app | Canva, Adobe Express |
-| Downloaded icons and vectors | A tool that makes vector files | Recraft |
+| Both, every week | Stock and AI in one plan | Envato, or stay |
+| Downloaded templates and filled them in | A design app | Canva, Adobe Express, Picsart |
+| Downloaded icons and vectors | More vectors, or a tool that makes them | Vecteezy, Recraft |
 | Removed backgrounds or enlarged photos | A photo editor | Pixelcut |
-| Downloaded stock photos of real places and people | A stock library | Stay, or choose a stock site |
+| Downloaded stock photos of real places and people | A stock library | Adobe Stock, Envato, or stay |
 
-The last row deserves a word. AI can make a picture of "a street in Lisbon", but it won't be a real street in Lisbon. If you write about real places, news or history, use real photos. We didn't compare sites that only sell stock, so none of them are ranked here.
+The last row deserves a word. AI can make a picture of "a street in Lisbon", but it won't be a real street in Lisbon. If you write about real places, news or history, use real photos. That's what Envato, Vecteezy and Adobe Stock are for, though stock sites can carry AI-made files as well, so check the label on the one you pick.
 
 If you're not sure about leaving at all, our [guide to Magnific's plans](/blog/magnific-pricing/) covers what each one includes.
 
-## The 8 best Magnific and Freepik alternatives in 2027
+## The 12 best Magnific and Freepik alternatives in 2027
 
 ### 1. Libertino
 
@@ -103,7 +104,31 @@ What you'd miss is Magnific's Relax mode, where pictures on many models don't us
 - [Basic](https://www.krea.ai/pricing): $9 a month, or $5.25 paid yearly
 - Pro: $35 a month, or $21 paid yearly
 
-### 4. Canva
+### 4. Envato
+
+Envato is a stock library with unlimited downloads and a set of AI tools in the same subscription.
+
+**Best for:** people who really did use both halves of Freepik
+
+This is the closest match on the page to what Magnific sells. All its individual plans come with unlimited downloads from more than 30 million files, under a fair use policy, and a commercial license that Envato describes as lifetime. If your download history is mostly stock, that library is the reason to look here.
+
+The AI half is much smaller. Core has only 20 AI credits a month and Plus has 200, next to the 20,000 on Magnific Premium, although the two kinds of credit aren't the same size. Mind the billing as well. Core is $16.50 a month if you pay for a year and $39 if you don't.
+
+**Pros:**
+- Unlimited stock downloads on every individual plan
+- Pictures, video, voice and music among the AI tools
+- One license for stock and AI results
+
+**Cons:**
+- Few AI credits on Core
+- Monthly billing costs more than twice the yearly rate
+- We couldn't confirm how many credits a picture takes
+
+**Pricing:**
+- [Core](https://elements.envato.com/pricing): $39 a month, or $16.50 paid yearly, 20 AI credits
+- Plus: $59 a month, or $39 paid yearly, 200 AI credits
+
+### 5. Canva
 
 Canva is an online design app with templates, a stock library and AI tools inside the editor.
 
@@ -128,7 +153,7 @@ The AI is the smaller part here. Pro has about ten times the free plan's 20 uses
 - Pro: $18 a month, or $144 a year on most pages we saw
 - Business: $25 per person a month
 
-### 5. Adobe Express
+### 6. Adobe Express
 
 Adobe Express is Adobe's online design and simple video app, with templates and Firefly AI built in.
 
@@ -136,7 +161,7 @@ Adobe Express is Adobe's online design and simple video app, with templates and 
 
 Express is the option people forget. The free plan has over 345,000 templates and 5,000 fonts, which is fewer than Canva and still more than anyone needs for a bake sale. It can schedule social posts as well, one account per network for free.
 
-Premium is $9.99 a month and includes 250 AI credits. That's a modest amount, so heavy AI users should look at Firefly Pro for $19.99, which includes Express Premium and 4,000 credits. At nearly the same price as Magnific Premium, that's the fairest like-for-like comparison on this page: Magnific has stock files and an upscaler, and Adobe has templates and Photoshop on the web. Our [Firefly guide](/blog/adobe-firefly-pricing/) does the sums.
+Premium is $9.99 a month and includes 250 AI credits. That's a modest amount, so heavy AI users should look at Firefly Pro for $19.99, which includes Express Premium and 4,000 credits. At nearly the same price as Magnific Premium, it's a fair one to compare: Magnific has stock files and an upscaler, and Adobe has templates and Photoshop on the web. Our [Firefly guide](/blog/adobe-firefly-pricing/) does the sums.
 
 **Pros:**
 - Useful free plan
@@ -153,32 +178,82 @@ Premium is $9.99 a month and includes 250 AI credits. That's a modest amount, so
 - [Premium](https://www.adobe.com/express/pricing): $9.99 a month
 - Firefly Pro, with Express Premium: $19.99 a month
 
-### 6. ImagineArt
+### 7. Vecteezy
+
+Vecteezy is a stock site for vectors, photos and video, with a free section and a paid one.
+
+**Best for:** free vectors and icons, if you can credit the artist
+
+Many people first came to Freepik for free vectors with a small credit line. Vecteezy still works that way: its free files can be used in business as long as you name the source. For a school newsletter or a blog, that may be all the replacement you need.
+
+Paying removes the credit line. The unlimited plan was listed at $15 a month on yearly billing and covers more than 65 million files. It mentions "premium AI features" without saying what they are, so don't choose it for making pictures. Other pages and reviews show slightly different prices, so go by the one at checkout.
+
+**Pros:**
+- Free files that are allowed in business work
+- Large choice of vectors
+- Legal guarantee on paid licenses
+
+**Cons:**
+- Free files need a credit
+- The $9 plan has only five image downloads a month
+- Little information about its AI
+
+**Pricing (listed, billed yearly):**
+- Free, with a credit to the artist
+- [Image Only](https://www.vecteezy.com/premium/about): $9 a month, 5 downloads
+- Unlimited: $15 a month, with a 7-day free trial
+
+### 8. Adobe Stock
+
+Adobe Stock is Adobe's library of photos, vectors, templates, video and music.
+
+**Best for:** a few good photos a month for work that has to be right
+
+Go to Adobe Stock when the photo has to be of something real. You pay by the file: $29.99 a month buys 10, and unused ones roll over for up to 12 months. That rhythm suits someone who needs two photos in March and fifteen in April. It doesn't suit the person who used to download thirty files on a Monday to see which one fit.
+
+For $5 more, the plan adds AI Studio, with unlimited edits to stock pictures and 1,000 generative credits. It's a way to change a photo you've licensed and not a full replacement for Magnific's AI tools. Read the cancellation terms before the trial ends, because leaving a yearly commitment early can cost up to half of what remains.
+
+**Pros:**
+- Unused downloads carry over
+- Legal cover of up to $10,000 on the stock license
+- Credit packs without a subscription
+
+**Cons:**
+- Expensive if you download a lot
+- Fee for leaving a yearly plan early
+- You lose saved downloads if you cancel
+
+**Pricing:**
+- [10 files a month](https://stock.adobe.com/plans): $29.99
+- 10 files with AI Studio: $34.99
+- 40 files with AI Studio: $89.99
+
+### 9. ImagineArt
 
 ImagineArt is a web and phone studio for AI pictures and video, reported to have more than 70 models.
 
-**Best for:** making pictures on a phone, with a free amount every day
+**Best for:** making pictures and video on a phone
 
-The free plan has 100 credits a day on standard models, which makes it easy to try for a week. Basic is listed at $13 a month, and sources disagree on how many credits that includes. It connects to Claude as well, using the same credits.
+The free plan is only a taste, with one credit a day for basic picture models and no video. Older reviews still mention 100 a day, so don't plan around that. Basic is $13 a month for 30 credits. We couldn't confirm how many pictures those make, so look at the cost of your favorite model before you pay. It connects to Claude as well.
 
 Look twice at two things before you pay. Pictures are reported to be public on Basic and private only from the next plan up, which matters if you work on things that haven't launched. And its prices were shown differently on different pages during 2026, so go by the checkout screen and not by any article, this one included.
 
 **Pros:**
-- Free credits each day
+- Pictures and video in one place
 - Phone app and website
 - Works from Claude
 
 **Cons:**
-- Prices vary between its own pages
+- One free credit a day, and no free video
 - Pictures on Basic are reported to be public
 - Credits don't roll over
 
 **Pricing:**
-- Free: 100 credits a day
-- [Basic](https://docs.imagine.art/account/subscription-plans): $13 a month, or $9 paid yearly
-- Ultimate: $50 a month, or about $34 paid yearly
+- Free: 1 credit a day, basic picture models only
+- [Basic](https://docs.imagine.art/account/subscription-plans): $13 a month, or $9 paid yearly, 30 credits a month
+- Ultimate: $50 a month, or about $34 paid yearly, 160 credits a month
 
-### 7. Recraft
+### 10. Recraft
 
 Recraft is an AI design tool that produces real vector files as well as pictures.
 
@@ -186,7 +261,7 @@ Recraft is an AI design tool that produces real vector files as well as pictures
 
 Vectors are hard to replace, because many AI tools only make flat pictures. Recraft can. It makes SVG files, so you can open a set of icons in a design program, change the colors and print them on a van.
 
-The advantage over a library is that all twelve icons match, because you asked for them together. The disadvantage is that you have to make them, while a stock pack is finished when you find it. If you only need a vector twice a year, [Recraft pricing](/blog/recraft-pricing/) compares its plans with buying one file at a time.
+A standard vector is [4 credits](https://www.recraft.ai/docs/plans-and-billing/credits), so the 1,000 on Basic make up to 250. The advantage over a library is that all twelve icons match, because you asked for them together. The disadvantage is that you have to make them, while a stock pack is finished when you find it. If you only need a vector twice a year, [Recraft pricing](/blog/recraft-pricing/) compares its plans with buying one file at a time.
 
 **Pros:**
 - Vector files you can edit
@@ -199,11 +274,11 @@ The advantage over a library is that all twelve icons match, because you asked f
 - No library to browse
 
 **Pricing:**
-- Free: a small number of credits
-- [Basic](https://www.recraft.ai/pricing): $12 a month, or $10 paid yearly
+- Free: 30 credits a day, up to 100 a month
+- [Basic](https://www.recraft.ai/pricing): $12 a month, or $10 paid yearly, 1,000 credits
 - Pro: about $20 a month for 2,000 credits
 
-### 8. Pixelcut
+### 11. Pixelcut
 
 Pixelcut is a phone and web photo editor for removing backgrounds, enlarging photos, erasing things and making product shots.
 
@@ -228,6 +303,30 @@ We haven't compared its results with Magnific's upscaler. If you enlarge artwork
 - [Pro](https://www.pixelcut.ai/pricing): $10 a month, or $8 paid yearly
 - Business: $30 a month, or $24 paid yearly
 
+### 12. Picsart
+
+Picsart is a photo and design app with templates, stock photos and AI tools, on phone and web.
+
+**Best for:** social posts made on a phone, with some stock on the side
+
+Picsart covers a little of each half. Pro includes what it calls millions of stock photos, thousands of premium templates, a background remover, and 500 credits a month for AI. If your Freepik downloads always ended up as an Instagram post, you can skip the part where you move files between programs.
+
+It's a consumer app in feel, and a print designer will miss proper files. The free version is reported to add a watermark and to be for personal use only. Pro is $15 a month, and the yearly price jumps around with sales, down to $7.35 a month when we looked in December.
+
+**Pros:**
+- Stock, templates and AI in one app
+- Edits up to 50 pictures at once
+- Unlimited pictures with one simpler AI model
+
+**Cons:**
+- Free version isn't meant for business
+- Monthly credits don't roll over
+- Yearly price depends on the sale of the week
+
+**Pricing:**
+- [Pro](https://picsart.com/pricing/): $15 a month, or $7.35 paid yearly in the December sale
+- Ultra: listed at $75 a month
+
 ## Magnific and Freepik alternatives comparison
 
 | Tool | Replaces | Lowest price to plan on | Templates or stock | Extra credits |
@@ -236,17 +335,21 @@ We haven't compared its results with Magnific's upscaler. If you enlarge artwork
 | Libertino | AI tools | $5 top-up | No | Any amount from $5, never expire |
 | OpenArt | AI tools | $34/month (business use) | No | $15 for 5,000, last 60 days |
 | Krea | AI tools | $9/month | No | Last 90 days |
+| Envato | Stock library, some AI | $39/month, or $16.50 paid yearly | Yes, both | Couldn't confirm |
 | Canva | Templates, some AI | $0 | Yes, both | Top-ups on Business only |
 | Adobe Express | Templates, some AI | $0 | Yes, templates | Couldn't confirm |
+| Vecteezy | Stock library, vectors | $0, with a credit | Yes, stock library | Download packs, last 1 year |
+| Adobe Stock | Stock library | $29.99/month | Yes, both | Packs, last 1 year |
 | ImagineArt | AI tools | $13/month | No | Couldn't confirm |
 | Recraft | Vectors and icons | $12/month | No | Never expire |
 | Pixelcut | Photo cleanup | $10/month | No | Couldn't confirm |
+| Picsart | Templates, photo editing | $15/month | Yes, both | On Ultra, never expire |
 
 ## Example: a freelance designer with six clients
 
 A designer pays Magnific $20 a month. She looks at her history and finds that, in an average month, she downloaded 25 stock files and made 40 AI pictures for six clients.
 
-**If she leaves completely,** she needs two things. Canva Pro at $18 could cover the templates. The 40 pictures with Nano Banana 3 at 2K, with three tries each, come to 120 x 10 credits, or $12 on Libertino. That's $30 a month, so she'd pay $10 more than before and have two places to work.
+**If she leaves completely,** she needs two things. Canva Pro at $18 could cover the templates. The 40 pictures with Nano Banana 3 at 2K, with three tries each, come to 120 x 10 credits, or $12 on Libertino. That's $30 a month, so she'd pay $10 more than before and have two places to work. With Envato Core for the stock files, the total is $28.50 on yearly billing and $51 on monthly.
 
 **If the stock files turn out to be 3 a month and not 25,** the sum changes. She keeps the free Canva plan and pays only the $12, or $9 for Krea, whose 200 pictures a month cover her 120 tries.
 
@@ -261,7 +364,7 @@ This is why we start with the download history. For someone who uses both halves
 
 ## Conclusion
 
-Stay with Magnific if you download stock files every week and make AI pictures as well, because replacing both costs more. If it was mostly the AI, choose Krea for a low monthly price, OpenArt for a full studio, or Libertino if you'd rather pay only in the months you use it. If it was mostly templates, start with the free plans of Canva and Adobe Express this week, and you may not need to pay anyone.
+Stay with Magnific if you download stock files every week and make plenty of AI pictures as well, because replacing both usually costs more. If it was mostly the AI, choose Krea for a low monthly price, OpenArt for a full studio, or Libertino if you'd rather pay only in the months you use it. If it was mostly stock files, Envato Core on yearly billing costs less than Magnific, and Vecteezy may cover you for free. If it was mostly templates, start with the free plans of Canva and Adobe Express this week, and you may not need to pay anyone.
 
 If you want one tool for pictures, video and sound, our list of [all-in-one creative platforms](/blog/all-in-one-ai-creative-platform/) looks at that question from the other side.
 
@@ -271,10 +374,10 @@ If you want one tool for pictures, video and sound, our list of [all-in-one crea
 No. It changed its name to [Magnific](https://www.magnific.com/ai/docs/freepik-is-now-magnific) on April 28, 2026. Existing accounts, plans and credits carried over, and the stock library is still part of the subscription.
 
 ### What is the best free Freepik alternative?
-For templates, Canva's free plan has more than 1.6 million and Adobe Express has over 345,000. For AI pictures, Krea and ImagineArt give you a free amount every day, though Krea's free pictures don't come with a commercial license.
+For templates, Canva's free plan has more than 1.6 million and Adobe Express has over 345,000. For vectors, Vecteezy has free files you can use in business if you credit the artist. For AI pictures, Krea gives you 100 units a day, though its free pictures don't come with a commercial license. ImagineArt's free plan is down to one credit a day.
 
 ### Is there one tool that replaces both the stock library and the AI?
-Canva comes closest, with templates, stock and some AI in one app. Its AI allowance is much smaller than a dedicated tool's, so it suits people who make a few pictures a week.
+Envato comes closest, with unlimited stock downloads and AI tools in one plan. Canva is the other candidate, with templates, stock and some AI in one app. The AI allowance is much smaller than a dedicated tool's on both, so they suit people who make a few pictures a week.
 
 ### What is the cheapest way to replace Freepik's AI pictures?
 For steady use, Krea Basic at $9 a month makes about 200 Nano Banana 2.1 pictures. For occasional use, a tool that charges per picture costs less, since you pay nothing in the months you don't need it.

@@ -3,7 +3,7 @@ title: How Much Does an AI Explainer Video Cost?
 desc: A 60-second AI explainer video costs about $20 to $25 in credits, against a studio median of $9,680. A scene-by-scene budget with retakes and one revision.
 keyword: ai explainer video cost
 kind: pricing
-published: 2027-01-22T11:20-05:00
+published: 2027-01-19T19:56-05:00
 checked: 2026-12-27
 related: synthesia-pricing, ai-voiceover-cost, best-ai-avatar-video-generator
 shows: libertino, heygen, synthesia
@@ -84,7 +84,7 @@ If your explainer is a person explaining something, you don't need eight scenes.
 
 Teams that make presenter videos every month should look at a subscription first:
 
-- **[Synthesia](https://www.synthesia.io/pricing) Starter** costs $19 a month for 1,750 credits, which Synthesia puts at about 17 minutes. You pay again only for the avatar seconds you change, a real advantage when the wording keeps moving.
+- **[Synthesia](https://www.synthesia.io/pricing) Starter** costs $19 a month for 1,750 credits, which Synthesia puts at about 17 minutes, plus 10 minutes included every month. You pay again only for the avatar seconds you change, a real advantage when the wording keeps moving.
 - **HeyGen Creator** is $29 a month for 600 credits. That's about 37 minutes with its Avatar IV photo look, or about 12 with the newer Avatar V.
 - **Pictory Starter** is $29 a month and turns a script into a video with stock footage.
 - **Fliki Standard** is $28 a month with 180 credits, for videos up to 15 minutes.

@@ -3,7 +3,7 @@ title: Arcads Pricing: Cost per AI Ad
 desc: Arcads pricing is reported at $110 to $550 a month, or about $11 per AI ad. See what 20 test ads a month really cost once you count the retakes.
 keyword: arcads pricing
 kind: pricing
-published: 2027-01-15T22:42-05:00
+published: 2027-01-15T14:12-05:00
 checked: 2026-12-27
 related: arcads-alternatives, ai-ugc-ad-cost, creatify-pricing
 shows: arcads
@@ -91,7 +91,7 @@ For the coffee company that means an AI actor can say "we roast on Mondays and s
 
 Arcads is worth its reported $11 per ad if you want the look of a real person holding a phone, your ads run longer than about a minute, and you'll use the credits every month. The Creator plan fits 20 ads on paper and about 16 in real life.
 
-If your ads are 15 to 30 seconds long, price the same batch elsewhere first. Our [list of Arcads alternatives](/blog/arcads-alternatives/) compares eight tools by cost per ad, [Creatify's pricing](/blog/creatify-pricing/) explains one of the cheaper ad tools at volume, and [the cost of an AI UGC ad](/blog/ai-ugc-ad-cost/) shows where the money goes. If you'd rather have actual people, [AI video ad costs](/blog/ai-video-ad-cost/) includes what creators and agencies charge.
+If your ads are 15 to 30 seconds long, price the same batch elsewhere first. Our [list of Arcads alternatives](/blog/arcads-alternatives/) compares 13 tools by cost per ad, [Creatify's pricing](/blog/creatify-pricing/) explains one of the cheaper ad tools at volume, and [the cost of an AI UGC ad](/blog/ai-ugc-ad-cost/) shows where the money goes. If you'd rather have actual people, [AI video ad costs](/blog/ai-video-ad-cost/) includes what creators and agencies charge.
 
 ## FAQ
 

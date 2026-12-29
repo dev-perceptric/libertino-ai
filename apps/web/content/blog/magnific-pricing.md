@@ -3,7 +3,7 @@ title: Magnific Pricing (Formerly Freepik)
 desc: Magnific pricing, formerly Freepik, runs from $20 to $280 a month. See what changed with the name, what credits buy and which plan has the license you need.
 keyword: magnific pricing
 kind: pricing
-published: 2027-01-18T13:12-05:00
+published: 2027-01-16T21:14-05:00
 checked: 2026-12-27
 related: freepik-alternatives, openart-pricing, nano-banana-pricing
 shows: magnific

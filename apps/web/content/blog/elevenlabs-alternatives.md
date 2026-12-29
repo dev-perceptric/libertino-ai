@@ -1,10 +1,10 @@
 ---
-title: 9 Best ElevenLabs Alternatives in 2027
-desc: 9 ElevenLabs alternatives sorted by the price of a minute, from about 1 cent to 27 cents, with what each does better and three closed tools to avoid.
+title: 14 Best ElevenLabs Alternatives in 2027
+desc: 14 ElevenLabs alternatives sorted by the price of a minute, from about 1 cent to over 30 cents, with what each does better and three closed tools to avoid.
 keyword: elevenlabs alternatives
 kind: alternatives
 published: 2026-12-27T18:42-05:00
-checked: 2026-12-27
+checked: 2026-12-28
 related: elevenlabs-pricing, ai-voiceover-cost, best-ai-voice-generator-for-videos
 ---
 The best ElevenLabs alternative depends on what bothers you about ElevenLabs. If it's the monthly plan, you can pay per voiceover in Libertino from about 1 cent a minute. If it's the price of the API, Fish Audio and Google's Gemini voices cost less than half as much as Eleven v4. If you'd like a calmer studio for training videos, look at Murf or WellSaid, although both cost more per minute.
@@ -38,15 +38,20 @@ OpenAI's voice models tts-1 and tts-1-hd belong here too. Their shutdown date is
 |---|---|
 | ElevenLabs voices and others, without a plan | Libertino |
 | A very cheap API | Fish Audio |
+| A free start with a commercial license, by API | Inworld |
 | Google's voices and batch discounts | Gemini TTS |
+| Voices inside your AWS account | Amazon Polly |
+| An app that listens and talks | Deepgram |
 | Pay as you go, plus deepfake detection | Resemble AI |
 | Fast answers for a talking app | Cartesia |
+| A $5 package with two qualities | MiniMax |
 | Lots of minutes for one yearly price | Speechify Studio |
 | A voiceover studio with projects | Murf |
 | Narration for company training | WellSaid |
+| A video made around the voice | Fliki |
 | To edit the video at the same time | Descript |
 
-## The 9 best ElevenLabs alternatives in 2027
+## The 14 best ElevenLabs alternatives in 2027
 
 The order after number 1 runs roughly from the lowest price per minute to the highest. Our example is an estate agent who makes 25 property videos a month, each with a one-minute voiceover. On ElevenLabs that fits the $6 Starter plan.
 
@@ -99,7 +104,31 @@ People who don't code can use the website instead, where Plus is reported at $15
 - Plus: reported at $15/month, or $11 paid yearly
 - Pro: reported at $100/month, or $75 paid yearly
 
-### 3. Google Gemini TTS
+### 3. Inworld
+
+Inworld is a voice platform for developers whose text to speech is sold without a monthly fee.
+
+**Best for:** trying a real API for free, with the commercial license already included
+
+Two models matter here. TTS-2 Flash is $15 per million characters on the no-plan option and TTS-2 is $20, which works out to about $0.014 and $0.018 a minute at 900 characters. All 25 property videos would cost 34 to 45 cents. New accounts also get up to 70 minutes of speech to begin with, so the first months might cost nothing.
+
+It's designed for apps that talk with people in real time. There is also a playground where you can type without coding, limited to 2,000 characters at a time on the free option. That's enough for a one-minute script and not for a training course.
+
+**Pros:**
+- Commercial license without a monthly plan
+- Voice cloning on every plan
+- Credits from a paid plan stay valid for three months
+
+**Cons:**
+- Made for developers first
+- Free accounts are limited to five custom voices
+- The lower rates start at $25 a month
+
+**Pricing ([Inworld's page](https://inworld.ai/pricing)):**
+- On-Demand: $0 a month, $15 to $20 per million characters
+- Creator: $25/month with $25 of credits, $10 to $16 per million
+
+### 4. Google Gemini TTS
 
 Gemini TTS is a set of text to speech models that Google sells through its API.
 
@@ -123,7 +152,56 @@ If you can wait for the result, batch jobs on the 3.8 models cost half. You can 
 - 3.8 Flash-Lite TTS: $12 per million audio tokens from January 1 ($6 before)
 - 3.8 Flash TTS: $18 per million from January 1 ($9 before)
 
-### 4. Resemble AI
+### 5. Amazon Polly
+
+Amazon Polly is the text to speech service in Amazon's cloud, AWS.
+
+**Best for:** companies that already have an AWS account and a lot of plain text to read out
+
+Polly sells four kinds of voice, and the gap between them is large. Standard voices are $4 per million characters, less than half a cent a minute, which is the lowest price on this page. Neural is $16, about $0.014 a minute. Generative, the group you'd compare with ElevenLabs, is $30, or $0.027. For the estate agent, that last one means 68 cents a month.
+
+You'd choose it because it goes on a bill you already pay and your IT people already know it. Nobody opens Polly for fun, and a person without a developer would find the AWS console a strange place to make a property video.
+
+**Pros:**
+- The cheapest voices here, if a simple one will do
+- No minimum and no plan
+- Making a cloned voice is free, and you pay when it speaks
+
+**Cons:**
+- Needs an AWS account and some code
+- The long-form voices are $100 per million characters
+- No editor for projects or videos
+
+**Pricing ([Amazon's page](https://aws.amazon.com/polly/pricing/)), per million characters:**
+- Standard: $4
+- Neural: $16
+- Generative: $30
+
+### 6. Deepgram
+
+Deepgram is a speech API that turns sound into text and text into speech.
+
+**Best for:** products that have to listen as well as talk
+
+Aura-2, its regular voice, is $0.030 per 1,000 characters. Our 900-character minute costs $0.027, the same as Polly's generative voices. The newer Flux TTS is made for live conversation and costs $0.045 per 1,000, or about 4 cents a minute. If you're building a phone line for the estate agency, you can also buy the listening part here and get one bill.
+
+The welcome is unusually generous: $200 of credit that doesn't expire, with no card. At Aura-2's price that's more than 7,000 minutes, so our agent would be long retired before paying.
+
+**Pros:**
+- $200 of free credit
+- Speech in both directions from one company
+- Pay as you go, with no minimum
+
+**Cons:**
+- API only, as far as we saw
+- The first discount needs $4,000 paid for the year
+- Built for phone calls and assistants, not for narration
+
+**Pricing ([Deepgram's page](https://deepgram.com/pricing)):**
+- Aura-2: $0.030 per 1,000 characters
+- Flux TTS: $0.045 per 1,000 characters
+
+### 7. Resemble AI
 
 Resemble AI is a voice cloning and speech API that also sells deepfake detection.
 
@@ -147,7 +225,7 @@ The step up is steep. After Flex comes Team, reported at $350 a month, and it is
 - Flex: $0 a month, reported at about $1.80 per hour of speech
 - Team: reported at $350/month, or $280 paid yearly
 
-### 5. Cartesia
+### 8. Cartesia
 
 Cartesia is a low-latency text to speech and voice-agent platform for developers. Low latency means that it starts speaking very soon after it gets the text.
 
@@ -172,7 +250,32 @@ For the estate agent, though, it's the wrong tool in the right price range. Cart
 - Startup: $49/month, 1.25 million credits
 - Scale: $299/month, 8 million credits
 
-### 6. Speechify Studio
+### 9. MiniMax
+
+MiniMax is an AI company with its own speech models, sold by API or as monthly audio packages.
+
+**Best for:** small teams that want a fixed $5 bill and a choice between two qualities
+
+The Starter package is $5 a month for 100,000 points. Speech 2.8 HD uses one point per character, so that's about 111 minutes, or $0.045 each. Speech 2.8 Turbo uses 0.6 of a point and stretches the same money to roughly 185 minutes. The estate agent would need less than a quarter of it.
+
+Without a package it's a different story. HD is $100 per million characters pay as you go, about 9 cents a minute, which is more than Eleven v4 costs by API. So MiniMax is an alternative to ElevenLabs only if you buy the package and use it.
+
+**Pros:**
+- HD and Turbo from the same points
+- Low price per minute inside a package
+- Cloning a voice costs $1.50 once
+
+**Cons:**
+- Points vanish at the end of each month
+- Expensive without a package
+- The packages are for its API, so you need code
+
+**Pricing ([MiniMax's page](https://platform.minimax.io/docs/guides/pricing-paygo)):**
+- Starter: $5/month, 100,000 points
+- Standard: $30/month, 300,000 points
+- Pay as you go: $60 (Turbo) or $100 (HD) per million characters
+
+### 10. Speechify Studio
 
 Speechify Studio is an AI voiceover and dubbing tool, separate from the Speechify app that reads articles aloud to you.
 
@@ -196,7 +299,7 @@ There's no monthly price, so you're deciding about December in January. Making t
 - Starter: $100/year
 - Creator: $300/year, 345,600 credits
 
-### 7. Murf
+### 11. Murf
 
 Murf is an AI voiceover studio with projects, for people who make presentations, lessons and explainers.
 
@@ -220,7 +323,7 @@ Read the license if you advertise. Commercial rights begin at Creator, but they 
 - Creator: $29/month, or $19 paid yearly
 - Business: $99/month, or $66 paid yearly, 8 hours a month
 
-### 8. WellSaid
+### 12. WellSaid
 
 WellSaid is an AI voiceover studio aimed at companies and their training content.
 
@@ -245,7 +348,32 @@ Starter is reported at $19 a month for 20 downloaded minutes, a little short of 
 - Pro: $49/month, or $33 paid yearly
 - Business: $160 per user a month, billed yearly
 
-### 9. Descript
+### 13. Fliki
+
+Fliki is a text-to-video tool with AI voices, so the narration arrives with pictures under it.
+
+**Best for:** agents and small shops without footage
+
+Here you give up some control over the voice and get a video in return. The $28 Standard plan has 180 credits, and Fliki's own estimate is 60 to 90 minutes of finished work once you count the edits. That makes $0.31 to $0.47 a minute, the highest price in our table, but it's for the whole video. Twenty-five one-minute listings would fit.
+
+An estate agent has a particular problem with it, though. Stock pictures of a nice kitchen aren't this kitchen. You'd need to upload your own photos and use Fliki for the reading and the assembly.
+
+**Pros:**
+- Voice and video in one step
+- 1,000 voices and one clone on Standard
+- Commercial rights from Standard
+
+**Cons:**
+- New versions of the audio use credits
+- Free exports carry a watermark
+- Poor value if you only need sound
+
+**Pricing ([Fliki's page](https://fliki.ai/pricing), per person):**
+- Free: 3 credits a month
+- Standard: $28/month
+- Premium: $88/month
+
+### 14. Descript
 
 Descript is a video and podcast editor in which you edit the recording by editing its transcript, with AI voices built in.
 
@@ -275,12 +403,17 @@ It's last because we couldn't find how many minutes of AI voice its credits buy,
 | ElevenLabs Starter | $0.20 | $6 plan | No |
 | Libertino | $0.01 to $0.17 for most voices | $0.75 (S3 Pro) or $3.25 (Eleven v4) | No |
 | Fish Audio API | $0.014 | $0.34 | Yes |
+| Inworld TTS-2 Flash | $0.014 | $0.34 | Mostly |
 | Gemini 3.8 Flash TTS, from January 1 | $0.027 | $0.68 | Yes |
+| Amazon Polly, generative | $0.027 | $0.68 | Yes |
+| Deepgram Aura-2 | $0.027 | $0.68 | Yes |
 | Resemble AI Flex | $0.03 | $0.75 | Yes |
 | Cartesia Pro | $0.04 | $5 plan | Mostly |
+| MiniMax Starter, HD | $0.045 | $5 plan | Yes |
 | Speechify Studio Starter | $0.07 | $100 for the year | No |
 | Murf Creator | $0.24 | $29 plan | No |
 | WellSaid Pro | $0.27 | $49 plan | No |
+| Fliki Standard | $0.31 to $0.47, video included | $28 plan | No |
 | Descript | Not clear | $24 plan | No |
 
 Prices per minute assume that you use the whole plan. For the same comparison across 20 single voices, see [AI voiceover cost per minute](/blog/ai-voiceover-cost/).
@@ -298,10 +431,10 @@ If you like ElevenLabs' voices and only dislike the monthly plan, buy the same v
 ## FAQ
 
 ### What is the best free ElevenLabs alternative?
-None of the free plans here suits business use. Fish Audio's and Cartesia's have no commercial license, and Murf's and Speechify Studio's don't include downloads. ElevenLabs' own free plan, at about 10 minutes a month, has the same commercial limit.
+If you can use an API, Inworld includes up to 70 minutes and a commercial license, and Deepgram gives you $200 of credit. The free plans without code don't suit business use: Fish Audio's and Cartesia's have no commercial license, Fliki's adds a watermark, and Murf's and Speechify Studio's don't include downloads. ElevenLabs' own free plan, at about 10 minutes a month, has the same commercial limit.
 
 ### What is the cheapest alternative to ElevenLabs?
-By API, Fish Audio at about $0.014 a minute in English. Without code, some voices in Libertino cost 1 credit a minute, and Speechify Studio comes to about $0.07 if you use the whole year.
+By API, Amazon Polly's standard voices, at less than half a cent a minute. For something more modern, Fish Audio and Inworld are about $0.014 in English. Without code, some voices in Libertino cost 1 credit a minute, and Speechify Studio comes to about $0.07 if you use the whole year.
 
 ### Is PlayHT still available?
 No. It closed on December 31, 2025, and accounts and voice clones were reportedly deleted. LOVO and Hume's text to speech are gone too.

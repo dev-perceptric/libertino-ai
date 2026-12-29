@@ -1,14 +1,14 @@
 ---
 title: Gemini TTS Pricing: Cost per Minute of Speech
-desc: Gemini TTS pricing in dollars per minute: Gemini 3.8 Flash costs about $0.0135 until December 31, 2026 and $0.027 from January 1. All five models compared.
+desc: Gemini TTS pricing in dollars per minute: Gemini 3.8 Flash costs about $0.027 since January 1, 2027, twice the launch price. All five models compared.
 keyword: gemini tts pricing
 kind: pricing
-published: 2027-01-11T12:07-05:00
+published: 2027-01-13T07:09-05:00
 checked: 2026-12-27
 related: ai-voiceover-cost, elevenlabs-pricing, elevenlabs-alternatives
 shows: google-gemini-tts
 ---
-A minute of speech from Gemini TTS costs between one and three cents, depending on the model. Gemini 3.8 Flash TTS, the one most people should look at first, is about $0.0135 a minute until December 31, 2026, and about $0.027 from January 1, 2027, when Google doubles its price. Gemini 3.8 Flash-Lite TTS goes from about $0.009 to $0.018 on the same day.
+A minute of speech from Gemini TTS costs between one and three cents, depending on the model. Gemini 3.8 Flash TTS, the one most people should look at first, is about $0.027 a minute. Until December 31, 2026 it was half that, and older articles may still show the launch price. Gemini 3.8 Flash-Lite TTS went from about $0.009 to $0.018 on the same day.
 
 Google sells its voices by the token, a small unit of data, which tells you very little if you have a script and a deadline. The conversion is easy once you know that one second of audio is 25 tokens. A minute is therefore 1,500 tokens, and everything below is built on that.
 
@@ -58,7 +58,7 @@ Picture a small tour company with 40 stops around an old town. Each stop has a s
 | ElevenLabs Eleven v4, by API | About $17.28 |
 | Voice actor, narration at $30 to $55 a minute | $7,200 to $13,200 |
 
-On 3.8 Flash-Lite and 3.8 Flash, a job finished by December 31, 2026 costs half of what's shown.
+On 3.8 Flash-Lite and 3.8 Flash, a job finished by December 31, 2026 cost half of what's shown.
 
 What the table shows best is how little the choice between Gemini models matters at this size. The entire tour costs under ten dollars on any of them, and the difference between the cheapest and the dearest is less than one ticket. Choose by the voice and by how well it says the street names.
 
@@ -118,7 +118,7 @@ The new year makes Gemini's newest voices twice as expensive, and they're still 
 ## FAQ
 
 ### How much does Gemini TTS cost per minute?
-From January 1, 2027, about $0.027 on Gemini 3.8 Flash TTS and $0.018 on Flash-Lite. Until December 31, 2026 it's half that. The models at $20 per million tokens cost about $0.03 a minute.
+From January 1, 2027, about $0.027 on Gemini 3.8 Flash TTS and $0.018 on Flash-Lite. Until December 31, 2026 it was half that. The models at $20 per million tokens cost about $0.03 a minute.
 
 ### How many tokens is a minute of Gemini speech?
 It's 1,500 audio tokens, because Google counts 25 tokens for each second. An hour is 90,000 tokens.

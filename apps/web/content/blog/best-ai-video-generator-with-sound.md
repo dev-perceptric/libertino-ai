@@ -1,13 +1,13 @@
 ---
-title: 8 Best AI Video Generators With Sound in 2027
-desc: 8 AI video generators that make sound with the picture. See which ones confirm speech and lip-sync, and what 10 seconds with sound costs, from about $0.36.
+title: 13 Best AI Video Generators With Sound in 2027
+desc: 13 AI video generators that make sound with the picture. See which ones confirm speech and lip-sync, and what 10 seconds with sound costs, from about $0.33.
 keyword: best ai video generator with sound
 kind: best
-published: 2027-01-16T20:12-05:00
-checked: 2026-12-27
+published: 2027-01-03T15:33-05:00
+checked: 2026-12-28
 related: best-ai-voice-generator-for-videos, veo-3-1-vs-kling-4-0, gemini-omni-flash-pricing
 ---
-If you want a clip where a person speaks and the lips match, look at Kling 4.0 or Grok Imagine first, because of the models compared here, those are the two whose makers clearly promise lip-sync. If you want background sound that fits the picture, nearly every new model does it now, and Google's Gemini Omni 1.2 Flash is among the cheapest. Ten seconds with sound costs about $0.75 to $4.55 on the well-known models in our comparison, and small ones go down to $0.36.
+If you want a clip where a person speaks and the lips match, look at Kling 4.0 or Grok Imagine first, because of the models compared here, those are the two whose makers promise lip-sync most clearly. (Vidu's page mentions it for Q4 as well.) If you want background sound that fits the picture, nearly every new model does it now, and Google's Gemini Omni 1.2 Flash is among the cheapest. Ten seconds with sound costs about $0.75 to $4.55 on the well-known models in our comparison, and small ones go down to about $0.33.
 
 "With sound" is a loose label, however. It can mean a voice saying your line, the noise of what's happening on screen, a bit of music, or all three. Makers often write only "audio: yes" and leave you to find out. So for each tool we've noted what its pages actually say, and where they stop.
 
@@ -22,11 +22,14 @@ This is based on makers' specifications, price pages and public rankings, read i
 | Seedance 2.6 | Yes | Yes, over ten languages | Not stated | 30 s | Dreamina, Libertino |
 | Veo 3.1 Lite | Yes | Not stated | Not stated | 8 s | Google Flow, Libertino |
 | Gemini Omni 1.2 Flash | Yes | Not stated | Not stated | 15 s | Google Flow, Libertino |
+| PixVerse V7 | Yes | Yes, several languages | Not stated | 60 s, in beta | PixVerse |
+| Vidu Q4 | Yes | Voice references | Yes | 16 s | Vidu |
+| Pika H3 Flex | Yes, stereo | Not stated | Not stated | 15 s | Pika |
 | MiniMax H3 | Yes, stereo | Not stated | Not stated | 15 s | Hailuo AI, Libertino |
 | LTX-2.5 | Yes | Not stated | Not stated | Not stated | LTX Studio |
 | Kling 3.0 | Optional, costs more | Not stated | Not stated | Not stated | Pollo AI |
 
-"Not stated" means the pages we read didn't say so. It doesn't mean the model can't do it. Music is missing from the table for the same reason: we found no maker that promises a proper piece of music inside the clip, so treat any you get as a pleasant accident.
+"Not stated" means the pages we read didn't say so. It doesn't mean the model can't do it. Music is missing from the table for the same reason: on the makers' pages we read for these models, none promises a proper piece of music inside the clip, so treat any you get as a pleasant accident.
 
 ## Our example: ten seconds in a coffee bar
 
@@ -34,18 +37,20 @@ A small coffee bar wants one clip. The barista looks up and says, "The oat one's
 
 | Tool | Model and size | What 10 seconds uses | About |
 |---|---|---|---|
+| Pika | H3 Flex, 768p | 20 credits | $0.33 |
 | Google Flow | Omni Flash 1.2, 720p | 30 credits (reported rate) | $0.75 |
 | Hailuo AI | H3, 2K | Billed by the second | $1.01 |
 | Libertino | Omni 1.2 Flash, 720p | 126 credits | $1.26 |
 | Kling AI | Kling 4.0, 720p | 100 credits (reported rate) | $1.33 |
+| Higgsfield | Kling 4.0, 720p | 25 credits (reported rate) | $1.76 |
 | Libertino | Kling 4.0, 720p | 283 credits | $2.83 |
 | Dreamina | Seedance 2.6, 720p | 370 credits | $3.52 |
 | Pollo AI | Kling 3.0 Standard, two 5 s clips | 100 credits (reported rate) | $3.75 |
 | Libertino | Seedance 2.6, 720p | 455 credits | $4.55 |
 
-For the subscription tools, we divided the cheapest paid plan by its credits. We couldn't find what a clip uses inside Grok's or LTX Studio's plans, so they're not in here.
+For the subscription tools, we divided the cheapest paid plan by its credits. We couldn't find what a clip with sound uses inside Grok's, LTX Studio's, Adobe's or Vidu's plans, or what PixVerse's own app charges for the full V7, so they're not in here.
 
-## The 8 best AI video generators with sound
+## The 13 best AI video generators with sound
 
 ### 1. Libertino
 
@@ -117,7 +122,7 @@ At a reported 3 credits a second in 720p, Omni costs very little. It also edits 
 
 **Best for:** short talking clips for people who already use Grok
 
-Grok Imagine is the picture and video part of xAI's assistant. Its Video 1.5 model lists sound with lip-synced speech, for clips from 1 to 15 seconds. That puts it with Kling as the only two here where a talking face is a stated feature.
+Grok Imagine is the picture and video part of xAI's assistant. Its Video 1.5 model lists sound with lip-synced speech, for clips from 1 to 15 seconds. That puts it with Kling and Vidu Q4 as the few here where a talking face is a stated feature.
 
 The plans are harder to judge. Video is reported to start on Premium at $30, and it shares one usage allowance with chat and voice. The number of videos you get isn't published. The two big rankings also disagree about it: seventh on Arena in December 2026 and 27th on Artificial Analysis. That's a good argument for making one clip before you subscribe.
 
@@ -181,7 +186,96 @@ Watch out for the similar name. H3 Max is a separate version, and sources disagr
 - Pro: $54.99/month
 - Master: $119.99/month
 
-### 7. LTX Studio
+### 7. Higgsfield
+
+**Best for:** making Kling 4.0 talk, several versions a week
+
+Higgsfield is an AI video studio that resells many companies' models under one plan. [Its Kling 4.0 page](https://higgsfield.ai/kling/4) lists stereo sound, tighter lip-sync, and dialogue in nine languages, Spanish, Hindi and Japanese among them. The barista could offer her oat milk in all nine.
+
+Sound is included in the credit price, according to an [outside check from December 28](https://aliteq.com/kling-4-on-higgsfield.md): 25 credits for ten seconds in 720p. Higgsfield's own blog gives other numbers in different places, so trust the figure on the Generate button. On Starter that would be ten coffee bar clips a month.
+
+**Pros:**
+- Same lip-synced model as Kling's own app
+- Up to 30 seconds a take
+- Other models with sound on the same plan
+
+**Cons:**
+- Its own pages disagree on the credit price
+- Monthly credits don't roll over
+- Ten seconds cost more than in Kling's app
+
+**Pricing** (from [Higgsfield's pricing page](https://higgsfield.ai/pricing)):
+- Starter: $19/month, 270 credits
+- Plus: $59/month, 1,200 credits
+
+### 8. PixVerse
+
+**Best for:** a longer scene with its sound made in one go
+
+PixVerse is an AI video generator with its own models, and V7 came out in the middle of December 2026. [The announcement](https://pixverse.ai/en/blog/pixverse-unveils-v7) describes sound made in several languages and a beta mode of up to 60 seconds with up to 40 shots. A minute would hold the whole coffee bar: the door, the queue, the steam wand and the line about the oat milk.
+
+A long take is also a long bill if the last five seconds go wrong. We couldn't confirm what V7 uses in PixVerse's own credits, so watch the number. On other sites that sell V7, sound doesn't change the price. The announcement doesn't mention lip-sync.
+
+**Pros:**
+- Up to 60 seconds with sound, in beta
+- Accepts reference pictures, clips and audio files
+- Can leave out voice and music on request
+
+**Cons:**
+- Lip-sync isn't stated
+- Credit price of V7 not clear to us
+- Free clips stop at 540p with a watermark
+
+**Pricing** (from [the PixVerse app](https://app.pixverse.ai/subscribe)):
+- Standard: $10/month, 1,200 credits
+- Pro: $30/month, 6,000 credits
+- Packs: from $5 for 500 credits
+
+### 9. Vidu
+
+**Best for:** keeping one character's voice across several clips
+
+Vidu is an AI video generator from the company ShengShu. Its [Q4 model](https://www.vidu.com/vidu-q4) takes up to three voice references next to the pictures, and Vidu says the result has a lip-synced delivery. With permission, a short recording of the barista could give her the same voice on Monday and on Friday. Very few tools on this list offer that.
+
+We only found a price for the small size. At 540p, Q4 uses 2 credits a second, so ten seconds would be about $0.25 on the $10 plan. We couldn't confirm that this rate includes sound or voice references, and 720p and up are only priced inside the app.
+
+**Pros:**
+- Voice references for up to three characters
+- Lip-sync is mentioned by the maker
+- Clips of up to 16 seconds
+
+**Cons:**
+- Prices above 540p aren't public
+- Nothing on its page about sound effects or music
+- Refunds are reportedly not given
+
+**Pricing (reported):**
+- Standard: $10/month, 800 credits
+- Premium: $43/month, 3,500 credits
+
+### 10. Pika
+
+**Best for:** cheap clips with room sound for social posts
+
+Pika is an AI video generator with its own models and several from others. H3 Flex, the house model from October 2026, makes stereo sound along with the picture, up to 15 seconds at a time. At 20 credits for the coffee bar scene, it's the lowest figure in our table.
+
+What it doesn't promise is a mouth that matches. We found no statement on lip-sync for H3 Flex, so let the barista smile and pour, and put her sentence in a voiceover. The steam and the cups are the sort of sound to try it with. Kling 4.0 is available on the same plan if she has to speak, at 158 credits for ten seconds in 720p.
+
+**Pros:**
+- About $0.33 for ten seconds with sound
+- No watermark on any plan
+- Works from Claude and ChatGPT too
+
+**Cons:**
+- Speech and lip-sync aren't described clearly
+- No commercial use on Free
+- Plan credits don't carry over
+
+**Pricing** (from [Pika's pricing page](https://pika.art/pricing)):
+- Starter: $10/month, or $8 paid yearly, 600 credits
+- Creator: $35/month, or $28 paid yearly, 2,600 credits
+
+### 11. LTX Studio
 
 **Best for:** scenes in a storyboard that need to belong together
 
@@ -203,7 +297,29 @@ It suits a story of several shots more than one clever line. You plan the street
 - Lite: $15/month, personal use only
 - Standard: $35/month, commercial license
 
-### 8. Pollo AI
+### 12. Adobe Firefly
+
+**Best for:** building the sound yourself, one piece at a time
+
+Adobe Firefly is Adobe's generator for pictures, video and sound. We couldn't confirm that its own video model makes sound, but the app has three separate tools for it: [music, speech and sound effects](https://blog.adobe.com/en/publish/2026/08/20/adobe-firefly-expands-its-creative-ai-studio-generate-music-speech-and-sound-effects-in-one-place). For effects, you can describe the noise or make it with your mouth. Hissing like a steam wand at your laptop counts as work.
+
+So the coffee bar's clip would be put together in four steps. That's slower than asking Kling for everything at once, and it gives you control over each part. Adobe says the music and effects are safe for commercial use.
+
+**Pros:**
+- Music is a real feature here
+- About 200 sound effects or 100 minutes of music on Standard
+- You can replace one sound and keep the rest
+
+**Cons:**
+- More steps than the others
+- No statement that Adobe's own video model has sound
+- Only about 20 five-second clips on Standard
+
+**Pricing** (from [Adobe's Firefly plans](https://www.adobe.com/products/firefly/plans.html)):
+- Standard: $9.99/month, 2,000 credits
+- Pro: $19.99/month, 4,000 credits
+
+### 13. Pollo AI
 
 **Best for:** people who'd like to choose sound on or off, clip by clip
 
@@ -240,12 +356,12 @@ Write one spoken line of about eight words and one sound with an exact moment, s
 
 ## Conclusion
 
-A talking face points to Kling 4.0, with Grok as the shorter alternative. Several languages point to Seedance 2.6. For atmosphere and everyday scenes, begin with Omni in Flow, because it's cheap enough to try five times. And if you'll mix models, voices and songs in one video, Libertino saves you from paying for three separate tools, as long as you're happy to do the mixing in words.
+A talking face points to Kling 4.0, with Grok as the shorter alternative. Several languages point to Seedance 2.6. For atmosphere and everyday scenes, begin with Omni in Flow, because it's cheap enough to try five times. If one long scene has to hold together, try PixVerse V7, and keep in mind that its 60 seconds are a beta. And if you'll mix models, voices and songs in one video, Libertino saves you from paying for three separate tools, as long as you're happy to do the mixing in words.
 
 ## FAQ
 
 ### Which AI video generator makes the best speech?
-Kling 4.0 and Grok Imagine Video 1.5 are the ones whose makers state lip-synced speech. Seedance 2.6 lists voices in over ten languages. No public ranking we found scores speech on its own, so judge it with your own line.
+Kling 4.0 and Grok Imagine Video 1.5 are the ones whose makers state lip-synced speech most clearly, and Vidu says it of Q4's voice references. Seedance 2.6 lists voices in over ten languages. No public ranking we found scores speech on its own, so judge it with your own line.
 
 ### Can AI video generators make music too?
 Some clips come with music, but the makers we read don't promise it. For a real song, generate it separately and lay it under the video. On Libertino a full Lyria 4 song is 18 credits ($0.18).
@@ -254,7 +370,7 @@ Some clips come with music, but the makers we read don't promise it. For a real 
 It depends on the model. On Libertino, 8 seconds of Veo 3.1 Lite at 720p is 72 credits with sound and 44 without. Most of the other models we list have one price either way.
 
 ### Which free AI video generator has sound?
-Google Flow gives 50 credits a day without a plan, and a Veo 3.1 Lite clip uses 10. Dreamina also has daily credits, enough for a few seconds of Seedance. Check the license before using a free clip for business.
+Google Flow gives 50 credits a day without a plan, and a Veo 3.1 Lite clip uses 10. Dreamina also has daily credits, enough for a few seconds of Seedance. Pika's free plan has no monthly credits. Check the license before using a free clip for business.
 
 ### Can I replace the sound in an AI clip?
 Yes. Any editor can mute a clip and add another track, and on Libertino you can ask for that in the chat. Replacing speech is harder, because the lips were made for the first line.

@@ -1,17 +1,17 @@
 ---
-title: 8 Best AI Marketing Tools for Real Estate Agents
-desc: 8 AI marketing tools for real estate agents: staging six empty rooms costs from under $2 to $180. Plus listing videos, and when edited photos need a label.
+title: 14 Best AI Marketing Tools for Real Estate Agents
+desc: 14 AI marketing tools for real estate agents: staging six empty rooms costs from under $2 to $180. Plus listing videos, and when edited photos need a label.
 keyword: best ai marketing tools for real estate
 kind: best
-published: 2027-01-19T10:18-05:00
-checked: 2026-12-27
+published: 2027-01-03T19:29-05:00
+checked: 2026-12-28
 related: best-image-to-video-ai, ai-video-ad-cost, social-media-content-cost
 ---
 For an agent who stages a few rooms every month, Virtual Staging AI (from $16 a month, billed yearly) and Collov AI ($19 a month) are the straightforward choices. If you'd rather have a human editor do it, BoxBrownie charges $24 to $30 a photo. If you want staging, a listing video and the social post from one place, that's what Libertino does, at about ten cents a picture. And for turning listing photos into video and nothing else, there's AutoReel.
 
 To compare them we used one listing: an empty three-bedroom house where six rooms need furniture and the seller would like a 30-second video. On that job the staging alone runs from under $2 to $180.
 
-The information is from pricing pages, help pages and a few reviews, all read in December 2026. We haven't staged a room with any of them, and since Libertino is our product, you should hold us to the same questions as the others. One more thing before the prices: in several places, a staged or altered photo now has to be labeled. The rules we could confirm are [below the list](#when-do-you-have-to-disclose-an-edited-listing-photo), and they apply to every tool here.
+The information is from pricing pages, help pages and a few reviews, all read in December 2026. We haven't staged a room with any of them, and three of them are ours: Libertino, and its sister products Capybaroar and Arrowsterr. Hold us to the same questions as the others. One more thing before the prices: in several places, a staged or altered photo now has to be labeled. The rules we could confirm are [below the list](#when-do-you-have-to-disclose-an-edited-listing-photo), and they apply to every tool here.
 
 ## What does it cost to stage six rooms?
 
@@ -21,16 +21,20 @@ The information is from pricing pages, help pages and a few reviews, all read in
 | REimagineHome | 1 credit a design | Fits the $14 plan | AI tool |
 | Virtual Staging AI | 6 photos a month on Basic | $16, billed yearly at $192 | AI tool |
 | Collov AI | 60 photos a month on Standard | $19 | AI tool |
+| AI HomeDesign | 30 photos a month on Pro | $35, or $19 a month paid yearly | AI tool |
+| Pedra | 1 credit a photo | 6 of the 100 credits in the €29 plan | AI tool |
 | Apply Design | 1.5 coins a photo with AI | $80, buying 10 coins | AI tool |
 | Styldod | $23 a photo, $16 from 8 photos | $138, or $128 for eight | 24 to 48 hours |
 | BoxBrownie | $24 to $30 a photo | $144 to $180 | 48 hours |
+| ListingAI | 300 photo credits a month on Pro | In the $36 plan, credits per room not stated | AI tool |
 | AutoReel | Video plans | Not a staging tool first | Couldn't confirm |
+| Canva, Capybaroar, Arrowsterr | Monthly plans | Not staging tools | Doesn't apply |
 
 Two funny things happen in that table. At Styldod, eight photos cost less than six, so send two more rooms. At Apply Design you need 9 coins, which are $90 bought singly at $10, while 10 coins at the $8 rate are $80.
 
 The cheap end looks irresistible, so consider what the expensive end buys you: a person who notices that the sofa blocks a door.
 
-## The 8 best AI marketing tools for real estate agents
+## The 14 best AI marketing tools for real estate agents
 
 ### 1. Libertino
 
@@ -102,7 +106,52 @@ The copy of the price page we read was an old one, although a review from July 2
 - Advanced: $49/month, 150 photos
 - Premium: $79/month, 263 photos
 
-### 4. BoxBrownie
+### 4. AI HomeDesign
+
+**Best for:** agents who can't decide on a style, or whose sellers can't
+
+AI HomeDesign is a photo tool for property listings that stages rooms, clears clutter, brightens pictures and turns day into dusk. A credit belongs to the photo, so after the first edit you can try all ten furniture styles, remove the boxes in the corner and darken the sky without paying again. For our house that's six credits, whatever the seller's opinions.
+
+Look twice at the price page, which opens on yearly prices. Pro shows as $19 a month, but that's $228 at once, and paying by the month it's $35. Unused photos roll over, though on Pro only if you pay yearly.
+
+**Pros:**
+- Every edit to one photo is a single credit
+- Staging, decluttering and dusk in the same plan
+- First photos free, without a card
+
+**Cons:**
+- Monthly prices are almost twice the yearly ones
+- Refunds end after 7 days or 3 generations
+- Renovation tools can change what the house really has
+
+**Pricing** (from [AI HomeDesign](https://aihomedesign.com/pricing)):
+- Pro: $35/month, or $19 paid yearly, 30 photos
+- Pro Plus: $59/month, or $29 paid yearly, 80 photos
+- Enterprise: from $99/month, or $49 paid yearly, 200 photos
+
+### 5. Pedra
+
+**Best for:** covering most of a listing from one subscription
+
+Pedra is a real estate marketing tool with staging, videos, virtual tours, floor plans and social posts. It counts only the AI work. Staging takes 1 credit a photo and an AI-animated clip takes 5, while simple videos, tours and hand-drawn floor plans don't use any. Six staged rooms and a video that opens on one animated photo come to 11 of the 100 monthly credits.
+
+Try our example before paying, because the free account has 7 credits and one video, which nearly does the whole house. After that, watch the "renovate" button. It shows new floors and a new kitchen, and that belongs in a conversation about possibilities and not in the listing.
+
+**Pros:**
+- Unlimited simple videos and virtual tours
+- Posts to Instagram, Facebook, TikTok, LinkedIn and YouTube
+- A bad staging result can earn the credit back
+
+**Cons:**
+- Priced in euros, with VAT added
+- Unused credits don't carry over
+- Tour links stop working when you cancel
+
+**Pricing** (from [Pedra](https://pedra.ai/pricing)):
+- Monthly: €29, 100 credits a month
+- Yearly: €252, or €21 a month, 1,200 credits for the year
+
+### 6. BoxBrownie
 
 **Best for:** important listings where a human eye is worth the money
 
@@ -125,7 +174,7 @@ Its own pages show two sets of prices, one of them exactly 20% lower, which look
 - Day to dusk: $4 to $5
 - Image enhancement: $1.60 to $2
 
-### 5. REimagineHome
+### 7. REimagineHome
 
 **Best for:** showing buyers what a dated room or a yard could become
 
@@ -146,7 +195,7 @@ That's a conversation tool, and it should stay one. A redesigned kitchen in the 
 **Pricing** (from [REimagineHome](https://www.reimaginehome.ai/pricing)):
 - $14, $29, $49 or $99 a month, by number of designs
 
-### 6. Styldod
+### 8. Styldod
 
 **Best for:** staging that's done for you, faster than two days
 
@@ -168,7 +217,7 @@ For a listing that has to be live on Friday, eight rushed photos at 24 hours wou
 - $16 a photo for 8 or more, $23 for fewer
 - Rush: plus $6 or $12 a photo
 
-### 7. Apply Design
+### 9. Apply Design
 
 **Best for:** agents who enjoy placing the furniture themselves
 
@@ -190,7 +239,7 @@ It costs more per photo than the monthly tools, but there's nothing to cancel. T
 - Coins: $10 each, $8 from 10, $7 from 20
 - AI staging: 1.5 coins a photo
 
-### 8. AutoReel
+### 10. AutoReel
 
 **Best for:** a property video for every listing, made from its photos
 
@@ -211,6 +260,94 @@ We can't give you a price we trust. AutoReel's own pages contradict each other, 
 **Pricing:**
 - Free: 2 short videos a month
 - Paid plans: check [its pricing page](https://www.autoreelapp.com/pricing)
+
+### 11. ListingAI
+
+**Best for:** the words, and everything that has to be made from them
+
+ListingAI is a set of marketing tools for agents that began with listing descriptions. Type in the facts about the three-bedroom house and you get the description, then the Instagram post, the Facebook post, a small website for the property and image captions from the same facts. The text goes through a fair-housing check, which is a sensible thing for a machine to look for and still no replacement for your own reading.
+
+Staging and photo edits use photo credits, and Pro has 300 of them a month. We couldn't find how many one room takes. The free plan gives you every tool on your first listing, so you can count for yourself.
+
+**Pros:**
+- Description, posts and property site from one form
+- Every tool free for one listing
+- The price includes tax
+
+**Cons:**
+- Credits per staged room aren't stated on the price page
+- One person per plan
+- Leftover needs cost $25 for 150 credits, valid for 30 days
+
+**Pricing** (from [ListingAI](https://www.listingai.co/pricing)):
+- Pro: $36/month, or $390 a year, with 25 cinematic video scenes a month
+- Expert: $150/month, or $1,620 a year
+
+### 12. Canva
+
+**Best for:** flyers, open house signs and "just sold" cards
+
+Canva is a design app with templates and AI tools. Someone still has to print the sheet that visitors take home, and for that you want text you can fix when the price drops. You set up one flyer with your logo, copy it for the next house, and change the photo and the numbers.
+
+As a staging tool it's a poor choice. It can put AI-made things into a picture, but it knows nothing about rooms, and an altered photo needs the same label as one from any tool above. Use it after the photos are done.
+
+**Pros:**
+- Free plan that covers a simple flyer
+- Text stays editable
+- You can order prints from it
+
+**Cons:**
+- Not made for staging
+- The AI allowance on paid plans isn't given as a number
+- Popular templates look familiar
+
+**Pricing** (from [Canva's pricing](https://www.canva.com/pricing/)):
+- Free: $0
+- Pro: $18/month, or $12 paid yearly
+
+### 13. Capybaroar
+
+**Best for:** agents whose listings get questions in the comments
+
+Capybaroar is a social media manager that you run from ChatGPT, Claude or its dashboard. We should say that it's our sister product, from the same company as Libertino. You tell it the house goes live on Friday, and it writes a teaser, a tour post and an open house reminder, then waits for your yes. "Is it still available?" lands in one inbox with a reply suggested.
+
+It isn't needed for the staging or the video, and you'd pay for both this and a photo tool. Compared with posting from Libertino, you connect fewer accounts for the same $29, and you get the inbox, results and one page that links to all your listings.
+
+**Pros:**
+- Comments from most networks in one inbox
+- One link for tours, open houses and your number
+- Trial of 14 days, no card
+
+**Cons:**
+- No free plan after the trial
+- Answers private messages only on Instagram, Facebook and Mastodon
+- No listing templates tied to your MLS that we know of
+
+**Pricing** (from [Capybaroar](https://capybaroar.com/pricing)):
+- Creator: $29/month, 3 accounts
+- Pro: $49/month, 5 accounts, with approvals for clients
+
+### 14. Arrowsterr
+
+**Best for:** agents with their own website who want sellers to find it
+
+Arrowsterr is an AI tool that finds what people search for, writes articles about it and publishes them on your site. It's also a sister product of ours. Everything else on this page helps to sell the house you already have, and this is about the next one: a guide to one neighborhood, or an answer to "how much is my house worth", that a future seller reads before choosing an agent. It also tracks whether ChatGPT, Gemini and others name you when someone asks for one.
+
+Don't buy it for a listing that goes live this week. Articles need time to be found, and nobody can promise that they will be. You also have to read them, because a machine that's wrong about a school district is worse than no article.
+
+**Pros:**
+- Plans, writes and publishes, or saves drafts for you
+- Shows which agents AI assistants mention
+- 7-day trial without a card
+
+**Cons:**
+- Does nothing for photos, video or social posts
+- Of no use without a website
+- Local facts need checking by someone local
+
+**Pricing** (from [Arrowsterr](https://arrowsterr.com/pricing/)):
+- Starter: $39/month, or $396 a year, up to 10 articles a month
+- Pro: $59/month, or $600 a year, up to 30 articles
 
 ## When do you have to disclose an edited listing photo?
 
@@ -235,7 +372,9 @@ And some things are better left alone, label or no label. Don't take out the pow
 
 ## Which tool should you choose?
 
-Look back at your last three months. If you had two empty listings, use a pay-as-you-go option: Libertino when you'll do it yourself, Styldod or BoxBrownie when you won't. If you had six or more, Collov's $19 plan or Virtual Staging AI's Standard is less trouble. Add video only if sellers ask or your posts need it, and start with AutoReel's two free ones.
+Look back at your last three months. If you had two empty listings, use a pay-as-you-go option: Libertino when you'll do it yourself, Styldod or BoxBrownie when you won't. If you had six or more, Collov's $19 plan or Virtual Staging AI's Standard is less trouble, and AI HomeDesign suits people who try many versions of each photo. If you'd like tours, floor plans and video as well, compare those with Pedra's €29. Add video only if sellers ask or your posts need it, and start with AutoReel's two free ones.
+
+The last four tools on the list answer other questions. ListingAI writes, Canva prints, Capybaroar posts, and Arrowsterr works on your website. Get the photos right first.
 
 For the social side of the job, there's our guide to [what social media content costs](/blog/social-media-content-cost/), and the [list of social media schedulers](/blog/best-ai-social-media-scheduler/). For the moving pictures, see the [best image-to-video tools](/blog/best-image-to-video-ai/) and [what an AI video ad costs](/blog/ai-video-ad-cost/).
 
@@ -245,13 +384,13 @@ For the social side of the job, there's our guide to [what social media content 
 We found no rule that bans it as such, but it mustn't mislead, and some places require a disclosure. California does since January 1, 2026, including access to the original photo. Ask your board and MLS about local rules.
 
 ### How much does AI virtual staging cost?
-With monthly tools, from about $0.32 a photo (Collov's $19 for 60) to $2.67 (Virtual Staging AI's $16 for 6). Where you pay per photo, it's about $10.50 to $15 with Apply Design's AI and $16 to $30 at Styldod and BoxBrownie.
+With monthly tools, from about $0.25 a photo (AI HomeDesign's $49 for 200, paid yearly) or $0.32 (Collov's $19 for 60, paid monthly) to $2.67 (Virtual Staging AI's $16 for 6). Where you pay per photo, it's about $10.50 to $15 with Apply Design's AI and $16 to $30 at Styldod and BoxBrownie.
 
 ### Can ChatGPT or Claude stage a room?
 Claude can when it's connected to a picture tool such as Libertino, and ChatGPT can edit photos itself. Tell it exactly what must not change, and compare the result with the original. The disclosure rules are the same.
 
 ### Can AI make a listing video from photos?
-Yes. AutoReel is made for it, and Libertino can turn each photo into a short clip and join them. Keep the camera movement small, because the AI makes up anything the photo didn't show.
+Yes. AutoReel is made for it, Pedra includes simple videos without a limit, and Libertino can turn each photo into a short clip and join them. Keep the camera movement small, because the AI makes up anything the photo didn't show.
 
 ### Do I need to label a brighter photo?
 Under California's law, ordinary edits such as light, color, sharpness and cropping aren't covered, as long as they don't change how the property is represented. Elsewhere, check your MLS rules.

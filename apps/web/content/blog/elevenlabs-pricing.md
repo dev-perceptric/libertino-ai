@@ -3,7 +3,7 @@ title: ElevenLabs Pricing: Credits Turned Into Minutes
 desc: ElevenLabs pricing in plain minutes: $6 a month buys about 30 minutes of speech and $22 about 121. See when to upgrade and when paying per use is cheaper.
 keyword: elevenlabs pricing
 kind: pricing
-published: 2027-01-06T18:20-05:00
+published: 2027-01-10T19:55-05:00
 checked: 2026-12-27
 related: ai-voiceover-cost, elevenlabs-alternatives, best-ai-voice-generator-for-videos
 shows: elevenlabs

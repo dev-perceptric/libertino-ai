@@ -1,15 +1,15 @@
 ---
-title: 8 Best HeyGen Alternatives in 2027
-desc: 8 HeyGen alternatives sorted by job: avatar video, translation and plain video. First plans run from $0 to $89 a month, checked in December 2026.
+title: 14 Best HeyGen Alternatives in 2027
+desc: 14 HeyGen alternatives sorted by job: avatar video, translation and plain video. First plans run from $0 to $89 a month, checked in December 2026.
 keyword: heygen alternatives
 kind: alternatives
-published: 2026-12-30T23:08-05:00
+published: 2027-01-04T06:44-05:00
 checked: 2026-12-27
 related: heygen-pricing, synthesia-alternatives, heygen-vs-synthesia
 ---
-The best HeyGen alternative depends on which part of HeyGen you use: Synthesia is the closest match for avatar videos and starts at $19 a month, VEED and Speechify Studio make more sense for translation, and InVideo or Runway will serve you better if you don't need a presenter at all. HeyGen's own Creator plan is $29, so a few of these cost less and a few cost more.
+The best HeyGen alternative depends on which part of HeyGen you use: Synthesia is the closest match for avatar videos and starts at $19 a month, VEED, Rask AI and Speechify Studio make more sense for translation, and InVideo or Runway will serve you better if you don't need a presenter at all. HeyGen's own Creator plan is $29, so a few of these cost less and a few cost more.
 
-We sorted the eight tools below into those three groups. The comparison is based on pricing pages, help pages and public price checks from December 2026, and we haven't tested the tools side by side. One of them, Libertino, is ours. We put it first and tell you when another choice is better.
+We sorted the 14 tools below into those three groups. The comparison is based on pricing pages, help pages and public price checks from December 2026, and we haven't tested the tools side by side. One of them, Libertino, is ours. We put it first and tell you when another choice is better.
 
 ## Why people look for something other than HeyGen
 
@@ -29,10 +29,15 @@ To compare fairly, we'll follow a property manager with 200 tenants. She posts e
 | A few avatar videos, paid one at a time | Libertino |
 | Avatar videos every week, with easy edits | Synthesia |
 | Training courses with avatars | Colossyan |
+| Avatar videos and dubbing on one $29 plan | AI Studios or JoggAI |
+| Trying avatars every day for free | Vidnoz |
+| Three colleagues making videos together | Elai |
 | Making one photo talk, for little money | D-ID |
 | Subtitles and translation of videos you have | VEED |
+| Dubbing a few videos a month, line by line | Rask AI |
 | Dubbing many hours a year | Speechify Studio |
 | Whole videos from a prompt, no presenter | InVideo AI |
+| Turning written notices into videos | Pictory |
 | Cinematic clips and editing real footage | Runway |
 
 ## Alternatives for avatar video
@@ -93,7 +98,7 @@ It also handles her second problem. Dubbing with lip-sync is 80 credits a minute
 
 **Best for:** staff training that has to go into a learning system
 
-Its free plan is the most generous here, with 20 minutes a month on the NEO avatar model and all the stock avatars. The property manager's eight minutes fit in it with room left over. We couldn't confirm whether free videos carry a watermark, so make one short video and look before you plan around it.
+Its free plan is one of the most generous here, with 20 minutes a month on the NEO avatar model and all the stock avatars. The property manager's eight minutes fit in it with room left over. We couldn't confirm whether free videos carry a watermark, so make one short video and look before you plan around it.
 
 Professional adds SCORM export, the file type that many learning systems read, and it can build courses as well as videos. The newer NEO2 avatars are limited to 10 minutes a month on that plan.
 
@@ -112,7 +117,107 @@ Professional adds SCORM export, the file type that many learning systems read, a
 - Professional: $89/month, or $59 paid yearly
 - Extra editors: $30/month each, up to 3 editors
 
-### 4. D-ID
+### 4. AI Studios
+
+[AI Studios](https://www.aistudios.com/pricing) is DeepBrain AI's avatar video maker, with dubbing and lip-sync built in.
+
+**Best for:** one account for the presenter and the second language
+
+This is the closest rival to Synthesia for our property manager. A minute of avatar video is 9 credits and a minute of dubbing is 3. Her eight updates would use 72 credits and the Spanish versions 24, so 96 of the 700 in Personal. She'd pay the same $29 as at HeyGen.
+
+Synthesia still wins on price for exactly eight videos. AI Studios gets interesting once she starts making more, because a bigger month costs her nothing extra.
+
+**Pros:**
+- Published rates for avatar and dubbing minutes
+- Extra credits can be bought on Personal
+- Videos up to 30 minutes
+
+**Cons:**
+- Free videos have a watermark and stop at 1 minute
+- After 50 videos in a month, processing can take up to 36 hours
+- A team pays per person, from two seats
+
+**Pricing:**
+- Free: 3 videos
+- Personal: $29/month, or $24 paid yearly, 700 credits
+- Team: $69/month per seat, or $55 paid yearly
+
+### 5. JoggAI
+
+[JoggAI](https://www.jogg.ai/pricing/) is an avatar video maker that also does talking photos, product ads and video translation.
+
+**Best for:** high volume on a small plan
+
+HeyGen Creator gives about 19 minutes with Avatar IV's video look. JoggAI's $29 plan is listed at about 120 minutes with its standard avatar. That isn't a like-for-like comparison, since HeyGen has a cheaper avatar too, so look at a sample from each before you let the minutes decide.
+
+For the property manager, eight one-minute videos are 800 credits and translating them another 800, out of 12,000. With the better AvatarX look it's 200 credits per video, which still leaves most of the month unused.
+
+**Pros:**
+- A large allowance for $29
+- Credits roll over for up to three months on monthly plans
+- Works through MCP, so also from an AI assistant
+
+**Cons:**
+- AvatarX stops at 1 minute per video on Starter
+- The free 200 credits come once
+- Team is sold by the year only, by outside reports
+
+**Pricing:**
+- Starter: $29/month, or $24 paid yearly
+- Creator 1: about $49/month, or $40.66 paid yearly
+- Team: $215/month with 3 seats, billed yearly
+
+### 6. Vidnoz
+
+[Vidnoz](https://www.vidnoz.com/pricing.html) is an avatar video maker with free credits every day.
+
+**Best for:** finding out for free whether your audience wants avatar videos at all
+
+Sixty seconds a day is an odd allowance, and a useful one. A notice about snow on Tuesday fits in Tuesday's credits, and Thursday's parking note in Thursday's. The tenants would see a Vidnoz watermark, which matters less on a notice than in an ad.
+
+On Starter the watermark goes, and 450 credits make about 15 standard minutes. Translation isn't in that plan. It comes with Business, so for Spanish the property manager would be better off elsewhere.
+
+**Pros:**
+- Free credits renew daily
+- More than 1,800 presenters even on Free
+- PowerPoint and PDF files can be turned into videos
+
+**Cons:**
+- Expressive avatars are reported at four times the credits
+- Translation only from Business
+- No money back on monthly plans, by outside reports
+
+**Pricing** ([reported in November 2026](https://wavespeed.ai/blog/cost-and-billing/vidnoz-ai-pricing-2026/)):
+- Free: 30 credits a day
+- Starter: $26.99/month, or $19.99 paid yearly
+- Business: $74.99/month, or $56.99 paid yearly
+
+### 7. Elai
+
+[Elai](https://elai.io/pricing/) is an avatar video maker for learning teams, owned by Panopto.
+
+**Best for:** an office where three people share the work
+
+On its own, the $29 Creator plan is hard to recommend over HeyGen at the same price. It has 15 minutes, so eight updates fit, but if each Spanish version is a new video, she'd need 16. One minute short is the most annoying kind of short.
+
+Team changes the picture. It starts at $125 with 50 minutes and is reported to include three editors and three guests. HeyGen's Business plan with three seats comes to $189.
+
+**Pros:**
+- Three editors for less than on HeyGen
+- Made for lessons and staff training
+- 4K on Team, according to reviews
+
+**Cons:**
+- 15 minutes on the first paid plan
+- Rendering again uses minutes again
+- Only 1 free minute
+
+**Pricing:**
+- Free: 1 minute
+- Creator: $29/month, or $23 paid yearly
+- Team: $125/month, or $100 paid yearly
+
+### 8. D-ID
 
 [D-ID](https://www.d-id.com/) is a tool that turns a still photo or a stock presenter into a talking video.
 
@@ -139,7 +244,7 @@ One credit covers up to 15 seconds, so length matters in steps. A 40-second vide
 
 ## Alternatives for translation and dubbing
 
-### 5. VEED
+### 9. VEED
 
 [VEED](https://www.veed.io/) is an online video editor with subtitles, dubbing, avatars and AI video in the browser.
 
@@ -165,7 +270,33 @@ You pay per user, and its AI features don't have a fixed price. The cost in cred
 - Pro: about $45/month, or about $22 paid yearly
 - Studio: about $79/month, or about $39 paid yearly
 
-### 6. Speechify Studio
+### 10. Rask AI
+
+[Rask AI](https://www.rask.ai/pricing) is a dubbing tool that translates a finished video into other languages and keeps the speaker's voice.
+
+**Best for:** translations that somebody will check before they go out
+
+A wrong date in a repair notice is worse than no translation. In Rask you can read the Spanish text, correct a line and dub that part again before you approve it. The company says you pay once for the result you approve.
+
+Creator has 25 minutes a month for $39, so eight minutes into Spanish fit easily. A third language counts the minutes again, by outside reviews. Lip-sync isn't listed on that plan's card and appears on the $99 one, though on a phone video of a boiler nobody will notice the lips.
+
+**Pros:**
+- You can edit the translation line by line
+- More than 135 languages
+- 7-day trial without a card
+
+**Cons:**
+- Costs more than HeyGen Creator and does only one of its jobs
+- Lip-sync is advertised from the $99 plan
+- The trial has only 3 minutes
+
+**Pricing:**
+- Creator: $39/month for 25 minutes
+- Creator Pro: $99/month for 100 minutes
+- Business: $249/month for 250 minutes
+- Yearly prices are lower, and were on offer when we looked
+
+### 11. Speechify Studio
 
 [Speechify Studio](https://speechify.com/en/pricing-studio/) is an AI voiceover and dubbing tool, sold separately from the Speechify reading app.
 
@@ -190,7 +321,7 @@ It's billed by the year only: $100 for Starter, with 86,400 credits. Dubbing is 
 
 ## Alternatives for video without a presenter
 
-### 7. InVideo AI
+### 12. InVideo AI
 
 [InVideo AI](https://invideo.io/pricing/) is a video maker that builds a complete video from a written prompt, using stock footage and AI clips.
 
@@ -213,7 +344,32 @@ A video about how to stop pipes from freezing doesn't need a face. InVideo build
 - Plus: $60/month, 2,000 credits
 - Max: from $150/month, 5,000 credits
 
-### 8. Runway
+### 13. Pictory
+
+[Pictory](https://pictory.ai/pricing/) is a video maker that turns text, articles and long recordings into short videos with stock footage and a voiceover.
+
+**Best for:** people who've already written it down
+
+The property manager has a folder of old notices about boilers, bins and frozen pipes. Pictory starts from exactly that kind of text and lays pictures and a voice over it. Starter covers up to 360 minutes a year, far more than eight videos a month need.
+
+The footage is stock, so tenants will see somebody else's stairwell. For general advice that's fine. For "the lift in building B is closed", film the lift.
+
+**Pros:**
+- Works from text you already have
+- 30 minutes a month on average for $29
+- Trial without a card
+
+**Cons:**
+- Subscriptions aren't refunded
+- Watermark on trial downloads
+- No lasting free plan
+
+**Pricing:**
+- Starter: $29/month, or $25 paid yearly
+- Professional: $59/month, or $35 paid yearly
+- Teams: $199/month, or $119 paid yearly
+
+### 14. Runway
 
 [Runway](https://runway.com/pricing) is an AI video generator and editor with its own models, Gen-4.5 for new clips and Aleph 2.0 for changing footage you already have.
 
@@ -243,10 +399,16 @@ This is the one for the apartment ad. Gen-4.5 uses 12 credits a second, so Stand
 | Libertino | $5 top-up | Pay per video, $5.40 a minute with Avatar IV | No | Avatar |
 | Synthesia | $19/month | About 17 minutes | 500 credits a month, watermark | Avatar |
 | Colossyan | $89/month | 30 minutes on NEO, 10 on NEO2 | 20 minutes a month | Avatar |
+| AI Studios | $29/month | About 77 minutes | 3 one-minute videos, watermark | Avatar |
+| JoggAI | $29/month | About 120 minutes, standard avatar | 200 credits once | Avatar |
+| Vidnoz | $26.99/month (reported) | About 15 minutes | About 1 minute a day, watermark | Avatar |
+| Elai | $29/month | 15 minutes | 1 minute | Avatar |
 | D-ID | $5.90/month (personal use) | 10 minutes | 14-day trial | Avatar |
 | VEED | About $25/month | 500 credits, subtitles | Yes, watermark | Translation |
+| Rask AI | $39/month | 25 minutes of dubbing | 3 minutes | Translation |
 | Speechify Studio | $100/year | About 480 minutes of dubbing | 600 credits | Translation |
 | InVideo AI | $20/month | 400 credits | Yes, watermark | Plain video |
+| Pictory | $29/month | Up to 360 minutes a year | 14-day trial | Plain video |
 | Runway | $15/month | About 52 seconds of Gen-4.5 | 125 credits once | Plain video |
 
 ## How to choose without paying twice
@@ -257,14 +419,14 @@ Then try the same 30-second script in two free plans on the same afternoon. Use 
 
 ## Conclusion
 
-If you want something close to HeyGen, choose Synthesia, which costs less at the start and makes corrections cheap. Colossyan is the better choice for courses, and D-ID for a single talking photo. If translation was the real need, VEED will handle a few videos and Speechify Studio a few hundred minutes. For occasional avatar videos, paying per video through us or through HeyGen's own API saves you a subscription.
+If you want something close to HeyGen, choose Synthesia, which costs less at the start and makes corrections cheap. Colossyan is the better choice for courses, and D-ID for a single talking photo. AI Studios and JoggAI cost the same as HeyGen Creator and are worth a look if you make a lot of videos and like their presenters. If translation was the real need, VEED or Rask AI will handle a few videos and Speechify Studio a few hundred minutes. For occasional avatar videos, paying per video through us or through HeyGen's own API saves you a subscription.
 
 And if none of these is clearly better than what you have, that's a useful result too. HeyGen's Creator plan is fair value for anyone who makes more than five minutes a month, and [HeyGen vs Synthesia](/blog/heygen-vs-synthesia/) can settle the last doubt.
 
 ## FAQ
 
 ### What is the best free HeyGen alternative?
-Colossyan, on paper, with 20 minutes a month on its NEO avatars. Synthesia's free plan has about 5 minutes but no MP4 download. HeyGen's own free plan allows up to three one-minute videos a month with a watermark.
+Colossyan, on paper, with 20 minutes a month on its NEO avatars. Vidnoz gives you about a minute a day, which can add up to more, but with a watermark. Synthesia's free plan has about 5 minutes but no MP4 download. HeyGen's own free plan allows up to three one-minute videos a month with a watermark.
 
 ### Is there a HeyGen alternative without a subscription?
 Libertino charges per video, with a $5 minimum top-up. HeyGen's API is also prepaid, at $3.00 a minute for Avatar IV from a photo, but you need to write code to use it.
@@ -276,4 +438,4 @@ For training and for videos that change often, we'd lean toward Synthesia. HeyGe
 Synthesia Starter at $19 a month is the lowest paid monthly plan here that suits business avatar videos. D-ID's $5.90 plan is cheaper, but it's for personal use only.
 
 ### Can I translate a video without an avatar tool?
-Yes. VEED translates and subtitles videos you've filmed, and Speechify Studio dubs them. You keep your own face on screen, which most viewers will prefer when they already know you.
+Yes. VEED translates and subtitles videos you've filmed, and Rask AI and Speechify Studio dub them. You keep your own face on screen, which most viewers will prefer when they already know you.

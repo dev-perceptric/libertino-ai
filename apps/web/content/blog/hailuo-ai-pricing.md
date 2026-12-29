@@ -3,7 +3,7 @@ title: MiniMax Hailuo Pricing: H3, H3 Max and Hailuo 2.3
 desc: Hailuo AI pricing explained: Standard is $14.99 a month for 1,000 credits, or about 40 short Hailuo 2.3 clips. Compare it with paying per clip on H3.
 keyword: hailuo ai pricing
 kind: pricing
-published: 2027-01-09T07:24-05:00
+published: 2027-01-12T06:55-05:00
 checked: 2026-12-27
 related: ai-video-cost-per-second, cheapest-ai-video-generator, kling-pricing
 shows: hailuo-ai

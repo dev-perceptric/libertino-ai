@@ -3,7 +3,7 @@ title: Veo 3.1 Pricing: Standard, Fast and Lite Compared
 desc: Veo 3.1 pricing for one 8-second clip: $3.20 on Standard, $0.80 on Fast and $0.40 on Lite at developer rates, plus Flow, sound and where it still runs.
 keyword: veo 3.1 pricing
 kind: pricing
-published: 2026-12-29T18:07-05:00
+published: 2027-01-07T21:05-05:00
 checked: 2026-12-27
 related: gemini-omni-flash-pricing, veo-3-1-vs-kling-4-0, ai-video-cost-per-second
 shows: google-flow

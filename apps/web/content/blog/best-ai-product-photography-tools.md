@@ -1,17 +1,17 @@
 ---
-title: 10 Best AI Product Photography Tools in 2027
-desc: 10 AI product photography tools compared by price, limits and what to check, from $9 a month. Includes a label test to see if your product stays your product.
+title: 13 Best AI Product Photography Tools in 2027
+desc: 13 AI product photography tools compared by price, limits and what to check, from $8 a month. Includes a label test to see if your product stays your product.
 keyword: best ai product photography tools
 kind: best
-published: 2027-01-02T15:40-05:00
-checked: 2026-12-27
+published: 2026-12-30T03:49-05:00
+checked: 2026-12-28
 related: ai-product-photography-cost, photoroom-pricing, ai-product-photography-vs-studio
 ---
-The best AI product photography tool is the one that leaves your product alone and changes everything around it. For most online sellers, that search starts with Photoroom for daily background work, Claid or Pebblely for scenes at a fixed price, and Libertino if you'd like to ask for pictures in a chat and pay for each one. Prices begin at about $9 a month, or around 10 cents a try.
+The best AI product photography tool is the one that leaves your product alone and changes everything around it. For most online sellers, that search starts with Photoroom for daily background work, Claid or Pebblely for scenes at a fixed price, and Libertino if you'd like to ask for pictures in a chat and pay for each one. Prices begin at about $8 a month, or around 10 cents a try.
 
 Nearly every tool can produce a handsome bottle on a marble counter. Whether it's still your bottle, with your label spelled correctly, is what decides if you can use the picture.
 
-We compared these ten in December 2026 from their pricing pages, help pages and a few independent price checks. We didn't run them side by side, and we found no published figures on how faithfully each one keeps a product, so further down there's a short test you can do yourself. Libertino is made by us. It's first on our own list, and its section says who should pick something else.
+We compared these thirteen in December 2026 from their pricing pages, help pages and a few independent price checks. We didn't run them side by side, and we found no published figures on how faithfully each one keeps a product, so further down there's a short test you can do yourself. Libertino is made by us. It's first on our own list, and its section says who should pick something else.
 
 ## AI product photography tools at a glance
 
@@ -27,8 +27,11 @@ As an example, take a small hot sauce brand with eight bottles and four pictures
 | Flair | $10 a month | On Scale at $55, 150 pictures | Arranging a scene by hand |
 | Pixelcut | $10 a month | Depends on the model | Phone sellers on a budget |
 | Botika | about $20 a month, paid yearly | Not made for bottles | Clothes on AI models |
+| Photta | $19 a month | Not made for bottles | Clothes, with a set price per shot |
 | Shopify's own tools | Included with a store plan | Limits not published | Shops already on Shopify |
 | Adobe Firefly | $9.99 a month | Yes, about 400 pictures | Fixing pictures by hand afterwards |
+| ChatGPT | $8 a month, or free with limits | Limits not published | Trying out ideas for a scene |
+| Canva | $18 a month, or free with limits | Yes, by reviewers' count of about 200 uses | Banners and pictures with text |
 
 ## The test buyers care about: is it still your product?
 
@@ -42,7 +45,7 @@ Before you pay for a year of anything, run your most awkward product through the
 
 Three tries per tool with the same photo and the same request is enough to see a pattern. A tool that passes with your worst product should manage the rest.
 
-## The 10 best AI product photography tools
+## The 13 best AI product photography tools
 
 ### 1. Libertino
 
@@ -245,7 +248,32 @@ Fit is the thing to check. The AI has to guess how fabric falls, so compare seam
 - Max: about $80 a month
 - A photo is reported to use 20 to 80 credits, depending on quality
 
-### 9. Shopify's built-in tools
+### 9. Photta
+
+Photta is an AI photo tool for clothing shops, with models, new poses and "ghost mannequin" shots, where the shirt looks worn by nobody.
+
+**Best for:** fashion sellers who want to know the price of each kind of shot
+
+Botika and Photta answer the same question, and Photta is easier to do sums with. Putting a garment on a model uses 5 credits, a ghost mannequin shot uses 4 and a new pose uses 3. The 300 credits on Starter are about 60 on-model photos, so a shop adding ten shirts a week could give each one a front view on a model and stay inside the plan.
+
+You can also buy a small pack instead of subscribing. Packs don't expire, but video and 4K need a plan. One review says downloads carry an "AI Generated" tag, so look at a finished file before you build a catalog on it. Our hot sauce has to sit this one out too.
+
+**Pros:**
+- A fixed number of credits for every kind of shot
+- Unused plan credits carry over, up to two months' worth
+- 20 free credits without a card
+
+**Cons:**
+- Made for clothes, not bottles
+- Video and 4K start on Seller
+- Seller and Brand cost more after the first month
+
+**Pricing:**
+- Pack: $9 for 50 credits
+- Starter: $19 a month, 300 credits
+- Seller: $49 a month, 800 credits ([Photta's pricing](https://www.photta.app/pricing))
+
+### 10. Shopify's built-in tools
 
 Shopify Magic, now part of Shopify's Sidekick assistant, is a set of AI tools inside the store admin, including product pictures.
 
@@ -268,7 +296,7 @@ The pictures come out at about 1 megapixel by default, one at a time, and AI pic
 **Pricing:**
 - Included with Shopify plans, from $39 a month or $29 paid yearly ([Shopify Magic](https://www.shopify.com/magic))
 
-### 10. Adobe Firefly
+### 11. Adobe Firefly
 
 Adobe Firefly is Adobe's AI generator for pictures, video and sound, with Adobe's own models and several from partners.
 
@@ -294,9 +322,58 @@ Adobe says its own Firefly model was trained on licensed and public domain conte
 - Pro: $19.99 a month, about 800 pictures
 - Pro Plus: $49.99 a month, about 2,000 pictures ([Adobe's plans](https://www.adobe.com/products/firefly/plans.html))
 
+### 12. ChatGPT
+
+ChatGPT is OpenAI's chat assistant, and it can edit a photo you upload or make a new one.
+
+**Best for:** trying an idea for a scene before you pay for a product tool
+
+You may have it open already. Upload the bottle, ask for a picnic table and a paper plate, and then argue with it: less smoke, move the bottle left, take away the second fork. For working out what the three settings for each sauce should be, that kind of conversation is quicker than any menu of themes.
+
+It's a general tool, so nobody has built it around keeping a product the same. Step 1 of the test above matters most here, because a picture that's remade after every request gives the small letters a fresh chance to change. OpenAI doesn't say how many pictures a plan includes, which makes 96 attempts hard to plan.
+
+**Pros:**
+- Pictures on the free plan
+- Corrections in ordinary sentences
+- Can write the product description as well
+
+**Cons:**
+- [No published picture limit](https://help.openai.com/en/articles/11084440-images-in-chatgpt)
+- No batch tool for a catalog
+- Not designed for product photos
+
+**Pricing (reported in December 2026):**
+- Free, with limits
+- Go: about $8 a month
+- Plus: about $20 a month
+
+### 13. Canva
+
+Canva is an online design app with templates, a background remover and AI picture tools.
+
+**Best for:** everything that happens after the photo is finished
+
+A listing often needs more than photos. The hot sauce brand will want a heat scale, a "goes well with" picture and a banner for the shop page, and Canva is where those get made. Bring in the bottle photo from any other tool here, add real text, and save the layout for the other seven sauces.
+
+You can make the scene itself in Canva too, but the allowance is described in multiples. Free gives up to 20 AI uses a month and Pro about ten times that, which reviewers turn into roughly 200. The 96 attempts should fit. [Canva AI pricing](/blog/canva-ai-pricing/) has the details.
+
+**Pros:**
+- Text on the picture stays editable
+- One layout for a whole product range
+- Useful free plan
+
+**Cons:**
+- No exact number of AI pictures
+- Doesn't promise to keep your product unchanged
+- More than you need for plain white backgrounds
+
+**Pricing (monthly / paid yearly):**
+- Free
+- Pro: $18 / $12 a month ([Canva's pricing](https://www.canva.com/pricing/))
+
 ## Which one should you pick?
 
-For the hot sauce brand, we'd begin with the label test on Shopify's free tools or Pixelcut's free version. If those pass, there's no reason to pay yet. If they don't, Claid at $15 or $9.60 of credits on Libertino covers the 32 pictures, and Pebblely is the calmest choice for somebody who doesn't want to write prompts. A shop adding stock every day belongs with Photoroom, and a clothing shop should look at Botika and still book a model for its best sellers.
+For the hot sauce brand, we'd begin with the label test on Shopify's own tools or Pixelcut's free version, and use ChatGPT's free plan to settle what the scenes should be. If those pass, there's no reason to pay yet. If they don't, Claid at $15 or $9.60 of credits on Libertino covers the 32 pictures, and Pebblely is the calmest choice for somebody who doesn't want to write prompts. A shop adding stock every day belongs with Photoroom, and a clothing shop should look at Botika and Photta and still book a model for its best sellers.
 
 If you'd like to see the full budget with a photographer and a retoucher included, it's in [how much AI product photography costs](/blog/ai-product-photography-cost/).
 
@@ -312,7 +389,7 @@ Often, but don't assume it. Large words usually survive better than small print,
 
 ### Is there a free AI product photography tool?
 
-Pixelcut and Photoroom have free versions, Adobe Firefly gives free daily generations, and Shopify includes its tools with a store plan. Check the commercial terms, since Photoroom's free plan is reported to be for personal use only. Pebblely no longer lists a free plan.
+Pixelcut and Photoroom have free versions, Adobe Firefly gives free daily generations, ChatGPT and Canva have small free allowances, and Shopify includes its tools with a store plan. Check the commercial terms, since Photoroom's free plan is reported to be for personal use only. Pebblely no longer lists a free plan.
 
 ### Are AI product photos allowed on Amazon and Etsy?
 

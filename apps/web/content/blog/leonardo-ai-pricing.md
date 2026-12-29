@@ -3,7 +3,7 @@ title: Leonardo AI Pricing: Tokens Explained
 desc: Leonardo AI pricing starts free with 150 tokens a day, then $12 to $60 a month. See how tokens turn into pictures and what the free plan really allows.
 keyword: leonardo ai pricing
 kind: pricing
-published: 2027-01-14T06:08-05:00
+published: 2027-01-14T14:53-05:00
 checked: 2026-12-27
 related: krea-pricing, midjourney-alternatives, ai-image-generator-pricing
 shows: leonardo-ai

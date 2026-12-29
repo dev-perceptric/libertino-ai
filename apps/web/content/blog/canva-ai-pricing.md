@@ -3,7 +3,7 @@ title: Canva AI Pricing: What Pro Includes
 desc: Canva AI pricing is part of the normal plans: 20 AI uses a month on Free, about ten times that on Pro at $18. See where the limits stop and what to add.
 keyword: canva ai pricing
 kind: pricing
-published: 2027-01-22T18:41-05:00
+published: 2027-01-20T15:43-05:00
 checked: 2026-12-27
 related: adobe-firefly-pricing, best-ai-image-generator-for-small-business, social-media-content-cost
 shows: canva

@@ -6,7 +6,9 @@ The topics are in [content/bofu-topics.csv](content/bofu-topics.csv), 200 of the
 
 A post is one file, `apps/web/content/blog/<address>.md`, with its details at the top. `published:` is the moment it appears, with the time zone: `2027-01-04T09:12-05:00`. A later time hides the post everywhere (the list, the sitemap, links from other posts) until then, so one release can carry weeks of posts and nobody has to press anything. Without a time, a post never shows.
 
-Its picture is `apps/web/public/blog/covers/<address>.webp`, 1200 by 630. `src/blog.test.ts` checks the links, the pictures and the pace: 4 or 5 posts a day, at least half an hour apart.
+Its picture is `apps/web/public/blog/covers/<address>.webp`, 1200 by 630. `src/blog.test.ts` checks the links, the pictures and the pace: 3 to 5 posts a day at random times, at least half an hour apart, with at least one in each third of the day (midnight to 8, 8 to 16, 16 to midnight, UTC-5). Lists go out before the other kinds.
+
+A list (`best` or `alternatives`) has 12 to 15 tools, and its title says how many.
 
 When Libertino's prices change, search the posts for the old number.
 

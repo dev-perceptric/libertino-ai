@@ -3,7 +3,7 @@ title: Gemini Omni Flash Pricing: What a Clip Costs
 desc: Gemini Omni Flash pricing for versions 1.1 and 1.2. A 10-second 720p clip is $0.70 at Google's API rate and about $0.75 in Flow. See when Veo is cheaper.
 keyword: gemini omni flash pricing
 kind: pricing
-published: 2027-01-21T13:01-05:00
+published: 2027-01-18T10:54-05:00
 checked: 2026-12-27
 related: veo-3-1-pricing, ai-video-cost-per-second, cheapest-ai-video-generator
 shows: google-flow

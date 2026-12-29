@@ -3,7 +3,7 @@ title: How Much Does an AI Music Video Cost?
 desc: An AI music video for a 3-minute song costs about $7, $73 or $282, depending on how many shots you need. Three full budgets, with retakes counted.
 keyword: ai music video cost
 kind: pricing
-published: 2027-01-09T19:53-05:00
+published: 2027-01-12T11:59-05:00
 checked: 2026-12-27
 related: ai-music-generator-pricing, kling-pricing, suno-vs-lyria
 shows: libertino

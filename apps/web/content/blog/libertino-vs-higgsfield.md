@@ -3,7 +3,7 @@ title: Libertino vs Higgsfield: Pay per Clip or Monthly Plan?
 desc: Libertino vs Higgsfield on price: under 9 Kling clips a month, paying per clip is cheaper. From 9 to 14, the $19 plan wins. The full math and who fits which.
 keyword: libertino vs higgsfield
 kind: compare
-published: 2027-01-05T23:26-05:00
+published: 2027-01-10T13:44-05:00
 checked: 2026-12-27
 related: higgsfield-pricing, higgsfield-alternatives, pay-as-you-go-ai-video-generator
 shows: libertino, higgsfield

@@ -3,7 +3,7 @@ title: Creatify Pricing: Cost per Product Video
 desc: Creatify pricing is $15, $55 or $95 a month. A 15-second product video works out at $0.65 to $1.36, and here is the math for a 24-product shop.
 keyword: creatify pricing
 kind: pricing
-published: 2027-01-12T13:04-05:00
+published: 2027-01-13T15:24-05:00
 checked: 2026-12-27
 related: arcads-pricing, best-ai-video-generators-for-ads, ai-video-ad-cost
 shows: creatify

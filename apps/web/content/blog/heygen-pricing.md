@@ -3,7 +3,7 @@ title: HeyGen Pricing: Plans or Pay per Avatar Video
 desc: HeyGen pricing starts free, then $29 a month for 600 credits. See what one minute of each avatar costs and when paying per video is cheaper.
 keyword: heygen pricing
 kind: pricing
-published: 2026-12-31T21:03-05:00
+published: 2027-01-08T13:22-05:00
 checked: 2026-12-27
 related: heygen-vs-synthesia, heygen-alternatives, best-ai-avatar-video-generator
 shows: heygen
@@ -107,7 +107,7 @@ HeyGen also connects to Claude and other assistants on every plan, Free included
 
 HeyGen's Creator plan is fair value once you make more than about five minutes of avatar video a month, and very good value once you pass fifteen. If your need is one or two videos now and then, the plan will mostly bill you for credits you don't touch, and paying per video fits better.
 
-If your videos are for staff training, look at [HeyGen vs Synthesia](/blog/heygen-vs-synthesia/) before you decide, because Synthesia treats edits differently. For ads with a presenter, [what an AI video ad costs](/blog/ai-video-ad-cost/) covers more ways to get there. And if HeyGen itself is the part you're unsure about, we sorted [eight HeyGen alternatives](/blog/heygen-alternatives/) by the job they do.
+If your videos are for staff training, look at [HeyGen vs Synthesia](/blog/heygen-vs-synthesia/) before you decide, because Synthesia treats edits differently. For ads with a presenter, [what an AI video ad costs](/blog/ai-video-ad-cost/) covers more ways to get there. And if HeyGen itself is the part you're unsure about, we sorted [14 HeyGen alternatives](/blog/heygen-alternatives/) by the job they do.
 
 ## FAQ
 

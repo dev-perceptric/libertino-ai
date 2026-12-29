@@ -12,7 +12,7 @@ const tools = JSON.parse(readFileSync(here('../content/blog-tools.json'), 'utf8'
 const FOLDER = here('../public/blog/tools/');
 const VIEW = { width: 1280, height: 800 }, SAVED = { width: 1200, height: 750 };
 const AT_ONCE = 8, SETTLE = 7000;
-const REFUSE = /^(reject|decline|refuse|deny)( all)?( cookies)?$|^(only |use )?(necessary|essential)( cookies)?( only)?$|^continue without accepting$/i;
+const REFUSE = /^(reject|decline|refuse|deny)( all)?( cookies)?$|^(only |use )?(necessary|essential)( cookies)?( only)?$|^continue without accepting$|^(do not|don.t) allow( all)?( cookies)?$|^no,? thanks$/i;
 const CLOSE = /^(accept|allow|agree)( all)?( cookies)?$|^(ok, )?(got it|ok|okay|i agree|close|dismiss)!?$/i;
 
 mkdirSync(FOLDER, { recursive: true });
@@ -23,6 +23,13 @@ const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1,
 const shrink = await context.newPage();
 let failed = 0;
 
+const answerCookies = async (page) => {
+  for (const words of [REFUSE, CLOSE]) {
+    const button = page.getByRole('button', { name: words }).or(page.getByRole('link', { name: words })).first();
+    if (await button.isVisible().catch(() => false)) { await button.click({ timeout: 3000 }).catch(() => {}); break; }
+  }
+};
+
 const shoot = async (slug) => {
   const page = await context.newPage(), missing = [];
   // Some opening animations never end when motion is reduced.
@@ -32,12 +39,10 @@ const shoot = async (slug) => {
     const answer = await page.goto(tools[slug].url, { waitUntil: 'domcontentloaded', timeout: 45_000 });
     if (!answer?.ok()) throw new Error(`answered ${answer?.status()}`);
     await page.waitForLoadState('networkidle', { timeout: 12_000 }).catch(() => {});
-    for (const words of [REFUSE, CLOSE]) {
-      const button = page.getByRole('button', { name: words }).first();
-      if (await button.isVisible().catch(() => false)) { await button.click({ timeout: 3000 }).catch(() => {}); break; }
-    }
+    await answerCookies(page);
     // Offers open a few seconds in, and opening animations need time to finish.
     await page.waitForTimeout(SETTLE);
+    await answerCookies(page);
     await page.keyboard.press('Escape');
     const close = page.locator('[role=dialog] button[aria-label*=close i], [aria-label="Close" i], [aria-label*="close popup" i], [aria-label*="close modal" i], [aria-label*="close dialog" i]');
     for (const button of await close.all()) if (await button.isVisible().catch(() => false)) await button.click({ timeout: 1500 }).catch(() => {});

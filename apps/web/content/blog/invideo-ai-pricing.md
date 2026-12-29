@@ -3,7 +3,7 @@ title: InVideo AI Pricing: Minutes, Credits and Plans
 desc: InVideo AI pricing starts at $20 a month for 400 credits. Work out what one finished 60-second video costs on each plan, and what to check first.
 keyword: invideo ai pricing
 kind: pricing
-published: 2027-01-19T23:27-05:00
+published: 2027-01-17T10:50-05:00
 checked: 2026-12-27
 related: invideo-alternatives, runway-pricing, faceless-youtube-channel-cost
 shows: invideo-ai
@@ -104,7 +104,7 @@ We'd start on a monthly plan for the first two months. The yearly discount is at
 
 InVideo AI is a reasonable $20 for someone who makes videos every week and wants to go from a prompt to a whole video without collecting footage. The cost of one video is somewhere between $1 and $5 for a steady Starter user and $20 for someone who makes one and forgets about it, so your own habits decide more than the price list does.
 
-If you're comparing, our list of [InVideo alternatives](/blog/invideo-alternatives/) prices one script on eight tools. For a channel without a face on camera, [this breakdown of monthly costs](/blog/faceless-youtube-channel-cost/) adds in scripts and thumbnails. And [the cost per second on 30 video models](/blog/ai-video-cost-per-second/) helps if you mostly need clips. [Tools with credits that never expire](/blog/ai-tools-with-credits-that-never-expire/) is there for the irregular months.
+If you're comparing, our list of [InVideo alternatives](/blog/invideo-alternatives/) prices one script on 12 tools. For a channel without a face on camera, [this breakdown of monthly costs](/blog/faceless-youtube-channel-cost/) adds in scripts and thumbnails. And [the cost per second on 30 video models](/blog/ai-video-cost-per-second/) helps if you mostly need clips. [Tools with credits that never expire](/blog/ai-tools-with-credits-that-never-expire/) is there for the irregular months.
 
 ## FAQ
 

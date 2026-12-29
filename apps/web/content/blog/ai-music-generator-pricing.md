@@ -3,7 +3,7 @@ title: AI Music Generator Pricing: What One Song Costs
 desc: AI music generator pricing compared per finished song: from about $0.07 to $3, which plans let you use the track in an ad, and where downloads are capped.
 keyword: ai music generator pricing
 kind: pricing
-published: 2027-01-21T22:36-05:00
+published: 2027-01-19T04:12-05:00
 checked: 2026-12-27
 related: lyria-4-pricing, suno-pricing, best-ai-song-generator
 shows: suno, elevenlabs-music

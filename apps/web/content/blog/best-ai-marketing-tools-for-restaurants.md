@@ -1,17 +1,17 @@
 ---
-title: 8 Best AI Marketing Tools for Restaurants
-desc: 8 AI marketing tools for restaurants, from $5 top-ups and $15 photo plans to $499 platforms, plus the delivery-app rules on AI food photos you should know.
+title: 13 Best AI Marketing Tools for Restaurants
+desc: 13 AI marketing tools for restaurants, from $5 top-ups and $15 photo plans to $499 platforms, plus the delivery-app rules on AI food photos you should know.
 keyword: best ai marketing tools for restaurants
 kind: best
 published: 2026-12-28T17:31-05:00
-checked: 2026-12-27
+checked: 2026-12-28
 related: best-ai-image-generator-for-small-business, social-media-content-cost, best-ai-social-media-scheduler
 ---
-Restaurants can buy two very different things under the name "AI marketing". One is a small tool that improves your food photos or makes a poster for Friday, for about $5 to $50 a month. The other is a full platform with a website, ordering, emails and texts, for roughly $180 to $500 a month. Most places with one location should begin with the first kind, and look at the second when online orders are a serious part of the week.
+Restaurants can buy two very different things under the name "AI marketing". One is a small tool that improves your food photos or makes a poster for Friday, for about $5 to $50 a month. The other is a full platform with a website, ordering, emails and texts, for roughly $180 to $500 a month. A few tools sit in between, and look after your listings or your emails for $50 to $250. Most places with one location should begin with the first kind, and look at the second when online orders are a serious part of the week.
 
 Our example is a taco place with 30 seats and 18 dishes on the menu. The photos were taken by three different people over four years, there's a weekend offer nobody hears about, and the owner posts when she remembers to. She needs 18 decent photos once, a poster every week, and something that posts it.
 
-We compared these eight from their pricing pages, help pages and reviews in December 2026, and haven't used them in a kitchen. One is ours, Libertino. Before the list, there's a question that decides which photo tools are safe to use at all.
+We compared these 13 from their pricing pages, help pages and reviews in December 2026, and haven't used them in a kitchen. Two of them are ours: Libertino, and its sister product Capybaroar. Before the list, there's a question that decides which photo tools are safe to use at all.
 
 ## Can you use AI food photos on delivery apps?
 
@@ -35,13 +35,18 @@ On your own website and Instagram no delivery app is checking, but the customer 
 | Libertino | Pictures, video, posting | $5 top-up | Yes | From $29/month | No |
 | MenuPhotoAI | Photo tool | $39/month or $49 once | Yes | No | No |
 | FoodShot AI | Photo tool | $15/month | Yes | No | No |
+| Photoroom | Photo tool | About $12.99/month | Yes | No | No |
 | Canva | Design tool | Free | Layout only | Designs | No |
+| Buffer | Post scheduler | Free | No | Yes | No |
+| Capybaroar | Social media manager | $29/month | AI pictures, for credits | Yes | No |
+| Marqii | Listings and reviews | $90/month | No | From $180/month | No |
+| Square Marketing | Email and texts | $49/month, with Square Plus | No | Facebook | Yes, through Square |
 | Popmenu | Platform | $179/month | Not confirmed | From $299/month | Yes |
 | Owner.com | Platform | $249/month plus 5% | Not confirmed | Not included, per a review | Yes |
 | Toast IQ Grow | Add-on for Toast | $499/month at launch | Two human photo shoots a year | Drafts campaigns | Ask Toast |
 | SWIPEBY | Marketing service | Not public | Not confirmed | Yes | Yes |
 
-## The 8 best AI marketing tools for restaurants
+## The 13 best AI marketing tools for restaurants
 
 ### 1. Libertino
 
@@ -105,7 +110,7 @@ Be sensible with the styles. A taco on a marble table under studio light is stil
 
 **Pros:**
 - Copies the look of a reference photo
-- Lowest monthly price of the food photo tools here
+- Cheaper per month than MenuPhotoAI, the other food-only tool here
 - Commercial license on every paid plan
 
 **Cons:**
@@ -118,7 +123,29 @@ Be sensible with the styles. A taco on a marble table under studio light is stil
 - Business: $45/month, or $27 paid yearly, 100 credits
 - Scale: $99/month, or $59 paid yearly, 250 credits
 
-### 4. Canva
+### 4. Photoroom
+
+**Best for:** cutting the clutter out of dish photos, many at a time
+
+Photoroom is a phone and web app that removes and replaces backgrounds. It grew up around online shops, though it has [a page for food](https://www.photoroom.com/ai-product-photography/food) as well. Batch editing is the useful part for our owner: the same plain, pale background behind all 18 dishes would hide the fact that three people took the pictures.
+
+It has no idea what a taco should look like, and that cuts both ways. It won't push you toward a restaurant style, and it won't stop you from putting a plate in a scene DoorDash would reject. Keep the background simple for the apps.
+
+**Pros:**
+- 1,000 exports a month on Pro, far more than a menu needs
+- Edits a whole batch in one go
+- Good on a phone, next to the pass
+
+**Cons:**
+- Made for products first and food second
+- Free plan is reported as personal use only
+- Exports and AI credits are counted separately
+
+**Pricing** (from [Photoroom's pricing page](https://www.photoroom.com/pricing), varies by country):
+- Pro: about $12.99/month, or $7.50 paid yearly
+- Max: about $34.99/month, or $20.99 paid yearly
+
+### 5. Canva
 
 **Best for:** menus, table cards and posters you change yourself
 
@@ -141,7 +168,96 @@ For our owner, the free plan is likely enough at first. Pro adds more templates 
 - Pro: $18/month, or $12 paid yearly
 - Business: $25/month per person
 
-### 5. Popmenu
+### 6. Buffer
+
+**Best for:** getting the Friday post out for nothing
+
+Buffer is a post scheduler that charges by connected account. The free plan holds three accounts with ten waiting posts on each, so the taco place could have Instagram, Facebook and its [Google Business Profile](https://buffer.com/google-business-profile) covered without a bill. An AI Assistant helps when the caption won't come.
+
+It posts what you give it. The photo has to come from somewhere else, and the detailed analytics start on the paid plan. For an owner who posts when she remembers to, a queue filled on a quiet Tuesday solves the actual problem.
+
+**Pros:**
+- Free for three accounts
+- Posts to Google Business Profile too
+- Comment inbox on every plan
+
+**Cons:**
+- AI helps with words, not photos, as far as its plan list shows
+- Every extra account adds to the price
+- No emails, texts or ordering
+
+**Pricing** (from [Buffer's pricing page](https://buffer.com/pricing)):
+- Free: 3 accounts
+- Essentials: $6/month per account, or $5 paid yearly
+
+### 7. Capybaroar
+
+**Best for:** owners who want the comments answered as well as the posts sent
+
+Capybaroar is a social media manager you run from ChatGPT, Claude or its own dashboard. It's our sister product, made by the same company as Libertino, so read this with that in mind. You tell it the al pastor is back on Friday, it drafts the week, and nothing goes out until you approve it. When somebody asks under a post if there's a table for six, it writes a reply for you to check.
+
+How does it differ from Libertino's posting plan at the same $29? Libertino is for making the pictures, and connects five accounts. Capybaroar connects three on that plan, and adds the inbox, results for most networks and a link-in-bio page where a winter menu can appear and disappear by date. Few small restaurants need both.
+
+**Pros:**
+- Drafts replies to comments, and to messages on Instagram and Facebook
+- Approval before anything is posted
+- 14-day trial without a card
+
+**Cons:**
+- No free plan
+- No results for TikTok posts
+- AI pictures cost extra credits, and it has no ordering, email or texts
+
+**Pricing** (from [Capybaroar's pricing page](https://capybaroar.com/pricing)):
+- Creator: $29/month for 3 accounts
+- Pro: $49/month for 5 accounts
+
+### 8. Marqii
+
+**Best for:** keeping hours, menus and reviews right everywhere at once
+
+Marqii is a listings and reviews service for restaurants. When the taco place changes its Sunday hours or a price, Marqii sends the update to more than 70 places where people look, and it can read the menu from the till system. It's dull work, and a guest standing in front of a locked door will tell you why it matters.
+
+AI comes in at the higher plans. Growth gathers reviews from Yelp, Google and the delivery apps and summarizes them, and Scale suggests answers and adds posts for Google, Facebook and Apple. For one location with a steady menu, updating Google by hand is still free.
+
+**Pros:**
+- Menu and hours updated in one place
+- Reviews from delivery apps included from Growth
+- Public prices
+
+**Cons:**
+- Priced on a yearly contract, per location
+- AI reply suggestions only from Scale
+- We didn't see Instagram in the plan list
+
+**Pricing** (from [Marqii's pricing page](https://www.marqii.com/pricing), per location):
+- Base: $90/month
+- Growth: $145/month
+- Scale: $180/month
+
+### 9. Square Marketing
+
+**Best for:** places that already take payments with Square
+
+Square Marketing is the email and text tool inside Square's till system. It knows who came once, who comes every week and who hasn't been seen since spring, because they paid with you. A message can go to the last group by itself, with a coupon, and an AI writer [powered by OpenAI](https://squareup.com/us/en/software/marketing/email) helps with the words.
+
+It used to be easy to think of this as an extra. It's now part of Square Plus, which costs $49 a month and has unlimited emails, 500 texts and a loyalty program. On social media it does little, since Facebook is the only network we found it posts to.
+
+**Pros:**
+- Uses your real sales to choose who gets a message
+- Email, texts and loyalty in one $49 plan
+- 30-day trial
+
+**Cons:**
+- Pointless without Square as your till
+- Texts cost 3 cents each after the first 500
+- Not a tool for photos or Instagram
+
+**Pricing** (from [Square's pricing page](https://squareup.com/us/en/pricing), per location):
+- Plus: $49/month
+- Premium: $149/month, 2,500 texts included
+
+### 10. Popmenu
 
 **Best for:** restaurants that want guests to find dishes on their own website
 
@@ -164,7 +280,7 @@ Add up the extras before you compare it with anything. There's $1 on every onlin
 - Essentials: $299/month, or $269 prepaid yearly
 - Premier: $499/month, or $449 prepaid yearly
 
-### 6. Owner.com
+### 11. Owner.com
 
 **Best for:** places that want delivery orders to come direct
 
@@ -186,7 +302,7 @@ It has two prices, and some arithmetic tells you which to take. Flexible is $249
 - Flexible: $249/month plus 5% per order
 - Flat: $499/month
 
-### 7. Toast IQ Grow
+### 12. Toast IQ Grow
 
 **Best for:** restaurants already on Toast with somebody to work with it
 
@@ -207,7 +323,7 @@ It was announced at $499 a month in spring 2026. The product page we read no lon
 **Pricing:**
 - $499/month at launch in 2026, now on request
 
-### 8. SWIPEBY
+### 13. SWIPEBY
 
 **Best for:** owners who want to hand over most channels at once
 
@@ -242,23 +358,23 @@ If you don't have a tool for the posting step, our [social media scheduler list]
 
 ## Which tools fit your restaurant?
 
-For the taco place, we'd do the photos first, because everything else uses them. MenuPhotoAI's pack or a few dollars on Libertino gets through 18 dishes, Canva's free plan handles the table cards, and Libertino's posting plan covers the week (or pick another from our list of [tools that make and post content](/blog/ai-that-creates-and-posts-content/)). That's well under $100 for the first month.
+For the taco place, we'd do the photos first, because everything else uses them. MenuPhotoAI's pack or a few dollars on Libertino gets through 18 dishes, Canva's free plan handles the table cards, and Libertino's posting plan covers the week. Buffer's free plan can do the posting too, if three accounts are enough (or pick another from our list of [tools that make and post content](/blog/ai-that-creates-and-posts-content/)). That's well under $100 for the first month.
 
-Once direct orders pass a few thousand dollars, get quotes from Owner.com and Popmenu, and from Toast if you're already there. A platform at $499 has to bring in several full tables a month to pay for itself, and with old photos on it, it won't.
+If your problem is guests who don't come back, look at the emails in your till system before you buy anything new, and on Square that means the Plus plan. Once direct orders pass a few thousand dollars, get quotes from Owner.com and Popmenu, and from Toast if you're already there. A platform at $499 has to bring in several full tables a month to pay for itself, and with old photos on it, it won't.
 
 ## FAQ
 
 ### What is the best AI tool for restaurant food photos?
-MenuPhotoAI and FoodShot are made for food and are the simplest. Libertino is cheaper per picture, but you guide it yourself. Whichever you use, start with a photo of the real dish.
+MenuPhotoAI and FoodShot are made for food and are the simplest. Libertino is cheaper per picture, but you guide it yourself, and Photoroom is handy for plain backgrounds. Whichever you use, start with a photo of the real dish.
 
 ### Does DoorDash allow AI food photos?
 It rejects AI-generated photos and ones changed so much that they no longer show the item. DoorDash has its own tools that improve light and background without changing the food. Read its photo page before uploading.
 
 ### How much should a small restaurant spend on AI marketing?
-Roughly $20 to $50 a month covers photos, posters and posting. Platforms with ordering and a website start near $180. Pay for one when online orders can carry it.
+Roughly $20 to $50 a month covers photos, posters and posting. Platforms with ordering and a website mostly start near $180. Pay for one when online orders can carry it.
 
 ### Can AI post to my restaurant's Instagram?
-Yes. Libertino posts to Instagram from $29 a month, and Popmenu includes social posting from Essentials. Keep reading each post before it goes out, since a wrong price on a Friday is awkward.
+Yes. Buffer does it on a free plan, Libertino and Capybaroar from $29 a month, and Popmenu includes social posting from Essentials. Keep reading each post before it goes out, since a wrong price on a Friday is awkward.
 
 ### Do I have to say a food photo was edited with AI?
 It depends on the platform. Meta asks for disclosure of realistic AI-made or materially edited pictures and exempts minor edits. For delivery apps, follow each one's photo rules.

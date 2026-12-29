@@ -3,7 +3,7 @@ title: Nano Banana Pricing: Every Version and Size
 desc: Nano Banana pricing by version and size. Nano Banana 3 is $0.0336 at 1K from Google and $0.07 pay as you go, with Pro, 2 and 2.1 in the same table.
 keyword: nano banana pricing
 kind: pricing
-published: 2027-01-01T17:39-05:00
+published: 2027-01-08T17:01-05:00
 checked: 2026-12-27
 related: nano-banana-3-vs-gpt-image-2-6, ai-image-generator-pricing, seedream-pricing
 shows: gemini

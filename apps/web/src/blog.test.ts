@@ -48,6 +48,23 @@ it('three to five posts go out every day, never two at once', () => {
   expect(Math.min(...gaps)).toBeGreaterThanOrEqual(30 * MINUTE);
 });
 
+it('from December 29, 2026 each third of the day (00-08, 08-16, 16-24) has a post', () => {
+  const days = Object.groupBy(scheduled.filter((post) => post.published! >= '2026-12-29'), (post) => post.published!.slice(0, 10));
+  for (const [date, list] of Object.entries(days)) {
+    expect(new Set(list!.map((post) => Math.floor(Number(post.published!.slice(11, 13)) / 8))).size, date).toBe(3);
+  }
+});
+
+it('a list has 12 to 15 tools, numbered in order, and its title says how many', () => {
+  for (const post of posts.filter((other) => other.kind === 'best' || other.kind === 'alternatives')) {
+    const numbers = [...post.body.matchAll(/^###? (\d+)\. /gm)].map((m) => Number(m[1]));
+    expect(numbers, post.slug).toEqual(numbers.map((_, i) => i + 1));
+    expect(numbers.length, post.slug).toBeGreaterThanOrEqual(12);
+    expect(numbers.length, post.slug).toBeLessThanOrEqual(15);
+    expect(post.title, post.slug).toMatch(new RegExp(`^${numbers.length} `));
+  }
+});
+
 it('every page is whole once all posts are live', () => {
   for (const post of livePosts(last.time)) {
     const html = blogPage(post.slug, last.time)!;

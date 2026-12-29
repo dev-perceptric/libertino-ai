@@ -1,17 +1,17 @@
 ---
-title: 8 Best Claude Connectors for Creative Work in 2027
-desc: 8 Claude connectors for pictures, video, voice and design, with what each costs. Canva and Adobe start free, and a small launch kit is about $2.70 in credits.
+title: 13 Best Claude Connectors for Creative Work in 2027
+desc: 13 Claude connectors for pictures, video, voice and design, with what each costs. Canva and Adobe start free, and a small launch kit is about $2.70 in credits.
 keyword: best claude connectors for creative work
 kind: best
-published: 2026-12-29T11:25-05:00
-checked: 2026-12-27
+published: 2026-12-29T07:52-05:00
+checked: 2026-12-28
 related: best-mcp-servers-for-image-and-video-generation, ai-image-generator-for-claude, best-mcp-servers-for-social-media
 ---
-For creative work in Claude, the most useful connectors are Canva for layouts, Adobe for fixing real photos, ElevenLabs for voices, HeyGen for presenter videos, and a studio like Libertino for making pictures, clips and sound from scratch. Six of the eight below have a free way in. The other two are Libertino, which starts with a $5 top-up, and Magnific, at $20 a month.
+For creative work in Claude, the most useful connectors are Canva for layouts, Adobe for fixing real photos, ElevenLabs for voices, HeyGen for presenter videos, and a studio like Libertino for making pictures, clips and sound from scratch. Eleven of the thirteen below have a free way in. The other two are Libertino, which starts with a $5 top-up, and Magnific, at $20 a month.
 
 You probably need two of them, and rarely more than three. The trick is to choose by the job, since a connector that designs a lovely poster can be no help at all with a voiceover.
 
-This list comes from pricing pages and help docs we read in December 2026, and we haven't tested the connectors against each other. We make Libertino, so its section spends extra time on what it doesn't do.
+This list comes from pricing pages and help docs we read in December 2026, and we haven't tested the connectors against each other. Two of them are ours: Libertino, and its sister product Punchy Mango at the end of the list. Both sections say what the product doesn't do.
 
 ## What is a Claude connector?
 
@@ -24,7 +24,7 @@ There are two kinds, and the difference matters when you count them:
 
 Paying for Claude and paying for the connector are separate. Claude Pro is $20 a month, and it doesn't include credits at any of the companies below.
 
-## The 8 best Claude connectors for creative work
+## The 13 best Claude connectors for creative work
 
 | Job | Connector | Lowest price for that job |
 |---|---|---|
@@ -36,6 +36,11 @@ Paying for Claude and paying for the connector are separate. Claude Pro is $20 a
 | Stock files and sharper pictures | Magnific | $20 a month |
 | Trying AI pictures and 3D for free | CreativeClaw | $0 for the first 100 credits |
 | App and website screens | Figma | $0 with a small limit |
+| Slide decks from notes | Gamma | $0 for the first 400 credits |
+| Cleaning up a recording | Descript | $0, with a watermark |
+| Editing a video on a timeline | InVideo AI | $0 for timeline edits, by its help pages |
+| Logos and icons as vector files | Recraft | $0 to try, $12 a month for business use |
+| Paid ads, from picture to campaign | Punchy Mango | $0 with a small limit |
 
 ### 1. Libertino
 
@@ -209,6 +214,117 @@ Watch your seat type. View and Collab seats get 20 read calls a month on every p
 - [Included with Figma](https://www.figma.com/pricing/)
 - Full seat on Professional: $16 a month (we couldn't confirm whether that's the monthly or the yearly rate)
 
+### 9. Gamma
+
+**Best for:** a slide deck or a one-page handout from rough notes
+
+Gamma is an AI maker of presentations, documents and simple web pages. From Claude it can build a deck, pick one of your themes, and rewrite or reorder single cards later. If you've already talked the content through with Claude, this saves you the copying.
+
+The connector works on every Gamma plan, and making or editing something uses Gamma credits. [A card takes 1 to 3 credits](https://developers.gamma.app/get-started/access-and-pricing) and a standard picture 2 to 15, so ten cards with five pictures come to somewhere between 20 and 105. The 400 credits on Free are given once and don't come back next month.
+
+**Pros:**
+- Slides stay editable in Gamma
+- Exports to PDF and PowerPoint
+- Unused credits on paid plans carry over, up to double the plan's amount
+
+**Cons:**
+- Free credits don't refill
+- Each edit from the chat changes one page at a time
+- We couldn't open its price page, so the prices here are second-hand
+
+**Pricing (reported):**
+- Free: 400 credits, once
+- [Plus](https://help.gamma.app/en/articles/8077107-gamma-pricing): 1,500 credits a month, [reported](https://www.eesel.ai/blog/gamma-pricing) at $9 a month paid yearly
+- Pro: 4,000 credits a month, reported at $18 paid yearly
+
+### 10. Descript
+
+**Best for:** cleaning up a recording of somebody talking
+
+Descript is a video and podcast editor that treats the transcript as the timeline. Its connector lets Claude import a recording, edit it with Descript's own AI helper, manage projects and publish the result. A forty-minute interview that needs its pauses and false starts removed is the right sort of job.
+
+The entry in Claude's directory leaves out the tools that generate pictures and video. [Descript's help page](https://help.descript.com/api-and-mcp/mcp-claude) sends you to the custom connector for those. Either way, imports use up media minutes and AI edits use credits, so test it with a short file.
+
+**Pros:**
+- Edits real recordings, which few connectors do
+- No API key to copy
+- No watermark from the first paid plan
+
+**Cons:**
+- Free exports are 720p with a watermark
+- Every person who edits pays
+- The help page doesn't say what an edit costs
+
+**Pricing (per person):**
+- Free: 60 media minutes a month, and 100 AI credits once
+- [Hobbyist](https://www.descript.com/pricing): $24 a month, or $16 paid yearly, 10 media hours
+- Creator: $35 a month, or $24 paid yearly, 30 media hours
+
+### 11. InVideo AI
+
+**Best for:** having Claude put a video together on a proper timeline
+
+InVideo AI is a video maker with an online editor. Through [the connector](https://invideo.io/mcp/) Claude can place and trim clips, add text and effects, and mix the sound while you watch the changes in your browser. When it's done you can export a video, or a project file for Premiere Pro, Final Cut Pro or DaVinci Resolve.
+
+Moving things around on the timeline [uses no credits](https://help.invideo.io/en/articles/11528140-invideo-plans-and-credits-everything-you-need-to-know), even when an outside assistant does it. You pay for generated media, transcripts and paid stock. InVideo's pages describe the editor as free, yet its price list starts at $20, so look at what your account shows before you rely on that.
+
+**Pros:**
+- You can take over the edit by hand at any point
+- The connector is part of every plan
+- Project files for the big editing programs
+
+**Cons:**
+- Plan credits reset each month
+- It's unclear how much you can do without paying
+
+**Pricing (per seat):**
+- [Starter](https://invideo.io/pricing/): $20 a month, 400 credits
+- Plus: $60 a month, 2,000 credits
+
+### 12. Recraft
+
+**Best for:** logos, icons and other artwork that has to print at any size
+
+Recraft is an AI design tool that makes pictures and true vector files (drawings that stay sharp when you enlarge them). In Claude it can also turn a flat picture into a vector, remove a background and keep to a style you've saved. A sign maker will thank you for the file.
+
+You add it as a custom connector, so on Claude Free it takes your single slot. It spends the same credits as Recraft's website. Turning a picture into a vector or removing a background is 1 credit, and a new picture costs whatever its model charges.
+
+**Pros:**
+- SVG files from a chat
+- Free accounts can connect
+- Extra credits you buy never expire
+
+**Cons:**
+- Free pictures are public and not for commercial use
+- Free stops at 30 credits a day and 100 a month
+- Extra credits are only sold to paid plans
+
+**Pricing:**
+- Free: [30 credits a day, up to 100 a month](https://www.recraft.ai/docs/mcp-reference/remote-server)
+- [Basic](https://www.recraft.ai/pricing): $12 a month, or $10 paid yearly, 1,000 credits
+
+### 13. Punchy Mango
+
+**Best for:** pictures and clips that are going straight into a paid ad
+
+[Punchy Mango](https://punchymango.com/) is an AI agent for paid ads that works from Claude or ChatGPT. It's our sister product, made by the same team as Libertino. You can ask it for pictures, videos, voiceovers and music, and then have it build the campaign on Meta, Google, TikTok or seven other ad platforms. Campaigns start paused, and nothing goes live until you say yes.
+
+It only belongs in your Claude if you pay for ads. For a menu, a birthday clip or an ordinary Instagram post you'd be carrying a campaign manager around for nothing, and Libertino or Canva is the better choice.
+
+**Pros:**
+- The ad and its campaign are made in one conversation
+- Has a free plan, which Libertino doesn't
+- You can set a daily spending limit it can't go over
+
+**Cons:**
+- No use for posts that aren't ads
+- No layouts or text layers to edit
+- The credit in a plan starts again each month
+
+**Pricing:**
+- Free: 1 ad account, 15 tasks a month and $1 of AI credit, once
+- Plus: $29 a month, or $24 paid yearly, with $5 of AI credit a month
+
 ## What a small launch costs with two connectors
 
 Say a yoga studio is opening a beginners' course. It wants five pictures, three short clips for Instagram, a one-minute voiceover, a song and a printable flyer.
@@ -230,7 +346,10 @@ For more on picture models and what each one charges, see our [image generator p
 
 - **You sell products:** Adobe to clean up real photos, plus Libertino or CreativeClaw for scenes and clips. Our guide to [product photography costs](/blog/ai-product-photography-cost/) has the sums.
 - **You run a small office:** Canva, and probably nothing else.
-- **You teach:** HeyGen for lessons, or ElevenLabs if you'd rather show slides with a voice.
+- **You teach:** HeyGen for lessons, or Gamma for the slides and ElevenLabs for a voice over them.
+- **You record interviews or a podcast:** Descript, or InVideo AI if there are many clips to arrange.
+- **You need a logo or a set of icons:** Recraft.
+- **You pay for ads every month:** Punchy Mango, or keep your ad manager and make the pictures with any maker above.
 - **You make a lot of video:** look at the [MCP servers for images and video](/blog/best-mcp-servers-for-image-and-video-generation/), which goes further into clip prices.
 - **You mostly need to publish:** see the [MCP servers for social media](/blog/best-mcp-servers-for-social-media/).
 
@@ -243,16 +362,16 @@ Then use them for one real project and see which you reached for. The connector 
 ## FAQ
 
 ### Are Claude connectors free?
-Adding one usually is. The service behind it has its own price, and several here have a free level, including Canva, Adobe, HeyGen and ElevenLabs. Your Claude plan doesn't pay for any of them.
+Adding one usually is. The service behind it has its own price, and several here have a free level, including Canva, Adobe, HeyGen, ElevenLabs, Gamma and Descript. Your Claude plan doesn't pay for any of them.
 
 ### How many connectors can I use on the free Claude plan?
 One custom connector, meaning one you add by its web address. Directory connectors such as Canva and Adobe are added in a different way, and Adobe says its own works on free Claude accounts.
 
 ### Which Claude connector is best for video?
-For short clips from different models, compare Libertino, CreativeClaw and Magnific. For a presenter reading a script, use HeyGen. We go deeper in [AI video generators for Claude](/blog/ai-video-generator-for-claude/).
+For short clips from different models, compare Libertino, CreativeClaw and Magnific. For a presenter reading a script, use HeyGen. To edit footage you already have, look at InVideo AI or Descript. We go deeper in [AI video generators for Claude](/blog/ai-video-generator-for-claude/).
 
 ### Can a connector see my other Claude chats?
 A connector is sent what Claude passes to it when it's used. Read each company's privacy page before you share client work, and remove connectors you've stopped using.
 
 ### Do these connectors work in ChatGPT as well?
-Canva, Adobe, HeyGen, Magnific and CreativeClaw do. Libertino works there only on Business, Enterprise and Edu plans for now. We couldn't confirm ElevenLabs.
+Canva, Adobe, HeyGen, Magnific, CreativeClaw, Gamma, InVideo AI, Recraft and Punchy Mango do. Libertino works there only on Business, Enterprise and Edu plans for now. We couldn't confirm ElevenLabs or Descript.

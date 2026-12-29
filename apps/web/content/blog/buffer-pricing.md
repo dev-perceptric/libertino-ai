@@ -3,7 +3,7 @@ title: Buffer Pricing: Cost for 5, 10 and 30 Accounts
 desc: Buffer costs $6 a month per channel on Essentials, so 5 accounts are $30, 10 are $60 and 30 are $135. See the Team plan, yearly prices and the free plan.
 keyword: buffer pricing
 kind: pricing
-published: 2027-01-20T21:03-05:00
+published: 2027-01-18T03:58-05:00
 checked: 2026-12-27
 related: buffer-alternatives, blotato-pricing, best-ai-social-media-scheduler
 shows: buffer

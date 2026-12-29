@@ -3,7 +3,7 @@ title: Adobe Firefly Pricing: Credits by Plan
 desc: Adobe Firefly pricing starts at $9.99 a month for 2,000 credits, about 400 pictures. See what each plan makes and what you may already have with Adobe.
 keyword: adobe firefly pricing
 kind: pricing
-published: 2027-01-14T08:51-05:00
+published: 2027-01-14T23:02-05:00
 checked: 2026-12-27
 related: canva-ai-pricing, ai-image-generator-pricing, best-ai-image-generator-for-small-business
 shows: adobe-firefly

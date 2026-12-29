@@ -1,17 +1,17 @@
 ---
-title: 9 Best All-in-One AI Creative Platforms in 2027
-desc: 9 all-in-one AI creative platforms for pictures, video, voice and music on one bill. Four separate tools start at $41 a month, so see what one plan covers.
+title: 13 Best All-in-One AI Creative Platforms in 2027
+desc: 13 all-in-one AI creative platforms for pictures, video, voice and music on one bill. Four separate tools start at $41 a month, so see what one plan covers.
 keyword: all in one ai creative platform
 kind: best
-published: 2027-01-03T16:05-05:00
-checked: 2026-12-27
+published: 2026-12-30T11:51-05:00
+checked: 2026-12-28
 related: pay-as-you-go-ai-video-generator, best-claude-connectors-for-creative-work, magnific-pricing
 ---
 An all-in-one AI creative platform makes pictures, video, voice and music from one account, so you pay one bill in place of four. Bought separately, the entry plans of four well-known tools come to $41 a month: Midjourney at $10, Runway at $15, ElevenLabs at $6 and Suno at about $10. The platforms on this list start between $5 as a one-time top-up and $20 a month.
 
-Only a few of them do all four jobs, though. Several do two or three very well and leave you to find the fourth. The table further down shows which is which, and says so when a company's pages didn't make it clear.
+Only about half of them clearly do all four jobs, though. The others do two or three very well and leave you to find the rest. The table further down shows which is which, and says so when a company's pages didn't make it clear.
 
-We went through nine platforms in December 2026 using their price pages and help centers. This is a comparison of what they offer and charge, and we didn't judge their output. The first one, Libertino, is ours.
+We went through thirteen platforms in December 2026 using their price pages and help centers. This is a comparison of what they offer and charge, and we didn't judge their output. The first one, Libertino, is ours.
 
 ## What counts as an all-in-one AI creative platform?
 
@@ -24,7 +24,7 @@ There are two ways to pay:
 - **A monthly plan with credits.** It's a fixed bill. Unused credits usually vanish at the end of the month.
 - **Pay as you go.** You buy credit and use it when you need it. It's better for uneven months, and heavy users often pay more per result.
 
-## The 9 best all-in-one AI creative platforms
+## The 13 best all-in-one AI creative platforms
 
 | Platform | Pictures | Video | Voice | Music | Starts at |
 |---|---|---|---|---|---|
@@ -34,9 +34,13 @@ There are two ways to pay:
 | Adobe Firefly | Yes | Yes | Sound, details not confirmed | Not confirmed | $9.99 a month |
 | GenMagic | Yes | Yes | Yes | Yes | $5 top-up |
 | Canva | Yes | Yes | Not confirmed | Not confirmed | $18 a month |
-| ImagineArt | Yes | Yes | Not confirmed | Yes | $13 a month |
+| ImagineArt | Yes | Yes | Yes | Yes | $13 a month |
 | Artificial Studio | Yes | Yes | Not confirmed | Yes | about $9 a month |
 | Higgsfield | Yes | Yes | Yes, with other audio | Not confirmed | $19 a month |
+| Magic Hour | Yes | Yes | Yes | Yes | $10 pack |
+| Runway | Yes | Yes | Yes, from Standard | Yes, from Standard | $15 a month |
+| CreativeClaw | Yes | Yes | Yes | Yes | $10 top-up |
+| Pollo AI | Yes | Yes | Yes | Yes | $15 a month |
 
 ### 1. Libertino
 
@@ -169,24 +173,24 @@ You get an AI allowance each month, bigger on Pro than on Free, and Canva doesn'
 
 ### 7. ImagineArt
 
-**Best for:** a free daily allowance and a few teammates
+**Best for:** a small team that wants a phone app too
 
-ImagineArt is a suite for AI pictures, video and music on web and phone. It has a free plan with 100 credits a day, and paid plans from Standard upward include several seats in the price.
+ImagineArt is a suite for AI pictures, video, speech and music on web and phone. The Ultimate plan lets up to 6 people work together. The free plan is only a taste: 1 credit a day, on a few basic picture models, with no video.
 
-We'd hold off on a yearly plan. The number of credits per plan is given differently across its own help pages and recent reviews, so you can't be sure what you'd get for twelve months. One month at $13 will tell you.
+Older reviews show much bigger credit numbers. On December 8, 2026 the company [changed the scale](https://docs.imagine.art/overview/understanding-credits.md), so 1 credit now equals 100 old ones, and prices stayed the same. Basic has 30 credits. A Nano Banana 2.1 picture starts at 0.27, so 30 ÷ 0.27 is about 111 pictures a month, or about 12 cents each.
 
 **Pros:**
-- Free credits every day
-- Seats included, for example 3 on Standard
+- Up to 6 collaborators on Ultimate
+- Top-up credits never expire
 
 **Cons:**
-- Credit amounts are unclear right now
-- Credits end with the month
+- Plan credits end with the month
+- Pictures on Basic aren't private
 
 **Pricing:**
-- Free: 100 credits a day
-- [Basic](https://docs.imagine.art/account/subscription-plans): $13 a month, or $9 paid yearly
-- Ultimate: $50 a month, or about $34 paid yearly
+- Free: 1 credit a day, basic picture models only
+- [Basic](https://docs.imagine.art/account/subscription-plans): $13 a month, or $9 paid yearly, 30 credits
+- Ultimate: $50 a month, or about $34 paid yearly, 160 credits
 
 ### 8. Artificial Studio
 
@@ -229,6 +233,94 @@ Credits reset monthly, which makes this the wrong shape for someone with one cam
 - [Starter](https://higgsfield.ai/pricing): $19 a month, 270 credits
 - Plus: $59 a month, 1,200 credits
 
+### 10. Magic Hour
+
+**Best for:** paying once for a pack and using it for all four jobs
+
+Magic Hour is a web app for AI video and pictures that also has voices, voice cloning, music and sound effects. It's known for ready-made tools such as face swap and lip sync, which means you often start from a finished idea and not from an empty box.
+
+Credits don't expire, and that includes the ones from a monthly plan. A pack of 4,000 costs $10 without a subscription. How far it goes [depends on the model](https://docs.magichour.ai/api-reference/models). Five seconds of Kling 4.0 at 720p is 400 credits, or $1.00 at the pack rate, while the same length of Seedance 2.5 is 1,440, or $3.60.
+
+**Pros:**
+- Works without a plan
+- Leftover credits stay after you cancel
+- 300 credits when you sign up, and more on days you claim them
+
+**Cons:**
+- Some models are expensive at the pack rate
+- Free video is 480p with a watermark
+- No stock library or layout tool that we found
+
+**Pricing:**
+- [Packs](https://magichour.ai/pricing): from $10 for 4,000 credits
+- Creator: $19 a month, or $12 paid yearly, 12,000 credits a month
+
+### 11. Runway
+
+**Best for:** filmmakers who want the sound in the same place as the footage
+
+Runway is an AI video studio with its own models and a growing set of others. It's the video tool in the $41 sum above, but its Standard plan also lists music, voice and sound effects. For someone who mainly makes video, that could remove two of the other three bills.
+
+The sound is cheap in credits. A song with Lyria 3 Pro takes 8, and Eleven v4 reads 200 characters for 1. Video is what empties the account, since Gen-4.5 uses 12 credits a second and Standard has 625 a month, or about 52 seconds.
+
+**Pros:**
+- Can alter footage you've filmed, with its Aleph model
+- Credit costs are printed on the price page
+- Commercial use on every plan
+
+**Cons:**
+- Standard and Pro credits are cleared each month
+- Free is 125 credits once, and doesn't list the sound tools
+- Its connector for AI chats starts on the $35 plan
+
+**Pricing:**
+- [Standard](https://runway.com/pricing): $15 a month, or $12 paid yearly, 625 credits
+- Pro: $35 a month, or $28 paid yearly, 2,250 credits
+
+### 12. CreativeClaw
+
+**Best for:** trying the chat way of working before you pay for it
+
+CreativeClaw is a service that adds pictures, video, speech, music and 3D to Claude or ChatGPT. It's built on the same idea as Libertino, so you type what you want and there's no studio to learn. New accounts get 100 credits without a card, which is something we don't offer.
+
+One credit is one cent here too, which makes the two easy to compare. A Nano Banana 3 picture at 2K is 16 credits against our 10, and 1,000 characters of ElevenLabs v4 are 20. A Lyria 3.5 track is 16. More detail is in [Libertino vs CreativeClaw](/blog/libertino-vs-creativeclaw/).
+
+**Pros:**
+- 100 free credits
+- Credits never expire
+- Can also be used from ChatGPT's plugin page
+
+**Cons:**
+- You need Claude, ChatGPT or a similar app to use it
+- Some final charges differ from the estimate
+
+**Pricing:**
+- [$10 for 1,000 credits](https://creativeclaw.co/pricing/)
+- Optional Pro plan: $50 a month for 5,500 credits
+
+### 13. Pollo AI
+
+**Best for:** a mid-sized plan with small steps up
+
+Pollo AI is a video and picture generator that runs many companies' models under one subscription, with voiceovers and songs added. You can work on its website or [from an AI chat](https://pollo.ai/mcp?tab=claude). The plans go from 400 to 800 to 2,000 credits, so growing a little doesn't mean paying triple.
+
+Check the credit price of your favorite model before you choose a size. [A third-party guide](https://www.zemith.com/en/learn/pollo-ai-pricing) from November 2026 found a 5-second Seedance 2.5 clip at 720p listed at 150 credits, which is over a third of the Lite plan. It also saw subscriber discounts of 40% to 50% on some models that day.
+
+**Pros:**
+- Voices, songs and lip-sync next to the video tools
+- Several plan sizes
+- Extra credits don't expire once you have them
+
+**Cons:**
+- Plan credits are gone at each renewal
+- Extra credits are reported to be sold only on the larger plans
+- The refund window is reported as 3 days
+
+**Pricing (reported):**
+- Free: 20 credits, with a watermark
+- [Lite](https://pollo.ai/pricing): $15 a month, or $12 paid yearly, 400 credits
+- Pro: $29 a month for 800 credits, $59 for 2,000
+
 ## What one month costs on one bill
 
 A craft brewery releases a new beer each month. For every release it makes ten pictures, four 8-second clips, three minutes of voiceover and one song.
@@ -246,6 +338,9 @@ Here's how the same job looks elsewhere, as far as published numbers allow:
 - **GenMagic:** ten Nano Banana 2.1 pictures and the four clips are 10 × $0.06 + 4 × $0.60 = $3.00. With the same two models we'd charge $3.58, so it's cheaper. We didn't find its voice and song prices.
 - **Adobe Firefly Standard:** ten pictures at about 5 credits and four 5-second videos at about 100 credits use 450 of the 2,000 credits. You'd need another tool for the song, as far as we could confirm.
 - **ElevenLabs Starter:** three minutes of voice and a three-minute song use about 5,400 of the 30,000 credits. The pictures and clips depend on the model.
+- **CreativeClaw:** ten Nano Banana 3 pictures at 2K are 160 credits, 3,000 characters of voice are 60 and a song is 16. Four 5-second clips on its default video model are 4 × 80 = 320. That's 556 credits, or $5.56, with shorter clips than ours.
+- **Magic Hour:** ten Nano Banana 3 pictures at the smallest size are 500 credits, and the four Veo 3.1 Lite clips are 4 × 8 × 52 = 1,664. Together they use 2,164 of the 4,000 credits in a $10 pack, before voice and music.
+- **Runway Standard:** four 8-second Gen-4.5 clips are 384 credits, 3,000 characters of Eleven v4 are 15 and a Lyria song is 8. That leaves 218 of the 625 for the pictures.
 - **Four separate tools:** $41 a month, whether there's a new beer or not.
 
 The brewery won't get everything right the first time, so it should plan for two or three tries. Even at $13 a month it's a third of the four subscriptions.
@@ -258,23 +353,23 @@ All-in-one platforms are for people who need a bit of everything, on some days, 
 
 ## Conclusion
 
-Decide first whether you want to click, chat or design. For a website with everything, look at GenMagic or Magnific. For design work, Canva. If sound leads, ElevenLabs. If you want to describe the whole job in a chat and have it posted too, Libertino.
+Decide first whether you want to click, chat or design. For a website with everything, look at GenMagic, Magic Hour or Magnific. For design work, Canva. If video is most of it, Runway or Higgsfield. If sound leads, ElevenLabs. If you want to describe the whole job in a chat and have it posted too, Libertino.
 
-Then look at how even your months are. A plan is fine if every month looks the same. If you make forty things in November and two in February, choose something where unused credit stays, which here means Libertino, GenMagic's top-ups or Artificial Studio.
+Then look at how even your months are. A plan is fine if every month looks the same. If you make forty things in November and two in February, choose something where unused credit stays, which here means Libertino, CreativeClaw, Magic Hour, GenMagic's top-ups or Artificial Studio.
 
 ## FAQ
 
 ### What is the best all-in-one AI platform for small businesses?
-For flyers and posts, Canva. For pictures, video, voice and music without a monthly fee, compare Libertino and GenMagic. The first works by chat and can post for you, and the second has more models and a website.
+For flyers and posts, Canva. For pictures, video, voice and music without a monthly fee, compare Libertino, GenMagic and Magic Hour. Ours works by chat and can post for you. The other two have a website to work on, and GenMagic lists the most models.
 
 ### Is one platform cheaper than separate subscriptions?
 Usually, if you use each kind of media lightly. Four entry plans come to $41 a month, while a light month on a pay-as-you-go platform can stay under $10. Heavy users of one medium often do better with a specialist.
 
 ### Which all-in-one platforms include music?
-Libertino, ElevenLabs, GenMagic, ImagineArt and Artificial Studio list it. For Magnific, Canva, Higgsfield and Adobe Firefly we couldn't confirm music generation, so check before you subscribe.
+Libertino, ElevenLabs, GenMagic, ImagineArt, Artificial Studio, Magic Hour, Runway, CreativeClaw and Pollo AI list it. For Magnific, Canva, Higgsfield and Adobe Firefly we couldn't confirm music generation, so check before you subscribe.
 
 ### Can I use the results commercially?
 On paid plans, generally yes, but the rules of the individual model apply as well. Free plans often don't allow it. For music, look at the exact words, since releasing a song on streaming services is sometimes a separate permission.
 
 ### Do these platforms have their own AI models?
-Some do. Adobe, ElevenLabs and ImagineArt have their own next to other companies' models. Libertino doesn't make models. It gives you access to more than 200 from other makers.
+Some do. Adobe, ElevenLabs, Runway and ImagineArt have their own next to other companies' models. Libertino doesn't make models. It gives you access to more than 200 from other makers.

@@ -1,17 +1,17 @@
 ---
-title: 9 Best Midjourney Alternatives in 2027
-desc: 9 Midjourney alternatives compared on price, free use and what they do well, from $0 to $20 a month, plus one prompt to test which comes closest.
+title: 13 Best Midjourney Alternatives in 2027
+desc: 13 Midjourney alternatives compared on price, free use and what they do well, from $0 to $20 a month, plus one prompt to test which comes closest.
 keyword: midjourney alternatives
 kind: alternatives
-published: 2027-01-01T11:21-05:00
-checked: 2026-12-27
+published: 2027-01-04T16:52-05:00
+checked: 2026-12-28
 related: midjourney-pricing, midjourney-vs-nano-banana-3, ai-image-generator-pricing
 ---
 The best Midjourney alternative depends on why you're leaving. If it's the $10 to $120 a month, a tool that charges per picture or has a daily free allowance will save you money. If it's the control, ChatGPT and Google's Gemini are easier to correct in plain words. And if it's the lettering, Ideogram and Recraft were built with words and logos in mind.
 
 No tool on this list gives you Midjourney's exact style, because Midjourney doesn't run anywhere but on its own site and Discord. Some come close for some kinds of pictures. The only way to know is to give the same prompt to each, so we've included one near the end that you can copy.
 
-We compared these nine from their pricing pages, help centers and two public rankings in December 2026, and we didn't run them ourselves. Libertino is first on the list and it's our own product, so read that entry with this in mind. Prices move, so check the live page before you pay.
+We compared these thirteen from their pricing pages, help centers and two public rankings in December 2026, and we didn't run them ourselves. Libertino is first on the list and it's our own product, so read that entry with this in mind. You may see Reve in older lists. We left it out because it [stopped making pictures](https://www.digitaltoday.co.kr/en/view/105109/startup-reve-to-end-image-generation-service-after-openai-investment-sept-27) on September 27, 2026. Prices move, so check the live page before you pay.
 
 ## Why look for a Midjourney alternative?
 
@@ -24,7 +24,7 @@ Midjourney is an AI picture generator with a strong style of its own, and plenty
 
 Midjourney V9 isn't on either of the two big public rankings, Arena and Artificial Analysis, so no score can tell you whether a rival is "better".
 
-## The 9 best Midjourney alternatives in 2027
+## The 13 best Midjourney alternatives in 2027
 
 ### Quick match
 
@@ -38,6 +38,10 @@ Midjourney V9 isn't on either of the two big public rankings, Arena and Artifici
 | To fix a picture by describing the change | ChatGPT |
 | Free pictures from Google's model | Gemini |
 | Logos and icons you can scale | Recraft |
+| Many companies' models in one web studio | OpenArt |
+| Pictures without counting credits, plus stock photos | Magnific |
+| Free daily credits, and video later | Dreamina |
+| Pictures with an X subscription | Grok Imagine |
 | A community and daily challenges | NightCafe |
 
 ### 1. Libertino
@@ -145,21 +149,25 @@ Ideogram is an AI picture generator known for putting readable words inside pict
 
 **Best for:** posters, labels and quote cards
 
-If your Midjourney pictures always went to a second tool for the lettering, Ideogram may remove a step. At $20 a month it costs more than most first plans here, but paid plans don't stop when the credits do. You move to a slower queue with no limit, which will sound familiar.
+If your Midjourney pictures always went to a second tool for the lettering, Ideogram may remove a step. At $20 a month its first plan costs more than most here, but paid plans don't stop when the credits do. You move to a slower queue with no limit, which will sound familiar.
+
+You don't need a plan to use it, though. A $10 pack holds 1,000 credits, and an Ideogram 4.6 picture is 6 credits at medium quality, so that's about 166 pictures. They're public without a plan, and the credits expire after 365 days.
 
 Don't count on a free start. Since late November 2026, new accounts are reported to get no free credits, and many reviews haven't caught up. The yearly prices also went up on December 14.
 
 **Pros:**
 - Made for text in pictures
 - Unlimited slow queue after your credits
+- Credit packs from $10 without a plan
 - Has its own connection for AI chats
 
 **Cons:**
 - No free credits for new accounts
-- Higher first price than most
+- Pictures are public without a paid plan
 - Teams need at least two seats
 
 **Pricing:**
+- Credit packs: from $10, 1 credit is 1 cent
 - [Plus](https://ideogram.ai/pricing/): $20 a month, $16 paid yearly, 2,400 priority credits
 - Pro: $60 a month, $48 paid yearly, 7,500 priority credits
 
@@ -221,7 +229,7 @@ Recraft is an AI design tool that makes pictures and real vector files, which ar
 
 Midjourney can draw something that looks like a logo, but you get a picture of one. Recraft gives you an SVG file that a printer or sign maker can use at any size. For brand work that difference matters more than style.
 
-Paid plans start at $12 with 1,000 credits a month. On the free plan, pictures are public, belong to Recraft and aren't for commercial use, so keep it to practice.
+Paid plans start at $12 with 1,000 credits a month. [Recraft's list](https://www.recraft.ai/docs/plans-and-billing/credits) puts a standard V4.1 picture at 2 credits and a vector at 4, so that's 500 pictures or 250 vectors, at about 2.4 or 4.8 cents each. On the free plan, pictures are public, belong to Recraft and aren't for commercial use, so keep it to practice.
 
 **Pros:**
 - True vector files
@@ -231,13 +239,111 @@ Paid plans start at $12 with 1,000 credits a month. On the free plan, pictures a
 **Cons:**
 - Monthly credits don't roll over
 - Free plan is for practice only
-- Credits per picture aren't easy to find
+- Pro quality uses credits quickly, at 10 a picture and 12 a vector
 
 **Pricing:**
 - [Basic](https://www.recraft.ai/pricing): $12 a month, $10 paid yearly, 1,000 credits
 - Pro: about $20 a month for 2,000 credits
 
-### 9. NightCafe
+### 9. OpenArt
+
+OpenArt is a web studio that runs many companies' picture and video models on one credit balance.
+
+**Best for:** people who want to stay in the browser and stop being tied to one model
+
+Moving from Midjourney to OpenArt changes what you choose. In place of one strong house style you get a menu, with Nano Banana, GPT Image, FLUX, Ideogram and Seedream among the names on it. You can make the same scene with two or three of them and keep the one with the right mood.
+
+It isn't the way to a smaller bill if you sell what you make. The $14 Starter plan has no commercial use, so a business begins at $34, which is more than Midjourney Standard. Our [OpenArt guide](/blog/openart-pricing/) shows how to measure what a picture costs there, because OpenArt doesn't publish a simple list.
+
+**Pros:**
+- Many well-known models in a proper workspace
+- Pictures and video on one balance
+- Connects to Claude and ChatGPT
+
+**Cons:**
+- Business use from $34 a month
+- Credits reset monthly
+- No clear price per picture
+
+**Pricing:**
+- [Starter](https://openart.ai/pricing): $14 a month, no commercial use
+- Plus: $34 a month, $27 paid yearly
+- Pro: $56 a month, $44 paid yearly
+
+### 10. Magnific
+
+Magnific, called Freepik until April 2026, combines AI pictures and video with an upscaler and a stock library.
+
+**Best for:** heavy users who like not counting pictures
+
+The habit that's hardest to give up after Midjourney is making fifty versions without watching a meter. Magnific Plus has something close to it. Its Relax mode covers more than 30 picture models that don't use credits, Nano Banana 2 at 1K among them. At $45 it costs more than Midjourney Standard, and it adds stock photos and many more models.
+
+The cheaper Premium plan doesn't include Relax mode, and you can't buy extra credits on it. If you only want the odd picture, that makes it an awkward middle. We go through each step in [Magnific pricing](/blog/magnific-pricing/).
+
+**Pros:**
+- Pictures without credits on many models, from Plus
+- Well known for enlarging pictures
+- Stock library in the same plan
+
+**Cons:**
+- Relax mode isn't in the $20 plan
+- Plan credits don't roll over
+- Selling the design on goods needs the $110 Pro plan
+
+**Pricing:**
+- [Premium](https://www.magnific.com/pricing): $20 a month, $14.50 paid yearly
+- Plus: $45 a month, $33.75 paid yearly
+
+### 11. Dreamina
+
+Dreamina is CapCut's picture and video generator, and the home of ByteDance's Seedream and Seedance models.
+
+**Best for:** free daily pictures that may later become clips
+
+Dreamina gives every account free credits each day, 120 of them in the US, and its own guide names Seedream 5.0 Lite as a picture model you can try with them. If you used Midjourney to find a look and another program to animate it, both steps are here, and Seedance ranks near the top for video.
+
+Dreamina doesn't state how many credits one picture takes, so read the quote on the button. Clean downloads are listed as a benefit of paid plans, which suggests free ones carry a watermark. For paid client work, look at the terms for your own account before you deliver anything.
+
+**Pros:**
+- New credits every day
+- Strong video models next to the picture ones
+- First paid plan is $15
+
+**Cons:**
+- Free amount depends on your country
+- Watermark-free downloads are for members
+- Low first-month offers renew at the full price
+
+**Pricing (US, monthly):**
+- Free: 120 credits a day
+- [Basic](https://dreamina.capcut.com/pricing/dreamina-price): $15, 1,575 credits
+- Standard: $36, 3,885 credits
+
+### 12. Grok Imagine
+
+Grok Imagine is the picture and video part of Grok, the AI assistant from xAI.
+
+**Best for:** people who already pay for X
+
+If you have a paid X subscription for other reasons, you may own a picture maker without having used it. Pictures start on the $8 Plus plan, less than Midjourney's Basic. Video is reported to begin at $30.
+
+What you can't get is a number. The plans are described as multiples of one another, and pictures, video and chat all draw from the same pool. Someone who makes a whole campaign in one weekend could run into a wall that nobody mentioned. Our [Grok Imagine guide](/blog/grok-imagine-pricing/) covers what's known.
+
+**Pros:**
+- Low first price
+- Assistant and pictures in one plan
+- Short videos with sound on higher plans
+
+**Cons:**
+- No published number of pictures
+- Chat uses up the same allowance
+- Free use isn't clearly promised
+
+**Pricing:**
+- [Plus](https://docs.grok.com/x-subscription/pricing): $8 a month, $6.67 paid yearly
+- Premium: $30 a month, $25 paid yearly
+
+### 13. NightCafe
 
 NightCafe is an AI art site with many models and an active community.
 
@@ -271,10 +377,14 @@ For business use it's harder to recommend. The first plan is $7.49 for only 100 
 | Krea | $9/month | 100 units a day | Reset monthly |
 | Leonardo AI | $12/month | 150 tokens a day | Saved, up to 3 months' worth |
 | Adobe Firefly | $9.99/month | Limited daily use | Couldn't confirm |
-| Ideogram | $20/month | None for new accounts | Couldn't confirm |
+| Ideogram | $10 pack, or $20/month | None for new accounts | Plan credits reset monthly, packs last 365 days |
 | ChatGPT | About $8/month | Limited pictures | No credits, limits by plan |
 | Gemini | About $4.99/month | Limited daily use | No credits, limits by plan |
 | Recraft | $12/month | Small, not for business | Reset monthly |
+| OpenArt | $14/month, or $34 for business use | Trial credits, reported | Reset monthly |
+| Magnific | $20/month | Limited daily use | Don't roll over |
+| Dreamina | $15/month | 120 credits a day in the US | Reset monthly |
+| Grok Imagine | $8/month | Not clear | No credits, shared allowance |
 | NightCafe | $7.49/month | One a day plus earned credits | Never expire |
 
 ## How to test which one matches your Midjourney look
@@ -295,14 +405,14 @@ For those 240 tries, Midjourney Standard costs $30 with room to spare. On Libert
 
 ## Conclusion
 
-If Midjourney's style is your brand's style and you use it most weeks, stay. Nothing here guarantees the same look, and Standard is fair value. If your use has dropped to a few pictures a month, start with the free allowance on Krea or Leonardo, or pay per picture with Libertino. If you were always fighting it for words, edits or logos, go to Ideogram, ChatGPT or Recraft, in that order of problem.
+If Midjourney's style is your brand's style and you use it most weeks, stay. Nothing here guarantees the same look, and Standard is fair value. If you want to keep making pictures without counting, look at Leonardo Premium or Magnific Plus. If your use has dropped to a few pictures a month, start with the free allowance on Krea or Leonardo, or pay per picture with Libertino. If you were always fighting it for words, edits or logos, go to Ideogram, ChatGPT or Recraft, in that order of problem.
 
 For a price per picture on many models at once, see [AI image generator pricing](/blog/ai-image-generator-pricing/). There's also a list of [pay-as-you-go picture generators](/blog/pay-as-you-go-ai-image-generator/) if you're done with subscriptions.
 
 ## FAQ
 
 ### What is the best free alternative to Midjourney?
-Krea and Leonardo both refresh a free allowance every day, about 11 Krea 2 pictures on one and 150 tokens on the other. Gemini and ChatGPT also make pictures for free, with limits they don't state clearly. Check the license before you use a free picture for business.
+Krea and Leonardo both refresh a free allowance every day, about 11 Krea 2 pictures on one and 150 tokens on the other. Dreamina gives 120 credits a day in the US. Gemini and ChatGPT also make pictures for free, with limits they don't state clearly. Check the license before you use a free picture for business.
 
 ### Which AI is closest to Midjourney's style?
 There's no ranking for that, because V9 isn't on the main public ones and style is a matter of taste. Try the same prompt on Krea 2, FLUX 3.1 and GPT Image 2.6 and compare them with one of your own pictures.

@@ -3,7 +3,7 @@ title: Seedream Pricing: 4.5, 5.0 and 5.5 Compared
 desc: Seedream pricing for 4.5, 5.0 Flash, Lite, Pro and 5.5. The newest version starts at $0.02 a picture, half the $0.04 that Seedream 4.5 costs.
 keyword: seedream pricing
 kind: pricing
-published: 2027-01-17T13:39-05:00
+published: 2027-01-16T08:20-05:00
 checked: 2026-12-27
 related: nano-banana-pricing, flux-image-pricing, best-ai-tools-for-shopify-product-photos
 shows: libertino

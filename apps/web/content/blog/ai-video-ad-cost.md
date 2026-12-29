@@ -3,7 +3,7 @@ title: How Much Does an AI Video Ad Cost?
 desc: A 15-second AI video ad costs about $3 to $22 in credits, retakes included. See every clip, voice, song and caption priced, next to freelancer rates.
 keyword: ai video ad cost
 kind: pricing
-published: 2027-01-04T11:52-05:00
+published: 2027-01-09T22:44-05:00
 checked: 2026-12-27
 related: ai-ugc-ad-cost, best-ai-video-generators-for-ads, ai-video-cost-per-second
 shows: libertino

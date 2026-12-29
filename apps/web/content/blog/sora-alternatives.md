@@ -1,10 +1,10 @@
 ---
-title: 9 Best Sora Alternatives in 2027
-desc: Sora closed on April 26, 2026 and its API on September 24. Compare 9 Sora alternatives that still run, with sound, clip length and prices from $4.99 a month.
+title: 14 Best Sora Alternatives in 2027
+desc: Sora closed on April 26, 2026 and its API on September 24. Compare 14 Sora alternatives that still run, with sound, clip length and prices from $4.99 a month.
 keyword: sora alternatives
 kind: alternatives
 published: 2026-12-27T11:24-05:00
-checked: 2026-12-27
+checked: 2026-12-28
 related: best-ai-video-generator-with-sound, veo-3-1-vs-kling-4-0, cheapest-ai-video-generator
 ---
 Sora is gone, so you're looking for a replacement and not a second opinion. OpenAI closed the app and website on April 26, 2026, and the API followed on September 24. For most people the simplest move is Google Flow from $4.99 a month, or Libertino if you'd rather pay per clip. Kling is the pick for longer scenes, and Seedance 2.6, which you get in Dreamina, is close to the top of the public quality rankings.
@@ -42,7 +42,7 @@ Here's how the models behind these tools rank. Both sites ask people to choose b
 
 The two rankings agree about the top and argue about the rest. You can follow them at [Arena](https://arena.ai/leaderboard/text-to-video) and [Artificial Analysis](https://artificialanalysis.ai/video/leaderboard/text-to-video).
 
-## The 9 best Sora alternatives in 2027
+## The 14 best Sora alternatives in 2027
 
 ### Quick match
 
@@ -56,6 +56,11 @@ The two rankings agree about the top and argue about the rest. You can follow th
 | Next to ChatGPT | Pika |
 | For large, sharp clips | Hailuo AI |
 | Alongside other video models | Higgsfield |
+| Rarely, and you'd rather buy a small pack | PixVerse |
+| With the same character in every clip | Vidu |
+| To rework clips you already had | Runway |
+| As raw material for an editing program | Luma AI |
+| For little stories in several shots | LTX Studio |
 | Through the API | fal |
 
 For prices, we'll follow a podcaster who makes a ten-second video opener with sound for each weekly episode. That's four clips and 40 seconds a month.
@@ -246,7 +251,123 @@ Four ten-second Kling 4.0 clips in 1080p use 150 of the 270 credits on Starter. 
 - Plus: $59, 1,200 credits
 - Ultra: from $129, 3,000 credits
 
-### 9. fal
+### 9. PixVerse
+
+**Best for:** small packs of credits with no plan attached
+
+[PixVerse](https://app.pixverse.ai/subscribe) is an AI video generator with its own V7 models. The full V7 has been in the top five of Artificial Analysis' rankings with sound this December, which is higher than most of the famous names here.
+
+The rate we could confirm is for its faster sibling, V7 Flash: 8 credits a second in 720p. Our podcaster's 40 seconds take 320 credits, and a $5 pack has 500 that don't expire. Before buying, look up three things in the app that we couldn't settle: whether V7 Flash makes sound, what the full V7 costs, and whether a pack lifts a free account above 540p.
+
+**Pros:**
+- Packs from $5 that keep
+- A well-ranked main model
+- 4K from the Pro plan
+
+**Cons:**
+- Free clips are 540p with a watermark
+- Its commercial terms weren't clear to us
+- No refunds on packs
+
+**Pricing (monthly / paid yearly):**
+- Standard: $10 / $8 a month, 1,200 credits
+- Pro: $30 / $24 a month, 6,000 credits
+- Packs: from $5 for 500 credits
+
+### 10. Vidu
+
+**Best for:** a character who has to look and sound the same every week
+
+[Vidu](https://www.vidu.com/vidu-q4) is an AI video generator from ShengShu. Its Q4 model makes sound with the picture in clips of up to 16 seconds. You can give it as many as 15 reference pictures and three voice samples, so a cartoon host could keep both his face and his voice from one episode to the next. If your Sora clips had a regular cast, this is the closest you'll get to keeping one.
+
+Q4 has been reported at 2 credits a second in 540p, so four openers are only 80 of the 800 credits on Standard. That size is small for a YouTube intro, though. Vidu offers up to 4K, and we couldn't find the credit rate for the larger sizes.
+
+**Pros:**
+- Sound and voice references in the same model
+- Cheap drafts
+- Commercial use on paid plans
+
+**Cons:**
+- No clear price for clips above 540p
+- Credits from the plan last 30 days
+- Reported to give no refunds
+
+**Pricing (reported, monthly):**
+- Standard: $10, 800 credits
+- Premium: $43, 3,500 credits
+- [Vidu's pricing page](https://www.vidu.com/pricing)
+
+### 11. Runway
+
+**Best for:** silent shots, and changes to video you already have
+
+[Runway](https://runway.com/pricing) is an AI video generator and editor. What sets it apart from the rest is Aleph 2.0, which takes an existing clip and alters it by instruction. If you exported your old Sora videos, that's a way to keep using them: swap the background, change the weather, take out an object.
+
+For new clips there's Gen-4.5, at 12 credits a second in 720p. Forty seconds are 480 of the 625 credits on Standard. Plan on adding the sound yourself, because Runway's own pages don't agree on whether Gen-4.5 makes any.
+
+**Pros:**
+- Edits existing footage
+- Commercial use on all plans, Free included
+- Extra credits you buy don't expire
+
+**Cons:**
+- Sound with Gen-4.5 isn't something to count on
+- Ten seconds at most per Gen-4.5 clip
+- Plan credits on Standard and Pro reset monthly
+
+**Pricing (monthly / paid yearly):**
+- Free: 125 credits, once
+- Standard: $15 / $12 a month, 625 credits
+- Pro: $35 / $28 a month, 2,250 credits
+
+### 12. Luma AI
+
+**Best for:** people who will finish the clip in an editing program
+
+[Luma AI](https://lumalabs.ai/pricing) is an AI video studio with its own Ray models, and it also sells clips from Kling, Seedance and Veo. Ray can deliver HDR files, which hold more light and color for later editing. [Luma's own notes](https://lumalabs.ai/ray.md) say Ray makes no sound, so our podcaster would choose another model for her opener.
+
+Kling 4.0 costs 53 credits a second there in 720p. Her four clips are 2,120 credits out of the 10,000 on Plus, and she could do them all again three times. At $30 a month it only makes sense if you'd use that room.
+
+**Pros:**
+- A large first plan
+- Several makers' models beside its own
+- Credit prices for every model are published
+
+**Cons:**
+- Its own Ray clips are silent
+- $30 is the lowest price, and we saw no free plan
+- More tool than a weekly opener needs
+
+**Pricing (monthly / paid yearly):**
+- Plus: $30 / $25 a month, 10,000 credits
+- Pro: $90 / $75 a month, 40,000 credits
+
+### 13. LTX Studio
+
+**Best for:** a short story told in several shots
+
+[LTX Studio](https://ltx.io/studio/pricing) is a video studio from Lightricks where you plan scenes on a storyboard before you make them. If your ideas usually have a beginning, a middle and an end, it fits better than a box for one prompt. The LTX-2.5 model makes sound.
+
+LTX-2.5 can also be run on your own computer, if it's a strong one. A model on your own disk can't be switched off by somebody else, which people coming from Sora may value more than most.
+
+The catch is in the license. The $15 plan is for personal use only, so a podcast with sponsors needs the $35 one. We couldn't find how many credits a clip takes.
+
+**Pros:**
+- Storyboard and camera controls
+- Sound included with its own model
+- A version you can run yourself
+
+**Cons:**
+- Business use starts at $35 a month
+- Credits per clip aren't clear
+- Too much planning for a single quick clip
+
+**Pricing (monthly / paid yearly):**
+- Free: 800 credits, once, personal use
+- Lite: $15 / $12 a month, personal use
+- Standard: $35 / $28 a month, commercial use
+
+### 14. fal
 
 **Best for:** developers who lost the Sora API
 
@@ -280,6 +401,11 @@ Kling 4.0 costs $0.157 a second in 720p and $0.235 in 1080p, so our 40 seconds w
 | Pika | $10 plan | Check the model | Yes, no commercial use |
 | Hailuo AI | $14.99 list price | Yes, with H3 | Credits for 3 days |
 | Higgsfield | $19 plan | Depends on the model | No monthly credits |
+| PixVerse | $5 pack (V7 Flash, 720p) | Yes with V7, check V7 Flash | Yes, 540p with a watermark |
+| Vidu | $10 plan (Q4, 540p) | Yes | Yes, personal use only |
+| Runway | $15 plan (Gen-4.5) | Don't count on it | 125 credits, once |
+| Luma AI | $30 plan (Kling 4.0, 720p) | Yes with Kling, not with Ray | No |
+| LTX Studio | $35 plan for business use | Yes | 800 credits once, personal use only |
 | fal | $6.28 (Kling 4.0, 720p) | Yes | Not confirmed |
 
 ## Moving your Sora prompts over

@@ -3,7 +3,7 @@ title: How Much Does AI Product Photography Cost?
 desc: AI product photography costs about 2 to 55 cents a try. See a 20-product shop priced with a studio, a freelancer and AI, with every retake counted.
 keyword: ai product photography cost
 kind: pricing
-published: 2027-01-02T22:58-05:00
+published: 2027-01-09T06:11-05:00
 checked: 2026-12-27
 related: ai-product-photography-vs-studio, best-ai-product-photography-tools, photoroom-pricing
 shows: photoroom, pebblely

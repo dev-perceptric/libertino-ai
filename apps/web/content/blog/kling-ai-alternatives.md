@@ -1,13 +1,13 @@
 ---
-title: 8 Best Kling AI Alternatives in 2027
-desc: 8 Kling AI alternatives for moving bodies and real faces, with two tests to run yourself and the price of six 10-second clips, from $4.99 to $36 a month.
+title: 13 Best Kling AI Alternatives in 2027
+desc: 13 Kling AI alternatives for moving bodies and real faces, with two tests to run yourself and the price of six 10-second clips, from $4.99 to $59 a month.
 keyword: kling ai alternatives
 kind: alternatives
-published: 2027-01-09T13:30-05:00
-checked: 2026-12-27
+published: 2027-01-06T07:00-05:00
+checked: 2026-12-28
 related: kling-pricing, veo-3-1-vs-kling-4-0, higgsfield-alternatives
 ---
-"Kling" is two things, and which one you want to leave changes the answer. If you like the Kling model but not the app, Libertino, Higgsfield and Magic Hour all sell Kling 4.0 clips. If you want a different model, start with Seedance 2.6 in Dreamina or Gemini Omni 1.2 Flash in Google Flow, which both scored above Kling 4.0 on Arena's picture-to-video ranking in December 2026.
+"Kling" is two things, and which one you want to leave changes the answer. If you like the Kling model but not the app, Libertino, Higgsfield, Magic Hour and Luma all sell Kling 4.0 clips. If you want a different model, start with Seedance 2.6 in Dreamina or Gemini Omni 1.2 Flash in Google Flow, which both scored above Kling 4.0 on Arena's picture-to-video ranking in December 2026.
 
 People mostly picked Kling for the way bodies move and faces hold still. Those are also the two things that go wrong most visibly, so we've built this list around them and added two small tests you can run on any tool.
 
@@ -30,7 +30,7 @@ No public ranking measures only dancing or only faces. The nearest thing is pict
 
 | Model | Arena, picture to video | Artificial Analysis, picture to video with sound | Where to use it |
 |---|---|---|---|
-| Kling 4.5 Preview | Couldn't confirm | 1st, 1246 | Kling AI |
+| Kling 4.5 Preview | Couldn't confirm | 1st, 1246 | Kling AI, Luma AI, Pollo AI |
 | Seedance 2.6 | 2nd, 1571 | 2nd, 1217 | Dreamina, Higgsfield, Libertino |
 | Muse Video 2 | 1st, 1584 | Couldn't confirm | Libertino |
 | PixVerse V7 | Couldn't confirm | 3rd, 1186 | PixVerse |
@@ -49,7 +49,7 @@ Sources: [Arena](https://arena.ai/leaderboard/video/image-to-video), December 21
 
 Run both with the same photo and the same words in every tool, at the size you'd publish. Two tries each is fair, because one try is mostly luck.
 
-## The 8 best Kling AI alternatives in 2027
+## The 13 best Kling AI alternatives in 2027
 
 ### Quick match
 
@@ -63,6 +63,11 @@ Run both with the same photo and the same words in every tool, at the size you'd
 | Swapping faces and matching lips | Magic Hour |
 | A person speaking to the camera | Grok Imagine |
 | The smallest bill | Google Flow |
+| New scenery around a filmed dance | Luma AI |
+| Repairs to footage you have | Runway |
+| Many pictures of the same person | Vidu |
+| Kling 4.5 in your chat | Pollo AI |
+| Playful clips for little money | Pika |
 
 Our example is a dance studio that announces its classes with six ten-second clips a month in 1080p. In Kling's app that's 900 credits at the reported rate of 15 a second. Standard has 660. Kling's listed rate for extra credits is 66 for a dollar, so the missing 240 would add about $3.64, for a total near $12.44. That's the number to beat, and only a few tools below do it.
 
@@ -246,6 +251,118 @@ At a reported 3 credits a second in 720p, the six clips use 180 of the 200 credi
 - Plus: $4.99/month, 200 credits
 - Pro: $19.99/month, 1,000 credits
 
+### 9. Luma AI
+
+**Best for:** putting a real dancer's movement into a new picture
+
+[Luma AI](https://lumalabs.ai/pricing) is an AI video studio with its own Ray models and a good selection from other companies. The feature that earns it a place here is Modify Video. You upload a filmed clip and change the look, and [Luma says](https://lumalabs.ai/ray.md) it follows the body, gestures and faces of up to eight people. So the class is filmed in the studio with the lights on, and the finished clip can take place on a rooftop at night.
+
+It's also a second door to Kling's newest model. Kling 4.5 Preview in 1080p is listed at 82 credits a second with sound. Our six clips would take 4,920 of the 10,000 credits on Plus. For $30 you get the model that leads the ranking above, plus half a month of other work.
+
+**Pros:**
+- Keeps the timing of a filmed performance
+- Has Kling 4.5 Preview and Kling 4.0
+- Shows a credit price for every model
+
+**Cons:**
+- Clips made with Ray itself are silent
+- $30 is a lot if six clips are all you need
+- Crowded or shaky footage is harder for it, by its own notes
+
+**Pricing (monthly / paid yearly):**
+- Plus: $30 / $25 a month, 10,000 credits
+- Pro: $90 / $75 a month, 40,000 credits
+
+### 10. Runway
+
+**Best for:** fixing a dance video instead of making one
+
+[Runway](https://runway.com/pricing) is an AI video generator and editor. Its Aleph 2.0 model changes footage by instruction. If the best take of the evening has a mop bucket in the corner, that's a job for Aleph, and no feet or faces have to be invented.
+
+For new clips we'd look elsewhere. Gen-4.5 scores below Kling 4.0 in public rankings and stops at 720p and ten seconds. The studio's minute would need 720 credits, which is 95 more than the $15 plan has.
+
+**Pros:**
+- Real movement stays real when you edit it
+- Commercial use on every plan
+- Extra credits don't expire
+
+**Cons:**
+- Its own model is weaker than Kling at new clips
+- Aleph takes 28 credits a second
+- Plan credits on Standard and Pro run out monthly
+
+**Pricing (monthly / paid yearly):**
+- Free: 125 credits, once
+- Standard: $15 / $12 a month, 625 credits
+- Pro: $35 / $28 a month, 2,250 credits
+
+### 11. Vidu
+
+**Best for:** keeping one dancer looking like herself
+
+[Vidu](https://www.vidu.com/vidu-q4) is an AI video generator from ShengShu with its own models. Q4 takes up to 15 reference pictures, so you can show the same person from the front, the side and the back. That's the information a model lacks when it makes up a face halfway through a turn. Clips run up to 16 seconds and have sound.
+
+Run both tests in 540p first, which has been reported at 2 credits a second. Two ten-second tries of each test are only 80 credits of the 800 on Standard. We couldn't find the rate for 1080p, so we can't tell you what the studio would pay for finished clips, and we haven't seen Q4's place in either ranking.
+
+**Pros:**
+- Many reference pictures for one person
+- Very low price for tests
+- Commercial use from the first paid plan
+
+**Cons:**
+- Cost in 1080p unknown to us
+- Reported to give no refunds
+- Plan credits last 30 days
+
+**Pricing (reported, monthly):**
+- Standard: $10, 800 credits
+- Premium: $43, 3,500 credits
+- [Vidu's pricing page](https://www.vidu.com/pricing)
+
+### 12. Pollo AI
+
+**Best for:** Kling's newest version next to its rivals, from your chat
+
+[Pollo AI](https://pollo.ai/pricing) sells many companies' video models under one subscription, and works from Claude and ChatGPT as well as on its site. [Its own guide](https://pollo.ai/hub/how-to-use-kling-4-5-in-claude) gives 165 credits for five seconds in 1080p, or 45 in 480p.
+
+In 1080p the studio's minute is twelve times 165, so 1,980 credits. That just fits the $59 plan with 2,000. Luma's $30 plan covers the same clips and has credits left over, so Pollo is a better idea if you'll use the small size for tests or want its other models.
+
+**Pros:**
+- Kling 4.5, Seedance and others in one account
+- The chat can estimate a clip's cost first
+- Several plan sizes between $15 and $129
+
+**Cons:**
+- 1080p with the newest Kling is expensive
+- Monthly credits don't carry over
+- We couldn't confirm an official rate for Kling 4.0
+
+**Pricing (monthly):**
+- Lite: $15, 400 credits
+- Pro: $29 for 800 credits, $59 for 2,000
+
+### 13. Pika
+
+**Best for:** light, funny clips where a wobble is part of the charm
+
+[Pika](https://pika.art/pricing) is an AI video generator with its own models and some from others, Kling 4.0 included. Its Pikaframes tool moves from one picture to the next, so two photos of the start and end of a step can become the step.
+
+Six clips with Pika H3 Flex use 120 of the 600 credits on Starter. Made with Kling 4.0 in 1080p, the same six come to 1,416, and you'd be on the $35 plan. We found no ranking for Pika's own models near the top of the boards we follow, so give the face test extra attention.
+
+**Pros:**
+- No watermark, even on Free
+- Cheap with its own model
+- Commercial license on every paid plan
+
+**Cons:**
+- Kling costs far more here than in Kling's app
+- Free plan has no monthly credits
+- Its own model makes 768p clips at that price, not 1080p
+
+**Pricing (monthly / paid yearly):**
+- Starter: $10 / $8 a month, 600 credits
+- Creator: $35 / $28 a month, 2,600 credits
+
 ## What six dance clips cost
 
 Six clips of ten seconds each:
@@ -262,6 +379,11 @@ Six clips of ten seconds each:
 | Magic Hour | Kling 4.0, 1080p | $19 plan |
 | Grok Imagine | Number of clips not public | $30 plan |
 | Google Flow | Omni 1.2 Flash, 720p | $4.99 plan |
+| Luma AI | Kling 4.5 Preview, 1080p | $30 plan |
+| Runway | Gen-4.5, 720p | $35 plan, or $15 plus extra credits |
+| Vidu | Q4, 540p | $10 plan |
+| Pollo AI | Kling 4.5, 1080p | $59 plan |
+| Pika | Pika H3 Flex, 768p | $10 plan |
 
 ## Which one should you try first?
 
@@ -272,7 +394,7 @@ If one of them does, decide by how you work. Take a plan if you post every week,
 ## FAQ
 
 ### What is the best alternative to Kling AI?
-For quality, Seedance 2.6 in Dreamina, which was second on two public picture-to-video rankings in December 2026. For price, Google Flow at $4.99 a month. If you want Kling itself without the app, Libertino, Higgsfield and Magic Hour all have Kling 4.0.
+For quality, Seedance 2.6 in Dreamina, which was second on two public picture-to-video rankings in December 2026. For price, Google Flow at $4.99 a month. If you want Kling itself without the app, Libertino, Higgsfield, Magic Hour, Luma and Pika all have Kling 4.0, and Luma and Pollo AI have Kling 4.5.
 
 ### Is there a free Kling alternative?
 Google Flow gives 50 credits a day, which is enough for a small test. Dreamina gives 120 a day in the US, but that's less than one Seedance 2.6 clip in 720p at the list rate. Kling has free daily credits as well, but with a watermark and no commercial use.
@@ -281,7 +403,7 @@ Google Flow gives 50 credits a day, which is enough for a small test. Dreamina g
 Yes. Libertino sells Kling 4.0 at 142 credits ($1.42) for five seconds in 720p, without a plan. Developers can use Kling's API at $0.157 a second, which is about $0.79 for the same clip.
 
 ### Which AI is best at keeping a face the same?
-No public ranking measures faces alone, so test it with a photo of someone you know. Models that take several reference pictures have an advantage: Seedance 2.6 accepts up to 30, and Grok Imagine up to 14.
+No public ranking measures faces alone, so test it with a photo of someone you know. Models that take several reference pictures have an advantage: Seedance 2.6 accepts up to 30, Vidu Q4 up to 15 and Grok Imagine up to 14.
 
 ### Is Seedance better than Kling?
 Seedance 2.6 ranks higher than Kling 4.0 on both public boards we checked. Kling 4.5 Preview is ahead of Seedance on Artificial Analysis. Seedance also costs more per second.

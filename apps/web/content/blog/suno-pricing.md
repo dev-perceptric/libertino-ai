@@ -3,7 +3,7 @@ title: Suno Pricing: Songs per Plan and Commercial Use
 desc: Suno pricing explained: Pro is $10 a month for about 500 songs, but only 20 downloads. See what each plan costs per song you keep and when you can sell it.
 keyword: suno pricing
 kind: pricing
-published: 2027-01-20T13:33-05:00
+published: 2027-01-17T23:41-05:00
 checked: 2026-12-27
 related: suno-alternatives, suno-vs-lyria, ai-music-generator-pricing
 shows: suno

@@ -1,15 +1,15 @@
 ---
-title: 9 Best Pay-as-You-Go AI Video Generators in 2027
-desc: 9 pay as you go AI video generators compared by smallest top-up, credit expiry and price per clip. Most start at $5, and seven have credit that never expires.
+title: 13 Best Pay-as-You-Go AI Video Generators in 2027
+desc: 13 pay as you go AI video generators compared by smallest top-up, expiry and price per clip. Five start at $5, and nine have credit that never expires.
 keyword: pay as you go ai video generator
 kind: best
-published: 2027-01-04T09:36-05:00
-checked: 2026-12-27
+published: 2026-12-30T16:41-05:00
+checked: 2026-12-28
 related: cheapest-ai-video-generator, ai-tools-with-credits-that-never-expire, ai-video-cost-per-second
 ---
-A pay-as-you-go AI video generator lets you buy a few dollars of credit and pay for each clip, with no monthly plan. On most of the tools below, $5 is enough to start. A five-second clip then costs anywhere from about $0.27 to $1.57 with a current model in 720p, and on seven of the nine your leftover credit never expires.
+A pay-as-you-go AI video generator lets you buy a few dollars of credit and pay for each clip, with no monthly plan. On five of the tools below, $5 is enough to start. A five-second clip then costs anywhere from about $0.17 to $1.57 with a current model at around 720p, and on nine of the thirteen your leftover credit never expires.
 
-If you can't write code, your shortlist is Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI and PixVerse. The other three, fal, Runware and OpenRouter, are made for developers, and they're often cheaper because you do the last part of the work yourself.
+If you can't write code, your shortlist is Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI, PixVerse and Pika. The other six, fal, Runware, OpenRouter, Replicate, Segmind and Kie.ai, are made mostly for developers, and they're often cheaper because you do the last part of the work yourself.
 
 We compared them in December 2026 by three things: the smallest top-up, what happens to credit you don't use, and the price of one clip. All of it comes from pricing pages, terms and documentation, and we didn't test the results. Libertino is ours. GenMagic charges less than we do for at least one model, and we say which one.
 
@@ -31,7 +31,7 @@ Several well-known names fall out at the first or second rule. They're good tool
 | Monica | Don't expire | No, an active plan is needed to spend them |
 | Runway | Don't expire | A free account can't buy them, and the minimum is 1,000 credits |
 
-## The 9 best pay-as-you-go AI video generators in 2027
+## The 13 best pay-as-you-go AI video generators in 2027
 
 ### Quick match
 
@@ -43,9 +43,13 @@ Several well-known names fall out at the first or second rule. They're good tool
 | Like a website with ready-made tools | Magic Hour |
 | Want to try many models on a web page | WaveSpeedAI |
 | Need cheap clips from one good maker | PixVerse |
+| Make small social clips and can spend $25 up front | Pika |
 | Build software and want many models | fal |
 | Build software and hate expiring credit | Runware |
 | Already use one key for all your AI models | OpenRouter |
+| Want to run unusual or open models | Replicate |
+| Want to chain several steps into one workflow | Segmind |
+| Look for the lowest Kling 4.0 price here | Kie.ai |
 
 As an example, take a dog groomer who wants three five-second clips for a winter offer (a wet dog, a dry dog, and the moment between them) and then nothing until spring. A $19 plan kept for those three months would cost $57, all for three clips.
 
@@ -189,7 +193,29 @@ Its quick model, V7 Flash, uses 8 credits a second in 720p. One five-second clip
 - Packs: $5, $20, $50 and $100
 - V7 Flash, 5 seconds in 720p: $0.40
 
-### 7. fal
+### 7. Pika
+
+**Best for:** a big batch of small, playful clips over a year
+
+[Pika](https://pika.art/pricing) is an AI video generator with its own models and several from other companies. It's known for its plans, but its page also offers top-ups on any plan, Free included. A dollar buys 60 credits, you have to buy at least 1,500 at once, and they last 365 days.
+
+With its own H3 Flex model, five seconds at 768p are 10 credits, or about $0.17. That $25 would be 150 clips, which is a lot of wet dogs. The problem for our groomer is the license. Commercial use starts with the Starter plan, and buying credits on Free doesn't add it, so a clip for her winter offer would need the $10 plan for that month.
+
+**Pros:**
+- The lowest price per clip of the tools here that need no code
+- No watermark, Free included
+- Works on its site and from Claude or ChatGPT
+
+**Cons:**
+- $25 is the smallest top-up
+- No commercial license without a plan
+- Kling 4.0 is far dearer, at 79 credits for five seconds in 720p
+
+**Pricing:**
+- Top-ups: $25 for 1,500 credits
+- Optional plans from $10/month, or $8 paid yearly
+
+### 8. fal
 
 **Best for:** developers who want new models quickly behind one API
 
@@ -210,7 +236,7 @@ Kling 4.0 is $0.157 a second in 720p, so about $0.79 for five seconds. Credit ex
 **Pricing:**
 - Kling 4.0, 5 seconds: about $0.79 in 720p, $1.18 in 1080p
 
-### 8. Runware
+### 9. Runware
 
 **Best for:** developers with irregular projects
 
@@ -232,7 +258,7 @@ In exchange, the first step is higher. The smallest top-up is $20. Kling 4.0 cos
 - Kling 4.0: about $0.79
 - Kling 4.0 Flash: about $0.47
 
-### 9. OpenRouter
+### 10. OpenRouter
 
 **Best for:** developers who already use it for text models
 
@@ -254,6 +280,72 @@ $5 is the smallest purchase, and by card there's a fee of at least $0.80 on top,
 - Veo 3.1 Lite, 8 seconds: from $0.40 with sound
 - Card fee: 5.5%, at least $0.80
 
+### 11. Replicate
+
+**Best for:** teams that want open or unusual models next to the famous ones
+
+[Replicate](https://replicate.com/pricing) is a platform for running AI models by API, with thousands to choose from. Some have one price per second of video. Many others are billed by how long the computer works, so you only know the cost once you've run them a few times.
+
+For Google's small model the price is simple. Veo 3.1 Lite is listed at $0.05 a second in 720p, so eight seconds are $0.40, the same as on OpenRouter before its card fee. [Credit you buy is valid for one year](https://replicate.com/docs/topics/billing/prepaid-credit) and can't be refunded. The groomer would be fine from winter to winter, though only just.
+
+**Pros:**
+- Thousands of models, small and odd ones included
+- No plan
+- Low price on Veo 3.1 Lite
+
+**Cons:**
+- Needs code or a token
+- Hard to predict the cost of models billed by time
+- We couldn't find the smallest one-time purchase
+
+**Pricing:**
+- Veo 3.1 Lite, 720p: $0.05 a second
+- Automatic top-ups: at least $15 each time
+
+### 12. Segmind
+
+**Best for:** doing the same three steps to every clip
+
+[Segmind](https://docs.segmind.com/docs/platform/pricing-and-billing) is a platform for picture and video models with a visual builder, PixelFlow, where you connect steps without writing code. A salon chain could set up "take the photo, clean the background, animate it" once and run it for each branch. For three clips a year, building that would take longer than making them.
+
+You start with $10, and paid credit doesn't expire. Segmind's own write-up puts Kling 4.0 at [$0.1661 a second in 720p](https://blog.segmind.com/kling-4-0-api-on-segmind-text-image-reference-and-edit-with-real-costs/) with sound, so five seconds are about $0.83. PixVerse V7, the full model whose price we couldn't find in PixVerse's own app, is listed here at about $0.42 for five seconds from reference pictures.
+
+**Pros:**
+- Credit that doesn't expire
+- Visual workflows for repeated jobs
+- Clear prices for the full PixVerse V7
+
+**Cons:**
+- $10 to begin
+- Single models are aimed at developers
+- Kling 4.0 is slightly dearer than on fal
+
+**Pricing (5 seconds, 720p):**
+- Kling 4.0: about $0.83
+- PixVerse V7, reference to video: about $0.42
+
+### 13. Kie.ai
+
+**Best for:** developers who care most about the price of one model
+
+[Kie.ai](https://kie.ai/pricing) is an API that resells video, picture and music models for credits worth about half a cent each. There's no subscription, and its pages say credits never expire.
+
+Its [Kling 4.0 page](https://kie.ai/kling-4-0) lists 28.5 credits a second in 720p, which is $0.1425, so the groomer's three clips would be about $2.14. Watch the small number in its price list, though. The "from" price for Kling is much lower, and it doesn't match what the model's own page charges for an ordinary clip.
+
+**Pros:**
+- Lowest Kling 4.0 price we found for this list
+- Credit doesn't expire
+- Bigger top-ups come with extra credit
+
+**Cons:**
+- Made for programmers
+- "From" prices can mislead
+- The smallest top-up isn't on its pricing page
+
+**Pricing:**
+- Kling 4.0, 5 seconds: about $0.71 in 720p, $1.06 in 1080p
+- Veo 3.1 Lite in 720p: reported at $0.15 a clip
+
 ## Smallest top-up, expiry and price per clip
 
 | Tool | Smallest top-up | Does credit expire? | Example clip | Code needed? |
@@ -264,11 +356,15 @@ $5 is the smallest purchase, and by card there's a fee of at least $0.80 on top,
 | Magic Hour | $10 pack | Never | Kling 4.0, 5 s, 720p: about $1 | No |
 | WaveSpeedAI | $5 | Never | Depends on the model | No, in the playground |
 | PixVerse | $5 | Never | V7 Flash, 5 s, 720p: $0.40 | No |
+| Pika | $25 | After 365 days | H3 Flex, 5 s, 768p: $0.17 | No |
 | fal | Couldn't confirm | After 365 days | Kling 4.0, 5 s, 720p: $0.79 | Yes |
 | Runware | $20 | No | Kling 4.0, 5 s, 720p: $0.79 | Yes |
 | OpenRouter | $5, plus $0.80 by card | Possibly after 365 days | Veo 3.1 Lite, 8 s: $0.40 | Yes |
+| Replicate | Couldn't confirm | After 1 year | Veo 3.1 Lite, 8 s, 720p: $0.40 | Yes |
+| Segmind | $10 | Never | Kling 4.0, 5 s, 720p: $0.83 | Mostly |
+| Kie.ai | Couldn't confirm | Never | Kling 4.0, 5 s, 720p: $0.71 | Yes |
 
-The example clips aren't all the same model, so read the last columns with that in mind. Where the same Kling 4.0 clip appears, the order is fal and Runware, then Magic Hour, then us, then CreativeClaw.
+The example clips aren't all the same model, so read the last columns with that in mind. Where the same Kling 4.0 clip appears, the order is Kie.ai, then fal and Runware, then Segmind, Magic Hour, us and CreativeClaw. (Pika's Kling 4.0 clip is about $1.32, between Magic Hour and us.)
 
 ## When is a subscription cheaper?
 
@@ -278,23 +374,23 @@ Paying per clip wins when the number is small, when it changes a lot, or when yo
 
 ## Conclusion
 
-Begin with the smallest top-up and one clip you need this week. If you like clicking around on a website, take GenMagic or Magic Hour. If you'd rather describe the finished video and have it put together for you, try us. If the lowest price for a simple clip decides it, PixVerse is hard to beat, and if you have a developer, one of the last three will save you money over time.
+Begin with the smallest top-up and one clip you need this week. If you like clicking around on a website, take GenMagic or Magic Hour. If you'd rather describe the finished video and have it put together for you, try us. If the lowest price for a simple clip decides it, PixVerse is hard to beat for $5, and Pika's clips cost less still if you can spend $25 and don't need them for ads. If you have a developer, one of the last six will save you money over time.
 
 Keep an eye on the total and not on the clip, because three tries at $0.40 cost nearly as much as one good clip at $1.42. For more numbers there's the [cost per second of 30 models](/blog/ai-video-cost-per-second/), the list of [cheapest AI video generators](/blog/cheapest-ai-video-generator/), and a wider look at [tools whose credits never expire](/blog/ai-tools-with-credits-that-never-expire/). Check the live price before you top up, since they move often.
 
 ## FAQ
 
 ### Which AI video generator has no subscription?
-All nine on this list let you pay without one. For people who don't write code, that's Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI and PixVerse. Some of them also sell optional plans.
+All thirteen on this list let you pay without one. For people who don't write code, that's Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI, PixVerse and Pika. Some of them also sell optional plans.
 
 ### What does one AI video clip cost without a plan?
-A five-second clip in 720p is about $0.40 with PixVerse V7 Flash, $0.72 with Muse Video 2 on Libertino, and $0.79 to $1.57 with Kling 4.0, depending on where you buy it. Larger sizes cost more.
+A five-second clip at around 720p is about $0.17 with Pika's H3 Flex, $0.40 with PixVerse V7 Flash, $0.72 with Muse Video 2 on Libertino, and $0.71 to $1.57 with Kling 4.0, depending on where you buy it. Larger sizes cost more.
 
 ### Do pay-as-you-go credits expire?
-On Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI, PixVerse and Runware they don't. On fal they end after 365 days, and OpenRouter's terms allow the same.
+On Libertino, GenMagic, CreativeClaw, Magic Hour, WaveSpeedAI, PixVerse, Runware, Segmind and Kie.ai they don't. On fal, Pika and Replicate they end after a year, and OpenRouter's terms allow the same.
 
 ### Can I use a pay-as-you-go generator inside ChatGPT?
-Yes. GenMagic and CreativeClaw both connect to ChatGPT. Libertino works there on Business, Enterprise and Edu plans, and in Claude on every plan.
+Yes. GenMagic, CreativeClaw and Pika all connect to ChatGPT. Libertino works there on Business, Enterprise and Edu plans, and in Claude on every plan.
 
 ### Is there a free pay-as-you-go video generator?
 Not for long. CreativeClaw gives 100 credits to new accounts, and Runware gives $2 for a business email address. After that, every clip has a price.

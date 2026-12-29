@@ -1,17 +1,17 @@
 ---
-title: 9 Best Image-to-Video AI Tools in 2027
-desc: Compare the 9 best image-to-video AI tools by what one animated photo costs, from about $0.10 to $2.28 for 5 seconds, and by where each model ranks.
+title: 14 Best Image-to-Video AI Tools in 2027
+desc: Compare the 14 best image-to-video AI tools by what one animated photo costs, from about $0.10 to $2.28 for 5 seconds, and by where each model ranks.
 keyword: best image to video ai
 kind: best
 published: 2026-12-27T19:37-05:00
-checked: 2026-12-27
+checked: 2026-12-28
 related: kling-pricing, best-ai-product-photography-tools, cheapest-ai-video-generator
 ---
 Image-to-video AI takes a still picture and makes a short clip out of it, usually about 5 seconds long. The best model for it that you can rent today is probably Kling 4.5 Preview, Seedance 2.6 or Meta's Muse Video 2, depending on which public vote you trust, and the cheapest ways to do it cost around $0.10 to $0.35 a clip. The tools below sit at different points between those two.
 
 Our example is one photo of a brown leather boot on a plain grey background, which its maker wants to use on a product page. The boot should turn slightly, the light should move across the leather, and nothing about the boot should change. That last request is the hard one, because the model has to invent every side of the boot that your photo doesn't show.
 
-The prices and limits come from company pages, help centers and public rankings, checked in December 2026. We didn't run the boot through the tools. We priced it on each, and we've written down how you can run it yourself in about half an hour. One of the nine, Libertino, belongs to us.
+The prices and limits come from company pages, help centers and public rankings, checked in December 2026. We didn't run the boot through the tools. We priced it on each, and we've written down how you can run it yourself in about half an hour. One of the fourteen, Libertino, belongs to us.
 
 ## Image-to-video AI compared: price of one 5-second clip
 
@@ -20,10 +20,15 @@ The prices and limits come from company pages, help centers and public rankings,
 | Midjourney | Its own, SD | 2 fast minutes of 200 | $0.10 |
 | Vidu | Q4, 540p | 10 | $0.13 |
 | Pika | H3 Flex, 768p | 10 | $0.17 |
+| Google Flow | Veo 3.1 Lite, 720p, up to 8 seconds | 10 | $0.25 |
+| Luma AI | Ray, 720p | 100 | $0.30 |
 | PixVerse | V7 Flash, 720p | 40 | $0.33 |
 | Hailuo AI | Hailuo 2.3, 768p, 6 seconds | 25 | $0.37 |
+| Adobe Firefly | Firefly, size not stated | 1 of about 20 clips | $0.50 |
 | Libertino | Gemini Omni 1.2 Flash, 720p | 63 | $0.63 |
 | Kling AI | Kling 4.0, 1080p | about 75 | $1.00 |
+| Higgsfield | Kling 4.0, 1080p | 18.75 | $1.32 |
+| Runway | Gen-4.5, 720p | 60 | $1.44 |
 | Magic Hour | Kling 4.0, 1080p | 600 | $1.50 |
 | Dreamina | Seedance 2.6, 720p | 185 | $1.76 |
 
@@ -38,7 +43,7 @@ Two sites run blind votes, where people see two clips and pick the better one. T
 
 Seedance 2.6 is the only one we saw in the top three of both. These votes reward clips that look good, though, and nobody voting knows what your boot is supposed to look like.
 
-## The 9 best image-to-video AI tools
+## The 14 best image-to-video AI tools
 
 ### 1. Libertino
 
@@ -106,7 +111,30 @@ At the list rate it uses 37 credits a second at 720p. Basic's 1,575 credits are 
 - Basic: $15/month, 1,575 credits
 - Standard: $36/month, 3,885 credits
 
-### 4. PixVerse
+### 4. Google Flow
+
+**Best for:** a first try that costs nothing
+
+Google Flow is Google's AI video tool. For photos it has a mode called frames to video, and [Google's feature list](https://support.google.com/flow/answer/16352836) shows Veo 3.1 Lite working from a first frame or from a first and a last one. That second option is useful for the boot. Photograph it from the front and from a quarter turn, and the clip has a real picture waiting at each end.
+
+A clip in 720p uses 10 credits whether it lasts 4 seconds or 8, and everyone gets 50 a day. The other model there, Omni Flash 1.2, also takes frames, but only on the web. Read Google's terms for your account before a free clip goes on a product page.
+
+**Pros:**
+- Five free clips a day
+- First and last frame on the cheap model
+- Enlarging to 1080p included on paid plans
+
+**Cons:**
+- Veo clips stop at 8 seconds
+- Only two video models since December 2026
+- Monthly credits don't carry over
+
+**Pricing** (from [Google's plan page](https://one.google.com/about/google-ai-plans/)):
+- Without a plan: 50 credits a day
+- Plus: $4.99/month, 200 credits
+- Pro: $19.99/month, 1,000 credits
+
+### 5. PixVerse
 
 **Best for:** good clips on a small monthly budget
 
@@ -129,7 +157,7 @@ Pro and up have an off-peak mode that lowers the credit price of its own models,
 - Pro: $30/month, 6,000 credits
 - Premium: $60/month, 15,000 credits
 
-### 5. Pika
+### 6. Pika
 
 **Best for:** quick, cheap movement for social posts
 
@@ -151,7 +179,29 @@ There's no watermark on any plan, including the free one. Commercial use is anot
 - Starter: $10/month, or $8 paid yearly, 600 credits
 - Creator: $35/month, or $28 paid yearly, 2,600 credits
 
-### 6. Midjourney
+### 7. Luma AI
+
+**Best for:** rough drafts by the dozen, then one very good file
+
+Luma AI is an AI video and picture generator with its own Ray models. [Its pricing page](https://lumalabs.ai/pricing) prices image to video by size: 5 seconds are 20 credits at 360p, 100 at 720p and 400 at 1080p. At 360p you could try thirty ways of moving the light over the leather for about $1.80 and only pay properly for the one you keep.
+
+The step at the start is the drawback, since the first plan is $30. Ray clips come without sound too, though a turning boot hardly needs any. If a professional will adjust the colors later, its HDR files are worth knowing about.
+
+**Pros:**
+- Clear credit prices for every size
+- Drafts for about 6 cents
+- Commercial use on the first plan
+
+**Cons:**
+- $30 is a lot for one product
+- 1080p costs four times as much as 720p
+- No free plan on the pricing page
+
+**Pricing:**
+- Plus: $30/month, or $25 paid yearly, 10,000 credits
+- Pro: $90/month, or $75 paid yearly, 40,000 credits
+
+### 8. Midjourney
 
 **Best for:** people who already make their pictures there
 
@@ -174,7 +224,73 @@ Our boot isn't the best use for it, because the attraction of Midjourney is its 
 - Standard: $30/month
 - Pro: $60/month, Mega: $120/month
 
-### 7. Hailuo AI
+### 9. Runway
+
+**Best for:** animating a photo and then fixing the clip
+
+Runway is an AI video generator and editor. Gen-4.5 can start from your photo and makes 2 to 10 seconds in 720p, at 12 credits a second. That's $1.44 for the boot on the Standard plan, so it isn't here for its price.
+
+It's here for what you can do next. If the turn is lovely and the background has gone slightly blue, Runway's Aleph 2.0 model can change the finished clip by instruction, at 28 credits a second. Sometimes that's cheaper than rolling the dice again. Gen-4.5 takes one starting picture and, as far as we could see, no last frame, so it has to guess the side of the boot you didn't show.
+
+**Pros:**
+- Can edit the clip after it's made
+- Commercial use on every plan
+- 125 free credits that don't expire
+
+**Cons:**
+- 720p from Gen-4.5
+- Watermark on Free
+- Among the dearer clips in our table
+
+**Pricing** (from [Runway's pricing page](https://runway.com/pricing)):
+- Standard: $15/month, or $12 paid yearly, 625 credits
+- Pro: $35/month, or $28 paid yearly, 2,250 credits
+
+### 10. Higgsfield
+
+**Best for:** a whole catalog of boots, every month
+
+Higgsfield is an AI video studio that sells many companies' models in one subscription. For photos it offers Kling 4.0 with a first and last frame or [up to 10 keyframes](https://higgsfield.ai/blog/kling-4-0-on-higgsfield), the same trick we liked at Kling itself. The Plus plan runs six jobs at once, so a bootmaker with forty styles won't wait around all day.
+
+At 18.75 credits for 5 seconds in 1080p, Starter holds 14 clips. Kling's own app is cheaper for that single model. You'd choose Higgsfield to put the same boot through Kling, Seedance and Veo without three accounts.
+
+**Pros:**
+- Several strong models on one plan
+- Keyframes with Kling 4.0
+- Commercial use on paid plans
+
+**Cons:**
+- Credit prices differ between its own pages
+- Unused monthly credits are lost
+- Refunds only within 7 days, with no credits used
+
+**Pricing** (from [Higgsfield's pricing page](https://higgsfield.ai/pricing)):
+- Starter: $19/month, 270 credits
+- Plus: $59/month, 1,200 credits
+
+### 11. Adobe Firefly
+
+**Best for:** brands that already work in Photoshop
+
+Adobe Firefly is Adobe's generator for pictures, video and sound. Its [image-to-video tool](https://www.adobe.com/products/firefly/features/image-to-video.html) takes a starting picture and, if you like, an ending one, and gives back about five seconds. Standard covers up to 20 of those.
+
+The link with Photoshop matters more than it sounds. On the $19.99 plan you can clean the scuff off the toe, straighten the lace and extend the grey background on the web, then animate the repaired photo. Adobe says its own model was trained on licensed and public domain content. The partner models in the same menu come with their own rules.
+
+**Pros:**
+- First and last frame
+- Photoshop on web and mobile from $19.99
+- Published number of clips per plan
+
+**Cons:**
+- Few clips on the first plan
+- Clip length and size depend on the model
+- Not in the rankings we looked at
+
+**Pricing** (from [Adobe's Firefly plans](https://www.adobe.com/products/firefly/plans.html)):
+- Standard: $9.99/month, 2,000 credits
+- Pro: $19.99/month, 4,000 credits
+
+### 12. Hailuo AI
 
 **Best for:** sharp 2K clips with sound
 
@@ -197,7 +313,7 @@ The page often shows a lower price at checkout than the list price below. What y
 - Pro: $54.99/month, 4,500 credits
 - Master: $119.99/month, 10,500 credits
 
-### 8. Vidu
+### 13. Vidu
 
 **Best for:** making lots of drafts
 
@@ -206,7 +322,7 @@ Vidu is an AI video generator from ShengShu, and its Q4 model needs only 2 credi
 On Premium there's a reported off-peak quota of 20 videos a day. That's a lot of boots.
 
 **Pros:**
-- Lowest credit price for drafts among the video-first tools here
+- One of the lowest prices for drafts here
 - Commercial use on all paid plans
 - Large off-peak quota from Premium
 
@@ -220,7 +336,7 @@ On Premium there's a reported off-peak quota of 20 videos a day. That's a lot of
 - Premium: $43/month, 3,500 credits
 - Ultimate: from $115/month, 10,000 credits
 
-### 9. Magic Hour
+### 14. Magic Hour
 
 **Best for:** occasional clips on a website, without a plan
 
@@ -253,12 +369,12 @@ A better photo helps more than a better model, and our [product photography list
 
 ## Conclusion
 
-For a product, the safest route is several photos and Kling's keyframes, or Seedance 2.6 with a set of references. For social posts where the mood counts more than the stitching, PixVerse and Pika give you far more clips for ten dollars. If you don't know yet which model suits your pictures, compare a few on Libertino or a Magic Hour pack, and take out a plan once you've seen a winner. We also rank the field by price alone in [the cheapest AI video generators](/blog/cheapest-ai-video-generator/), and by finished commercials in [AI video generators for ads](/blog/best-ai-video-generators-for-ads/).
+For a product, the safest route is several photos and Kling's keyframes, or Seedance 2.6 with a set of references. For social posts where the mood counts more than the stitching, PixVerse and Pika give you far more clips for ten dollars. To find out whether a moving boot is worth having at all, Google Flow's daily credits are enough. If you don't know yet which model suits your pictures, compare a few on Libertino or a Magic Hour pack, and take out a plan once you've seen a winner. We also rank the field by price alone in [the cheapest AI video generators](/blog/cheapest-ai-video-generator/), and by finished commercials in [AI video generators for ads](/blog/best-ai-video-generators-for-ads/).
 
 ## FAQ
 
 ### Is there a free image-to-video AI?
-Dreamina gives daily credits, PixVerse gives a few, and Kling has a free plan. Expect a watermark or a low resolution, and check the license before you put a free clip in a shop. Pika has no watermark on Free but doesn't allow commercial use there.
+Google Flow gives 50 credits a day, or five Veo 3.1 Lite clips. Dreamina gives daily credits, PixVerse gives a few, and Kling has a free plan. Expect a watermark or a low resolution, and check the license before you put a free clip in a shop. Pika has no watermark on Free but doesn't allow commercial use there.
 
 ### How long can an AI clip from one photo be?
 Kling 4.0 and Seedance 2.6 go up to 30 seconds. With a single photo, though, a long clip gives the model more time to drift away from it. Five to eight seconds is easier to keep accurate.
@@ -270,4 +386,4 @@ It can come close, and you have to check. Small movements, plain backgrounds and
 Use the largest clean version you have, and crop it to the shape of the video first. If you upload a square photo and ask for a tall clip, something has to fill the gap, and the model will make it up.
 
 ### Do image-to-video tools add sound?
-Several do. Kling 4.0, Seedance 2.6, Hailuo's H3 and Gemini Omni make sound with the picture. For a product page you'll probably want the clip muted anyway, so don't pay extra for it.
+Several do. Kling 4.0, Seedance 2.6, Hailuo's H3 and Gemini Omni make sound with the picture, while Luma's own Ray models don't. For a product page you'll probably want the clip muted anyway, so don't pay extra for it.

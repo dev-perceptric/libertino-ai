@@ -3,7 +3,7 @@ title: Runway Pricing: Plans, Credits and Cost per Clip
 desc: Runway pricing per clip: five seconds of Gen-4.5 cost $1.44 on the $15 plan, $0.93 on the $35 plan and $0.60 on Max. Plans, Aleph and credit rules explained.
 keyword: runway pricing
 kind: pricing
-published: 2026-12-29T10:31-05:00
+published: 2027-01-07T16:50-05:00
 checked: 2026-12-27
 related: runway-alternatives, higgsfield-vs-runway, ai-video-cost-per-second
 shows: runway
