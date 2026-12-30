@@ -3,7 +3,7 @@ title: Photos and Videos for Jewelry Makers
 desc: Get soft light on small, shiny pieces and show how they sparkle. Includes a prompt that asks the model to leave your design alone.
 keyword: ai for jewelry makers
 makes: picture
-published: 2027-01-19T12:19-05:00
+published: 2027-01-20T08:49-05:00
 checked: 2026-12-30
 result: /guides/ring-on-marble/result.webp
 alt: A gold ring with a green stone on a white marble dish beside a leaf

@@ -1,6 +1,6 @@
 # Guide pages to make
 
-249 pages in all, 175 written and 74 to go. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
+249 pages in all, 215 written and 34 to go. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
 
 ## Examples: 126 (`/examples`)
 
@@ -33,30 +33,30 @@
 - [x] Protein tub in a gym
 - [x] Handbag on a cafe chair
 - [x] Dog treats with a happy dog
-- [ ] Five products in one style
+- [x] Five products in one style
 
 **Video ads (20)**
 
-- [ ] Soda can with an ice burst
-- [ ] Blush with a liquid swirl
-- [ ] Watch with a light sweep
-- [ ] Sunscreen at the beach
-- [ ] Blender smoothie
-- [ ] Headphones in a noisy airport
-- [ ] Puffer jacket in snow
-- [ ] Scooter in the city
-- [ ] Face cleanser splash
-- [ ] Sofa in three rooms
-- [ ] Robot vacuum at work
-- [ ] Sports drink close-up
-- [ ] Running shoes at sunrise
-- [ ] Gift box unboxing
-- [ ] Candle at night
-- [ ] Matcha morning
-- [ ] Cleaning before and after
-- [ ] Three openings for one ad
-- [ ] Product that changes color
-- [ ] Gadget that comes apart
+- [x] Soda can with an ice burst
+- [x] Blush with a liquid swirl
+- [x] Watch with a light sweep
+- [x] Sunscreen at the beach
+- [x] Blender smoothie
+- [x] Headphones in a noisy airport
+- [x] Puffer jacket in snow
+- [x] Scooter in the city
+- [x] Face cleanser splash
+- [x] Sofa in three rooms
+- [x] Robot vacuum at work
+- [x] Sports drink close-up
+- [x] Running shoes at sunrise
+- [x] Gift box unboxing
+- [x] Candle at night
+- [x] Matcha morning
+- [x] Cleaning before and after
+- [x] Three openings for one ad
+- [x] Product that changes color
+- [x] Gadget that comes apart
 
 **Food and drink (12)**
 
@@ -97,16 +97,16 @@
 - [x] Knight at a volcano
 - [x] Kitten adventure
 - [x] Bedtime story
-- [ ] Short comedy scene
+- [x] Short comedy scene
 - [x] Rooftop chase
 - [x] Moon colony
 - [x] Zombie highway
 - [x] Detective in the rain
 - [x] The lost wallet
 - [x] Haunted library
-- [ ] Train mystery
-- [ ] Paper city
-- [ ] A painting comes to life
+- [x] Train mystery
+- [x] Paper city
+- [x] A painting comes to life
 
 **Animation and effects (12)**
 
@@ -114,9 +114,9 @@
 - [x] Whiteboard explainer
 - [x] Paper cut-outs
 - [x] Pastel cartoon
-- [ ] Hand-drawn loop
+- [x] Hand-drawn loop
 - [x] Comic panels
-- [ ] Tiny model city
+- [x] Tiny model city
 - [x] Logo in the clouds
 - [x] Embroidered landmark
 - [x] Glass letters
@@ -125,27 +125,27 @@
 
 **Presenters (8)**
 
-- [ ] Made-up product reviewer
-- [ ] Jacket try-on
-- [ ] Perfume review
-- [ ] App demo
-- [ ] Skincare routine
-- [ ] Unboxing with a presenter
-- [ ] Welcome video
-- [ ] A customer question, answered
+- [x] Made-up product reviewer
+- [x] Jacket try-on
+- [x] Perfume review
+- [x] App demo
+- [x] Skincare routine
+- [x] Unboxing with a presenter
+- [x] Welcome video
+- [x] A customer question, answered
 
 **Songs and voices (12)**
 
 - [x] Acid jazz
-- [ ] Indie pop
+- [x] Indie pop
 - [x] Synthwave
 - [x] Lullaby
 - [x] Cafe piano
 - [x] Trailer music
-- [ ] Choir
-- [ ] 1950s ballad
+- [x] Choir
+- [x] 1950s ballad
 - [x] Birthday song
-- [ ] Podcast intro
+- [x] Podcast intro
 - [x] Calm narrator
 - [x] Whispered story
 
@@ -156,7 +156,7 @@
 - [x] House at dusk
 - [x] Garden makeover
 - [x] Hotel room
-- [ ] Travel vlog
+- [x] Travel vlog
 - [x] City postcard
 - [x] View from a train
 

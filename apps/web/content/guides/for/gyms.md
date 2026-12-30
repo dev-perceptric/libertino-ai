@@ -3,7 +3,7 @@ title: Posters and Posts for Gyms and Trainers
 desc: Fill your classes with friendly posts that welcome beginners. See ideas, a prompt and a note on showing exercises safely.
 keyword: ai marketing for gyms and trainers
 makes: picture
-published: 2027-01-19T18:48-05:00
+published: 2027-01-21T08:18-05:00
 checked: 2026-12-30
 result: /guides/protein-tub-in-a-gym/result.webp
 alt: A black tub with a lime green label reading LIFT on a gym floor

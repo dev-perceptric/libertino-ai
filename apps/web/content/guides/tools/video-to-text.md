@@ -3,7 +3,7 @@ title: Video to Text
 desc: Get the words from a video or a recording, with the time of each one. Ten minutes of speech costs about 4 credits.
 keyword: transcribe video in chatgpt
 makes: video
-published: 2027-01-18T17:32-05:00
+published: 2027-01-18T19:17-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen
