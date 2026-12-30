@@ -10,6 +10,8 @@
 
 **Spec:** No separate spec. "Page list" and "Global Constraints" below are the requirements.
 
+> **Update, December 30, 2026:** Tasks 1 to 3 and Batch 1 are built. One generic template covers all five sections. Media is made directly on fal with models Libertino has (FLUX 3 Image Klein, Grok Imagine 1.5 Lite), one short clip for each video page, with stills for the rest. Batch 1 cost $0.51. The credit tables below are the older, higher estimates.
+
 ## Global Constraints
 
 - A page is published only with a real result made in Libertino. No stand-ins and no borrowed media.

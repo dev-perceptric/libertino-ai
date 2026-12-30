@@ -1,14 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Marked, type Tokens } from 'marked';
-import { settle } from '../../homepage/lines.mjs';
 import { SITE_URL } from './addresses';
+import { CONTENT, esc, headFor, headingId, json, page, plain, PUBLISHER } from './sitePage';
 
 // The blog. Every post is a file in content/blog, and `published:` is the moment it goes live. The server looks at the
 // clock each time someone asks, so a post appears at its time without a release. Before then it can't be opened, isn't
 // listed anywhere, and links to it are plain words. A post without `published:` is a draft.
 
-const CONTENT = path.join(process.cwd(), 'content');
 const WORDS_A_MINUTE = 230;
 const RELATED = 3;
 export const POST_KINDS = { pricing: 'Pricing', best: 'Best tools', alternatives: 'Alternatives', compare: 'Comparisons' } as const;
@@ -48,30 +47,9 @@ export const allPosts = (): Post[] => (posts ??= readdirSync(path.join(CONTENT, 
 
 export const livePosts = (now: number): Post[] => allPosts().filter((post) => post.time <= now);
 
-let shell: string | null = null;
-const page = (head: string, main: string): string => {
-  shell ??= readFileSync(path.join(CONTENT, 'blog.html'), 'utf8');
-  return shell.replace('{{head}}', () => head).replace('{{main}}', () => settle(main));
-};
-
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (text: string): string => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/^\s*(?:[-*]|\d+\.) /gm, '').replace(/\s+/g, ' ').trim();
-export const headingId = (text: string): string => plain(text).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const day = (post: Post): string => new Date(`${post.published!.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const cover = (post: Post): string => `/blog/covers/${post.slug}.webp`;
 const picture = (post: Post, first = false): string => `<img src="${cover(post)}" alt="" width="1200" height="630"${first ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
-const json = (data: object): string => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
-const PUBLISHER = { '@type': 'Organization', name: 'Libertino', url: `${SITE_URL}/` };
-
-const headFor = (title: string, description: string, address: string, image: string | null, extra: string): string => [
-  `<title>${esc(title)}</title>`,
-  `<meta name="description" content="${esc(description)}">`,
-  `<link rel="canonical" href="${SITE_URL}${address}">`,
-  `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE_URL}${address}"><meta property="og:type" content="${image ? 'article' : 'website'}">`,
-  image ? `<meta property="og:image" content="${SITE_URL}${image}"><meta name="twitter:card" content="summary_large_image">` : '',
-  extra,
-].filter(Boolean).join('\n');
-
 // The homepage of each tool, as a picture. A numbered heading ("### 2. Kling AI") gets the picture of the tool it names,
 // and a post without such a list names its tools in `shows:`. A tool with no picture yet is left out of the page.
 // scripts/blog-screenshots.mjs takes the pictures.
@@ -181,12 +159,4 @@ export const blogPage = (slug: string | null, now: number): string | undefined =
   const html = post ? renderPost(post, live) : renderList(live);
   made.pages.set(key, html);
   return html;
-};
-
-const PAGES = ['/', '/privacy', '/terms', '/rules'];
-export const sitemap = (now: number): string => {
-  const live = livePosts(now);
-  const line = (address: string, changed?: string) => `<url><loc>${SITE_URL}${address}</loc>${changed ? `<lastmod>${changed}</lastmod>` : ''}</url>`;
-  const lines = [...PAGES.map((address) => line(address)), line('/blog', live[0]?.published ?? undefined), ...live.map((post) => line(`/blog/${post.slug}`, post.published!))];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join('\n')}\n</urlset>\n`;
 };

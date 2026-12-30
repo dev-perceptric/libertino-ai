@@ -33,3 +33,13 @@ These articles are the style for Libertino articles. Read them before you write,
 - Say plainly that Libertino is ours, and what it can't do.
 - Only say we tested something if we did. Many topics ask for a side-by-side test. Tests with paid models need the owner's yes first.
 - The number in a title is a plan. Change it if fewer tools are worth listing.
+
+## Guide pages
+
+Examples, jobs, tools, model tests and new models are guide pages. A page is one file, `apps/web/content/guides/<section>/<address>.md`, where the section is `examples`, `for`, `tools`, `tests` or `models`. `published:` works as it does for a post, and a section's list appears with its first page.
+
+- The top lines are `title`, `desc`, `keyword`, `makes` (`picture`, `video` or `sound`), `published`, `checked`, `before`, `result` and `alt`. A job can name its examples in `uses:` in place of a `result`.
+- A block that starts with three backticks and `prompt` gets a copy button. `## Cost` is a table with Part, Model, Tries and Credits, and the page adds up the total. `## FAQ` works as in a post.
+- Shrink media with `node scripts/guide-media.mjs <file> <address> <name>`, run in `apps/web`. It goes to `public/guides/<address>/`, and a video gets a poster.
+- Show real results only, count every try, and say what you'd fix. Say when a brand or a starting photo was made up. Use models Libertino has, and take the credits from its live prices.
+- Each page needs something of its own, such as another prompt, result or answer. Reusing a picture is fine.
