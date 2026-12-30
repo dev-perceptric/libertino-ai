@@ -3,7 +3,7 @@ title: Food Photos and Videos for Restaurants
 desc: Fill your menu, delivery apps and social pages with better food pictures. Here's a first set to make, with prompts and a price.
 keyword: ai content for restaurants
 makes: picture
-published: 2026-12-30T17:10-05:00
+published: 2026-12-30T20:40-05:00
 checked: 2026-12-30
 result: /guides/pizza-cheese-pull/result.webp
 alt: A hand lifting a slice of pizza with long strings of cheese

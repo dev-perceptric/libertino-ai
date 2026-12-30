@@ -92,8 +92,23 @@ it('every guide is whole once all are live, and names only pages that exist', ()
 it('every link inside a guide goes to a page that exists', () => {
   const known = new Set([...guides.map(pathOf), ...Object.keys(SECTIONS).map((section) => `/${section}`)]);
   for (const guide of guides) {
-    for (const [, address] of guide.body.matchAll(/\]\((\/[^)#]+)/g)) if (!address!.startsWith('/blog')) expect(known, `${guide.slug} links to ${address}`).toContain(address);
+    for (const [, address] of guide.body.matchAll(/\]\((\/[^)#]+)/g)) if (!/^\/(blog|guides)\b/.test(address!)) expect(known, `${guide.slug} links to ${address}`).toContain(address);
   }
+});
+
+it('a guide never links to one that comes out later', () => {
+  const out = new Map(guides.map((guide) => [pathOf(guide), guide.published!]));
+  for (const guide of guides) {
+    for (const [, address] of guide.body.matchAll(/\]\((\/[^)#]+)/g)) {
+      const linked = out.get(address!);
+      if (linked) expect(Date.parse(linked), `${guide.slug} links to ${address}`).toBeLessThanOrEqual(Date.parse(guide.published!));
+    }
+  }
+});
+
+it('every card has something to look at, and no page shows a file name', () => {
+  for (const guide of guides) expect(guide.body, guide.slug).not.toMatch(/^B? ?[\w-]+\.webp$/m);
+  expect(guidePage('examples', null, last.time)!.match(/<li data-kind="sound"><a [^>]*><(svg|img)/g)).toHaveLength(guides.filter((g) => g.section === 'examples' && g.makes === 'sound').length);
 });
 
 it('no two guides share a title or a description', () => {

@@ -3,7 +3,7 @@ title: Text to Video
 desc: Describe a scene and get a clip with sound, right in your chat. See what a clear prompt looks like and what each length costs.
 keyword: ai text to video in chatgpt and claude
 makes: video
-published: 2026-12-30T18:42-05:00
+published: 2026-12-31T08:12-05:00
 checked: 2026-12-30
 result: /guides/layered-burger/video.mp4
 alt: A cheeseburger that comes apart into floating layers

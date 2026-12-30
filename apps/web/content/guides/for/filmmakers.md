@@ -3,7 +3,7 @@ title: Storyboards and Test Shots for Filmmakers
 desc: Show your crew what's in your head before the shoot. Make a storyboard, a mood film and test shots for a few dollars.
 keyword: ai for filmmakers
 makes: video
-published: 2027-01-09T11:50-05:00
+published: 2027-01-14T10:05-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

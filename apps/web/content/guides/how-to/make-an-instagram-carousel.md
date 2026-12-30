@@ -3,7 +3,7 @@ title: How to Make an Instagram Carousel
 desc: Plan six slides that make people swipe, and keep one look across all of them. The pictures cost about 12 credits.
 keyword: how to make an instagram carousel with ai
 makes: picture
-published: 2027-01-10T14:13-05:00
+published: 2027-01-16T12:28-05:00
 checked: 2026-12-30
 result: /guides/headphones-on-color/result.webp
 alt: Coral headphones floating in front of a coral background

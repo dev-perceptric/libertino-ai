@@ -3,7 +3,7 @@ title: Thumbnails, Intros and Music for YouTube
 desc: Make the parts around your video faster, from the thumbnail to the background music. Includes prompts and a per-video price.
 keyword: ai tools for youtube creators
 makes: picture
-published: 2027-01-05T11:57-05:00
+published: 2027-01-06T08:27-05:00
 checked: 2026-12-30
 result: /guides/youtube-thumbnail/result.webp
 alt: A shocked baker with a burnt loaf beside the words Day 1

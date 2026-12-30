@@ -3,7 +3,7 @@ title: Bedtime Story With a Voice and Captions
 desc: One illustration, a gentle voice, soft piano and captions make a 16-second story. The whole thing costs 12 credits in Libertino.
 keyword: ai bedtime story video
 makes: video
-published: 2026-12-30T08:15-05:00
+published: 2026-12-30T10:00-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

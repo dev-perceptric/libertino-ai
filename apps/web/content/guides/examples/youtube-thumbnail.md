@@ -3,7 +3,7 @@ title: YouTube Thumbnail With a Clear Story
 desc: One face, one burnt loaf and two words. See how this thumbnail tells its story in a second, and copy the prompt for 2 credits.
 keyword: ai youtube thumbnail example
 makes: picture
-published: 2027-01-04T17:18-05:00
+published: 2027-01-04T13:48-05:00
 checked: 2026-12-30
 result: /guides/youtube-thumbnail/result.webp
 alt: A shocked baker with a burnt loaf beside the words Day 1

@@ -3,7 +3,7 @@ title: How to Keep a Product Label Right
 desc: Stop AI from redrawing your label with four habits, and learn what to check before you publish. Our own results are shown.
 keyword: keep product label the same in ai images
 makes: picture
-published: 2027-01-07T13:32-05:00
+published: 2027-01-10T11:47-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/slate.webp
 alt: A perfume bottle labeled ALDER lying on dark wet slate

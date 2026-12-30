@@ -3,7 +3,7 @@ title: What Happens When Something Fails
 desc: If a model can't finish, your credits come back by themselves. Learn the difference between a failure and a result you don't like.
 keyword: ai video failed credits refund
 makes: video
-published: 2027-01-03T08:59-05:00
+published: 2027-01-03T12:29-05:00
 checked: 2026-12-30
 result: /guides/layered-burger/video.mp4
 alt: A cheeseburger that comes apart into floating layers

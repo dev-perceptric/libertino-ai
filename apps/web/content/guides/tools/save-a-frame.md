@@ -3,7 +3,7 @@ title: Save a Frame From a Video
 desc: Pull a still picture out of any clip for free. Three good uses for it, including the trick for longer shots.
 keyword: save a frame from a video
 makes: picture
-published: 2027-01-07T10:31-05:00
+published: 2027-01-09T19:16-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/slate.webp
 alt: A perfume bottle labeled ALDER lying on dark wet slate

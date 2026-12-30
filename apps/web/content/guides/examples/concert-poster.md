@@ -3,7 +3,7 @@ title: Concert Poster in Two Inks
 desc: A bold screen-print poster with the name and date spelled right. Copy the prompt and change the words for your own event.
 keyword: ai concert poster example
 makes: picture
-published: 2026-12-31T20:57-05:00
+published: 2027-01-01T10:27-05:00
 checked: 2026-12-30
 result: /guides/concert-poster/result.webp
 alt: A printed poster with an orange sun, blue hills and the words Summer Hill, July 18

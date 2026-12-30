@@ -3,7 +3,7 @@ title: Pictures and Video for Squarespace
 desc: Squarespace layouts lean on big, beautiful pictures. Learn how to make a matching set and crop it well on phones.
 keyword: ai images for squarespace
 makes: picture
-published: 2027-01-04T18:57-05:00
+published: 2027-01-05T08:27-05:00
 checked: 2026-12-30
 result: /guides/album-cover-by-the-sea/result.webp
 alt: An orange armchair standing in shallow sea water at sunset

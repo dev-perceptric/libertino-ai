@@ -3,7 +3,7 @@ title: Campaign Pictures and Stories for Nonprofits
 desc: Tell your story on a small budget, and protect the people you help. See which pictures suit AI and which should always be real.
 keyword: ai content for nonprofits
 makes: picture
-published: 2027-01-11T15:26-05:00
+published: 2027-01-18T15:26-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/fox.webp
 alt: A drawing of a small fox with a blue scarf and a lantern in a snowy forest

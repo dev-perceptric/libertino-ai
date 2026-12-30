@@ -3,7 +3,7 @@ title: Can ChatGPT Make Videos?
 desc: Yes, with a video tool connected to it. See how it works, what plan you need today and how to make a first clip for 20 credits.
 keyword: can chatgpt make videos
 makes: video
-published: 2027-01-04T08:39-05:00
+published: 2027-01-04T12:09-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/ad.mp4
 alt: An off-white sneaker in an alley, then floating in orange powder

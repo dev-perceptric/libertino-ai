@@ -3,7 +3,7 @@ title: How to Turn a Storyboard Into an Ad
 desc: Take your planned frames and finish them as a vertical ad. See which frames deserve movement and how to time the voice.
 keyword: turn a storyboard into an ad
 makes: video
-published: 2027-01-08T14:13-05:00
+published: 2027-01-12T12:28-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

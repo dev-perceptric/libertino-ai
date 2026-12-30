@@ -3,7 +3,7 @@ title: Same Character Every Time
 desc: Keep one face across a whole story or campaign. See the portrait trick, the words to repeat and what still goes wrong.
 keyword: ai consistent character generator
 makes: picture
-published: 2027-01-09T10:27-05:00
+published: 2027-01-13T19:12-05:00
 checked: 2026-12-30
 result: /guides/same-character-in-new-scenes/result.webp
 alt: A made-up woman with curly hair, round glasses and a yellow raincoat at a market

@@ -3,7 +3,7 @@ title: How to Choose a Video Model
 desc: You don't need to learn 40 names. Answer four questions, start with a low-cost model and only pay more when you can see why.
 keyword: which ai video model should i use
 makes: video
-published: 2027-01-05T20:16-05:00
+published: 2027-01-07T11:31-05:00
 checked: 2026-12-30
 result: /guides/layered-burger/video.mp4
 alt: A cheeseburger that comes apart into floating layers

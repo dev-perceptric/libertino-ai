@@ -3,7 +3,7 @@ title: Photos and Stories for Pet Brands
 desc: Get calm cats, happy dogs and a mascot people remember. See a starter set, plus one rule about health claims.
 keyword: ai for pet brands
 makes: picture
-published: 2027-01-12T15:33-05:00
+published: 2027-01-19T15:33-05:00
 checked: 2026-12-30
 result: /guides/dog-treats-with-a-dog/result.webp
 alt: A happy brown and white dog sitting beside a pouch of treats labeled BISCUIT CLUB

@@ -3,7 +3,7 @@ title: How to Make Podcast Voices
 desc: Make a two-person conversation that sounds natural, one speaker at a time. See the script tricks and the price of five minutes.
 keyword: how to make ai podcast voices
 makes: sound
-published: 2027-01-11T13:21-05:00
+published: 2027-01-18T11:36-05:00
 checked: 2026-12-30
 result: /guides/cafe-piano-music/result.mp3
 alt: A calm piano piece, 30 seconds long

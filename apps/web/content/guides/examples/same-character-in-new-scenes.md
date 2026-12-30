@@ -3,7 +3,7 @@ title: One Character in New Scenes
 desc: Keep the same face, glasses and coat from one picture to the next. See three pictures of one made-up person, with every prompt.
 keyword: ai consistent character example
 makes: picture
-published: 2026-12-31T12:14-05:00
+published: 2026-12-31T15:44-05:00
 checked: 2026-12-30
 before: before.webp
 result: /guides/same-character-in-new-scenes/result.webp

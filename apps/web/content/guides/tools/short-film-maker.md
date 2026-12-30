@@ -3,7 +3,7 @@ title: Short Film Maker
 desc: Go from an idea to a film with the same characters in every scene. See the order that saves money, and a one-minute budget.
 keyword: ai short film maker
 makes: picture
-published: 2027-01-06T09:56-05:00
+published: 2027-01-07T18:41-05:00
 checked: 2026-12-30
 result: /guides/same-character-in-new-scenes/result.webp
 alt: A made-up woman with curly hair, round glasses and a yellow raincoat at a market

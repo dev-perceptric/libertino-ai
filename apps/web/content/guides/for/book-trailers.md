@@ -3,7 +3,7 @@ title: How to Make a Book Trailer
 desc: Build a 30-second trailer from six pictures, a voice and music. See the script pattern to follow and a price under 40 credits.
 keyword: ai book trailer maker
 makes: video
-published: 2027-01-07T15:56-05:00
+published: 2027-01-10T15:56-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

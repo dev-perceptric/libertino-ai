@@ -3,7 +3,7 @@ title: Client Work for Marketing Agencies
 desc: Bring three finished-looking ideas to the first meeting, with a price for each. See a pitch kit and how to handle approvals.
 keyword: ai for marketing agencies
 makes: video
-published: 2027-01-10T08:20-05:00
+published: 2027-01-15T15:20-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

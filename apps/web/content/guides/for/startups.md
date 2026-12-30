@@ -3,7 +3,7 @@ title: Launch Content for Startups
 desc: Get launch pictures, an explainer and social posts ready without hiring a studio. See a kit for under 60 credits.
 keyword: ai content for startups
 makes: picture
-published: 2027-01-10T15:56-05:00
+published: 2027-01-16T15:56-05:00
 checked: 2026-12-30
 result: /guides/headphones-on-color/result.webp
 alt: Coral headphones floating in front of a coral background

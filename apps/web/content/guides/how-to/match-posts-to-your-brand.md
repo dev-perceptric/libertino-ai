@@ -3,7 +3,7 @@ title: How to Match Every Post to Your Brand
 desc: Write a short style note once and use it in every prompt. Copy our template, and see why three rules work better than thirty.
 keyword: keep ai images on brand
 makes: picture
-published: 2027-01-13T08:09-05:00
+published: 2027-01-20T08:09-05:00
 checked: 2026-12-30
 result: /guides/headphones-on-color/result.webp
 alt: Coral headphones floating in front of a coral background

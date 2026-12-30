@@ -3,7 +3,7 @@ title: How to Make a Short Drama
 desc: Plan a one-minute vertical episode with the same characters from start to end. See a shot list and a realistic budget.
 keyword: ai short drama maker
 makes: picture
-published: 2027-01-09T08:22-05:00
+published: 2027-01-13T15:22-05:00
 checked: 2026-12-30
 result: /guides/same-character-in-new-scenes/result.webp
 alt: A made-up woman with curly hair, round glasses and a yellow raincoat at a market

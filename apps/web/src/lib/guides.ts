@@ -121,9 +121,22 @@ const costTable = (guide: Guide): string => {
 };
 
 const longDay = (date: string): string => new Date(`${date.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-const card = (guide: Guide): string => {
+// A page with only a sound has no picture, so its card gets a sound wave drawn from its name.
+const WAVE_BARS = 15;
+const waveOf = (guide: Guide): string => {
+  const bars = Array.from({ length: WAVE_BARS }, (_, i) => {
+    const height = 16 + ((guide.slug.charCodeAt(i % guide.slug.length) * (i + 7)) % 72);
+    return `<rect x="${i * 8 + 42}" y="${125 - height / 2}" width="4" height="${height}" rx="2"/>`;
+  });
+  return `<svg class="wave" viewBox="0 0 200 250" aria-hidden="true">${bars.join('')}</svg>`;
+};
+const faceOf = (guide: Guide): string => {
   const still = stillOf(guide);
-  return `<a href="${pathOf(guide)}">${still ? `<img src="${still}" alt="" width="${sizeOf(still).width}" height="${sizeOf(still).height}" loading="lazy">` : ''}<div><h3>${esc(guide.title)}</h3>${guide.credits > 0 ? `<small>${guide.credits} credits</small>` : ''}</div></a>`;
+  if (still) return `<img src="${still}" alt="" width="${sizeOf(still).width}" height="${sizeOf(still).height}" loading="lazy">`;
+  return guide.makes === 'sound' ? waveOf(guide) : '';
+};
+const card = (guide: Guide): string => {
+  return `<a href="${pathOf(guide)}">${faceOf(guide)}<div><h3>${esc(guide.title)}</h3>${guide.credits > 0 ? `<small>${guide.credits} credits</small>` : ''}</div></a>`;
 };
 const cards = (title: string, shown: Guide[]): string => (shown.length > 0 ? `<h2 id="${headingId(title)}">${title}</h2><div class="cards">${shown.map(card).join('')}</div>` : '');
 
@@ -168,8 +181,7 @@ const renderList = (section: Section, live: Guide[]): string => {
     `<div class="blog-top"><h1>${title}</h1><p>${about}</p></div>
 <div class="sorts" role="group" aria-label="Kind of result">${sorts}<label><span class="sr">Search these pages</span><input type="search" placeholder="Search these pages" autocomplete="off"></label></div>
 <ul class="posts guides">${shown.map((guide) => {
-  const still = stillOf(guide);
-  return `<li data-kind="${guide.makes}"><a href="${pathOf(guide)}">${still ? `<img src="${still}" alt="" width="${sizeOf(still).width}" height="${sizeOf(still).height}" loading="lazy">` : ''}<div><h2>${esc(guide.title)}</h2><p>${esc(guide.description)}</p>${guide.credits > 0 ? `<small>${guide.credits} credits</small>` : ''}</div></a></li>`;
+  return `<li data-kind="${guide.makes}"><a href="${pathOf(guide)}">${faceOf(guide)}<div><h2>${esc(guide.title)}</h2><p>${esc(guide.description)}</p>${guide.credits > 0 ? `<small>${guide.credits} credits</small>` : ''}</div></a></li>`;
 }).join('')}</ul>
 <p class="no-posts" hidden>We couldn’t find a page for that. Try a shorter word, such as “coffee”.</p>`,
   );

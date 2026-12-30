@@ -3,7 +3,7 @@ title: Pictures, Reels and Music for Cafes
 desc: Show off your coffee, your corner table and today's special. Follow a simple weekly plan that costs about 30 credits.
 keyword: ai content for cafes
 makes: video
-published: 2026-12-31T10:15-05:00
+published: 2026-12-31T12:00-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

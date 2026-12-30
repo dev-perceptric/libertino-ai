@@ -3,7 +3,7 @@ title: Reels Maker
 desc: Follow a simple pattern for a short vertical video, from hook to last frame. You can make one for about 25 credits.
 keyword: ai reels maker
 makes: video
-published: 2027-01-05T17:39-05:00
+published: 2027-01-06T19:24-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

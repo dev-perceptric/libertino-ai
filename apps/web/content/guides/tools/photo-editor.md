@@ -3,7 +3,7 @@ title: Photo Editor
 desc: Change the light, the background or an object by describing it. Learn the two-part sentence that protects the rest of your photo.
 keyword: ai photo editor in chatgpt
 makes: picture
-published: 2027-01-09T17:37-05:00
+published: 2027-01-14T21:07-05:00
 checked: 2026-12-30
 result: /guides/empty-room-furnished/result.webp
 alt: A living room with a cream sofa, a round table and a green rug

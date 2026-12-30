@@ -3,7 +3,7 @@ title: Croissant Torn in Half
 desc: Show the airy layers inside a croissant in soft bakery light. The prompt is ready to copy, and the picture costs 2 credits.
 keyword: ai bakery photo
 makes: picture
-published: 2026-12-31T18:40-05:00
+published: 2027-01-01T08:10-05:00
 checked: 2026-12-30
 result: /guides/croissant-torn-open/result.webp
 alt: A golden croissant torn in half, showing its airy layers

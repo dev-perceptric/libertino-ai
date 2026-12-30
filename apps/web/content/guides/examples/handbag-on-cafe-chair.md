@@ -3,7 +3,7 @@ title: Handbag on a Cafe Chair
 desc: Show a bag out in the world, in warm late light, for 2 credits. The full prompt is here for you to copy and change.
 keyword: ai handbag product photo
 makes: picture
-published: 2027-01-02T10:08-05:00
+published: 2027-01-01T17:08-05:00
 checked: 2026-12-30
 result: /guides/handbag-on-cafe-chair/result.webp
 alt: A tan leather handbag on a woven cafe chair in late sun

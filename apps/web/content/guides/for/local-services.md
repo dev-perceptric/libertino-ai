@@ -3,7 +3,7 @@ title: Marketing for Plumbers, Cleaners and Other Local Services
 desc: Turn the questions you get every day into posts that bring calls. See five easy ideas and a budget under 20 credits.
 keyword: ai marketing for local businesses
 makes: picture
-published: 2027-01-11T08:33-05:00
+published: 2027-01-17T15:33-05:00
 checked: 2026-12-30
 result: /guides/house-at-dusk/result.webp
 alt: A grey wooden house at dusk with warm light in the windows

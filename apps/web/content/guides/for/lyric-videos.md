@@ -3,7 +3,7 @@ title: How to Make a Lyric Video
 desc: Pair your song with one picture for each part and add the words on screen. Your own caption lines are free, so costs stay low.
 keyword: ai lyric video maker
 makes: video
-published: 2027-01-08T11:51-05:00
+published: 2027-01-12T08:21-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

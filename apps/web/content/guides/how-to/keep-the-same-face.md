@@ -3,7 +3,7 @@ title: How to Keep the Same Face
 desc: Use one portrait, a few fixed details and fresh poses. See why copying a copy goes wrong and how to rescue a drifting face.
 keyword: how to keep the same face in ai images
 makes: picture
-published: 2027-01-07T21:05-05:00
+published: 2027-01-11T12:20-05:00
 checked: 2026-12-30
 result: /guides/same-character-in-new-scenes/train.webp
 alt: A made-up woman with curly hair and a yellow raincoat holding a letter at night

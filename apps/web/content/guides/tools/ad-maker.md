@@ -3,7 +3,7 @@ title: Ad Maker
 desc: Go from a product photo to a 15-second ad with a voice, music and captions. See the script pattern and an honest price.
 keyword: ai ad maker in chatgpt
 makes: video
-published: 2027-01-07T17:13-05:00
+published: 2027-01-10T18:58-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/ad.mp4
 alt: An off-white sneaker in an alley, then floating in orange powder

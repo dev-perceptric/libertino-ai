@@ -3,7 +3,7 @@ title: How to Get Clearer Narration
 desc: Fix a flat or rushed AI voice with small changes to your script. Six easy habits, and none of them cost extra.
 keyword: make ai voice sound natural
 makes: video
-published: 2027-01-11T20:49-05:00
+published: 2027-01-18T20:49-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

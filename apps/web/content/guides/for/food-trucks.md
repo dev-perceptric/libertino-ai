@@ -3,7 +3,7 @@ title: Marketing for Food Trucks
 desc: Let people know where you are and what's cooking today. Make a photo you can reuse and a poster you can change in a minute.
 keyword: ai marketing for food trucks
 makes: picture
-published: 2027-01-01T17:44-05:00
+published: 2027-01-01T21:14-05:00
 checked: 2026-12-30
 result: /guides/food-truck-tacos/result.webp
 alt: Three tacos in a paper tray in front of a turquoise food truck

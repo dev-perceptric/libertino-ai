@@ -3,7 +3,7 @@ title: Album Covers and Spotify Canvas Loops
 desc: Make a square cover, then bring it to life as a tall loop for Spotify. Follow the steps and see why it costs under 30 credits.
 keyword: ai album cover and spotify canvas
 makes: picture
-published: 2027-01-08T15:00-05:00
+published: 2027-01-12T15:00-05:00
 checked: 2026-12-30
 result: /guides/album-cover-by-the-sea/result.webp
 alt: An orange armchair standing in shallow sea water at sunset

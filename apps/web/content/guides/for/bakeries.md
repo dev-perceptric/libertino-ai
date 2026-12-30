@@ -3,7 +3,7 @@ title: Photos and Videos for Bakeries
 desc: Show the flaky layers, plan holiday orders and announce what's fresh. See the pictures to make first and what they cost.
 keyword: ai photos for bakeries
 makes: picture
-published: 2027-01-01T08:16-05:00
+published: 2027-01-01T11:46-05:00
 checked: 2026-12-30
 result: /guides/croissant-torn-open/result.webp
 alt: A golden croissant torn in half, showing its airy layers

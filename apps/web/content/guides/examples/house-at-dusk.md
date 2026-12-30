@@ -3,7 +3,7 @@ title: House at Dusk
 desc: Glowing windows and a deep blue sky make a home feel welcoming. Copy the dusk prompt and see how to use it on a real house.
 keyword: ai real estate photo dusk
 makes: picture
-published: 2027-01-03T13:51-05:00
+published: 2027-01-03T10:21-05:00
 checked: 2026-12-30
 result: /guides/house-at-dusk/result.webp
 alt: A grey wooden house at dusk with warm light in the windows

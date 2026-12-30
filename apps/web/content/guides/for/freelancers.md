@@ -3,7 +3,7 @@ title: Faster Client Work for Freelancers
 desc: Use quick pictures to agree on a direction, then spend your hours on the craft. Includes a first-week plan and pay-as-you-go costs.
 keyword: ai tools for freelancers
 makes: picture
-published: 2027-01-10T11:34-05:00
+published: 2027-01-16T08:04-05:00
 checked: 2026-12-30
 result: /guides/concert-poster/result.webp
 alt: A printed poster with an orange sun, blue hills and the words Summer Hill, July 18

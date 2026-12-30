@@ -1,6 +1,6 @@
 # Guide pages to make
 
-249 pages in all, 119 written and 130 to go. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
+249 pages in all, 175 written and 74 to go. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
 
 ## Examples: 126 (`/examples`)
 
@@ -17,19 +17,19 @@
 - [x] Candle on a stone shelf
 - [x] Skincare bottle with a splash
 - [x] Watch on dark velvet
-- [ ] Ceramic mug by a window
-- [ ] Soap with dried flowers
+- [x] Ceramic mug by a window
+- [x] Soap with dried flowers
 - [x] Headphones on a color backdrop
-- [ ] Sunglasses on sand
-- [ ] Lipstick with swatches
-- [ ] Plant pot in a bright room
-- [ ] Backpack on a trail
+- [x] Sunglasses on sand
+- [x] Lipstick with swatches
+- [x] Plant pot in a bright room
+- [x] Backpack on a trail
 - [x] Jewelry on a marble dish
-- [ ] Tea tin with loose leaves
-- [ ] Water bottle in ice
-- [ ] Wooden toy on a play mat
-- [ ] Notebook on a tidy desk
-- [ ] Hot sauce with chilies
+- [x] Tea tin with loose leaves
+- [x] Water bottle in ice
+- [x] Wooden toy on a play mat
+- [x] Notebook on a tidy desk
+- [x] Hot sauce with chilies
 - [x] Protein tub in a gym
 - [x] Handbag on a cafe chair
 - [x] Dog treats with a happy dog
@@ -61,49 +61,49 @@
 **Food and drink (12)**
 
 - [x] Pizza cheese pull
-- [ ] Iced latte layers
-- [ ] Tiramisu slice
+- [x] Iced latte layers
+- [x] Tiramisu slice
 - [x] Croissant opening
 - [x] Steaming ramen
 - [x] Taco in layers
-- [ ] Fruit falling into water
-- [ ] Chocolate pour
-- [ ] Cake being decorated
-- [ ] Sushi platter
-- [ ] Salad from above
-- [ ] Cocktail pour
+- [x] Fruit falling into water
+- [x] Chocolate pour
+- [x] Cake being decorated
+- [x] Sushi platter
+- [x] Salad from above
+- [x] Cocktail pour
 
 **Posters and graphics (13)**
 
-- [ ] Food poster
-- [ ] Luxury watch poster
-- [ ] Racing car poster
+- [x] Food poster
+- [x] Luxury watch poster
+- [x] Racing car poster
 - [x] Concert poster
-- [ ] Big-word brand poster
-- [ ] Paper collage
-- [ ] Product facts graphic
-- [ ] Gadget parts poster
+- [x] Big-word brand poster
+- [x] Paper collage
+- [x] Product facts graphic
+- [x] Gadget parts poster
 - [x] Menu page
 - [x] Book cover
 - [x] Album cover
-- [ ] Sale graphic
+- [x] Sale graphic
 - [x] YouTube thumbnail
 
 **Characters and stories (16)**
 
 - [x] One character in five scenes
-- [ ] Anime elf
-- [ ] Pixel hero
-- [ ] Knight at a volcano
-- [ ] Kitten adventure
+- [x] Anime elf
+- [x] Pixel hero
+- [x] Knight at a volcano
+- [x] Kitten adventure
 - [x] Bedtime story
 - [ ] Short comedy scene
-- [ ] Rooftop chase
-- [ ] Moon colony
-- [ ] Zombie highway
-- [ ] Detective in the rain
-- [ ] The lost wallet
-- [ ] Haunted library
+- [x] Rooftop chase
+- [x] Moon colony
+- [x] Zombie highway
+- [x] Detective in the rain
+- [x] The lost wallet
+- [x] Haunted library
 - [ ] Train mystery
 - [ ] Paper city
 - [ ] A painting comes to life
@@ -111,17 +111,17 @@
 **Animation and effects (12)**
 
 - [x] Stick figure story
-- [ ] Whiteboard explainer
+- [x] Whiteboard explainer
 - [x] Paper cut-outs
-- [ ] Pastel cartoon
+- [x] Pastel cartoon
 - [ ] Hand-drawn loop
-- [ ] Comic panels
+- [x] Comic panels
 - [ ] Tiny model city
-- [ ] Logo in the clouds
-- [ ] Embroidered landmark
-- [ ] Glass letters
-- [ ] Four seasons in one shot
-- [ ] Photo to painting
+- [x] Logo in the clouds
+- [x] Embroidered landmark
+- [x] Glass letters
+- [x] Four seasons in one shot
+- [x] Photo to painting
 
 **Presenters (8)**
 
@@ -136,29 +136,29 @@
 
 **Songs and voices (12)**
 
-- [ ] Acid jazz
+- [x] Acid jazz
 - [ ] Indie pop
-- [ ] Synthwave
-- [ ] Lullaby
+- [x] Synthwave
+- [x] Lullaby
 - [x] Cafe piano
-- [ ] Trailer music
+- [x] Trailer music
 - [ ] Choir
 - [ ] 1950s ballad
-- [ ] Birthday song
+- [x] Birthday song
 - [ ] Podcast intro
-- [ ] Calm narrator
-- [ ] Whispered story
+- [x] Calm narrator
+- [x] Whispered story
 
 **Homes and travel (8)**
 
 - [x] Empty room, furnished
-- [ ] Living room in three styles
+- [x] Living room in three styles
 - [x] House at dusk
-- [ ] Garden makeover
+- [x] Garden makeover
 - [x] Hotel room
 - [ ] Travel vlog
-- [ ] City postcard
-- [ ] View from a train
+- [x] City postcard
+- [x] View from a train
 
 ## Jobs: 42 (`/for`)
 

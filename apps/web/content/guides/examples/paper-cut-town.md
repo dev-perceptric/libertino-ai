@@ -3,7 +3,7 @@ title: Tiny Town Made of Paper
 desc: Soft shadows make this picture look handmade. Copy the paper-cut prompt and build your own street for 2 credits.
 keyword: ai paper cut art example
 makes: picture
-published: 2026-12-31T15:45-05:00
+published: 2026-12-31T19:15-05:00
 checked: 2026-12-30
 result: /guides/paper-cut-town/result.webp
 alt: A tiny town of colorful houses and trees made of layered paper

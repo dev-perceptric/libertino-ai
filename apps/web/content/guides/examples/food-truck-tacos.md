@@ -3,7 +3,7 @@ title: Tacos in Front of a Food Truck
 desc: A sunny taco photo with a food truck behind it, made from one prompt for 2 credits. See what worked and what we'd fix.
 keyword: ai food truck photo
 makes: picture
-published: 2027-01-01T15:03-05:00
+published: 2027-01-01T18:33-05:00
 checked: 2026-12-30
 result: /guides/food-truck-tacos/result.webp
 alt: Three tacos in a paper tray in front of a turquoise food truck

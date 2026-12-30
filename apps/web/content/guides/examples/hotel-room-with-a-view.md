@@ -3,7 +3,7 @@ title: Hotel Room With a Sea View
 desc: A bright travel photo with an open window and breakfast in bed. Copy the prompt, and see when an AI room photo is a good idea.
 keyword: ai hotel photo
 makes: picture
-published: 2027-01-03T17:23-05:00
+published: 2027-01-03T13:53-05:00
 checked: 2026-12-30
 result: /guides/hotel-room-with-a-view/result.webp
 alt: A hotel room with a white bed, a breakfast tray and a sea view

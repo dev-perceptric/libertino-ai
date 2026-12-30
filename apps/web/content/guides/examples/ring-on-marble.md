@@ -3,7 +3,7 @@ title: Ring on a Marble Dish
 desc: Make a soft, close jewelry photo with window light. You can copy the prompt and make your own version for 2 credits.
 keyword: ai jewelry product photo
 makes: picture
-published: 2027-01-01T20:30-05:00
+published: 2027-01-01T13:30-05:00
 checked: 2026-12-30
 result: /guides/ring-on-marble/result.webp
 alt: A gold ring with a green stone on a white marble dish beside a leaf

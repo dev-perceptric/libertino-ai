@@ -3,7 +3,7 @@ title: Dog Treats With a Happy Dog
 desc: Dogs rarely sit still for the camera, but this one did. See the photo, copy the prompt and make your own for 2 credits.
 keyword: ai pet product photo
 makes: picture
-published: 2027-01-02T16:47-05:00
+published: 2027-01-02T09:47-05:00
 checked: 2026-12-30
 result: /guides/dog-treats-with-a-dog/result.webp
 alt: A happy brown and white dog sitting beside a pouch of treats labeled BISCUIT CLUB

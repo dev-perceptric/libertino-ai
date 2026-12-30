@@ -3,7 +3,7 @@ title: Product Photos and Videos for Shopify
 desc: Build a full set of pictures for a product page from one photo. See which five to make, the order to use them in and the price.
 keyword: ai product photos for shopify
 makes: picture
-published: 2027-01-02T14:02-05:00
+published: 2027-01-02T15:47-05:00
 checked: 2026-12-30
 result: /guides/candle-on-stone-shelf/result.webp
 alt: A lit candle labeled FERN on a stone shelf beside a dried fern

@@ -3,7 +3,7 @@ title: How to Make an Intro
 desc: Give your channel or podcast a short opening people recognize. Keep it under five seconds, and see how to use it again.
 keyword: how to make a video intro with ai
 makes: sound
-published: 2027-01-09T20:21-05:00
+published: 2027-01-15T11:36-05:00
 checked: 2026-12-30
 result: /guides/cafe-piano-music/result.mp3
 alt: A calm piano piece, 30 seconds long

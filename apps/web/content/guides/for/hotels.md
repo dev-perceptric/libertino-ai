@@ -3,7 +3,7 @@ title: Social Posts for Hotels and Guesthouses
 desc: Use AI for moods, seasons and stories, and real photos for your rooms. See how to split the two, with a month of ideas.
 keyword: ai marketing for hotels
 makes: picture
-published: 2027-01-06T18:49-05:00
+published: 2027-01-09T08:19-05:00
 checked: 2026-12-30
 result: /guides/hotel-room-with-a-view/result.webp
 alt: A hotel room with a white bed, a breakfast tray and a sea view

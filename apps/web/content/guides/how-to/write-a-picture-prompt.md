@@ -3,7 +3,7 @@ title: How to Write a Good Picture Prompt
 desc: Five short parts turn a vague idea into a picture you can use. See a plain prompt grow into a better one, step by step.
 keyword: how to write an ai image prompt
 makes: picture
-published: 2027-01-06T13:44-05:00
+published: 2027-01-08T11:59-05:00
 checked: 2026-12-30
 result: /guides/candle-on-stone-shelf/result.webp
 alt: A lit candle labeled FERN on a stone shelf beside a dried fern

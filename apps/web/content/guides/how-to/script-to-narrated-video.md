@@ -3,7 +3,7 @@ title: How to Turn a Script Into a Narrated Video
 desc: Go from text to a finished video with pictures, a voice and captions. See a working method and the price for two minutes.
 keyword: script to video ai
 makes: video
-published: 2027-01-08T21:00-05:00
+published: 2027-01-13T12:15-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

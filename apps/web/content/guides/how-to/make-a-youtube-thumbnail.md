@@ -3,7 +3,7 @@ title: How to Make a YouTube Thumbnail
 desc: Turn your video's promise into one clear picture. Use your own face, test three ideas and avoid the corner YouTube covers.
 keyword: how to make a youtube thumbnail with ai
 makes: picture
-published: 2027-01-10T20:42-05:00
+published: 2027-01-17T11:57-05:00
 checked: 2026-12-30
 result: /guides/youtube-thumbnail/result.webp
 alt: A shocked baker with a burnt loaf beside the words Day 1

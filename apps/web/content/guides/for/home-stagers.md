@@ -3,7 +3,7 @@ title: Room Ideas for Home Stagers and Designers
 desc: Show a client three looks for the same room before anyone lifts a sofa. Copy a prompt that keeps the room true.
 keyword: ai for home stagers and interior designers
 makes: picture
-published: 2027-01-06T15:58-05:00
+published: 2027-01-08T15:58-05:00
 checked: 2026-12-30
 result: /guides/empty-room-furnished/result.webp
 alt: A living room with a cream sofa, a round table and a green rug

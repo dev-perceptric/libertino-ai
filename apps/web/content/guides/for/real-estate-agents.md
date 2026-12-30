@@ -3,7 +3,7 @@ title: Photos and Videos for Real Estate Agents
 desc: Help buyers picture themselves in a home, while keeping every photo honest. See what to edit, what to leave alone and the cost.
 keyword: ai for real estate agents
 makes: picture
-published: 2027-01-06T08:48-05:00
+published: 2027-01-07T15:48-05:00
 checked: 2026-12-30
 result: /guides/house-at-dusk/result.webp
 alt: A grey wooden house at dusk with warm light in the windows

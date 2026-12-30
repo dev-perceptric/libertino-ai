@@ -3,7 +3,7 @@ title: FLUX 3 Image Klein: What 2 Credits Gets You
 desc: We made more than 30 pictures with this small, low-cost model. See what it did well, where it slipped and who it suits.
 keyword: flux 3 image klein
 makes: picture
-published: 2026-12-31T13:54-05:00
+published: 2026-12-31T17:24-05:00
 checked: 2026-12-30
 result: /guides/album-cover-by-the-sea/result.webp
 alt: An orange armchair standing in shallow sea water at sunset

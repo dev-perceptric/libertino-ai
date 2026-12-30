@@ -3,12 +3,12 @@ title: Rainy Morning Piano for a Cafe
 desc: Listen to a calm 30-second piano piece and copy the words that made it. It costs 8 credits in Libertino.
 keyword: ai cafe piano music
 makes: sound
-published: 2026-12-31T08:44-05:00
+published: 2026-12-30T08:44-05:00
 checked: 2026-12-30
 result: /guides/cafe-piano-music/result.mp3
 alt: A calm piano piece, 30 seconds long
 ---
-Soft music can hold a short video together, and people shouldn't notice it too much. We wrote this one for a cafe on a rainy morning, then used it under our [bedtime story](/examples/bedtime-story).
+Soft music can hold a short video together, and people shouldn't notice it too much. We wrote this one for a cafe on a rainy morning, then used it again under our bedtime story example.
 
 ## The prompt
 

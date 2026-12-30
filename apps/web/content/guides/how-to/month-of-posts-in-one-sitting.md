@@ -3,7 +3,7 @@ title: How to Make a Month of Posts in One Sitting
 desc: Set aside two hours, follow four rounds and finish 12 posts. Includes a plan you can copy, with a cost of about 60 credits.
 keyword: how to make a month of social media posts
 makes: picture
-published: 2027-01-12T20:38-05:00
+published: 2027-01-19T20:38-05:00
 checked: 2026-12-30
 result: /guides/cafe-menu-page/result.webp
 alt: A cream breakfast menu with four dishes and a small coffee cup

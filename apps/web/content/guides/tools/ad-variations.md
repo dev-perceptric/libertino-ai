@@ -3,7 +3,7 @@ title: Ad Variations
 desc: Test different openings, backgrounds and messages without starting over. Learn what to change first, and what a test of six costs.
 keyword: ai ad variations
 makes: picture
-published: 2027-01-08T10:32-05:00
+published: 2027-01-11T19:17-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/powder.webp
 alt: An off-white sneaker floating in orange and white powder

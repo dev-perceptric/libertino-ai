@@ -3,7 +3,7 @@ title: Posters, Invites and Recaps for Event Planners
 desc: Give an event one look, from the first invite to the thank-you post. See the pieces to plan and what they cost.
 keyword: ai posters and invitations for events
 makes: picture
-published: 2027-01-11T11:43-05:00
+published: 2027-01-18T08:13-05:00
 checked: 2026-12-30
 result: /guides/concert-poster/result.webp
 alt: A printed poster with an orange sun, blue hills and the words Summer Hill, July 18

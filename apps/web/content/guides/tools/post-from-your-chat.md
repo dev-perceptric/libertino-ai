@@ -3,7 +3,7 @@ title: Post From Your Chat
 desc: Make a picture, write the caption and post it to nine networks without leaving your chat. Nothing goes out until you say yes.
 keyword: post to instagram from chatgpt
 makes: picture
-published: 2027-01-12T10:21-05:00
+published: 2027-01-19T10:21-05:00
 checked: 2026-12-30
 result: /guides/croissant-torn-open/result.webp
 alt: A golden croissant torn in half, showing its airy layers

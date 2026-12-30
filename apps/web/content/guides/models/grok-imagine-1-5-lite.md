@@ -3,7 +3,7 @@ title: Grok Imagine Video 1.5 Lite: Four Clips, Four Results
 desc: We made four clips with xAI's low-cost video model. See all of them, with what went right, what went wrong and the price.
 keyword: grok imagine video 1.5 lite
 makes: video
-published: 2027-01-01T18:50-05:00
+published: 2027-01-02T08:20-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

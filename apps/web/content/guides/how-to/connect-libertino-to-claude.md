@@ -3,7 +3,7 @@ title: How to Connect Libertino to Claude
 desc: Add Libertino to Claude in about two minutes, then make your first picture for a few cents. Works on every Claude plan.
 keyword: connect libertino to claude
 makes: picture
-published: 2026-12-30T09:48-05:00
+published: 2026-12-30T11:33-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/fox.webp
 alt: A drawing of a small fox with a blue scarf and a lantern in a snowy forest

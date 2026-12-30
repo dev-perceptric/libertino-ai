@@ -3,7 +3,7 @@ title: Campaign Pictures for Fashion Brands
 desc: Try locations, light and moods for a collection before you book a shoot. See how to keep fabric and fit honest.
 keyword: ai for fashion brands
 makes: picture
-published: 2027-01-11T19:20-05:00
+published: 2027-01-18T19:20-05:00
 checked: 2026-12-30
 result: /guides/handbag-on-cafe-chair/result.webp
 alt: A tan leather handbag on a woven cafe chair in late sun

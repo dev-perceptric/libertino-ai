@@ -3,7 +3,7 @@ title: AI Narration for Audiobooks
 desc: Test a voice on your first page before you record a whole book. See real per-minute prices and the store rules to check.
 keyword: ai audiobook narration
 makes: video
-published: 2027-01-07T18:41-05:00
+published: 2027-01-11T08:11-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

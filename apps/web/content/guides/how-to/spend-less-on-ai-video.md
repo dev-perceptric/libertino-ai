@@ -3,7 +3,7 @@ title: How to Spend Less on AI Video
 desc: Seven habits that cut the price of a video, taken from how we made the ones on this site. Our four videos used one clip each.
 keyword: how to reduce ai video cost
 makes: video
-published: 2027-01-13T10:03-05:00
+published: 2027-01-20T10:03-05:00
 checked: 2026-12-30
 result: /guides/layered-burger/video.mp4
 alt: A cheeseburger that comes apart into floating layers

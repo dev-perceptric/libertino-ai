@@ -3,7 +3,7 @@ title: Product Images for WooCommerce Shops
 desc: Make product and banner pictures that match, and keep your WordPress shop fast. Includes a prompt for wide banners.
 keyword: ai product images for woocommerce
 makes: picture
-published: 2027-01-03T19:01-05:00
+published: 2027-01-04T08:31-05:00
 checked: 2026-12-30
 result: /guides/handbag-on-cafe-chair/result.webp
 alt: A tan leather handbag on a woven cafe chair in late sun

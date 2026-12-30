@@ -3,7 +3,7 @@ title: TikTok Videos From One Product Photo
 desc: Make short vertical videos with a strong first second. See a three-hook test you can run for about 50 credits.
 keyword: ai videos for tiktok
 makes: video
-published: 2027-01-05T08:52-05:00
+published: 2027-01-05T15:52-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/ad.mp4
 alt: An off-white sneaker in an alley, then floating in orange powder

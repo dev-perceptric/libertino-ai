@@ -3,7 +3,7 @@ title: Pizza With a Long Cheese Pull
 desc: Catch the moment the cheese stretches, with no cold pizza and no second take. Copy the prompt and try it for 2 credits.
 keyword: ai pizza photo
 makes: picture
-published: 2026-12-30T12:28-05:00
+published: 2026-12-30T15:58-05:00
 checked: 2026-12-30
 result: /guides/pizza-cheese-pull/result.webp
 alt: A hand lifting a slice of pizza with long strings of cheese

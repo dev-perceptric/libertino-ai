@@ -3,7 +3,7 @@ title: How Credits Work
 desc: One credit is one US cent, and you see the price before you agree. Here's what $5 can make, with real examples.
 keyword: libertino credits explained
 makes: picture
-published: 2027-01-02T08:57-05:00
+published: 2027-01-02T12:27-05:00
 checked: 2026-12-30
 result: /guides/candle-on-stone-shelf/result.webp
 alt: A lit candle labeled FERN on a stone shelf beside a dried fern

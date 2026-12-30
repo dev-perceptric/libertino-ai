@@ -3,7 +3,7 @@ title: Candle on a Stone Shelf
 desc: Make a calm evening photo of a candle, with a label you can read. Copy the prompt and see why it costs only 2 credits.
 keyword: ai candle product photo
 makes: picture
-published: 2026-12-30T20:22-05:00
+published: 2026-12-30T13:22-05:00
 checked: 2026-12-30
 result: /guides/candle-on-stone-shelf/result.webp
 alt: A lit candle labeled FERN on a stone shelf beside a dried fern

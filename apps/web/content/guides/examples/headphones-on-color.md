@@ -3,7 +3,7 @@ title: Headphones on a Matching Background
 desc: One color, one product and one shadow. Copy the prompt behind this bright photo and make your own for 2 credits.
 keyword: ai product photo colored background
 makes: picture
-published: 2027-01-02T12:03-05:00
+published: 2027-01-02T13:48-05:00
 checked: 2026-12-30
 result: /guides/headphones-on-color/result.webp
 alt: Coral headphones floating in front of a coral background

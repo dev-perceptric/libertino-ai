@@ -3,7 +3,7 @@ title: Voiceover
 desc: Turn a script into a clear voice for about 7 credits a minute. Learn how to pick a voice and fix the words it gets wrong.
 keyword: ai voiceover in chatgpt
 makes: video
-published: 2027-01-10T17:38-05:00
+published: 2027-01-16T19:23-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

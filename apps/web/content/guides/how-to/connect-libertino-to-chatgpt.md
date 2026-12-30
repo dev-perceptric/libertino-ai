@@ -3,7 +3,7 @@ title: How to Connect Libertino to ChatGPT
 desc: Add Libertino to ChatGPT, see which plans allow it today and make a first picture. There's a good option if yours doesn't.
 keyword: connect libertino to chatgpt
 makes: picture
-published: 2026-12-31T17:33-05:00
+published: 2026-12-31T21:03-05:00
 checked: 2026-12-30
 result: /guides/paper-cut-town/result.webp
 alt: A tiny town of colorful houses and trees made of layered paper

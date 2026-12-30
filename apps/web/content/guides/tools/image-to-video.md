@@ -3,7 +3,7 @@ title: Image to Video
 desc: Bring a photo to life, starting from the exact picture you choose. See three prompts that work and one mistake to avoid.
 keyword: ai image to video
 makes: video
-published: 2027-01-01T11:45-05:00
+published: 2027-01-01T15:15-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/ad.mp4
 alt: An off-white sneaker in an alley, then floating in orange powder

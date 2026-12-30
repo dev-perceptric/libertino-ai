@@ -3,7 +3,7 @@ title: Watch on Dark Velvet
 desc: A single beam of light on a dark watch looks expensive and takes one prompt. See the result, the words we used and the 2-credit price.
 keyword: ai watch product photo
 makes: picture
-published: 2027-01-01T13:57-05:00
+published: 2026-12-31T13:57-05:00
 checked: 2026-12-30
 result: /guides/watch-on-velvet/result.webp
 alt: A watch with a green dial and brown strap on black velvet

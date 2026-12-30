@@ -3,7 +3,7 @@ title: Skincare Bottle With a Splash
 desc: Get the frozen water splash you see in beauty ads, without a high-speed camera. Copy the prompt and make yours for 2 credits.
 keyword: ai skincare product photo
 makes: picture
-published: 2027-01-01T09:45-05:00
+published: 2026-12-31T09:45-05:00
 checked: 2026-12-30
 result: /guides/skincare-splash/result.webp
 alt: A white pump bottle labeled TIDE in front of a splash of water

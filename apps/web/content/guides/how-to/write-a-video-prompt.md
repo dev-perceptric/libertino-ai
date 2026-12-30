@@ -3,7 +3,7 @@ title: How to Write a Good Video Prompt
 desc: Describe one action, one camera and one sound. See how that saves you from paying for clips you can't use.
 keyword: how to write an ai video prompt
 makes: video
-published: 2027-01-06T20:19-05:00
+published: 2027-01-09T11:34-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

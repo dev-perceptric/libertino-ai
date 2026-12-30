@@ -3,7 +3,7 @@ title: Pictures and Video for Wix Websites
 desc: Swap stock photos for pictures that fit your business. Plan the few you need, page by page, with a ready prompt.
 keyword: ai images for wix websites
 makes: picture
-published: 2027-01-04T12:12-05:00
+published: 2027-01-04T15:42-05:00
 checked: 2026-12-30
 result: /guides/hotel-room-with-a-view/result.webp
 alt: A hotel room with a white bed, a breakfast tray and a sea view

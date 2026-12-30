@@ -3,7 +3,7 @@ title: Stick Figure With a Big Problem
 desc: A simple marker drawing can explain an idea faster than a photo. Copy the prompt and draw your own for 2 credits.
 keyword: ai stick figure example
 makes: picture
-published: 2027-01-04T13:17-05:00
+published: 2027-01-04T09:47-05:00
 checked: 2026-12-30
 result: /guides/stick-figure-story/result.webp
 alt: A stick figure in an orange scarf pushing a giant ball up a hill

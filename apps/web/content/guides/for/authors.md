@@ -3,7 +3,7 @@ title: Covers, Trailers and Audio for Authors
 desc: Promote your book without taking weeks away from the next one. See what to make first, what to spend and what to keep for a pro.
 keyword: ai for authors
 makes: picture
-published: 2027-01-07T12:26-05:00
+published: 2027-01-10T08:56-05:00
 checked: 2026-12-30
 result: /guides/mystery-book-cover/result.webp
 alt: A book cover with a red boat under a huge moon and the title The Still Water

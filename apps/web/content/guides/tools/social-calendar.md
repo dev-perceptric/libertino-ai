@@ -3,7 +3,7 @@ title: Social Media Calendar
 desc: Plan, make and schedule a month of posts from one chat. See a plan you can copy, plus the price for 12 posts.
 keyword: ai social media calendar
 makes: picture
-published: 2027-01-12T16:55-05:00
+published: 2027-01-19T16:55-05:00
 checked: 2026-12-30
 result: /guides/cafe-menu-page/result.webp
 alt: A cream breakfast menu with four dishes and a small coffee cup

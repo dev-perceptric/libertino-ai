@@ -3,7 +3,7 @@ title: A Listing Video From Your Home Photos
 desc: Turn six photos into a short home tour with a voice and captions. Editing is free, so the whole video costs only a few credits.
 keyword: ai real estate listing video
 makes: picture
-published: 2027-01-06T11:41-05:00
+published: 2027-01-08T08:11-05:00
 checked: 2026-12-30
 result: /guides/empty-room-furnished/result.webp
 alt: A living room with a cream sofa, a round table and a green rug

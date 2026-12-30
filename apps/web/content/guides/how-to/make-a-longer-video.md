@@ -3,7 +3,7 @@ title: How to Make a Video Longer Than One Clip
 desc: Get past the 10 or 15 second limit with three simple methods. Learn which one costs least and how to hide the joins.
 keyword: how to make long ai videos
 makes: video
-published: 2027-01-09T14:11-05:00
+published: 2027-01-14T12:26-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

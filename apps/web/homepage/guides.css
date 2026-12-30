@@ -25,5 +25,8 @@
 .article .cards h3{margin:12px 0 4px;font-size:18px;line-height:1.25}
 .cards small{font-size:14px;color:var(--muted)}
 .posts.guides img{aspect-ratio:4/5;object-fit:cover}
+.wave{display:block;width:100%;height:auto;background:var(--sand);fill:var(--ink)}
+.posts.guides .wave{margin:0;opacity:1}
+.article .cards .wave{margin:0;border-radius:6px}
 @media (hover:hover) and (pointer:fine){.cards a:hover h3{text-decoration:underline;text-underline-offset:3px}}
 @media (max-width:1000px){.guide-top{grid-template-columns:minmax(0,1fr)}.article.guide>*{max-width:none}}

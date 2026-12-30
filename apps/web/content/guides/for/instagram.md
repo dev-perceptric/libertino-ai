@@ -3,7 +3,7 @@ title: Reels, Carousels and Stories for Instagram
 desc: Turn one photo into a Reel, a carousel and a Story that belong together. See the shapes to use and the price of the full set.
 keyword: ai content for instagram
 makes: video
-published: 2027-01-05T15:31-05:00
+published: 2027-01-06T15:31-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

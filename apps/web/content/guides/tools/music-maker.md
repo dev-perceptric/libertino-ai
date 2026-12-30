@@ -3,7 +3,7 @@ title: Music Maker
 desc: Make a song or background music from a few words, and listen to one of ours. Prices start at 8 credits for a short clip.
 keyword: ai music maker in chatgpt
 makes: sound
-published: 2027-01-11T10:35-05:00
+published: 2027-01-17T19:20-05:00
 checked: 2026-12-30
 result: /guides/cafe-piano-music/result.mp3
 alt: A calm piano piece, 30 seconds long

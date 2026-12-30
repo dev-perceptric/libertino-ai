@@ -3,7 +3,7 @@ title: Store Pictures and Demo Videos for Apps
 desc: Dress up real screenshots, add a voice to a screen recording and make a short ad. Learn what app stores want to see.
 keyword: ai videos for app makers
 makes: picture
-published: 2027-01-10T19:07-05:00
+published: 2027-01-17T08:37-05:00
 checked: 2026-12-30
 result: /guides/stick-figure-story/result.webp
 alt: A stick figure in an orange scarf pushing a giant ball up a hill

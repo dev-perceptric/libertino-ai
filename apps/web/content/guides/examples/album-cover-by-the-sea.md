@@ -3,7 +3,7 @@ title: Album Cover by the Sea
 desc: A single armchair in the water sets the mood for a whole record. Copy the prompt for this square cover, which costs 2 credits.
 keyword: ai album cover example
 makes: picture
-published: 2027-01-04T10:33-05:00
+published: 2027-01-03T21:03-05:00
 checked: 2026-12-30
 result: /guides/album-cover-by-the-sea/result.webp
 alt: An orange armchair standing in shallow sea water at sunset

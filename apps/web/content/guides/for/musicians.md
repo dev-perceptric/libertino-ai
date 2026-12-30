@@ -3,7 +3,7 @@ title: Artwork and Videos for Musicians
 desc: Give each release a cover, a moving loop and a poster that belong together. Plan the set around your song for about 40 credits.
 keyword: ai for musicians
 makes: picture
-published: 2027-01-08T08:48-05:00
+published: 2027-01-11T15:48-05:00
 checked: 2026-12-30
 result: /guides/album-cover-by-the-sea/result.webp
 alt: An orange armchair standing in shallow sea water at sunset

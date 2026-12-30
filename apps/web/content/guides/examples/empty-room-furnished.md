@@ -3,7 +3,7 @@ title: Empty Room, Furnished
 desc: Turn a photo of an empty room into a furnished one, with the same walls and window. See the before and after, and copy the prompt.
 keyword: ai virtual staging example
 makes: picture
-published: 2027-01-03T09:51-05:00
+published: 2027-01-02T20:21-05:00
 checked: 2026-12-30
 before: before.webp
 result: /guides/empty-room-furnished/result.webp

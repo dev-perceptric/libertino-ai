@@ -3,7 +3,7 @@ title: Pictures, Stories and Videos for Teachers
 desc: Make a drawing for tomorrow's lesson or a story for the class in a few minutes. See ideas by subject, with prompts and prices.
 keyword: ai pictures and videos for teachers
 makes: picture
-published: 2027-01-09T15:21-05:00
+published: 2027-01-14T15:21-05:00
 checked: 2026-12-30
 result: /guides/stick-figure-story/result.webp
 alt: A stick figure in an orange scarf pushing a giant ball up a hill

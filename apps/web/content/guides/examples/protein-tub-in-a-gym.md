@@ -3,7 +3,7 @@ title: Protein Tub in a Dark Gym
 desc: Make a bold gym photo with a label that glows out of the dark. Here's the prompt, the result and its 2-credit price.
 keyword: ai supplement product photo
 makes: picture
-published: 2027-01-02T20:40-05:00
+published: 2027-01-02T17:10-05:00
 checked: 2026-12-30
 result: /guides/protein-tub-in-a-gym/result.webp
 alt: A black tub with a lime green label reading LIFT on a gym floor

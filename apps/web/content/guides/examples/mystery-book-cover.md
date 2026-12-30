@@ -3,7 +3,7 @@ title: Mystery Novel Cover
 desc: A moody book cover with the title spelled right, made on the first try. Copy the prompt and see how to plan your own.
 keyword: ai book cover example
 makes: picture
-published: 2027-01-03T21:00-05:00
+published: 2027-01-03T17:30-05:00
 checked: 2026-12-30
 result: /guides/mystery-book-cover/result.webp
 alt: A book cover with a red boat under a huge moon and the title The Still Water

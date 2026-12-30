@@ -3,7 +3,7 @@ title: How to Make a Whole Campaign From One Photo
 desc: Plan a week of ads and posts around a single product photo. See the full list of pieces, and why it costs less than $1.
 keyword: ai marketing campaign from one photo
 makes: picture
-published: 2027-01-12T13:57-05:00
+published: 2027-01-19T13:57-05:00
 checked: 2026-12-30
 result: /guides/sneaker-ad/alley.webp
 alt: An off-white sneaker on wet ground in a painted alley

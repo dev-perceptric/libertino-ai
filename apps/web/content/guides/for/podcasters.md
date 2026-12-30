@@ -3,7 +3,7 @@ title: Intros, Covers and Clips for Podcasters
 desc: Give your show a theme, a cover and short clips people can share. See a starter kit for under 20 credits.
 keyword: ai tools for podcasters
 makes: sound
-published: 2027-01-08T19:02-05:00
+published: 2027-01-13T10:17-05:00
 checked: 2026-12-30
 result: /guides/cafe-piano-music/result.mp3
 alt: A calm piano piece, 30 seconds long

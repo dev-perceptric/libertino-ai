@@ -3,7 +3,7 @@ title: A Faster Week for Social Media Managers
 desc: Go from brief to scheduled posts in one sitting, with prices you can show a client first. See a weekly routine and its cost.
 keyword: ai tools for social media managers
 makes: picture
-published: 2027-01-05T19:09-05:00
+published: 2027-01-07T08:39-05:00
 checked: 2026-12-30
 result: /guides/headphones-on-color/result.webp
 alt: Coral headphones floating in front of a coral background

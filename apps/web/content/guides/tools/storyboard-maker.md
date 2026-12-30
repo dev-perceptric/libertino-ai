@@ -3,7 +3,7 @@ title: Storyboard Maker
 desc: See your video as pictures before you pay for any movement. A 12-frame storyboard costs about 24 credits.
 keyword: ai storyboard generator
 makes: picture
-published: 2027-01-06T17:28-05:00
+published: 2027-01-08T19:13-05:00
 checked: 2026-12-30
 result: /guides/same-character-in-new-scenes/train.webp
 alt: A made-up woman with curly hair and a yellow raincoat holding a letter at night

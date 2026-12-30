@@ -3,7 +3,7 @@ title: What a 5, 10 or 15 Second Video Costs
 desc: Compare real prices for three lengths across six models, from under 30 cents to more than $5. Checked on December 30, 2026.
 keyword: how much does a 10 second ai video cost
 makes: video
-published: 2027-01-05T13:28-05:00
+published: 2027-01-06T11:43-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

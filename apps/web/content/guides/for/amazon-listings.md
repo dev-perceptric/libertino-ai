@@ -3,7 +3,7 @@ title: Amazon Listing Images
 desc: Plan a main photo and six supporting pictures that answer buyers' questions. Get prompts, a price and the rules to check first.
 keyword: ai amazon listing images
 makes: picture
-published: 2027-01-03T11:35-05:00
+published: 2027-01-03T15:05-05:00
 checked: 2026-12-30
 result: /guides/protein-tub-in-a-gym/result.webp
 alt: A black tub with a lime green label reading LIFT on a gym floor

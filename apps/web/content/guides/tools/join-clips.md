@@ -3,7 +3,7 @@ title: Join Clips
 desc: Turn short clips and still pictures into one smooth video for free. Learn when to cut, when to fade and how to hide a jump.
 keyword: join ai video clips
 makes: video
-published: 2027-01-03T15:37-05:00
+published: 2027-01-03T19:07-05:00
 checked: 2026-12-30
 result: /guides/coffee-shop-reel/reel.mp4
 alt: A coffee bag on a counter, then coffee being poured into a white mug

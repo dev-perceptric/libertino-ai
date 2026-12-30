@@ -3,7 +3,7 @@ title: Product Video Maker
 desc: Turn one product photo into a short video for your shop. See three safe camera moves and a two-shot video for 22 credits.
 keyword: ai product video maker
 makes: video
-published: 2027-01-08T17:17-05:00
+published: 2027-01-12T19:02-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

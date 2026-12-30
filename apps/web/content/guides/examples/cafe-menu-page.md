@@ -3,7 +3,7 @@ title: Breakfast Menu for a Cafe
 desc: All four dishes and prices came out right on this simple menu. See the prompt, the 2-credit result and when to use a design app.
 keyword: ai menu design example
 makes: picture
-published: 2026-12-30T15:28-05:00
+published: 2026-12-30T18:58-05:00
 checked: 2026-12-30
 result: /guides/cafe-menu-page/result.webp
 alt: A cream breakfast menu with four dishes and a small coffee cup

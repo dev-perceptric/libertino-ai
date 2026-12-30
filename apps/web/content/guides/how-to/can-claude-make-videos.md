@@ -3,7 +3,7 @@ title: Can Claude Make Videos?
 desc: Claude can plan and build a whole video once it has the right tool. See what it does alone and what a connector adds.
 keyword: can claude make videos
 makes: video
-published: 2027-01-04T20:55-05:00
+published: 2027-01-05T12:10-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light

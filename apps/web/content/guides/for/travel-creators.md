@@ -3,7 +3,7 @@ title: Maps, Titles and Music for Travel Creators
 desc: Keep your real footage at the center and let AI fill in the gaps. Ideas for maps, chapter cards and music, with prices.
 keyword: ai tools for travel creators
 makes: picture
-published: 2027-01-07T08:52-05:00
+published: 2027-01-09T15:52-05:00
 checked: 2026-12-30
 result: /guides/paper-cut-town/result.webp
 alt: A tiny town of colorful houses and trees made of layered paper

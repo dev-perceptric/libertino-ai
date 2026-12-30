@@ -3,7 +3,7 @@ title: Lesson Videos for Course Makers
 desc: Turn a script into a narrated lesson with pictures and captions. When a fact changes, you can update one part and keep the rest.
 keyword: ai videos for online courses
 makes: picture
-published: 2027-01-09T19:13-05:00
+published: 2027-01-15T08:43-05:00
 checked: 2026-12-30
 result: /guides/paper-cut-town/result.webp
 alt: A tiny town of colorful houses and trees made of layered paper

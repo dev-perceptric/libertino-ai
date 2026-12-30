@@ -3,7 +3,7 @@ title: Etsy Listing Photos and Videos
 desc: Give handmade things the soft, natural photos they deserve. See how to stay honest about your work and spend under 30 credits.
 keyword: ai product photos for etsy
 makes: picture
-published: 2027-01-02T19:23-05:00
+published: 2027-01-03T08:53-05:00
 checked: 2026-12-30
 result: /guides/ring-on-marble/result.webp
 alt: A gold ring with a green stone on a white marble dish beside a leaf
