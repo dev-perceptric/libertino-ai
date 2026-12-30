@@ -112,6 +112,7 @@ canvas[data-scene]{display:block;width:100%;height:auto;image-rendering:pixelate
 .words li,.plan li,.tier li,.ledger li{display:flex;gap:10px;padding:5px 0}
 .words li .px,.plan li .px,.tier li .px,.ledger li .px{margin-top:4px}
 .words li{font-size:15px;color:var(--soft)}
+.words .guide{margin-top:18px;font-size:15px}.words .guide a{color:var(--ink,inherit);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .scene{position:relative;display:grid;place-items:center;min-height:clamp(300px,28vw,410px);padding:28px;overflow:clip}
 .field{position:absolute;inset:0;width:100%;height:100%}
 .scene.red{background:#ff6a4d}.scene.blue{background:#8fc3ff}.scene.yellow{background:#ffb000}.scene.green{background:#8fe6c4}.scene.sky{background:#c9b6ff}.scene.sand{background:#e9e4d6}.scene.orange{background:#ff9a5c}.scene.pink{background:#ff9ec4}

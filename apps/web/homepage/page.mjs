@@ -31,7 +31,7 @@ const SCENES = {
   evening: `<div class="card shot">${scene('evening', 176, 112)}<p>“Make it evening, and turn on the lights”</p></div>`,
 };
 const row = (r) => `<article class="row reveal" id="${r.id}">
-<div class="words"><h3>${r.title}</h3><p>${r.text}</p>${marked('check', r.points)}</div>
+<div class="words"><h3>${r.title}</h3><p>${r.text}</p>${marked('check', r.points)}${r.guide ? `<p class="guide"><a href="${r.guide[0]}">${r.guide[1]}</a></p>` : ''}</div>
 <div class="scene ${r.hue}" data-field="${r.hue}">${r.scene ? SCENES[r.scene] : `<div class="card stage" data-figure="${r.figure}"></div>`}</div>
 </article>`;
 

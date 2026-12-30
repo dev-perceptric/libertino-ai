@@ -3,7 +3,7 @@ title: Ramen Seen From Above
 desc: A moody bowl of ramen with steam and side light, made for 2 credits. Copy the prompt and swap in your own toppings.
 keyword: ai ramen photo
 makes: picture
-published: 2026-12-30T17:01-05:00
+published: 2027-01-04T19:13-05:00
 checked: 2026-12-30
 result: /guides/ramen-from-above/result.webp
 alt: A bowl of ramen with egg, pork and spring onion, seen from above

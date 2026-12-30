@@ -3,7 +3,7 @@ title: Add Captions to a Video
 desc: Put words on screen, timed to the voice. Give your own lines for free, or let Libertino listen for about 1 credit a minute.
 keyword: add captions to video in chatgpt
 makes: video
-published: 2027-01-05T19:17-05:00
+published: 2026-12-30T15:58-05:00
 checked: 2026-12-30
 result: /guides/bedtime-story/result.mp4
 alt: A drawing of a fox with a lantern, with a voice reading a story and captions on screen

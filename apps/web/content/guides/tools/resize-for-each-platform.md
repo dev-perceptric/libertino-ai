@@ -3,7 +3,7 @@ title: Resize for Each Platform
 desc: Turn one video into tall, square and wide versions for free. See our perfume clip as a square, with the shapes each network likes.
 keyword: resize video for social media
 makes: video
-published: 2027-01-04T19:13-05:00
+published: 2026-12-30T17:01-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/square.mp4
 alt: A perfume bottle on marble, cropped to a square video

@@ -3,7 +3,7 @@ title: Video Editor
 desc: Cut, join, add music and write captions by asking in your chat. Editing is free, and here's everything it can and can't do.
 keyword: ai video editor in chatgpt
 makes: video
-published: 2027-01-02T19:06-05:00
+published: 2026-12-30T02:00-05:00
 checked: 2026-12-30
 result: /guides/perfume-ad-from-one-photo/ad.mp4
 alt: A perfume bottle on wet slate, then on marble in golden light
