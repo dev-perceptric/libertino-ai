@@ -350,7 +350,14 @@ describe('from a chat', () => {
   it('posts from the connection in Claude’s directory too', async () => {
     const client = await connect(social, '/mcp/social');
     expect(client.getInstructions()).toContain('wait for a clear yes');
-    const names = (await client.listTools()).tools.map((t) => t.name);
+    const { tools } = await client.listTools();
+    const names = tools.map((t) => t.name);
+    // What Libertino confirms on the directory's form: descriptions don't steer the model or point to other tools.
+    for (const tool of tools) {
+      const said = JSON.stringify([tool.description, tool.inputSchema]);
+      for (const other of names) if (other !== 'listen') expect(said, tool.name).not.toContain(other);
+      expect(said, tool.name).not.toMatch(/list_models|other tools|only after|before you|first ask|you must|always show|never /i);
+    }
     for (const name of ['list_accounts', 'post_to_social', 'list_posts', 'cancel_post', 'see_numbers']) expect(names).toContain(name);
     await subscribe('creator');
     const x = await join('x');

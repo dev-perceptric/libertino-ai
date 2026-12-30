@@ -303,7 +303,7 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string, soci
 
   server.registerTool('take_frame', {
     title: 'Take a picture from a video',
-    description: 'Saves one moment of a video as a picture. Free. The end of one clip makes a good first frame for the next.',
+    description: 'Saves one moment of a video as a picture. Free.',
     inputSchema: z.object({ video: id, at: z.union([z.number().min(0), z.literal('end')]).default('end').describe('A second in the video, or "end"') }),
     outputSchema: z.object(creationsOutput), annotations: MAKES, _meta: CARD,
   }, (a) => make({ kind: 'still', ...a }, QUICK_WAIT_MS));
@@ -322,7 +322,7 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string, soci
 
   server.registerTool('import_file', {
     title: 'Bring in a file',
-    description: `Brings in the person’s own picture, video or sound so the other tools can use it. Give a public https link straight to the file, or an attached file. On app.libertino.chat/studio they can also add files from their device.`,
+    description: `Brings in the person’s own picture, video or sound into Libertino, ready to edit or post. Takes a public https link straight to the file, or an attached file. On app.libertino.chat/studio they can also add files from their device.`,
     inputSchema: z.object({
       url: z.string().optional().describe('A public https link straight to a file'),
       file: z.object({ download_url: z.string(), file_id: z.string(), mime_type: z.string().optional(), file_name: z.string().optional() }).optional().describe('A file attached to the chat'),
