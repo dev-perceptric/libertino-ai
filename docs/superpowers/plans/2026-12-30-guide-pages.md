@@ -44,50 +44,50 @@
 
 ## Page list
 
-Costs are for today's prices from Libertino's own pricing code (December 30, 2026): Nano Banana 3 at 2K 10, Gemini Omni 1.2 Flash 5 s at 1080p 94, Kling 4.0 212, Seedance 2.6 Flash 186, HappyWan 180, Grok Imagine 1.5 Lite 720p 29, Avatar 6 for 15 s 270, Eleven v4 for 40 words 3, Lyria 4 18, Lyria 3 Clip 8, captions about 2. Plans allow 2 tries for a picture, and 2 or 3 for a clip.
+Costs use today's prices from Libertino's own pricing code (December 30, 2026). Low-cost models are the default: Seedream 5.5 at 2K for pictures (8), Grok Imagine 1.5 Lite at 720p for 5-second clips (29), Eleven v4 for 40 words (3), Lyria 3 Clip for music (8), captions (about 2). The comparison pages also use Gemini Omni 1.2 Flash at 720p (63) and HappyWan at 720p (90). Plans allow about 2 tries for each picture and clip. A dearer model needs the owner's yes first.
 
 | Batch | Address | Plan | Credits |
 |---|---|---|---|
-| 1 | `/examples/coffee-bag-morning-light` | 6 pictures | 60 |
-| 1 | `/examples/perfume-ad-from-one-photo` | 8 pictures, 9 clips, voice, music, captions | 953 |
-| 1 | `/examples/sneaker-ad` | 6 pictures, 6 clips, voice, music, captions | 651 |
-| 1 | `/examples/layered-burger` | 2 pictures, 3 clips each on Omni and Kling | 938 |
-| 1 | `/examples/coffee-shop-reel` | 4 pictures, 6 clips, music, captions | 622 |
-| 2 | `/examples/unboxing-video` | 4 pictures, 6 clips, voice, captions | 615 |
-| 2 | `/examples/furnished-room` | 6 pictures | 60 |
-| 2 | `/examples/shop-launch-post` | 6 pictures in three shapes | 60 |
-| 2 | `/examples/travel-vlog` | 8 pictures, 8 clips, music, captions | 850 |
-| 2 | `/examples/song-from-a-few-details` | 3 songs, 2 covers | 74 |
-| 2 | `/for/restaurants` | 10 pictures; reuses burger and reel | 100 |
-| 2 | `/for/shopify` | 6 pictures; reuses perfume and sneaker | 60 |
-| 2 | `/for/etsy` | 6 pictures, 2 clips | 248 |
+| 1 | `/examples/coffee-bag-morning-light` | 4 pictures | 32 |
+| 1 | `/examples/perfume-ad-from-one-photo` | 7 pictures, 6 clips, 1 voice, 1 song, captions | 243 |
+| 1 | `/examples/sneaker-ad` | 5 pictures, 4 clips, 1 voice, 1 song, captions | 169 |
+| 1 | `/examples/layered-burger` | 2 pictures, 2 clips | 74 |
+| 1 | `/examples/coffee-shop-reel` | 4 pictures, 4 clips, 1 song, captions | 158 |
+| 2 | `/examples/unboxing-video` | 4 pictures, 4 clips, 1 voice, captions | 153 |
+| 2 | `/examples/furnished-room` | 4 pictures | 32 |
+| 2 | `/examples/shop-launch-post` | 4 pictures | 32 |
+| 2 | `/examples/travel-vlog` | 4 pictures, 6 clips, 1 song, captions | 216 |
+| 2 | `/examples/song-from-a-few-details` | 1 picture, 3 songs | 32 |
+| 2 | `/for/restaurants` | 5 pictures; reuses burger and reel | 40 |
+| 2 | `/for/shopify` | 3 pictures; reuses perfume and sneaker | 24 |
+| 2 | `/for/etsy` | 3 pictures, 2 clips | 82 |
 | 2 | `/for/tiktok` | Reuses sneaker and perfume | 0 |
-| 3 | `/for/amazon-listings` | 10 pictures | 100 |
-| 3 | `/for/home-listings` | 8 pictures, 8 clips, music; reuses furnished room | 848 |
-| 3 | `/for/book-trailers` | 6 pictures, 9 clips, voice, music, captions | 933 |
-| 3 | `/for/album-covers-and-spotify-canvas` | 4 pictures, 2 clips | 228 |
-| 3 | `/for/lyric-videos` | 8 pictures, captions; reuses song | 82 |
-| 3 | `/for/youtube` | 6 pictures; reuses vlog | 60 |
-| 3 | `/for/presenter-ads` | 2 pictures, 3 voices, 2 presenter videos | 569 |
-| 3 | `/for/short-dramas` | 12 pictures, 12 clips, 6 voices, music, captions | 1,284 |
+| 3 | `/for/amazon-listings` | 5 pictures | 40 |
+| 3 | `/for/home-listings` | 4 pictures, 6 clips, 1 song; reuses furnished room | 214 |
+| 3 | `/for/book-trailers` | 6 pictures, 6 clips, 1 voice, 1 song, captions | 235 |
+| 3 | `/for/album-covers-and-spotify-canvas` | 2 pictures, 2 clips | 74 |
+| 3 | `/for/lyric-videos` | 4 pictures, captions; reuses song | 34 |
+| 3 | `/for/youtube` | 3 pictures; reuses vlog | 24 |
+| 3 | `/for/presenter-ads` | 2 pictures, 1 voice, 1 presenter video on Avatar 6 Turbo | 154 |
+| 3 | `/for/short-dramas` | 6 pictures, 6 clips, 4 voices, 1 song, captions | 244 |
 | 4 | `/tools/video-cost-calculator` | No media | 0 |
-| 4 | `/tools/image-to-video` | 2 pictures, one clip on each of 5 models | 721 |
+| 4 | `/tools/image-to-video` | 1 picture, one clip on each of 3 models | 190 |
 | 4 | `/tools/add-captions` | Captions; reuses reel | 2 |
 | 4 | `/tools/reels-maker` | Reuses reel | 0 |
-| 4 | `/tools/music-maker` | 3 songs on each of 2 models | 78 |
-| 4 | `/tests/product-label-in-video` | 4 models, 3 runs each, 2 pictures | 2,036 |
-| 4 | `/tests/same-face-in-pictures` | 4 models, 5 scenes, 2 runs each, 2 portraits | 860 |
-| 4 | `/models/<newest model that week>` | About 3 clips | 282 |
+| 4 | `/tools/music-maker` | 3 songs | 24 |
+| 4 | `/tests/product-label-in-video` | 1 picture, 3 models with 2 runs each | 372 |
+| 4 | `/tests/same-face-in-pictures` | 1 picture of the person, then Seedream 5.5, Nano Banana 3 and Grok Imagine Image 2.0 on 4 scenes, 2 runs each | 288 |
+| 4 | `/models/<newest model that week>` | About 2 clips; depends on the model | 100 |
 
 | Batch | Pages | Credits | At studio prices |
 |---|---|---|---|
-| 1 | 5 | 3,224 | $32.24 |
-| 2 | 9 | 2,067 | $20.67 |
-| 3 | 8 | 4,104 | $41.04 |
-| 4 | 8 | 3,979 | $39.79 |
-| **All** | **30** | **13,374** | **$133.74** |
+| 1 | 5 | 676 | $6.76 |
+| 2 | 9 | 611 | $6.11 |
+| 3 | 8 | 1,019 | $10.19 |
+| 4 | 8 | 976 | $9.76 |
+| **All** | **30** | **3,282** | **$32.82** |
 
-Libertino's own bill is about $74 of that, since studio prices are 1.8 times the models' cost.
+Libertino's own bill is about $18 of that, since studio prices are 1.8 times the models' cost.
 
 ---
 
