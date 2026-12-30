@@ -107,6 +107,8 @@ test('legal pages render with the review banner removed from view', async ({ pag
   await expect(page.getByRole('heading', { name: 'Class-action waiver' })).toBeVisible();
   await page.goto(`${SITE}/rules`);
   await expect(page.getByRole('heading', { name: 'Never' })).toBeVisible();
+  await page.goto(`${SITE}/support`);
+  await expect(page.getByRole('heading', { name: 'Connecting your chat' })).toBeVisible();
 });
 
 test('safety check down mid-reply removes the partial and puts the message back', async ({ page }) => {

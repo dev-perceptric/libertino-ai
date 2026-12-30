@@ -71,7 +71,7 @@ const footer = (home) => `<footer>
 <div class="cols">
 <nav aria-label="Product"><h3>Product</h3><a href="${home}#features">What you can make</a><a href="${home}#models">Models</a><a href="${home}#pricing">Pricing</a><a href="/login?to=studio">Log in</a></nav>
 <nav aria-label="Learn"><h3>Learn</h3><a href="${home}#how">How it works</a><a href="${home}#chat">In your chat</a><a href="${home}#examples">Examples</a><a href="${home}#questions">Questions</a><a href="/blog">Blog</a></nav>
-<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
+<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="/support">Support</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
 </div>
 <div class="small">
 <p>Run by Perceptric LLC. For adults 18 and over.</p>

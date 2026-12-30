@@ -88,7 +88,7 @@ export const createSocial = (deps: SocialDeps): Social => {
 
   const planOf = async (userId: string): Promise<SocialPlanRow> => {
     const plan = await store.plan(userId);
-    if (!plan) throw new OrderProblem(`Posting comes with the ${SOCIAL_PLANS.creator.name} plan, from $${SOCIAL_PLANS.creator.dollars} a month. It can be added at ${page}.`);
+    if (!plan) throw new OrderProblem(`Posting is part of the ${SOCIAL_PLANS.creator.name} and ${SOCIAL_PLANS.agency.name} plans, and this account doesn’t have one yet.`);
     return plan;
   };
 
@@ -202,7 +202,7 @@ export const createSocial = (deps: SocialDeps): Social => {
       const plan = await planOf(userId);
       const connected = await mine(userId);
       const allowed = accountsIn(plan.id, plan.extra);
-      if (connected.length > allowed) throw new OrderProblem(`${connected.length} accounts are connected and the plan has room for ${allowed}. Disconnect some or change the plan at ${page}, and posting works again.`);
+      if (connected.length > allowed) throw new OrderProblem(`${connected.length} accounts are connected and the plan has room for ${allowed}. Disconnect some in your Libertino account, and posting works again.`);
       const places = [...new Set(order.accounts)].map((id) => {
         const account = connected.find((a) => a.id === id);
         if (!account) throw new OrderProblem(`There’s no connected account with the id ${id}. list_accounts shows them.`);

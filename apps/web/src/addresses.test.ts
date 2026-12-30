@@ -11,7 +11,7 @@ it('with the chat closed, the app address and old chat links lead to the studio'
 });
 
 it('the public pages offer no adult writing', () => {
-  for (const page of ['privacy', 'terms', 'rules']) {
+  for (const page of ['privacy', 'terms', 'rules', 'support']) {
     const text = readFileSync(`content/legal/${page}.md`, 'utf8');
     expect(text).not.toMatch(/adult sexual|consenting|sealed|\$18/i);
   }

@@ -30,7 +30,7 @@ const lineOf = (p: SocialPost): string => {
 type Answer = (work: () => Promise<CallToolResult>) => Promise<CallToolResult>;
 
 export const registerSocial = (server: McpServer, social: Social, userId: string, answer: Answer): void => {
-  const reads = { readOnlyHint: true, openWorldHint: true };
+  const reads = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
 
   server.registerTool('list_accounts', {
     title: 'See your social pages',
@@ -38,25 +38,26 @@ export const registerSocial = (server: McpServer, social: Social, userId: string
     inputSchema: z.object({}), annotations: reads,
   }, () => answer(async () => {
     const { plan, accounts, used } = await social.accounts(userId);
-    const { page } = social;
-    if (!plan) return say(`There’s no social plan yet. Posting comes with ${SOCIAL_PLANS.creator.name} ($${SOCIAL_PLANS.creator.dollars} a month, ${SOCIAL_PLANS.creator.accounts} accounts) or ${SOCIAL_PLANS.agency.name} ($${SOCIAL_PLANS.agency.dollars} a month, ${SOCIAL_PLANS.agency.accounts} accounts). The person can choose one at ${page}.`);
+    if (!plan) return say(`Posting is part of the ${SOCIAL_PLANS.creator.name} and ${SOCIAL_PLANS.agency.name} plans, and this account doesn’t have one yet. Everything else in Libertino works without it.`);
     const list = accounts.map((a) => `${a.id}: ${place(a)}`).join('\n');
-    return say(`${list || 'No accounts are connected yet.'}\n${accounts.length} of ${accountsIn(plan.id, plan.extra)} accounts and ${used} of ${postsIn(plan.id, plan.extra)} posts used this month. Accounts are connected and removed at ${page}.`);
+    return say(`${list || 'No accounts are connected yet.'}\n${accounts.length} of ${accountsIn(plan.id, plan.extra)} accounts and ${used} of ${postsIn(plan.id, plan.extra)} posts used this month. Accounts are connected and removed on the Social page of the person’s Libertino account.`);
   }));
 
+  // Claude's directory wants descriptions to say only what a tool does. Asking before each post is in the instructions.
   server.registerTool('post_to_social', {
     title: 'Post to social pages',
-    description: 'Posts pictures, videos or words to the person’s own social accounts, now or at a set time. Posts are public, so show the person the caption, accounts and time first, and go on only after they say yes to this post.',
+    description: 'Posts pictures, videos or words to the person’s own social accounts, now or at a set time. Posts are public and can’t be taken back from here.',
     inputSchema: z.object({
       caption: z.string().max(MAX_CAPTION).describe('The words of the post, exactly as the person approved them'),
-      accounts: z.array(z.string()).min(1).max(MAX_ACCOUNTS).describe('Account ids from list_accounts'),
+      accounts: z.array(z.string()).min(1).max(MAX_ACCOUNTS).describe('Ids of connected social accounts'),
       creations: z.array(z.string()).max(MAX_MEDIA).optional().describe('Ids of the finished pictures or videos to post, in order. Instagram, TikTok, YouTube and Pinterest always need one.'),
       at: z.iso.datetime({ offset: true }).optional().describe('When to post, with the person’s time zone, such as 2027-01-05T09:00:00-05:00. Leave it out to post now.'),
       title: z.string().max(100).optional().describe('For YouTube, Pinterest and TikTok'),
       placement: z.enum(['timeline', 'reels', 'stories']).optional().describe('For Instagram and Facebook'),
       captions: z.partialRecord(z.enum(NETWORK_IDS as [Network, ...Network[]]), z.string().max(MAX_CAPTION)).optional().describe('Another caption for one network, such as {"x": "A shorter one"}'),
     }),
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    // A public post can’t be taken back from here, so apps should ask before each one.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   }, (a) => answer(async () => {
     const sent = await social.post(userId, a);
     const where = sent.places.map(place).join(', ');
@@ -75,7 +76,7 @@ export const registerSocial = (server: McpServer, social: Social, userId: string
   server.registerTool('cancel_post', {
     title: 'Cancel a scheduled post',
     description: 'Stops a scheduled post before it goes out. A post that is already public can only be deleted on the network itself.',
-    inputSchema: z.object({ id: z.string().describe('A post id from list_posts') }),
+    inputSchema: z.object({ id: z.string().describe('The id of a scheduled post') }),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   }, ({ id }) => answer(async () => {
     await social.cancel(userId, id);
@@ -85,7 +86,7 @@ export const registerSocial = (server: McpServer, social: Social, userId: string
   server.registerTool('see_numbers', {
     title: 'See how posts are doing',
     description: 'Shows the newest posts of one connected account with the numbers its network shares, such as views, likes and comments. Some take up to two days to appear.',
-    inputSchema: z.object({ account: z.string().describe('An account id from list_accounts'), limit: z.number().int().min(1).max(MAX_LISTED).default(10) }), annotations: reads,
+    inputSchema: z.object({ account: z.string().describe('The id of a connected social account'), limit: z.number().int().min(1).max(MAX_LISTED).default(10) }), annotations: reads,
   }, ({ account, limit }) => answer(async () => {
     const posts = await social.numbers(userId, account, limit);
     const lines = posts.map((p) => `${p.at ?? ''} “${short(p.caption)}” ${p.url}\n  ${Object.entries(p.metrics).map(([name, n]) => `${name} ${n}`).join(', ') || 'no numbers yet'}`);

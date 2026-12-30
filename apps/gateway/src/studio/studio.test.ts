@@ -220,7 +220,7 @@ describe('making', () => {
   it('says how much is missing when credits run short, without asking the safety check', async () => {
     const { studio, guard } = setup();
     user = 'user_broke';
-    await expect(studio.start(user, { kind: 'image', prompt: 'x' })).rejects.toThrow(/7 credits and there are 0 left.*app\.test\/studio\/credits/);
+    await expect(studio.start(user, { kind: 'image', prompt: 'x' })).rejects.toThrow(/7 credits and there are 0 left.*in your Libertino account/);
     await expect(studio.start(user, { kind: 'edit', clips: [{ id: 'x' }] })).rejects.toThrow(OrderProblem);
     expect(guard.checks).toHaveLength(0);
   });
@@ -302,7 +302,7 @@ describe('files people bring', () => {
   });
   it('opens after a first top-up', async () => {
     const { studio } = setup();
-    await expect(studio.upload('user_new', files.picture)).rejects.toThrow('first top-up');
+    await expect(studio.upload('user_new', files.picture)).rejects.toThrow('once credits have been added');
   });
 });
 

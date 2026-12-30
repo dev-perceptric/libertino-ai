@@ -84,7 +84,7 @@ describe('plans', () => {
 
 describe('accounts', () => {
   it('need a plan, and Post for Me is told only a random reference', async () => {
-    await expect(social.connect(USER, { network: 'instagram' })).rejects.toThrow('from $29 a month');
+    await expect(social.connect(USER, { network: 'instagram' })).rejects.toThrow('Creator and Agency plans');
     await subscribe('creator');
     expect(await social.connect(USER, { network: 'instagram' })).toBe('https://sign-in.example/instagram');
     const { body } = pfm.sent.at(-1)!;
@@ -337,23 +337,51 @@ describe('the page and Stripe', () => {
 });
 
 describe('from a chat', () => {
-  const connect = async (withSocial: Social | null) => {
+  const connect = async (withSocial: Social | null, at = '/mcp') => {
     const app = makeTestApp({ config, social: withSocial, studio: { info: async () => ({ credits: 0 }), models: async () => [] } as unknown as Studio, safety: fakeSafety(), connectAuth: { verify: async () => ({ userId: USER }) } });
     const client = new Client({ name: 'test', version: '1' });
-    await client.connect(new StreamableHTTPClientTransport(new URL('https://api.test/mcp'), {
+    await client.connect(new StreamableHTTPClientTransport(new URL(`https://api.test${at}`), {
       fetch: ((url: string | URL, init?: RequestInit) => app.request(String(url), init)) as typeof fetch, requestInit: { headers: { Authorization: 'Bearer t' } },
     }));
     return client;
   };
   const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => ((await client.callTool({ name, arguments: args })).content as { text: string }[])[0].text;
 
+  it('posts from the connection in Claude’s directory too', async () => {
+    const client = await connect(social, '/mcp/social');
+    expect(client.getInstructions()).toContain('wait for a clear yes');
+    const { tools } = await client.listTools();
+    const names = tools.map((t) => t.name);
+    // What Libertino confirms on the directory's form: descriptions don't steer the model or point to other tools.
+    for (const tool of tools) {
+      const said = JSON.stringify([tool.description, tool.inputSchema]);
+      for (const other of names) if (other !== 'listen') expect(said, tool.name).not.toContain(other);
+      expect(said, tool.name).not.toMatch(/list_models|other tools|only after|before you|first ask|you must|always show|never /i);
+    }
+    for (const name of ['list_accounts', 'post_to_social', 'list_posts', 'cancel_post', 'see_numbers']) expect(names).toContain(name);
+    await subscribe('creator');
+    const x = await join('x');
+    expect(await call(client, 'post_to_social', { caption: 'Hello', accounts: [x] })).toContain('On its way to X (cafe)');
+    await client.close();
+  });
+
   it('lists, posts, looks and cancels', async () => {
     const client = await connect(social);
     expect(client.getInstructions()).toContain('wait for a clear yes');
-    expect(await call(client, 'list_accounts')).toContain('https://app.test/studio/social');
+    const without = await call(client, 'list_accounts');
+    expect(without).toContain('Creator and Agency plans');
+    // ChatGPT's directory allows no prices or payment links for plans.
+    expect(without).not.toMatch(/https?:|\$\d/);
+    const { tools } = await client.listTools();
+    for (const { name, annotations } of tools) {
+      for (const label of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) expect(annotations?.[label], `${name} ${label}`).toBeTypeOf('boolean');
+    }
+    expect(tools.find((t) => t.name === 'post_to_social')?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
     await subscribe('creator');
     const x = await join('x');
-    expect(await call(client, 'list_accounts')).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);
+    const listed = await call(client, 'list_accounts');
+    expect(listed).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);
+    expect(listed).not.toMatch(/https?:/);
     const answer = await call(client, 'post_to_social', { caption: 'Tomorrow', accounts: [x], at: later(1).toISOString() });
     expect(answer).toContain('Scheduled for');
     const id = /id is ([\w-]+),/.exec(answer)![1];

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export type LegalDoc = 'privacy' | 'terms' | 'rules';
+export type LegalDoc = 'privacy' | 'terms' | 'rules' | 'support';
 
 export const readLegal = async (doc: LegalDoc): Promise<string> => {
   'use cache';

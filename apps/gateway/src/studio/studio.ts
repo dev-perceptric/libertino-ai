@@ -432,7 +432,8 @@ export const createStudio = (deps: StudioDeps): Studio => {
     }
   };
 
-  const topUp = () => `Credits can be added at ${deps.appUrl}/studio/credits, from $5.`;
+  // Chats show these words, and ChatGPT's directory allows no selling of credits and no link to a checkout.
+  const tooFew = 'Something smaller or cheaper may fit. Credits are looked after in your Libertino account.';
 
   // ---- Making ----
 
@@ -476,12 +477,12 @@ export const createStudio = (deps: StudioDeps): Studio => {
     if (started.ok) return started;
     throw new OrderProblem(started.reason === 'too_many'
       ? `${MAX_WORKING} creations are already being made. Please wait for one to finish.`
-      : `This takes ${plan.credits} credits and there are ${started.credits} left. ${topUp()}`);
+      : `This takes ${plan.credits} credits and there are ${started.credits} left. ${tooFew}`);
   };
 
   // Files people bring in cost disk space, so they come after a first purchase.
   const needsPurchase = async (userId: string) => {
-    if (!(await store.hasPaid(userId))) throw new OrderProblem(`This opens up after a first top-up. ${topUp()}`);
+    if (!(await store.hasPaid(userId))) throw new OrderProblem(`This opens up once credits have been added to your Libertino account.`);
   };
 
   const friendly = async <T>(work: () => Promise<T>): Promise<T> => {
@@ -524,7 +525,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
       const plan = await planOf(userId, order);
       if (plan.ownServer) await needsPurchase(userId);
       const balance = await store.balance(userId);
-      if (balance < plan.credits) throw new OrderProblem(`This takes ${plan.credits} credits and there are ${balance} left. ${topUp()}`);
+      if (balance < plan.credits) throw new OrderProblem(`This takes ${plan.credits} credits and there are ${balance} left. ${tooFew}`);
       for (const words of plan.words) if (words.trim()) await check(words);
       const started = await begin(userId, plan);
       run(started.id, plan.source === 'model', () => plan.work(started.id));
@@ -578,7 +579,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
       const { model, source, credits } = await listening(userId, id, o);
       // The words are the answer and are never stored, so there is no creation here, only the charge.
       const charge = await store.charge(userId, credits);
-      if (!charge.ok) throw new OrderProblem(`This takes ${credits} credits and there are ${charge.credits} left. ${topUp()}`);
+      if (!charge.ok) throw new OrderProblem(`This takes ${credits} credits and there are ${charge.credits} left. ${tooFew}`);
       try {
         const heard = await hearWith(model)(source.path, o.language);
         return { text: heard.text, words: heard.words, credits, creditsLeft: charge.credits };

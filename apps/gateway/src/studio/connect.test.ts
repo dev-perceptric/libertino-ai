@@ -87,9 +87,9 @@ const stripe = (event: unknown) => {
 const paid = async (dollars: number, more = {}) =>
   stripe({ id: 'evt_1', type: 'checkout.session.completed', created: 1, data: { object: { mode: 'payment', payment_status: 'paid', currency: 'usd', amount_subtotal: dollars * 100, client_reference_id: await checkoutId(), ...more } } });
 
-const connect = async () => {
+const connect = async (at = '/mcp') => {
   const client = new Client({ name: 'test', version: '1' });
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${API}/mcp`), {
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${API}${at}`), {
     fetch: ((url: string | URL, init?: RequestInit) => app.request(String(url), init)) as typeof fetch,
     requestInit: { headers: { Authorization: `Bearer ${CONNECT_TOKEN}` } },
   }));
@@ -174,6 +174,27 @@ describe('using it from a chat', () => {
     await client.close();
   });
 
+  it('gives every tool a title and all three safety labels', async () => {
+    const client = await connect();
+    const { tools } = await client.listTools();
+    for (const { name, title, annotations } of tools) {
+      expect(title, name).toBeTruthy();
+      for (const label of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) expect(annotations?.[label], `${name} ${label}`).toBeTypeOf('boolean');
+    }
+    await client.close();
+  });
+
+  it('never sends anyone in a chat to a payment page', async () => {
+    const client = await connect();
+    await db.sql`update credit_balances set credits = 1`;
+    const short = await call(client, 'make_video', { prompt: 'waves', seconds: 8 });
+    expect(short).toMatchObject({ isError: true });
+    expect(short.content[0].text).toContain('there are 1 left');
+    const said = [client.getInstructions(), JSON.stringify(await client.listTools()), short.content[0].text, (await call(client, 'get_balance')).content[0].text].join('\n');
+    expect(said).not.toMatch(/studio\/credits|from \$\d|\$\d+ a month/);
+    await client.close();
+  });
+
   it('finds models and prices', async () => {
     const client = await connect();
     expect((await call(client, 'list_models', { kind: 'video', search: 'veo' })).content[0].text).toContain('google/veo-3.1-lite');
@@ -224,6 +245,59 @@ describe('using it from a chat', () => {
   });
 });
 
+// Claude's directory takes no tool that makes pictures, video or audio with AI, so its listing has an address of its own.
+describe('the connection in Claude’s directory', () => {
+  const AT = '/mcp/social';
+  beforeEach(async () => {
+    await buy(10);
+    await paid(10);
+  });
+
+  it('has its own sign-in details', async () => {
+    const refused = await app.request(AT, { method: 'POST', body: '{}' });
+    expect(refused.status).toBe(401);
+    const where = /resource_metadata="([^"]+)"/.exec(refused.headers.get('www-authenticate') ?? '')?.[1] ?? '';
+    expect(where).toBe(`${API}/.well-known/oauth-protected-resource/mcp/social`);
+    expect(await (await app.request(new URL(where).pathname)).json()).toMatchObject({ resource: `${API}${AT}`, authorization_servers: ['https://clerk.test'] });
+  });
+
+  it('makes nothing with AI, and never mentions that it could', async () => {
+    const client = await connect(AT);
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(['check_creation', 'edit_video', 'get_balance', 'import_file', 'list_creations', 'listen', 'take_frame']);
+    for (const { name, title, annotations } of tools) {
+      expect(title, name).toBeTruthy();
+      for (const label of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) expect(annotations?.[label], `${name} ${label}`).toBeTypeOf('boolean');
+    }
+    expect(client.getServerCapabilities()?.prompts).toBeUndefined();
+    const said = `${client.getInstructions()}\n${JSON.stringify(tools)}`;
+    expect(said).not.toMatch(/make_|change_video|list_models|check_price|get_recipe|AI model|https:\/\/api\.test\/mcp/);
+    expect(await call(client, 'make_image', { prompt: 'a lighthouse' }).then((r) => r.isError, () => true)).toBe(true);
+    await client.close();
+  });
+
+  it('edits the person’s own files', async () => {
+    const client = await connect(AT);
+    const [picture] = (await call(client, 'import_file', { url: 'https://files.example/a' })).structuredContent!.creations;
+    const film = await call(client, 'edit_video', { clips: [{ id: picture.id, seconds: 1 }], shape: '9:16', size: '720p' });
+    expect(film.structuredContent!.creations[0]).toMatchObject({ kind: 'video', status: 'done', width: 720, height: 1280, credits: 0 });
+    const frame = await call(client, 'take_frame', { video: film.structuredContent!.creations[0].id });
+    expect(frame.structuredContent!.creations[0]).toMatchObject({ kind: 'image', status: 'done' });
+    expect((await call(client, 'list_creations')).structuredContent!.creations).toHaveLength(3);
+    await client.close();
+  });
+
+  it('doesn’t point to a tool it doesn’t have', async () => {
+    const client = await connect(AT);
+    await db.sql`update credit_balances set credits = 0`;
+    const clip = (await (await ask('/v1/studio/upload', { method: 'POST', body: new Uint8Array(files.video) })).json()) as Creation;
+    const heard = await call(client, 'listen', { id: clip.id, model: 'nobody/nothing' });
+    expect(heard.isError).toBe(true);
+    expect(heard.content[0].text).not.toMatch(/list_models|cheaper model/);
+    await client.close();
+  });
+});
+
 describe('credits', () => {
   it('come with their history, a page at a time', async () => {
     expect(await (await ask('/v1/studio/credits')).json()).toEqual({ lines: [], next: null, used: [] });
@@ -263,7 +337,7 @@ describe('the gallery', () => {
   });
   it('says why an upload didn’t work', async () => {
     const answer = await ask('/v1/studio/upload', { method: 'POST', body: 'hello' });
-    expect([answer.status, ((await answer.json()) as { message: string }).message]).toEqual([422, expect.stringContaining('first top-up')]);
+    expect([answer.status, ((await answer.json()) as { message: string }).message]).toEqual([422, expect.stringContaining('once credits have been added')]);
   });
   it('is closed until the server has its key', async () => {
     const closed = makeTestApp();
