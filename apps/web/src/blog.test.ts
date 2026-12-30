@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import nextConfig from '../next.config';
-import { allPosts, blogPage, hasPicture, livePosts, parsePost, sitemap, toolIn, TOOLS } from './lib/blog';
+import { allPosts, blogPage, hasPicture, livePosts, parsePost, toolIn, TOOLS } from './lib/blog';
+import { sitemap } from './lib/sitemap';
 import { APP_URL, SITE_URL } from './lib/addresses';
 
 const posts = allPosts();

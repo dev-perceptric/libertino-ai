@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { sitemap } from '@/lib/blog';
+import { sitemap } from '@/lib/sitemap';
 
 export const GET = async (): Promise<Response> => {
   await connection();

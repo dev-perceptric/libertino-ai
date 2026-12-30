@@ -271,4 +271,4 @@ ${footer('/')}
 </html>
 `);
 
-export const renderBlogCss = () => `/* Built by homepage/build.mjs from page.css and blog.css. */\n${css()}\n${readFileSync(new URL('blog.css', import.meta.url), 'utf8').trim()}\n`;
+export const renderBlogCss = () => `/* Built by homepage/build.mjs from page.css, blog.css and guides.css. */\n${css()}\n${['blog.css', 'guides.css'].map((name) => readFileSync(new URL(name, import.meta.url), 'utf8').trim()).join('\n')}\n`;

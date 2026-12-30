@@ -1,4 +1,4 @@
-/* Built by homepage/build.mjs from page.css and blog.css. */
+/* Built by homepage/build.mjs from page.css, blog.css and guides.css. */
 @font-face{font-family:'Host Grotesk';font-weight:300 800;font-display:swap;src:url(/fonts/host-grotesk.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:100 900;font-display:swap;src:url(/fonts/inter.woff2) format('woff2')}
 :root{
@@ -550,3 +550,35 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 @media (hover:hover) and (pointer:fine){.posts a:hover h2,.next a:hover h3,.jump a:hover{color:var(--red)}.sorts button:hover{background:var(--sand)}}
 @media (max-width:1000px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}.post,.post-top{grid-template-columns:minmax(0,1fr)}.post-top img{height:auto}.post-top>div{order:1}.jump{position:static;max-height:none;padding:28px var(--side);border-bottom:1px solid var(--line)}.article{max-width:none;padding-inline:var(--side);border:0}.article>*{max-width:740px}.article>.wide{max-width:none}}
 @media (max-width:640px){.sites{grid-template-columns:minmax(0,1fr)}.promo{flex-direction:column;align-items:flex-start}.posts,.next{grid-template-columns:minmax(0,1fr)}.next a+a{border-left:0;border-top:1px solid var(--line)}.sorts{padding:0}.sorts button{flex:1 0 auto;padding:0 9px;font-size:14px;white-space:nowrap}.sorts button:first-child{border-left:0}.sorts label{flex-basis:100%;border-top:1px solid var(--line)}.sorts input{min-height:52px}.article{font-size:17px}}
+/* The guide pages: examples, jobs, tools, tests and new models. */
+.guide-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.guide-top.alone{grid-template-columns:minmax(0,1fr)}
+.guide-top>div{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:clamp(32px,4.4vw,72px) var(--side)}
+.guide-top nav{display:flex;gap:8px;font-size:14px;color:var(--muted)}
+.guide-top nav a{text-decoration:underline;text-underline-offset:3px}
+.guide-top h1{font-size:clamp(34px,4.2vw,62px);line-height:1.06}
+.guide-top p{max-width:34em;font-size:clamp(17px,1.4vw,20px);color:var(--soft)}
+.guide-top .guide-price{font-size:16px;color:var(--muted)}
+.guide-top .guide-price b{font-weight:500;color:var(--ink)}
+.guide-top .btn{background:var(--yellow);color:var(--ink)}
+.guide-top figure{display:grid;place-items:center;margin:0;padding:clamp(20px,3vw,48px) var(--side);background:var(--sand)}
+.guide-top figure :is(img,video){display:block;width:auto;max-width:100%;height:auto;max-height:min(720px,78svh);border-radius:6px}
+.article.guide{margin-inline:auto;border-left:0}
+.shot{margin-inline:0}
+.shot :is(img,video){display:block;width:auto;max-width:100%;height:auto;max-height:640px;border-radius:6px}
+.shot.start :is(img,video){max-height:360px}
+.shot figcaption{margin-top:8px;font-size:14px;line-height:1.4;color:var(--muted)}
+.prompt{border:1px solid var(--line);border-radius:6px;background:var(--sand)}
+.article .prompt pre{padding:18px 20px 6px;background:none;color:var(--ink);font:400 16px/1.55 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt .btn{margin:8px 20px 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.article .cards a{color:var(--ink);text-decoration:none}
+.cards img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px}
+.article .cards h3{margin:12px 0 4px;font-size:18px;line-height:1.25}
+.cards small{font-size:14px;color:var(--muted)}
+.posts.guides img{aspect-ratio:4/5;object-fit:cover}
+.wave{display:block;width:100%;height:auto;background:var(--sand);fill:var(--ink)}
+.posts.guides .wave{margin:0;opacity:1}
+.article .cards .wave{margin:0;border-radius:6px}
+@media (hover:hover) and (pointer:fine){.cards a:hover h3{text-decoration:underline;text-underline-offset:3px}}
+@media (max-width:1000px){.guide-top{grid-template-columns:minmax(0,1fr)}.article.guide>*{max-width:none}}

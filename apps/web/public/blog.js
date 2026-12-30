@@ -22,3 +22,10 @@ if (search) {
     show();
   });
 }
+
+// Copies a prompt exactly as it was written.
+for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', async () => {
+  const words = button.parentElement.querySelector('pre').textContent;
+  try { await navigator.clipboard.writeText(words); button.textContent = 'Copied'; } catch { button.textContent = 'Please copy it by hand'; }
+  setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
+});
