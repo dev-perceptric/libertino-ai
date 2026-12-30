@@ -156,6 +156,9 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get(RESOURCE_METADATA_PATH, metadata);
   app.get(`${RESOURCE_METADATA_PATH}/mcp`, metadata);
   app.all('/mcp', createMcpRoute(deps));
+  // The one listed in Claude's directory, without the tools that make things with AI.
+  app.get(`${RESOURCE_METADATA_PATH}/mcp/social`, createMetadataRoute(deps, 'social'));
+  app.all('/mcp/social', createMcpRoute(deps, 'social'));
 
   // Sealed chat. The status and the proofs are public; anything that costs money needs a login.
   const tooBig = (maxSize: number) => bodyLimit({ maxSize, onError: (c) => c.json({ error: 'invalid_request' }, 413) });

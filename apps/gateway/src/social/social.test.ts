@@ -337,15 +337,26 @@ describe('the page and Stripe', () => {
 });
 
 describe('from a chat', () => {
-  const connect = async (withSocial: Social | null) => {
+  const connect = async (withSocial: Social | null, at = '/mcp') => {
     const app = makeTestApp({ config, social: withSocial, studio: { info: async () => ({ credits: 0 }), models: async () => [] } as unknown as Studio, safety: fakeSafety(), connectAuth: { verify: async () => ({ userId: USER }) } });
     const client = new Client({ name: 'test', version: '1' });
-    await client.connect(new StreamableHTTPClientTransport(new URL('https://api.test/mcp'), {
+    await client.connect(new StreamableHTTPClientTransport(new URL(`https://api.test${at}`), {
       fetch: ((url: string | URL, init?: RequestInit) => app.request(String(url), init)) as typeof fetch, requestInit: { headers: { Authorization: 'Bearer t' } },
     }));
     return client;
   };
   const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => ((await client.callTool({ name, arguments: args })).content as { text: string }[])[0].text;
+
+  it('posts from the connection in Claude’s directory too', async () => {
+    const client = await connect(social, '/mcp/social');
+    expect(client.getInstructions()).toContain('wait for a clear yes');
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    for (const name of ['list_accounts', 'post_to_social', 'list_posts', 'cancel_post', 'see_numbers']) expect(names).toContain(name);
+    await subscribe('creator');
+    const x = await join('x');
+    expect(await call(client, 'post_to_social', { caption: 'Hello', accounts: [x] })).toContain('On its way to X (cafe)');
+    await client.close();
+  });
 
   it('lists, posts, looks and cancels', async () => {
     const client = await connect(social);

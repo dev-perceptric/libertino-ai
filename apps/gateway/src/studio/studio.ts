@@ -433,7 +433,7 @@ export const createStudio = (deps: StudioDeps): Studio => {
   };
 
   // Chats show these words, and ChatGPT's directory allows no selling of credits and no link to a checkout.
-  const tooFew = 'Something smaller or a cheaper model may fit. Credits are looked after in your Libertino account.';
+  const tooFew = 'Something smaller or cheaper may fit. Credits are looked after in your Libertino account.';
 
   // ---- Making ----
 
