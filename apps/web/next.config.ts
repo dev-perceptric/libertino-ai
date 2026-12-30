@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
     ...['isSuccess', 'plan'].map((key) => ({ source: '/studio', has: [...onApp, { type: 'query' as const, key }], destination: SOCIAL_PATH, permanent: false })),
     { source: '/login', missing: onApp, destination: `${APP_URL}/login`, permanent: false },
     { source: '/home.html', has: onApp, destination: `${SITE_URL}/`, permanent: false },
-    { source: '/:page(privacy|terms|rules)', has: onApp, destination: `${SITE_URL}/:page`, permanent: false },
+    { source: '/:page(privacy|terms|rules|support)', has: onApp, destination: `${SITE_URL}/:page`, permanent: false },
     { source: '/blog/:path*', has: onApp, destination: `${SITE_URL}/blog/:path*`, permanent: false },
   ],
   // Only the chat may open the page that hands over old chats.

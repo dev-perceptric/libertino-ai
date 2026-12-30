@@ -51,7 +51,7 @@ function Studio({ account, children }: { account: SignedIn; children: ReactNode 
         <a href={`${SITE_URL}/privacy`}>Privacy</a>
         <a href={`${SITE_URL}/terms`}>Terms</a>
         <a href={`${SITE_URL}/rules`}>Rules</a>
-        <a href="mailto:support@libertino.chat">support@libertino.chat</a>
+        <a href={`${SITE_URL}/support`}>Support</a>
       </footer>
       <AgeGate />
     </div>

@@ -30,6 +30,7 @@ const INSTRUCTIONS = [
   'For an ad, a short film, product photos, a talking presenter or a narrated story, read get_recipe first.',
   'Longer videos are several clips joined with edit_video. Editing is free, and captions written by ear cost about a credit a minute.',
   'If something fails, its credits have already gone back. Say so, and offer another model or wording.',
+  'Credits and plans are looked after in the person’s own Libertino account, outside this chat. If there aren’t enough credits, say so kindly and offer something that costs less. Don’t sell anything or link to a payment page.',
   'Use friendly, plain words with the person. Give them the link to what was made.',
 ].join('\n');
 
@@ -112,7 +113,8 @@ const creationShape = z.object({
 const creationsOutput = { creations: z.array(creationShape), creditsLeft: z.number().optional() };
 
 const CARD = { ui: { resourceUri: VIEWER_URI }, 'ui/resourceUri': VIEWER_URI, 'openai/outputTemplate': VIEWER_URI };
-const READS = { readOnlyHint: true, openWorldHint: false };
+// Every tool answers all three questions, because the app directories turn down one that leaves an answer out.
+const READS = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const MAKES = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 
 const day = (iso: string): string => iso.slice(0, 10);
@@ -322,11 +324,11 @@ export const buildServer = (studio: Studio, userId: string, apiUrl: string, soci
 
   server.registerTool('get_balance', {
     title: 'See your credits',
-    description: 'Says how many credits are left and where to add more. One credit is one US cent.',
+    description: 'Says how many credits are left. One credit is one US cent.',
     inputSchema: z.object({}), annotations: READS,
   }, () => answer(async () => {
     const { credits: balance } = await studio.info(userId);
-    return say(`${balance} credits left ($${(balance / 100).toFixed(2)}). More can be added from $5 at app.libertino.chat/studio/credits.`);
+    return say(`${balance} credits left ($${(balance / 100).toFixed(2)}). They’re looked after in the person’s Libertino account.`);
   }));
 
   server.registerTool('get_recipe', {

@@ -84,7 +84,7 @@ describe('plans', () => {
 
 describe('accounts', () => {
   it('need a plan, and Post for Me is told only a random reference', async () => {
-    await expect(social.connect(USER, { network: 'instagram' })).rejects.toThrow('from $29 a month');
+    await expect(social.connect(USER, { network: 'instagram' })).rejects.toThrow('Creator and Agency plans');
     await subscribe('creator');
     expect(await social.connect(USER, { network: 'instagram' })).toBe('https://sign-in.example/instagram');
     const { body } = pfm.sent.at(-1)!;
@@ -350,10 +350,20 @@ describe('from a chat', () => {
   it('lists, posts, looks and cancels', async () => {
     const client = await connect(social);
     expect(client.getInstructions()).toContain('wait for a clear yes');
-    expect(await call(client, 'list_accounts')).toContain('https://app.test/studio/social');
+    const without = await call(client, 'list_accounts');
+    expect(without).toContain('Creator and Agency plans');
+    // ChatGPT's directory allows no prices or payment links for plans.
+    expect(without).not.toMatch(/https?:|\$\d/);
+    const { tools } = await client.listTools();
+    for (const { name, annotations } of tools) {
+      for (const label of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) expect(annotations?.[label], `${name} ${label}`).toBeTypeOf('boolean');
+    }
+    expect(tools.find((t) => t.name === 'post_to_social')?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
     await subscribe('creator');
     const x = await join('x');
-    expect(await call(client, 'list_accounts')).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);
+    const listed = await call(client, 'list_accounts');
+    expect(listed).toContain(`${x}: X (cafe)\n1 of 5 accounts and 0 of 500 posts`);
+    expect(listed).not.toMatch(/https?:/);
     const answer = await call(client, 'post_to_social', { caption: 'Tomorrow', accounts: [x], at: later(1).toISOString() });
     expect(answer).toContain('Scheduled for');
     const id = /id is ([\w-]+),/.exec(answer)![1];

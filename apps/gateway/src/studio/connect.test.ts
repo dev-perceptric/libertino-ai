@@ -174,6 +174,27 @@ describe('using it from a chat', () => {
     await client.close();
   });
 
+  it('gives every tool a title and all three safety labels', async () => {
+    const client = await connect();
+    const { tools } = await client.listTools();
+    for (const { name, title, annotations } of tools) {
+      expect(title, name).toBeTruthy();
+      for (const label of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) expect(annotations?.[label], `${name} ${label}`).toBeTypeOf('boolean');
+    }
+    await client.close();
+  });
+
+  it('never sends anyone in a chat to a payment page', async () => {
+    const client = await connect();
+    await db.sql`update credit_balances set credits = 1`;
+    const short = await call(client, 'make_video', { prompt: 'waves', seconds: 8 });
+    expect(short).toMatchObject({ isError: true });
+    expect(short.content[0].text).toContain('there are 1 left');
+    const said = [client.getInstructions(), JSON.stringify(await client.listTools()), short.content[0].text, (await call(client, 'get_balance')).content[0].text].join('\n');
+    expect(said).not.toMatch(/studio\/credits|from \$\d|\$\d+ a month/);
+    await client.close();
+  });
+
   it('finds models and prices', async () => {
     const client = await connect();
     expect((await call(client, 'list_models', { kind: 'video', search: 'veo' })).content[0].text).toContain('google/veo-3.1-lite');
@@ -263,7 +284,7 @@ describe('the gallery', () => {
   });
   it('says why an upload didn’t work', async () => {
     const answer = await ask('/v1/studio/upload', { method: 'POST', body: 'hello' });
-    expect([answer.status, ((await answer.json()) as { message: string }).message]).toEqual([422, expect.stringContaining('first top-up')]);
+    expect([answer.status, ((await answer.json()) as { message: string }).message]).toEqual([422, expect.stringContaining('once credits have been added')]);
   });
   it('is closed until the server has its key', async () => {
     const closed = makeTestApp();

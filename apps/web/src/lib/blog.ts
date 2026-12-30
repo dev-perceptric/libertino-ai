@@ -183,7 +183,7 @@ export const blogPage = (slug: string | null, now: number): string | undefined =
   return html;
 };
 
-const PAGES = ['/', '/privacy', '/terms', '/rules'];
+const PAGES = ['/', '/privacy', '/terms', '/rules', '/support'];
 export const sitemap = (now: number): string => {
   const live = livePosts(now);
   const line = (address: string, changed?: string) => `<url><loc>${SITE_URL}${address}</loc>${changed ? `<lastmod>${changed}</lastmod>` : ''}</url>`;

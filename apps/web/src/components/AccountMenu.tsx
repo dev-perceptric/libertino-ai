@@ -68,6 +68,7 @@ export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onW
             <a href={`${SITE_URL}/privacy`}>Privacy</a>
             <a href={`${SITE_URL}/terms`}>Terms</a>
             <a href={`${SITE_URL}/rules`}>Rules</a>
+            <a href={`${SITE_URL}/support`}>Support</a>
           </div>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onSignOut)}>
             <Pixel name="leave" />
