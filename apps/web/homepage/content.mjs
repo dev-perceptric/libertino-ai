@@ -99,7 +99,7 @@ export const PAID = ['Every model is included', 'You see each price before you s
 export const NETWORKS = [['Instagram', 'instagram'], ['TikTok', 'tiktok'], ['YouTube', 'youtube'], ['Facebook', 'facebook'], ['X', 'x'], ['Threads', 'threads'], ['LinkedIn', 'linkedin'], ['Pinterest', 'pinterest'], ['Bluesky', 'bluesky']];
 // The plans, by dollars a month. The numbers match packages/contracts/src/social.ts, which a test checks.
 export const TIERS = [
-  { id: 'basic', name: 'Basic', dollars: 0, about: 'Make anything, and pay as you go', points: [`All ${TOTAL} models and the video editor`, 'Credits from $5, only when you need them', 'Works in the chat you already use'] },
+  { id: 'basic', name: 'Basic', dollars: 0, about: 'Make anything, and pay as you go', points: [`All ${TOTAL} models and the video editor`, 'Credits from $5', 'Credits roll over to the next month', 'Works in the chat you already use'] },
   { id: 'creator', name: 'Creator', dollars: 29, about: 'Make it, then post it too', points: ['Everything in Basic', '5 connected social accounts', 'Post now or schedule, up to 500 posts a month', 'See how your posts are doing'] },
   { id: 'agency', name: 'Agency', dollars: 59, about: 'For many pages, or many clients', points: ['Everything in Creator', '30 connected social accounts', 'Up to 3,000 posts a month', 'More accounts for $3 a month each'] },
 ];
