@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
     { source: '/home.html', has: onApp, destination: `${SITE_URL}/`, permanent: false },
     { source: '/:page(privacy|terms|rules|support)', has: onApp, destination: `${SITE_URL}/:page`, permanent: false },
     ...['examples', 'for', 'tools', 'how-to', 'tests', 'models'].map((section) => ({ source: `/${section}/:path*`, has: onApp, destination: `${SITE_URL}/${section}/:path*`, permanent: false })),
+    { source: '/help/:path*', has: onApp, destination: `${SITE_URL}/help/:path*`, permanent: false },
     { source: '/blog/:path*', has: onApp, destination: `${SITE_URL}/blog/:path*`, permanent: false },
   ],
   // Only the chat may open the page that hands over old chats.

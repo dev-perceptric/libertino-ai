@@ -15,6 +15,8 @@ Please leave out passwords and card numbers. We never need them.
 
 You'll find the address and the steps for each app on the [connect page](https://app.libertino.chat/studio/connect). If the sign-in doesn't finish, try removing Libertino from the app and adding it again.
 
+If you edit and post videos from Claude, our [help page for Claude](/help/claude) goes through every step.
+
 ## A creation didn't work
 
 If something fails to finish, its credits go back to your balance on their own. You can then try again with other words or another model. Videos usually take a few minutes, so ask your chat to check on it before you start a new one.

@@ -67,5 +67,5 @@ Before submitting:
 1. Release this version, then add the address to Claude as a custom connector and run all 12 tools once.
 2. Make a test account with a posting plan, some credits, a connected social page and a few finished files.
 3. Take 3 to 5 PNG screenshots of the result card, at least 1000 pixels wide.
-4. Publish a help page for this connector. The form asks for a documentation link.
+4. The documentation link is https://libertino.chat/help/claude, and the setup guide for admins is https://libertino.chat/help/claude#for-admins. The page is `apps/web/content/help/claude.md`.
 5. Take the legal review note out of `apps/web/content/legal/privacy.md` once a lawyer has read the page.
