@@ -29,7 +29,7 @@ const script = () =>
 
 export const OUTPUTS = [
   { file: here('../public/home.js'), build: script },
-  { file: here('../public/home.html'), build: render },
+  { file: here('../content/home.html'), build: render },
   { file: here('../public/blog.css'), build: renderBlogCss },
   { file: here('../content/blog.html'), build: renderShell },
 ];

@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // The dev badge sits over the account button in the sidebar's bottom-left corner.
   devIndicators: false,
   transpilePackages: ['@libertino/contracts'],
-  // One server, two addresses. SITE_URL shows the static homepage in public/home.html, APP_URL shows the studio.
+  // One server, two addresses. SITE_URL shows the homepage, src/app/home.html, APP_URL shows the studio.
   rewrites: async () => ({
     beforeFiles: [
       { source: '/', has: onApp, destination: '/chat/agent' },

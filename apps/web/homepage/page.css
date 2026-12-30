@@ -33,8 +33,26 @@ h3{font-size:clamp(24px,2.2vw,32px);line-height:1.22;letter-spacing:-.01em}
 .go{transition:transform 200ms var(--out)}
 
 .bar{position:sticky;top:0;z-index:5;display:flex;height:48px;background:var(--page);border-bottom:1px solid var(--line);font:500 16px var(--head)}
-.bar a{display:flex;align-items:center;padding:0 16px;white-space:nowrap;border-right:1px solid var(--line);transition:background-color 160ms ease}
+.bar a,.bar summary{display:flex;align-items:center;padding:0 16px;white-space:nowrap;border-right:1px solid var(--line);transition:background-color 160ms ease}
 .bar nav{display:flex;margin-right:auto}
+.bar .open,.bar nav .late{display:none}
+/* The menus. Each opens a sheet across the page, ruled into columns like the footer. */
+.bar details{border:0}.bar details::details-content{height:auto;opacity:1;overflow:visible;transition:none}
+.bar summary{gap:8px;min-height:0;height:100%;font:inherit}
+.bar summary .px{width:12px;height:auto;transition:transform 160ms var(--out)}
+.bar [open]>summary{background:var(--sand)}.bar [open]>summary .px{transform:scaleY(-1)}
+.panel{position:absolute;inset:100% 0 auto;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));max-height:calc(100svh - 48px);overflow-y:auto;overscroll-behavior:contain;background:var(--page);border-block:1px solid var(--line)}
+.panel.jobs,.panel.shown{--n:4}
+.panel .col{padding:22px 0 26px;border-right:1px solid var(--line)}.panel .col:nth-last-child(2){border-right:0}
+.panel b{display:block;padding:0 var(--side) 8px;font:400 15px var(--sans);color:var(--muted)}
+.panel a{padding:7px var(--side);border:0;text-decoration:none;white-space:normal}
+.panel .col a{display:block;line-height:1.35}
+.panel small{display:block;font:400 14px/1.4 var(--sans);color:var(--muted)}
+.panel .more{grid-column:1/-1;display:flex;flex-wrap:wrap;max-width:none;padding:0;border-top:1px solid var(--line);font-size:16px;color:var(--ink)}
+.panel .more a{display:block;min-height:52px;align-content:center;border-right:1px solid var(--line)}
+.shot-card{display:block}.shot-card img{display:block;width:100%;height:auto;object-fit:cover}
+.bar .shot-card{display:block;padding:0;border-right:1px solid var(--line)}.bar .shot-card:nth-child(4){border:0}
+.bar .shot-card img{aspect-ratio:16/10;object-position:50% 22%}.shot-card span{display:block;padding:12px var(--side) 16px;line-height:1.35}
 .bar .name{gap:8px;font-size:21px;letter-spacing:-.02em}
 .bar .in{border-left:1px solid var(--line)}
 .bar .start{background:var(--ink);color:#fff;border:0}
@@ -195,6 +213,12 @@ canvas[data-scene]{display:block;width:100%;height:auto;image-rendering:pixelate
 .chats li{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;background:#fff;color:var(--ink);font:500 17px var(--head)}
 .side p{font-size:18px;color:#d6d7e2;text-wrap:pretty}
 .side .btn{background:#fff;color:var(--ink)}
+/* Real examples, under the drawn ones. */
+.real{border-top:1px solid var(--line)}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+.shots .shot-card{border-right:1px solid var(--line);font:500 17px var(--head)}.shots .shot-card:last-child{border-right:0}
+.shots img{aspect-ratio:4/5}
+.all{display:flex;flex-wrap:wrap;gap:12px;padding:clamp(24px,2.8vw,40px) var(--side)}
 .declare{background:var(--blue);color:#fff;border:0}
 .declare ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 var(--side);border:1px solid rgba(255,255,255,.28);border-width:1px 0 0 1px}
 .declare{padding-bottom:var(--air)}
@@ -346,7 +370,7 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
 .night h3{margin-top:22px}
 .night p{margin-top:auto;color:#d6d7e2}
 
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .cols nav{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(28px,3vw,44px) var(--side) 44px;border-right:1px solid var(--line)}
 .cols nav:last-child{border:0}
 .cols h3{margin-bottom:14px;font:400 16px var(--sans);color:var(--muted);letter-spacing:0}
@@ -360,7 +384,8 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .btn:hover{background:rgba(23,22,28,.11)}.btn.dark:hover,.bar .start:hover{background:#34323d}.side .btn:hover{background:#e8e8f0}.shout .btn:hover,.call .btn:hover{background:#ffc53d}
   .feel button:hover:not([aria-selected=true]){color:#8d8776}.face a:hover{background:#f3f0e6}.pop:hover canvas{transform:scale(1.04)}
   .btn:hover .go{transform:translateX(4px)}
-  .bar nav a:hover,.bar .in:hover,.bar .name:hover,summary:hover{background:var(--sand)}
+  .bar nav a:hover,.bar .open:hover,.bar .in:hover,.bar .name:hover,summary:hover{background:var(--sand)}
+  .panel .more a:hover,.panel .col a:hover,.shot-card:hover{background:var(--sand)}
   .ask:hover{border-color:var(--ink)}
   .index a:hover,.tablist button:hover{color:var(--ink)}
   .names li:hover,.makers button:hover,.amounts label:hover span{background:var(--sand)}.kinds button:hover{color:var(--ink)}
@@ -379,6 +404,8 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .shoot figure{animation:bob 4.6s ease-in-out infinite alternate}
   .shoot figure:nth-child(2){animation-delay:-1.4s}.shoot figure:nth-child(3){animation-delay:-2.7s}.shoot figure:nth-child(4){animation-delay:-3.8s}
   .sample>*{animation:rise 420ms var(--out) both}.sample>:nth-child(2){animation-delay:50ms}.sample>:nth-child(3){animation-delay:90ms}
+  .bar [open] .panel{animation:unfold 180ms var(--out)}
+  @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}}
   @keyframes drop{from{opacity:0;transform:translateY(-46px)}}
   @keyframes drift{from{transform:translate(0,0)}to{transform:translate(26px,-18px)}}
@@ -399,11 +426,21 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .tablist [aria-selected=true]::before{animation:none}.beams i,.star,.crowd .px,.loud .star{animation:none}
   summary .px,.index .px{transition:none}.wave i,.grid [style]{animation:none}.tracks .head{animation:none;transform:translateX(38%)}.who b{transition:none}.play i{animation:none;transform:scaleX(.4)}
 }
-/* The bar's links fit down to 1100, once these two leave. */
-@media (max-width:1240px){.bar nav a:nth-child(4),.bar nav a:nth-child(7){display:none}}
 @media (max-width:1100px){
   .makers{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .bar nav{display:none}.bar .name{margin-right:auto}
+  /* On a phone the menus stack in one sheet that scrolls, behind a button. */
+  .held{overflow:hidden}
+  .bar .name{margin-right:auto}
+  .bar .open{display:grid;place-items:center;width:52px;border-left:1px solid var(--line)}.bar .open .px+.px,.bar.on .open .px{display:none}.bar.on .open .px+.px{display:block}
+  .bar nav{display:none;position:absolute;inset:100% 0 auto;height:calc(100dvh - 47px);overflow-y:auto;overscroll-behavior:contain;background:var(--page)}
+  .bar.on nav{display:block}
+  .bar nav>a,.bar summary{justify-content:space-between;height:60px;padding:0 20px;border:0;border-bottom:1px solid var(--line);font-size:19px}
+  .panel{position:static;grid-template-columns:minmax(0,1fr);max-height:none;border-top:0}
+  .panel .col{padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .panel b,.panel a{padding-inline:20px}.panel .col a{padding-block:9px}
+  .panel.shown{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .shot-card:nth-child(2n){border-right:0}.shot-card span{padding-inline:20px}
+  .panel .more{border-top:0}.panel .more a{flex:1 0 50%;border-right:0}
+  .shots{grid-template-columns:repeat(2,minmax(0,1fr))}.shots .shot-card:nth-child(2n){border-right:0}.shots .shot-card:nth-child(n+3){border-top:1px solid var(--line)}
   .row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
   .row:nth-child(even) .words{order:0}
   .grid4,.declare ul,.names{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -456,11 +493,13 @@ details a,.small a,.lead-in a{text-decoration:underline;text-underline-offset:3p
   .night a,.night a:first-child{min-height:180px;border-inline:0}.night a+a{border-top:1px solid #30334d}
   .night>div{padding-inline:0}
   .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cols nav{padding-bottom:28px}.cols nav:nth-child(2){border-right:0}.cols nav:last-child{grid-column:1/-1;border-top:1px solid var(--line)}
+  .cols nav{padding-bottom:28px}.cols nav:nth-child(2n){border-right:0}.cols nav:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media (max-width:480px){
   .grid4,.declare ul{grid-template-columns:minmax(0,1fr)}
-  .bar .in{padding-inline:12px}
+  .bar .in,.bar .start{padding-inline:12px}.bar .open{width:46px}
 }
+/* The smallest phones keep "Log in" inside the menu. */
+@media (max-width:385px){.bar .in{display:none}.bar nav .late{display:flex}}
 @keyframes across{from{transform:scaleX(0)}}
 @media (max-width:360px){.limits tbody tr>:first-child{padding-left:16px}.limits tbody .logo{display:none}}

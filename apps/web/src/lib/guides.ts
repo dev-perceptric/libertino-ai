@@ -77,6 +77,12 @@ export const posterOf = (address: string): string => address.replace(/\.mp4$/, '
 const inFolder = (guide: Guide, name: string): string => (name.startsWith('/') ? name : `/guides/${guide.slug}/${name}`);
 const stillOf = (guide: Guide): string | null => (guide.result && /\.(webp|mp4)$/.test(guide.result) ? posterOf(inFolder(guide, guide.result)) : null);
 
+/** The picture that stands for a guide, with its size. Null for one that is only a sound. */
+export const shotOf = (guide: Guide): { src: string; width: number; height: number } | null => {
+  const src = stillOf(guide);
+  return src ? { src, ...sizeOf(src) } : null;
+};
+
 const media = (address: string, alt: string, first = false): string => {
   if (address.endsWith('.mp3')) return `<audio controls preload="none" src="${address}" aria-label="${esc(alt)}"></audio>`;
   const { width, height } = sizeOf(posterOf(address));

@@ -42,5 +42,6 @@ Examples, jobs, tools, how-to guides, model tests and new models are guide pages
 - A block that starts with three backticks and `prompt` gets a copy button. `## Cost` is a table with Part, Model, Tries and Credits, and the page adds up the total. `## FAQ` works as in a post.
 - Shrink media with `node scripts/guide-media.mjs <file> <address> <name>`, run in `apps/web`. It goes to `public/guides/<address>/`, and a video gets a poster.
 - Show real results only, count every try, and say what you'd fix. Say when a brand or a starting photo was made up. Use models Libertino has, and take the credits from its live prices.
+- The menus are in `homepage/menus.mjs`. A guide named there shows up by itself when it goes live, and every guide is in its section's list either way. Run `node homepage/build.mjs` after a change.
 - Each page needs something of its own, such as another prompt, result or answer. Reusing a picture is fine, and saves money. About 8 new pages a day is a good pace.
 - A minute of speech is 900 characters. Work out voice prices from that.

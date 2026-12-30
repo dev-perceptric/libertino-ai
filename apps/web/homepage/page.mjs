@@ -1,7 +1,8 @@
-// Turns content.mjs into the homepage's HTML. build.mjs writes it to public/home.html.
+// Turns content.mjs into the homepage's HTML. build.mjs writes it to content/home.html.
 import { readFileSync } from 'node:fs';
 import * as C from './content.mjs';
 import { hold, settle } from './lines.mjs';
+import { bar, footer, liveLink } from './menus.mjs';
 import { pixel } from './pixels.mjs';
 
 const css = () => readFileSync(new URL('page.css', import.meta.url), 'utf8').trim();
@@ -31,7 +32,7 @@ const SCENES = {
   evening: `<div class="card shot">${scene('evening', 176, 112)}<p>“Make it evening, and turn on the lights”</p></div>`,
 };
 const row = (r) => `<article class="row reveal" id="${r.id}">
-<div class="words"><h3>${r.title}</h3><p>${r.text}</p>${marked('check', r.points)}${r.guide ? `<p class="guide"><a href="${r.guide[0]}">${r.guide[1]}</a></p>` : ''}</div>
+<div class="words"><h3>${r.title}</h3><p>${r.text}</p>${marked('check', r.points)}${r.guide ? `<p class="guide">${liveLink(r.guide[0], '', r.guide[1])}</p>` : ''}</div>
 <div class="scene ${r.hue}" data-field="${r.hue}">${r.scene ? SCENES[r.scene] : `<div class="card stage" data-figure="${r.figure}"></div>`}</div>
 </article>`;
 
@@ -61,24 +62,6 @@ const FANS = ['fan', 'fist', 'flame', 'fist', 'fan', 'flame', 'fist'];
 
 const tier = (t) => `<div class="tier ${t.id}"><h3>${t.name}</h3><p class="for">${t.about}</p><p class="price">$${t.dollars}<span> a month</span></p>${go(t.dollars ? `${SIGN_UP}/social` : SIGN_UP, t.dollars ? `Choose ${t.name}` : 'Start with Basic', t.id === 'creator' ? 'dark' : '')}${marked('check', t.points)}</div>`;
 
-// The blog shares these. There, the homepage's sections are on another page, so home is "/".
-const bar = (home) => `<header class="bar">
-<a href="/" class="name">${pixel('mark', 2)}Libertino</a>
-<nav aria-label="Main"><a href="${home}#features">What you can make</a><a href="${home}#models">Models</a><a href="${home}#chat">In your chat</a><a href="${home}#examples">Examples</a><a href="${home}#how">How it works</a><a href="${home}#pricing">Pricing</a><a href="${home}#questions">Questions</a><a href="/blog">Blog</a></nav>
-<a href="/login?to=studio" class="in">Log in</a><a href="${SIGN_UP}" class="start">Start creating</a>
-</header>`;
-const footer = (home) => `<footer>
-<div class="cols">
-<nav aria-label="Product"><h3>Product</h3><a href="${home}#features">What you can make</a><a href="${home}#models">Models</a><a href="${home}#pricing">Pricing</a><a href="/login?to=studio">Log in</a></nav>
-<nav aria-label="Learn"><h3>Learn</h3><a href="${home}#how">How it works</a><a href="${home}#chat">In your chat</a><a href="${home}#examples">Examples</a><a href="${home}#questions">Questions</a><a href="/blog">Blog</a></nav>
-<nav aria-label="Company"><h3>Company</h3><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/rules">Rules</a><a href="/support">Support</a><a href="mailto:support@libertino.chat">support@libertino.chat</a></nav>
-</div>
-<div class="small">
-<p>Run by Perceptric LLC. For adults 18 and over.</p>
-</div>
-<div class="sign" aria-hidden="true">${pixel('rooster', 5, 'perch')}<b>Libertino</b></div>
-</footer>`;
-
 export const render = () => settle(`<!doctype html>
 <!-- Built by homepage/build.mjs. Change the files in homepage/, not this one. -->
 <html lang="en">
@@ -91,13 +74,14 @@ export const render = () => settle(`<!doctype html>
 <link rel="icon" href="/icon.svg?v=2">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/menu.js" defer></script>
 <script src="/home.js" defer></script>
 <style>
 ${css()}
 </style>
 </head>
 <body>
-${bar('')}
+${bar('', SIGN_UP)}
 
 <main>
 <div class="hero">
@@ -181,6 +165,9 @@ ${each(C.SAMPLES, sample)}
 </div>
 </div>
 <p class="fine">We drew the pixel pictures on this page ourselves, to show the idea. What you make will be real photos and videos in any style you like.</p>
+<div class="top real"><h3 class="h2">Real things we made</h3><p>Open one to copy the words we used and see what it cost.</p></div>
+<div class="shots"><!--shots:4--></div>
+<p class="all">${liveLink('/examples', '', `<span>See every example</span>${pixel('next', 2, 'go')}`, 'btn')}${liveLink('/tools', '', `<span>See every tool</span>${pixel('next', 2, 'go')}`, 'btn')}${liveLink('/for', '', `<span>Find your kind of work</span>${pixel('next', 2, 'go')}`, 'btn')}${liveLink('/how-to', '', `<span>Read the how-to guides</span>${pixel('next', 2, 'go')}`, 'btn')}</p>
 </section>
 
 <section id="how" class="sand">
@@ -258,10 +245,11 @@ export const renderShell = () => settle(`<!doctype html>
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/blog.css">
+<script src="/menu.js" defer></script>
 <script src="/blog.js" defer></script>
 </head>
 <body>
-${bar('/')}
+${bar('/', SIGN_UP)}
 <main>
 {{main}}
 <section class="try"><h2>Make it from the chat you already use</h2><p>Connect Libertino once, then ask for a picture, a video, a voice or a song. You can start with $5, and you see every price first.</p>${go(SIGN_UP, 'Start creating')}</section>
