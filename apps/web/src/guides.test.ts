@@ -8,6 +8,8 @@ import { sitemap } from './lib/sitemap';
 const guides = allGuides();
 const inOrder = guides.filter((guide) => guide.published).sort((a, b) => a.time - b.time);
 const first = inOrder[0]!, last = inOrder.at(-1)!;
+// Too many new pages in one day looks like spam to a search engine.
+const PAGES_PER_DAY = 13;
 const KB = 1024, MB = KB * KB;
 
 const TOP = ['title: A', 'desc: B', 'makes: picture', 'checked: 2026-12-30', 'published: 2026-12-30T09:00Z', 'alt: C', 'result: /guides/coffee-bag-morning-light/result.webp'];
@@ -87,8 +89,25 @@ it('every guide is whole once all are live, and names only pages that exist', ()
   expect(liveGuides(last.time)).toHaveLength(inOrder.length);
 });
 
+it('every link inside a guide goes to a page that exists', () => {
+  const known = new Set([...guides.map(pathOf), ...Object.keys(SECTIONS).map((section) => `/${section}`)]);
+  for (const guide of guides) {
+    for (const [, address] of guide.body.matchAll(/\]\((\/[^)#]+)/g)) if (!address!.startsWith('/blog')) expect(known, `${guide.slug} links to ${address}`).toContain(address);
+  }
+});
+
+it('no two guides share a title or a description', () => {
+  for (const pick of [(g: (typeof guides)[number]) => g.title, (g: (typeof guides)[number]) => g.description]) expect(new Set(guides.map(pick)).size).toBe(guides.length);
+});
+
+it('goes out a few at a time', () => {
+  const days = new Map<string, number>();
+  for (const guide of inOrder) { const day = guide.published!.slice(0, 10); days.set(day, (days.get(day) ?? 0) + 1); }
+  expect(Math.max(...days.values())).toBeLessThanOrEqual(PAGES_PER_DAY);
+});
+
 it('the lists load posters and never a video', () => {
-  expect(guidePage('examples', null, last.time)).not.toMatch(/<video|\.mp4/);
+  for (const section of Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]) expect(guidePage(section, null, last.time) ?? '', section).not.toMatch(/<video|\.mp4/);
 });
 
 it('keeps the pictures and videos small', () => {

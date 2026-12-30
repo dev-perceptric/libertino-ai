@@ -1,353 +1,354 @@
 # Guide pages to make
 
-248 pages in all. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
+249 pages in all, 119 written and 130 to go. The list for [the guide page plan](superpowers/plans/2026-12-30-guide-pages.md). Names are working titles. Leave a page out if its result is poor or a blog post already answers it.
 
-## Examples: 125 (`/examples`)
+## Examples: 126 (`/examples`)
 
 **Done (5)**
 
-- Coffee bag in morning light
-- Perfume ad from one photo
-- Sneaker ad
-- Layered burger
-- Coffee shop reel
+- [x] Coffee bag in morning light
+- [x] Perfume ad from one photo
+- [x] Sneaker ad
+- [x] Layered burger
+- [x] Coffee shop reel
 
 **Product photos (20)**
 
-- Candle on a stone shelf
-- Skincare bottle with a splash
-- Watch on dark velvet
-- Ceramic mug by a window
-- Soap with dried flowers
-- Headphones on a color backdrop
-- Sunglasses on sand
-- Lipstick with swatches
-- Plant pot in a bright room
-- Backpack on a trail
-- Jewelry on a marble dish
-- Tea tin with loose leaves
-- Water bottle in ice
-- Wooden toy on a play mat
-- Notebook on a tidy desk
-- Hot sauce with chilies
-- Protein tub in a gym
-- Handbag on a cafe chair
-- Dog treats with a happy dog
-- Five products in one style
+- [x] Candle on a stone shelf
+- [x] Skincare bottle with a splash
+- [x] Watch on dark velvet
+- [ ] Ceramic mug by a window
+- [ ] Soap with dried flowers
+- [x] Headphones on a color backdrop
+- [ ] Sunglasses on sand
+- [ ] Lipstick with swatches
+- [ ] Plant pot in a bright room
+- [ ] Backpack on a trail
+- [x] Jewelry on a marble dish
+- [ ] Tea tin with loose leaves
+- [ ] Water bottle in ice
+- [ ] Wooden toy on a play mat
+- [ ] Notebook on a tidy desk
+- [ ] Hot sauce with chilies
+- [x] Protein tub in a gym
+- [x] Handbag on a cafe chair
+- [x] Dog treats with a happy dog
+- [ ] Five products in one style
 
 **Video ads (20)**
 
-- Soda can with an ice burst
-- Blush with a liquid swirl
-- Watch with a light sweep
-- Sunscreen at the beach
-- Blender smoothie
-- Headphones in a noisy airport
-- Puffer jacket in snow
-- Scooter in the city
-- Face cleanser splash
-- Sofa in three rooms
-- Robot vacuum at work
-- Sports drink close-up
-- Running shoes at sunrise
-- Gift box unboxing
-- Candle at night
-- Matcha morning
-- Cleaning before and after
-- Three openings for one ad
-- Product that changes color
-- Gadget that comes apart
+- [ ] Soda can with an ice burst
+- [ ] Blush with a liquid swirl
+- [ ] Watch with a light sweep
+- [ ] Sunscreen at the beach
+- [ ] Blender smoothie
+- [ ] Headphones in a noisy airport
+- [ ] Puffer jacket in snow
+- [ ] Scooter in the city
+- [ ] Face cleanser splash
+- [ ] Sofa in three rooms
+- [ ] Robot vacuum at work
+- [ ] Sports drink close-up
+- [ ] Running shoes at sunrise
+- [ ] Gift box unboxing
+- [ ] Candle at night
+- [ ] Matcha morning
+- [ ] Cleaning before and after
+- [ ] Three openings for one ad
+- [ ] Product that changes color
+- [ ] Gadget that comes apart
 
 **Food and drink (12)**
 
-- Pizza cheese pull
-- Iced latte layers
-- Tiramisu slice
-- Croissant opening
-- Steaming ramen
-- Taco in layers
-- Fruit falling into water
-- Chocolate pour
-- Cake being decorated
-- Sushi platter
-- Salad from above
-- Cocktail pour
+- [x] Pizza cheese pull
+- [ ] Iced latte layers
+- [ ] Tiramisu slice
+- [x] Croissant opening
+- [x] Steaming ramen
+- [x] Taco in layers
+- [ ] Fruit falling into water
+- [ ] Chocolate pour
+- [ ] Cake being decorated
+- [ ] Sushi platter
+- [ ] Salad from above
+- [ ] Cocktail pour
 
-**Posters and graphics (12)**
+**Posters and graphics (13)**
 
-- Food poster
-- Luxury watch poster
-- Racing car poster
-- Concert poster
-- Big-word brand poster
-- Paper collage
-- Product facts graphic
-- Gadget parts poster
-- Menu page
-- Book cover
-- Album cover
-- Sale graphic
+- [ ] Food poster
+- [ ] Luxury watch poster
+- [ ] Racing car poster
+- [x] Concert poster
+- [ ] Big-word brand poster
+- [ ] Paper collage
+- [ ] Product facts graphic
+- [ ] Gadget parts poster
+- [x] Menu page
+- [x] Book cover
+- [x] Album cover
+- [ ] Sale graphic
+- [x] YouTube thumbnail
 
 **Characters and stories (16)**
 
-- One character in five scenes
-- Anime elf
-- Pixel hero
-- Knight at a volcano
-- Kitten adventure
-- Bedtime story
-- Short comedy scene
-- Rooftop chase
-- Moon colony
-- Zombie highway
-- Detective in the rain
-- The lost wallet
-- Haunted library
-- Train mystery
-- Paper city
-- A painting comes to life
+- [x] One character in five scenes
+- [ ] Anime elf
+- [ ] Pixel hero
+- [ ] Knight at a volcano
+- [ ] Kitten adventure
+- [x] Bedtime story
+- [ ] Short comedy scene
+- [ ] Rooftop chase
+- [ ] Moon colony
+- [ ] Zombie highway
+- [ ] Detective in the rain
+- [ ] The lost wallet
+- [ ] Haunted library
+- [ ] Train mystery
+- [ ] Paper city
+- [ ] A painting comes to life
 
 **Animation and effects (12)**
 
-- Stick figure story
-- Whiteboard explainer
-- Paper cut-outs
-- Pastel cartoon
-- Hand-drawn loop
-- Comic panels
-- Tiny model city
-- Logo in the clouds
-- Embroidered landmark
-- Glass letters
-- Four seasons in one shot
-- Photo to painting
+- [x] Stick figure story
+- [ ] Whiteboard explainer
+- [x] Paper cut-outs
+- [ ] Pastel cartoon
+- [ ] Hand-drawn loop
+- [ ] Comic panels
+- [ ] Tiny model city
+- [ ] Logo in the clouds
+- [ ] Embroidered landmark
+- [ ] Glass letters
+- [ ] Four seasons in one shot
+- [ ] Photo to painting
 
 **Presenters (8)**
 
-- Made-up product reviewer
-- Jacket try-on
-- Perfume review
-- App demo
-- Skincare routine
-- Unboxing with a presenter
-- Welcome video
-- A customer question, answered
+- [ ] Made-up product reviewer
+- [ ] Jacket try-on
+- [ ] Perfume review
+- [ ] App demo
+- [ ] Skincare routine
+- [ ] Unboxing with a presenter
+- [ ] Welcome video
+- [ ] A customer question, answered
 
 **Songs and voices (12)**
 
-- Acid jazz
-- Indie pop
-- Synthwave
-- Lullaby
-- Cafe piano
-- Trailer music
-- Choir
-- 1950s ballad
-- Birthday song
-- Podcast intro
-- Calm narrator
-- Whispered story
+- [ ] Acid jazz
+- [ ] Indie pop
+- [ ] Synthwave
+- [ ] Lullaby
+- [x] Cafe piano
+- [ ] Trailer music
+- [ ] Choir
+- [ ] 1950s ballad
+- [ ] Birthday song
+- [ ] Podcast intro
+- [ ] Calm narrator
+- [ ] Whispered story
 
 **Homes and travel (8)**
 
-- Empty room, furnished
-- Living room in three styles
-- House at dusk
-- Garden makeover
-- Hotel room
-- Travel vlog
-- City postcard
-- View from a train
+- [x] Empty room, furnished
+- [ ] Living room in three styles
+- [x] House at dusk
+- [ ] Garden makeover
+- [x] Hotel room
+- [ ] Travel vlog
+- [ ] City postcard
+- [ ] View from a train
 
 ## Jobs: 42 (`/for`)
 
 **Food (4)**
 
-- Restaurants
-- Cafes
-- Bakeries
-- Food trucks
+- [x] Restaurants
+- [x] Cafes
+- [x] Bakeries
+- [x] Food trucks
 
 **Online shops (6)**
 
-- Shopify
-- Etsy
-- Amazon listings
-- WooCommerce
-- Wix
-- Squarespace
+- [x] Shopify
+- [x] Etsy
+- [x] Amazon listings
+- [x] WooCommerce
+- [x] Wix
+- [x] Squarespace
 
 **Social media (4)**
 
-- TikTok
-- YouTube
-- Instagram
-- Social media managers
+- [x] TikTok
+- [x] YouTube
+- [x] Instagram
+- [x] Social media managers
 
 **Property and travel (5)**
 
-- Real estate agents
-- Home listings
-- Home stagers
-- Hotels
-- Travel creators
+- [x] Real estate agents
+- [x] Home listings
+- [x] Home stagers
+- [x] Hotels
+- [x] Travel creators
 
 **Books and music (7)**
 
-- Authors
-- Book trailers
-- Audiobooks
-- Musicians
-- Lyric videos
-- Album covers and Spotify Canvas
-- Podcasters
+- [x] Authors
+- [x] Book trailers
+- [x] Audiobooks
+- [x] Musicians
+- [x] Lyric videos
+- [x] Album covers and Spotify Canvas
+- [x] Podcasters
 
 **Film and teaching (4)**
 
-- Short dramas
-- Filmmakers
-- Teachers
-- Course makers
+- [x] Short dramas
+- [x] Filmmakers
+- [x] Teachers
+- [x] Course makers
 
 **Business (7)**
 
-- Marketing agencies
-- Freelancers
-- Startups
-- App makers
-- Local services
-- Event planners
-- Nonprofits
+- [x] Marketing agencies
+- [x] Freelancers
+- [x] Startups
+- [x] App makers
+- [x] Local services
+- [x] Event planners
+- [x] Nonprofits
 
 **Products (5)**
 
-- Fashion brands
-- Beauty brands
-- Jewelry makers
-- Pet brands
-- Gyms
+- [x] Fashion brands
+- [x] Beauty brands
+- [x] Jewelry makers
+- [x] Pet brands
+- [x] Gyms
 
 ## Tools: 26 (`/tools`)
 
 **Video (13)**
 
-- Video cost calculator
-- Text to video
-- Image to video
-- Video editor
-- Join clips
-- Resize for each platform
-- Add captions
-- Reels maker
-- Short film maker
-- Storyboard maker
-- Video upscaler
-- Change something in a video
-- Save a frame
+- [ ] Video cost calculator
+- [x] Text to video
+- [x] Image to video
+- [x] Video editor
+- [x] Join clips
+- [x] Resize for each platform
+- [x] Add captions
+- [x] Reels maker
+- [x] Short film maker
+- [x] Storyboard maker
+- [ ] Video upscaler
+- [ ] Change something in a video
+- [x] Save a frame
 
 **Ads and presenters (6)**
 
-- Ad maker
-- Ad variations
-- Product video maker
-- Talking presenter
-- Talking photo
-- Same character every time
+- [x] Ad maker
+- [x] Ad variations
+- [x] Product video maker
+- [ ] Talking presenter
+- [ ] Talking photo
+- [x] Same character every time
 
 **Pictures (2)**
 
-- Photo editor
-- Transparent backgrounds
+- [x] Photo editor
+- [x] Transparent backgrounds
 
 **Sound (3)**
 
-- Voiceover
-- Music maker
-- Video to text
+- [x] Voiceover
+- [x] Music maker
+- [x] Video to text
 
 **Posting (2)**
 
-- Post from your chat
-- Social calendar
+- [x] Post from your chat
+- [x] Social calendar
 
 ## How-to guides: 24 (`/how-to`)
 
 **Getting started (8)**
 
-- Connect Libertino to Claude
-- Connect Libertino to ChatGPT
-- How credits work
-- What happens when something fails
-- Can ChatGPT make videos?
-- Can Claude make videos?
-- What a 5, 10 or 15 second video costs
-- How to choose a video model
+- [x] Connect Libertino to Claude
+- [x] Connect Libertino to ChatGPT
+- [x] How credits work
+- [x] What happens when something fails
+- [x] Can ChatGPT make videos?
+- [x] Can Claude make videos?
+- [x] What a 5, 10 or 15 second video costs
+- [x] How to choose a video model
 
 **Making things (12)**
 
-- Write a good picture prompt
-- Write a good video prompt
-- Keep a product label right
-- Keep the same face
-- Turn a storyboard into an ad
-- Turn a script into a narrated video
-- Make a video longer than one clip
-- Make an intro
-- Make Instagram carousels
-- Make YouTube thumbnails
-- Make podcast voices
-- Get clearer narration
+- [x] Write a good picture prompt
+- [x] Write a good video prompt
+- [x] Keep a product label right
+- [x] Keep the same face
+- [x] Turn a storyboard into an ad
+- [x] Turn a script into a narrated video
+- [x] Make a video longer than one clip
+- [x] Make an intro
+- [x] Make Instagram carousels
+- [x] Make YouTube thumbnails
+- [x] Make podcast voices
+- [x] Get clearer narration
 
 **Campaigns (4)**
 
-- A full campaign from one photo
-- A month of posts in one sitting
-- Match every post to your brand
-- Spend less on AI video
+- [x] A full campaign from one photo
+- [x] A month of posts in one sitting
+- [x] Match every post to your brand
+- [x] Spend less on AI video
 
 ## Model pages: 21 (`/models`)
 
 **Video (14)**
 
-- Seedance 2.6
-- Seedance 2.6 Flash
-- Seedance 2.5 Flash
-- Kling 4.0
-- Gemini Omni 1.2 Flash
-- HappyWan
-- HappyWan Prime
-- Grok Imagine 1.5 Lite
-- Hailuo 3
-- Wan 3.0
-- Veo 3.1 Lite
-- FLUX 3.1 Video
-- Muse Video 2
-- HeyGen Avatar 6
+- [ ] Seedance 2.6
+- [ ] Seedance 2.6 Flash
+- [ ] Seedance 2.5 Flash
+- [ ] Kling 4.0
+- [ ] Gemini Omni 1.2 Flash
+- [ ] HappyWan
+- [ ] HappyWan Prime
+- [x] Grok Imagine 1.5 Lite
+- [ ] Hailuo 3
+- [ ] Wan 3.0
+- [ ] Veo 3.1 Lite
+- [ ] FLUX 3.1 Video
+- [ ] Muse Video 2
+- [ ] HeyGen Avatar 6
 
 **Pictures (5)**
 
-- Nano Banana 3
-- GPT Image 2.6
-- FLUX 3 Image Klein
-- Seedream 5.5
-- Recraft 4.1 Flash
+- [ ] Nano Banana 3
+- [ ] GPT Image 2.6
+- [x] FLUX 3 Image Klein
+- [ ] Seedream 5.5
+- [ ] Recraft 4.1 Flash
 
 **Sound (2)**
 
-- Eleven v4
-- Lyria 4
+- [ ] Eleven v4
+- [ ] Lyria 4
 
 ## Model tests: 10 (`/tests`)
 
 **Tests (10)**
 
-- Product labels in video
-- Same face in pictures
-- Same face in video
-- Hands
-- Words inside pictures
-- Food close-ups
-- Empty rooms, furnished
-- Photo to video
-- Narration voices
-- Cheapest video model that looks good
+- [ ] Product labels in video
+- [ ] Same face in pictures
+- [ ] Same face in video
+- [ ] Hands
+- [ ] Words inside pictures
+- [ ] Food close-ups
+- [ ] Empty rooms, furnished
+- [ ] Photo to video
+- [ ] Narration voices
+- [ ] Cheapest video model that looks good

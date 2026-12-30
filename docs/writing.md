@@ -36,10 +36,11 @@ These articles are the style for Libertino articles. Read them before you write,
 
 ## Guide pages
 
-Examples, jobs, tools, model tests and new models are guide pages. A page is one file, `apps/web/content/guides/<section>/<address>.md`, where the section is `examples`, `for`, `tools`, `tests` or `models`. `published:` works as it does for a post, and a section's list appears with its first page.
+Examples, jobs, tools, how-to guides, model tests and new models are guide pages. A page is one file, `apps/web/content/guides/<section>/<address>.md`, where the section is `examples`, `for`, `tools`, `how-to`, `tests` or `models`. `published:` works as it does for a post, and a section's list appears with its first page.
 
-- The top lines are `title`, `desc`, `keyword`, `makes` (`picture`, `video` or `sound`), `published`, `checked`, `before`, `result` and `alt`. A job can name its examples in `uses:` in place of a `result`.
+- The top lines are `title`, `desc`, `keyword`, `makes` (`picture`, `video` or `sound`), `published`, `checked`, `before`, `result` and `alt`. `result:` can be another page's file, such as `/guides/sneaker-ad/ad.mp4`, and `uses:` names the examples to show. A job with `uses:` can leave out `result`.
 - A block that starts with three backticks and `prompt` gets a copy button. `## Cost` is a table with Part, Model, Tries and Credits, and the page adds up the total. `## FAQ` works as in a post.
 - Shrink media with `node scripts/guide-media.mjs <file> <address> <name>`, run in `apps/web`. It goes to `public/guides/<address>/`, and a video gets a poster.
 - Show real results only, count every try, and say what you'd fix. Say when a brand or a starting photo was made up. Use models Libertino has, and take the credits from its live prices.
-- Each page needs something of its own, such as another prompt, result or answer. Reusing a picture is fine.
+- Each page needs something of its own, such as another prompt, result or answer. Reusing a picture is fine, and saves money. About 8 new pages a day is a good pace.
+- A minute of speech is 900 characters. Work out voice prices from that.

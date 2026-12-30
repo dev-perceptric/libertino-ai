@@ -12,7 +12,8 @@ import { CONTENT, esc, headFor, headingId, json, page, plain, PUBLISHER } from '
 export const SECTIONS = {
   examples: { name: 'Examples', title: 'AI Pictures and Videos You Can Make Too', about: 'See what we made, copy the prompts and check what each one costs before you try it yourself.' },
   for: { name: 'By job', title: 'Ways to Use Libertino at Work', about: 'Find the kind of work you do, and follow the steps from first picture to finished post.' },
-  tools: { name: 'Tools', title: 'What Libertino Can Do', about: 'One page for each tool, with a real sample, its price and its limits.' },
+  tools: { name: 'Tools', title: 'What Libertino Can Do', about: 'One page for each tool, with its price, its limits and something we made.' },
+  'how-to': { name: 'How-to guides', title: 'How to Make Things With Libertino', about: 'Short guides for one job at a time, with words you can copy and the reason behind each step.' },
   tests: { name: 'Model tests', title: 'AI Models, Tested Side by Side', about: 'The same prompt on several models, with every result shown.' },
   models: { name: 'New models', title: 'New AI Models, Tried and Priced', about: 'What each new model is good at, with our own sample and its price.' },
 } as const;
@@ -142,7 +143,9 @@ export const renderGuide = (guide: Guide, live: Guide[], posts: Set<string> = ne
   const { name } = SECTIONS[guide.section], address = pathOf(guide), still = stillOf(guide), result = guide.result ? inFolder(guide, guide.result) : null;
   const made = guide.uses.flatMap((other) => known.get(other) ?? []);
   const usedBy = live.filter((other) => other.uses.includes(address));
-  const more = live.filter((other) => other.section === guide.section && other.slug !== guide.slug).slice(0, 3);
+  // The three that went live just before this one, going round to the newest, so every page gets links.
+  const family = live.filter((other) => other.section === guide.section), at = family.findIndex((other) => other.slug === guide.slug);
+  const more = [...family.slice(at + 1), ...family.slice(0, Math.max(at, 0))].slice(0, 3);
   const before = guide.before ? `<figure class="shot start">${media(inFolder(guide, guide.before), 'The photo we started with')}<figcaption>The photo we started with</figcaption></figure>` : '';
   const faq = guide.questions.map(([question, answer]) => `<details><summary>${esc(question)}</summary>${write(answer)}</details>`).join('');
   return page(
@@ -152,7 +155,7 @@ export const renderGuide = (guide: Guide, live: Guide[], posts: Set<string> = ne
       guide.questions.length > 0 ? json({ '@type': 'FAQPage', mainEntity: guide.questions.map(([question, text]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: plain(text) } })) }) : '',
     ].join('')),
     `<div class="guide-top${result ? '' : ' alone'}"><div><nav aria-label="Where you are"><a href="/">Home</a><span>/</span><a href="/${guide.section}">${name}</a></nav><h1>${esc(guide.title)}</h1><p>${esc(guide.description)}</p>${guide.credits > 0 ? `<p class="guide-price"><b>${guide.credits} credits</b> (${dollars(guide.credits)}) to make in Libertino</p>` : ''}<div class="go"><a href="/studio" class="btn">Make your own</a></div></div>${result ? `<figure>${media(result, guide.alt, true)}</figure>` : ''}</div>
-<article class="article guide">${before}${cards('What you’ll make', made)}${write(guide.body)}${costTable(guide)}${cards('Use it for', usedBy)}${faq ? `<h2 id="faq">Common questions</h2><div class="faq">${faq}</div>` : ''}${cards('More to try', more)}</article>`,
+<article class="article guide">${before}${write(guide.body)}${cards('See how we made these', made)}${costTable(guide)}${cards('Use it for', usedBy.slice(0, 6))}${faq ? `<h2 id="faq">Common questions</h2><div class="faq">${faq}</div>` : ''}${cards('More to try', more)}</article>`,
   );
 };
 
