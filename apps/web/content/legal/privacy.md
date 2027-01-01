@@ -38,7 +38,7 @@ Libertino used to have a private chat, which closed on December 27, 2026. Its co
 
 - To delete something from your studio gallery, press Delete under it.
 - To disconnect a social account, use the studio page.
-- To delete your account, open the You tab in our iPhone app and press "Delete my account", or email support@libertino.chat from the address you signed in with. We delete your Clerk account, plan, credits, gallery and usage counts, and disconnect your social accounts. We keep the payment records described above.
+- To delete your account, open the menu in our iPhone app, tap "Account and help", and press "Delete my account", or email support@libertino.chat from the address you signed in with. We delete your Clerk account, plan, credits, gallery and usage counts, and disconnect your social accounts. We keep the payment records described above.
 
 ## Contact
 

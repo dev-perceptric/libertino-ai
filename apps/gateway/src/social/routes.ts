@@ -58,6 +58,13 @@ export const createPostRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
   return act(c, deps, async (social) => c.json({ id: (await social.post(c.get('userId'), parsed.data)).id } satisfies SocialPostAnswer));
 };
 
+const ChangeSchema = PostSchema.pick({ caption: true }).extend({ at: z.string().datetime() });
+export const createChangePostRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const parsed = ChangeSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  return act(c, deps, async (social) => { await social.change(c.get('userId'), c.req.param('id') ?? '', parsed.data); return c.body(null, HTTP.noContent); });
+};
+
 const ConnectSchema = z.object({
   network: z.enum(NETWORK_IDS as [Network, ...Network[]]),
   bluesky: z.object({ handle: z.string().trim().min(1).max(253), appPassword: z.string().trim().min(1).max(100) }).optional(),

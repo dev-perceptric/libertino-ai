@@ -12,7 +12,8 @@ export const fakePostForMe = () => {
   const results: any[] = [];
   const sent: { method: string; path: string; query: URLSearchParams; body: any }[] = [];
   // `createStatus` is what a new post answers. `arrives` makes a failed one land all the same.
-  const state = { createStatus: 200, arrives: false, down: false, busy: 0 };
+  // `updateStatus` is the same for a change, and `lands` makes a failed change happen all the same.
+  const state = { updateStatus: 200, lands: false, createStatus: 200, arrives: false, down: false, busy: 0 };
   const json = (body: unknown, status = 200) => Response.json(body, { status });
   const listed = (all: any[]) => json({ data: all, meta: { total: all.length, offset: 0, limit: 100, next: null } });
 
@@ -33,6 +34,10 @@ export const fakePostForMe = () => {
       const post = { ...body, id: `sp_${posts.length + 1}`, status: body.scheduled_at ? 'scheduled' : 'processed', social_accounts: accounts.filter((a) => body.social_accounts.includes(a.id)) };
       if (state.createStatus === 200 || state.arrives) posts.push(post);
       return json(state.createStatus === 200 ? post : { message: 'no' }, state.createStatus);
+    }
+    if (kind === 'social-posts' && method === 'PUT') {
+      if (state.updateStatus === 200 || state.lands) Object.assign(posts.find((p) => p.id === id), body, { social_accounts: accounts.filter((a) => body.social_accounts.includes(a.id)) });
+      return json({}, state.updateStatus);
     }
     if (kind === 'social-posts' && method === 'DELETE') { posts.splice(posts.findIndex((p) => p.id === id), 1); return json({ success: true }); }
     if (kind === 'social-posts') return listed(posts.filter((p) => query.getAll('external_id').includes(p.external_id)));

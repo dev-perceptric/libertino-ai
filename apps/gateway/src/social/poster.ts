@@ -19,7 +19,7 @@ const MAX_PROBLEM = 300;
 // How deep to look for numbers in a network's own report.
 const METRIC_DEPTH = 3;
 
-export type PosterPost = { id: string; ref: string; status: 'draft' | 'scheduled' | 'processing' | 'processed'; caption: string; accounts: SocialAccount[] };
+export type PosterPost = { id: string; ref: string; status: 'draft' | 'scheduled' | 'processing' | 'processed'; caption: string; accounts: SocialAccount[]; at: string | null; networks: Outgoing['networks'] };
 export type PostResult = { postId: string; accountId: string; ok: boolean; url: string | null; problem: string | null };
 export type Outgoing = {
   ref: string; caption: string; accountIds: string[]; media: string[]; at: Date | null;
@@ -36,6 +36,8 @@ export type Poster = {
   create(post: Outgoing): Promise<string>;
   // Posts by the references given when they were made.
   posts(refs: string[]): Promise<PosterPost[]>;
+  // Replaces everything about a waiting post.
+  update(id: string, post: Outgoing): Promise<void>;
   cancel(id: string): Promise<void>;
   results(postIds: string[]): Promise<PostResult[]>;
   numbers(accountId: string, limit: number): Promise<Numbers[]>;
@@ -65,6 +67,17 @@ const numbersIn = (value: unknown, name: string, depth: number, into: Record<str
 };
 
 const toAccount = (a: any): SocialAccount => ({ id: String(a.id), network: (a.platform === 'tiktok_business' ? 'tiktok' : a.platform) as Network, name: String(a.username ?? '') });
+
+// Settings come back with every choice listed, most of them empty. Only the ones that were made are kept.
+const settingsIn = (all: any): Outgoing['networks'] => Object.fromEntries(Object.entries(all ?? {}).flatMap(([network, settings]) => {
+  const made = Object.entries(settings ?? {}).filter(([, value]) => value !== null);
+  return made.length > 0 ? [[network, Object.fromEntries(made)]] : [];
+}));
+
+const toBody = (post: Outgoing) => ({
+  external_id: post.ref, caption: post.caption, social_accounts: post.accountIds, scheduled_at: post.at?.toISOString() ?? null,
+  media: post.media.map((url) => ({ url })), platform_configurations: post.networks,
+});
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -136,13 +149,11 @@ export const createPoster = (apiKey: string, fetchImpl: typeof fetch = fetch, ga
       return url;
     },
     disconnect: async (id) => { await call('POST', `/social-accounts/${encodeURIComponent(id)}/disconnect`); },
-    create: async (post) => String((await call('POST', '/social-posts', {
-      external_id: post.ref, caption: post.caption, social_accounts: post.accountIds, scheduled_at: post.at?.toISOString() ?? null,
-      media: post.media.map((url) => ({ url })), platform_configurations: post.networks,
-    })).id),
+    create: async (post) => String((await call('POST', '/social-posts', toBody(post))).id),
+    update: async (id, post) => { await call('PUT', `/social-posts/${encodeURIComponent(id)}`, toBody(post)); },
     posts: async (refs) => (await allOf('/social-posts', 'external_id', refs))
       .filter((p) => refs.includes(p.external_id))
-      .map((p) => ({ id: String(p.id), ref: p.external_id, status: p.status, caption: String(p.caption ?? ''), accounts: (p.social_accounts ?? []).map(toAccount) })),
+      .map((p) => ({ id: String(p.id), ref: p.external_id, status: p.status, caption: String(p.caption ?? ''), accounts: (p.social_accounts ?? []).map(toAccount), at: p.scheduled_at ?? null, networks: settingsIn(p.platform_configurations) })),
     cancel: async (id) => { await call('DELETE', `/social-posts/${encodeURIComponent(id)}`); },
     results: async (postIds) => (await allOf('/social-post-results', 'post_id', postIds))
       .filter((r) => postIds.includes(r.post_id))

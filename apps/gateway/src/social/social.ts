@@ -1,5 +1,5 @@
 import {
-  accountsIn, NETWORKS, postsIn, SOCIAL_PLANS, type ConnectRequest, type Creation, type Network, type SocialAccount, type SocialInfo, type SocialPost, type SocialPosts,
+  accountsIn, NETWORKS, postsIn, SOCIAL_PLANS, type ConnectRequest, type Creation, type Network, type SocialAccount, type SocialInfo, type SocialPost, type SocialPostChange, type SocialPosts,
 } from '@libertino/contracts';
 import type { Logger } from '../logger.js';
 import { OrderProblem } from '../studio/studio.js';
@@ -45,6 +45,8 @@ export type Social = {
   post(userId: string, order: PostOrder): Promise<{ id: string; at: Date | null; places: SocialAccount[] }>;
   posts(userId: string, limit: number): Promise<SocialPost[]>;
   calendar(userId: string, from: Date, to: Date): Promise<SocialPosts>;
+  // New words or another time for a post that is still waiting.
+  change(userId: string, id: string, change: SocialPostChange): Promise<void>;
   cancel(userId: string, id: string): Promise<void>;
   numbers(userId: string, accountId: string, limit: number): Promise<Numbers[]>;
   isWaitingFor(userId: string, creationId: string): Promise<boolean>;
@@ -55,6 +57,8 @@ export type Social = {
 };
 
 const HOUR_MS = 60 * 60 * 1000;
+// A post this close to its time may already be on its way, so it's left alone.
+const TOO_CLOSE_MS = 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const MAX_DAYS_AHEAD = 90;
 const UPCOMING = 20;
@@ -239,6 +243,33 @@ export const createSocial = (deps: SocialDeps): Social => {
     async calendar(userId, from, to) {
       const rows = await store.between(userId, from, to, MOST_IN_CALENDAR + 1);
       return { posts: await shown(rows.slice(0, MOST_IN_CALENDAR)), more: rows.length > MOST_IN_CALENDAR };
+    },
+    async change(userId, id, { caption, at }) {
+      await planOf(userId);
+      const row = await store.post(userId, id);
+      if (!row || row.cancelled) throw new OrderProblem('That post isn’t there anymore.');
+      const post = (await tried(() => poster.posts([id])))[0];
+      const isWaiting = post?.status === 'scheduled' || post?.status === 'draft';
+      if (!post || !isWaiting || row.goesOutAt.getTime() - deps.now().getTime() < TOO_CLOSE_MS) throw new OrderProblem('That post is going out or has already gone out, so it can’t be changed here anymore.');
+      const media = await mediaOf(userId, row.creations);
+      if (media.length === 0 && !caption.trim()) throw new OrderProblem('A post needs words, a picture or a video.');
+      const time = timeOf(at, media);
+      if (caption) await deps.check(caption);
+      // Words written for one network alone would hide the new ones there.
+      const networks = Object.fromEntries(Object.entries(post.networks).map(([network, settings]) => {
+        const { caption: _old, ...rest } = settings;
+        return [network, caption === post.caption ? settings : rest];
+      }).filter(([, settings]) => Object.keys(settings as object).length > 0));
+      const arrived = async () => {
+        const now = (await poster.posts([id]))[0];
+        return now?.caption === caption && now.at !== null && Date.parse(now.at) === time!.getTime();
+      };
+      await tried(() => poster.update(post.id, { ref: id, caption, accountIds: post.accounts.map((a) => a.id), media: media.map((c) => c.url!), at: time, networks }).catch(async (error: unknown) => {
+        // When no answer comes back, the change may still have been made.
+        if (error instanceof PosterError && error.why === 'unknown' && (await arrived().catch(() => false))) return;
+        throw error;
+      }), 'That change was turned down. Check that the words aren’t too long for each network.');
+      await store.moved(id, time!);
     },
     async cancel(userId, id) {
       const row = await store.post(userId, id);

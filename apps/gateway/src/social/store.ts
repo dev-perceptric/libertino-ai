@@ -5,7 +5,7 @@ import type { SocialPlanId } from '@libertino/contracts';
 // Who has a social plan, and a line for each post that counts toward it. No captions and no account names.
 
 export type SocialPlanRow = { id: SocialPlanId; extra: number; periodEnd: Date; renews: boolean; subscription: string; by: 'card' | 'apple' };
-export type PostRow = { id: string; userId: string; providerId: string | null; goesOutAt: Date; cancelled: boolean };
+export type PostRow = { id: string; userId: string; providerId: string | null; goesOutAt: Date; cancelled: boolean; creations: string[] };
 // With an `id`, asking again finds the same post.
 export type NewPost = { id?: string; accounts: number; creations: string[]; goesOutAt: Date };
 
@@ -20,6 +20,7 @@ export type SocialStore = {
   release(id: string): Promise<void>;
   sent(id: string, providerId: string): Promise<void>;
   cancelled(id: string): Promise<void>;
+  moved(id: string, goesOutAt: Date): Promise<void>;
   post(userId: string, id: string): Promise<PostRow | null>;
   posts(userId: string, options: { limit: number; waiting?: boolean }): Promise<PostRow[]>;
   // Posts whose time falls in this stretch, soonest first.
@@ -38,8 +39,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAYING = ['active', 'trialing', 'past_due'];
 const PRODUCTS = ['creator', 'agency'];
 
-type Raw = { id: string; user_id: string; provider_id: string | null; goes_out_at: Date; cancelled_at: Date | null };
-const toRow = (r: Raw): PostRow => ({ id: r.id, userId: r.user_id, providerId: r.provider_id, goesOutAt: r.goes_out_at, cancelled: r.cancelled_at !== null });
+type Raw = { id: string; user_id: string; provider_id: string | null; goes_out_at: Date; cancelled_at: Date | null; creations: string[] };
+const toRow = (r: Raw): PostRow => ({ id: r.id, userId: r.user_id, providerId: r.provider_id, goesOutAt: r.goes_out_at, cancelled: r.cancelled_at !== null, creations: r.creations });
 
 export const createSocialStore = (sql: Sql): SocialStore => ({
   async plan(userId) {
@@ -91,6 +92,9 @@ export const createSocialStore = (sql: Sql): SocialStore => ({
   },
   async cancelled(id) {
     await sql`update public.social_posts set cancelled_at = now() where id = ${id} and cancelled_at is null`;
+  },
+  async moved(id, goesOutAt) {
+    await sql`update public.social_posts set goes_out_at = ${goesOutAt} where id = ${id} and cancelled_at is null`;
   },
   async post(userId, id) {
     if (!UUID.test(id)) return null;

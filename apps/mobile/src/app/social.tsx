@@ -1,4 +1,4 @@
-import { accountsIn, NETWORK_IDS, NETWORKS, postsIn, type Network, type SocialAccount, type SocialPost } from '@libertino/contracts';
+import { accountsIn, MAX_POST_CAPTION, NETWORK_IDS, NETWORKS, postsIn, type Network, type SocialAccount, type SocialPost } from '@libertino/contracts';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, TextInput, View } from 'react-native';
@@ -6,14 +6,19 @@ import { Plans, YourPlan } from '@/components/Plans';
 import { Screen } from '@/components/Screen';
 import { Row, Sheet } from '@/components/Sheet';
 import { Button, Card, NetworkLogo, Problem, Text, useTask } from '@/components/ui';
+import { When } from '@/components/When';
 import { useAccount } from '@/lib/account';
-import { cancelPost, disconnectAccount } from '@/lib/api';
+import { cancelPost, changePost, disconnectAccount } from '@/lib/api';
+import { X_LETTERS } from '@/lib/post';
 import { useSocial } from '@/lib/social';
 import { useStudio } from '@/lib/studio';
 import { C, F, ROUND, SIDE } from '@/lib/theme';
 import { count, moment } from '@/lib/words';
 
 const STATUS: Record<SocialPost['status'], string> = { scheduled: 'Scheduled', 'going out': 'Going out now', finished: 'Posted' };
+
+const DAY_MS = 86_400_000;
+const MOST_DAYS_AHEAD = 90;
 
 // Something that can't be undone asks once more first.
 function Twice({ ask, yes, busy, onYes }: { ask: string; yes: string; busy: boolean; onYes: () => void }) {
@@ -27,7 +32,7 @@ function Twice({ ask, yes, busy, onYes }: { ask: string; yes: string; busy: bool
   );
 }
 
-function Post({ post, onCancel, busy }: { post: SocialPost; onCancel?: () => void; busy: boolean }) {
+function Post({ post, onChange, onCancel, busy }: { post: SocialPost; onChange?: () => void; onCancel?: () => void; busy: boolean }) {
   return (
     <Card style={S.post}>
       <Text look="note">{STATUS[post.status]}, {moment(post.at)}</Text>
@@ -39,8 +44,28 @@ function Post({ post, onCancel, busy }: { post: SocialPost; onCancel?: () => voi
           {url ? <Text look="strong" color={C.blue} accessibilityRole="link" style={S.link} onPress={() => void Linking.openURL(url)}>See it</Text> : null}
         </View>
       ))}
+      {onChange && post.status === 'scheduled' ? <Button tone="line" label="Change words or time" icon="pen" disabled={busy} onPress={onChange} /> : null}
       {onCancel && post.status === 'scheduled' ? <Twice ask="Cancel this post" yes="Cancel it" busy={busy} onYes={onCancel} /> : null}
     </Card>
+  );
+}
+
+// New words or another time for a post that's still waiting.
+function ChangePost({ post, busy, problem, onSave }: { post: SocialPost; busy: boolean; problem: string | null; onSave: (caption: string, at: Date) => void }) {
+  const [caption, setCaption] = useState(post.caption);
+  const [at, setAt] = useState(() => new Date(post.at));
+  const [opened] = useState(() => Date.now());
+  const isSame = caption.trim() === post.caption && at.getTime() === Date.parse(post.at);
+  const isLongForX = caption.length > X_LETTERS && post.places.some((p) => p.network === 'x');
+  return (
+    <View style={S.form}>
+      <TextInput multiline accessibilityLabel="Words of the post" placeholder="Write a caption" placeholderTextColor={C.inkMuted} maxLength={MAX_POST_CAPTION} value={caption} onChangeText={setCaption} style={[S.input, S.caption]} textAlignVertical="top" />
+      {isLongForX ? <Text look="note">X usually allows {X_LETTERS} letters, so this may be too long there.</Text> : null}
+      <When value={at} from={new Date(opened)} until={new Date(opened + MOST_DAYS_AHEAD * DAY_MS)} onChange={setAt} />
+      <Text look="note">The accounts and pictures stay the same. To change those, cancel this post and make a new one.</Text>
+      <Problem>{problem}</Problem>
+      <Button label={busy ? 'Saving…' : 'Save'} disabled={busy || isSame} onPress={() => onSave(caption.trim(), at)} />
+    </View>
   );
 }
 
@@ -63,7 +88,9 @@ function Pages() {
   const { withToken } = useStudio();
   const { social, lately, failed, refresh, connect } = useSocial();
   const [sheet, setSheet] = useState<'networks' | 'bluesky' | SocialAccount | null>(null);
+  const [changing, setChanging] = useState<SocialPost | null>(null);
   const task = useTask();
+  const saving = useTask();
   const close = () => setSheet(null);
 
   const join = (network: Network) => {
@@ -108,11 +135,18 @@ function Pages() {
           </View>
         ) : null}
 
-        {upcoming.length > 0 ? <View style={S.part}><Text look="heading">Coming up</Text>{upcoming.map((p) => <Post key={p.id} post={p} busy={task.busy} onCancel={() => void act((t) => cancelPost(t, p.id))} />)}</View> : null}
+        {upcoming.length > 0 ? <View style={S.part}><Text look="heading">Coming up</Text>{upcoming.map((p) => <Post key={p.id} post={p} busy={task.busy || saving.busy} onChange={() => setChanging(p)} onCancel={() => void act((t) => cancelPost(t, p.id))} />)}</View> : null}
         {lately.length > 0 ? <View style={S.part}><Text look="heading">Lately</Text>{lately.map((p) => <Post key={p.id} post={p} busy={task.busy} />)}</View> : null}
         {plan ? <YourPlan plan={plan} refresh={refresh} /> : null}
       </View>
 
+      <Sheet title="Change this post" open={changing !== null} onClose={() => setChanging(null)}>
+        {changing ? <ChangePost key={changing.id} post={changing} busy={saving.busy} problem={saving.problem} onSave={(caption, at) => void saving.run(async () => {
+          await withToken((t) => changePost(t, changing.id, { caption, at: at.toISOString() }));
+          setChanging(null);
+          await refresh();
+        })} /> : null}
+      </Sheet>
       <Sheet title="Connect an account" open={sheet === 'networks'} onClose={close}>
         {NETWORK_IDS.map((n) => <Row key={n} title={NETWORKS[n]} left={<NetworkLogo network={n} />} onPress={() => join(n)} />)}
       </Sheet>
@@ -152,6 +186,7 @@ const S = StyleSheet.create({
   link: { paddingVertical: 10, paddingLeft: 10 },
   two: { flexDirection: 'row', gap: 10 },
   half: { flex: 1, paddingHorizontal: 8 },
+  caption: { minHeight: 130, paddingTop: 12, paddingBottom: 12, lineHeight: 23 },
   form: { gap: 16, padding: SIDE },
   input: { minHeight: 50, paddingHorizontal: 14, borderWidth: 1, borderColor: C.lineStrong, borderRadius: ROUND, backgroundColor: C.white, fontFamily: F.body, fontSize: 16, color: C.ink },
 });

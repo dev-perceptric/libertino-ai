@@ -37,7 +37,7 @@ You can see, connect and disconnect your accounts on the [social page](https://a
 
 ## Deleting your account
 
-In the iPhone app, open the You tab and press "Delete my account". On the web, email us from the address you sign in with, and we'll delete your account and what's in it. Our [privacy page](/privacy) explains what that covers.
+In the iPhone app, open the menu, tap "Account and help", and press "Delete my account". On the web, email us from the address you sign in with, and we'll delete your account and what's in it. Our [privacy page](/privacy) explains what that covers.
 
 ## Reporting something harmful
 

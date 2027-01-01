@@ -1,4 +1,4 @@
-import type { ApplePlanRequest, AppleReceiptAnswer, ConnectRequest, Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, SocialInfo, SocialPostAnswer, SocialPostRequest, SocialPlanId, SocialPlanRequest, SocialPlanResponse, SocialPosts, StudioInfo } from '@libertino/contracts';
+import type { ApplePlanRequest, AppleReceiptAnswer, ConnectRequest, Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, SocialInfo, SocialPostAnswer, SocialPostChange, SocialPostRequest, SocialPlanId, SocialPlanRequest, SocialPlanResponse, SocialPosts, StudioInfo } from '@libertino/contracts';
 
 // Talks to the gateway's studio routes. The gateway answers problems in plain words, so those are shown as they are.
 
@@ -37,6 +37,8 @@ export const getPosts = (t: string, from: Date, to: Date) => ask<SocialPosts>(`/
 export const connectAccount = (t: string, request: ConnectRequest) => post<{ url: string }>('/v1/social/connect', t, request);
 export const disconnectAccount = (t: string, id: string) => ask<unknown>(`/v1/social/accounts/${encodeURIComponent(id)}`, t, { method: 'DELETE' });
 export const sendPost = (t: string, request: SocialPostRequest) => post<SocialPostAnswer>('/v1/social/posts', t, request);
+export const changePost = (t: string, id: string, change: SocialPostChange) =>
+  ask<unknown>(`/v1/social/posts/${encodeURIComponent(id)}`, t, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) });
 export const cancelPost = (t: string, id: string) => ask<unknown>(`/v1/social/posts/${encodeURIComponent(id)}`, t, { method: 'DELETE' });
 export const deleteAccount = (t: string) => ask<unknown>('/v1/account', t, { method: 'DELETE' });
 export const upload = async (t: string, uri: string) => ask<Creation>('/v1/studio/upload', t, { method: 'POST', body: await (await fetch(uri)).blob() });

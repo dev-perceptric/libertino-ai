@@ -1,4 +1,5 @@
-// Adds the credit packs, the plans and the address for Apple's notices to App Store Connect. Run it on your own computer:
+// Gets Libertino ready for App Review in App Store Connect: the credit packs, the plans, the address for Apple's notices,
+// and the whole store listing (app-store-listing.mjs). Sending it to review stays with you. Run it on your own computer:
 //   node apps/mobile/scripts/app-store-setup.mjs
 // It reads your App Store Connect API key from ~/Downloads and signs in to Apple with it. The key stays on your computer.
 // Running it again is fine: what exists is kept. Packs get their price and countries set again, and plans only get the
@@ -8,6 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { prepareListing } from './app-store-listing.mjs';
 
 const API = process.env.APP_STORE_API ?? 'https://api.appstoreconnect.apple.com';
 const KEY_FOLDER = process.env.APP_STORE_KEY_FOLDER ?? join(homedir(), 'Downloads');
@@ -53,18 +55,26 @@ function tokenFor(key, issuer) {
 
 const key = newestKey();
 console.log(`Using the key ${key.id} from ${KEY_FOLDER}`);
-let issuer = process.argv[2];
-if (!issuer) {
-  const ask = createInterface({ input: process.stdin, output: process.stdout });
-  issuer = await ask.question('Paste the Issuer ID shown above your keys in App Store Connect: ');
-  ask.close();
+async function ask(question) {
+  const lines = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = (await lines.question(question)).trim();
+  lines.close();
+  return answer || ask(question);
 }
-const token = tokenFor(key, issuer.trim());
+const issuer = process.argv[2] ?? (await ask('Paste the Issuer ID shown above your keys in App Store Connect: '));
+// Apple's passes last a few minutes, and this can take longer than one.
+const RENEW_MS = (TOKEN_SECONDS / 2) * 1000;
+let pass = { token: '', until: 0 };
+const token = () => {
+  if (Date.now() > pass.until) pass = { token: tokenFor(key, issuer.trim()), until: Date.now() + RENEW_MS };
+  return pass.token;
+};
 
-async function call(method, path, body) {
-  const res = await fetch(`${API}${path}`, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+async function call(method, path, body, canBeMissing = false) {
+  const res = await fetch(`${API}${path}`, { method, headers: { authorization: `Bearer ${token()}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
   const answer = res.status === 204 ? {} : await res.json().catch(() => ({}));
   if (res.ok) return answer;
+  if (canBeMissing && res.status === 404) return null;
   if (res.status === 401) stop('Apple didn’t accept the key. Please check that the Issuer ID is right, and that the newest AuthKey file in Downloads is your App Store Connect API key.');
   if (res.status === 403) stop(`Apple says this key isn’t allowed to do that. It needs the App Manager or Admin role, and any new agreements in App Store Connect need to be accepted first.\n${answer.errors?.[0]?.detail ?? ''}`);
   stop(`Apple answered ${res.status} to ${method} ${path.split('?')[0]}:\n${(answer.errors ?? []).map((e) => `- ${e.detail ?? e.title}`).join('\n')}`);
@@ -76,6 +86,8 @@ if (!app) stop(`This key’s team has no app with the bundle ID ${BUNDLE_ID}.`);
 console.log(`Found ${app.attributes.name}`);
 
 const existing = (await call('GET', `/v1/apps/${app.id}/inAppPurchasesV2?limit=200`)).data;
+const packIds = [];
+const planIds = [];
 const territories = (await call('GET', '/v1/territories?limit=200')).data.map(({ id }) => ({ type: 'territories', id }));
 
 for (const pack of PACKS) {
@@ -85,6 +97,7 @@ for (const pack of PACKS) {
     relationships: { app: link('apps', app.id) },
   } })).data;
 
+  packIds.push(id);
   const words = (await call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseLocalizations?limit=200`)).data;
   if (!words.some((w) => w.attributes.locale === 'en-US')) await call('POST', '/v1/inAppPurchaseLocalizations', { data: {
     type: 'inAppPurchaseLocalizations', attributes: { name: pack.name, locale: 'en-US', description: DESCRIPTION },
@@ -124,6 +137,7 @@ for (const plan of PLANS) {
     type: 'subscriptions', relationships: { group: link('subscriptionGroups', group.id) },
     attributes: { name: plan.name, productId: plan.productId, subscriptionPeriod: 'ONE_MONTH', groupLevel: plan.level, familySharable: false, reviewNote: `Lets a person connect ${plan.accounts} of their own social accounts and post to them from the Social page, which opens from the menu at the top left.` },
   } })).data;
+  planIds.push(id);
   const sub = { subscription: link('subscriptions', id) };
 
   const words = (await call('GET', `/v1/subscriptions/${id}/subscriptionLocalizations?limit=200`)).data;
@@ -154,4 +168,16 @@ await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, at
   subscriptionStatusUrl: NOTICES, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: NOTICES, subscriptionStatusUrlVersionForSandbox: 'V2',
 } } });
 console.log('✓ Notices about refunds and renewals go to Libertino’s server');
-console.log('\nAll done. Each pack and plan still needs one screenshot before you send the app to review.');
+
+const todo = await prepareListing({ call, find: (path) => call('GET', path, undefined, true), app, ask, folder: new URL('../store/', import.meta.url), packs: packIds, plans: planIds })
+  .catch((error) => stop(error.message));
+const page = `https://appstoreconnect.apple.com/apps/${app.id}`;
+console.log(`
+Nearly there. Apple keeps these last steps for a person:
+${[
+    ...todo,
+    'Under Business, check that the Paid Apps agreement says Active, and answer the question about being a trader in the EU.',
+    `Fill in App Privacy, with the answers in docs/ios-release.md: ${page}/distribution/privacy`,
+    'Look over the age rating and the content rights answer on the App Information page, since you’re the one confirming them.',
+    `Open version 1.0.0, add the four packs and both plans under In-App Purchases and Subscriptions, and press Add for Review: ${page}/distribution`,
+  ].map((step, n) => `${n + 1}. ${step}`).join('\n')}`);

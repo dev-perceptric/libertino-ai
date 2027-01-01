@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAskFirst } from '@/components/AskFirst';
 import { Composer } from '@/components/Composer';
 import { Ideas } from '@/components/Ideas';
 import { Menu } from '@/components/Menu';
@@ -59,12 +60,14 @@ export default function Chat() {
   // A price needs the picture when the model does, and the words when they set it.
   const priced = signedIn && model && !(model.needsPicture && !form.picture) && (kind !== 'voice' || written);
   const price = usePrice(priced ? request : null);
+  const first = useAskFirst(model?.maker);
   const sending = useTask();
   const adding = useTask();
   const short = price?.credits != null && info !== null && price.credits > info.credits;
   const canAdd = signedIn && (kind === 'image' || kind === 'video') && models.some((m) => m.kind === kind && m.maxPictures > 0);
 
   const add = () => adding.run(async () => {
+    if (!(await first.agreed())) return;
     const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible });
     if (picked.canceled) return;
     setForm(kind, { picture: (await upload(picked.assets[0].uri)).id });
@@ -75,6 +78,7 @@ export default function Chat() {
     if (!model) return;
     Keyboard.dismiss();
     void sending.run(async () => {
+      if (!(await first.agreed())) return;
       await send(kind, form, model.id, request);
       if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     });
@@ -121,6 +125,7 @@ export default function Chat() {
         </View>
       </KeyboardAvoidingView>
       <ModelSheet open={picking} kind={kind} models={models} chosen={model?.id ?? null} onClose={() => setPicking(false)} onPick={(k, id) => begin(k, { model: id })} />
+      {first.sheet}
       {menu ? <Menu onClose={() => setMenu(false)} onNew={fresh} /> : null}
     </View>
   );

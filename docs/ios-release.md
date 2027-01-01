@@ -41,8 +41,8 @@ The plans are **auto-renewable subscriptions** for one month, in the group "Libe
 | `chat.libertino.plans.agency` | Agency | $58.99 a month |
 
 3. The script also sets the App Store Server Notifications address (version 2) for production and sandbox to `https://api.libertino.chat/billing/apple`. That takes credits back after a refund, and keeps plans up to date when they renew, change or end. You can see it under **App Information**.
-4. Add a screenshot of the credits screen to each pack, and one of the Social page (in the menu) to each plan, which Apple asks for before review.
-5. Attach the four packs and both plans to version 1.0 before sending it to review, because Apple reviews them together.
+4. The same script fills in the store listing (`apps/mobile/scripts/app-store-listing.mjs`): the words, pictures, categories, age rating, free price, countries, newest build, and the contact and notes for App Review. It leaves out mainland China, where Apple asks for a government license for AI apps. Run it again after changing the words or uploading a new build. Pictures with the same file name are kept, so delete the old ones in App Store Connect first if you want to replace them.
+5. Apple keeps these steps for a person: checking the Paid Apps agreement and the EU trader question under **Business**, filling in **App Privacy**, adding the four packs and both plans to version 1.0.0, and pressing **Add for Review**. The app goes live by itself once Apple approves it.
 
 Test purchases in TestFlight and App Review cost nothing but still make real things, so each account gets 1,000 test credits at most. A test plan renews once a day in TestFlight and stops by itself within about a week.
 
@@ -58,42 +58,8 @@ Test purchases in TestFlight and App Review cost nothing but still make real thi
 
 ## Store listing
 
-**Name:** Libertino: AI Photo & Video
-
-**Subtitle:** Make images, voices and songs
-
-**Keywords:** ai art,image generator,video maker,text to speech,ai voice,song maker,music,text to video,animate
-
-**Description:**
-
-Libertino helps you turn an idea into a picture, a video, a voice or a song, all in one app. Describe what you'd like, pick a model, and you'll see the price before you make anything.
-
-If you're not sure where to begin, try one of the ready-made ideas above the chat box. A tap fills in the words, so you can change a few and see what happens.
-
-What you can make
-• Pictures from a description, or from a photo of your own
-• Short videos, including ones that bring a picture to life
-• Voices that read your text aloud
-• Songs in the style you describe
-
-Choose the model that fits
-A model is the AI that does the making, and each one has its own strengths. You can choose from well-known makers in one place, and the app suggests a good one to start with.
-
-Pay for what you use
-Libertino runs on credits. You buy a pack once, and your credits don't expire. If something fails, its credits go back to your balance.
-
-Post to your own pages
-If you'd like to post from the app too, you can add a plan. Creator connects 5 social accounts and Agency connects 30. Plans renew every month until you cancel, which you can do in your iPhone's settings up to a day before the next payment. Everything else in the app works without one.
-
-Your work
-Finished files stay in your gallery for 30 days, so it's a good idea to save your favorites to your phone.
-
-Questions, or stuck on something? Write to support@libertino.chat and we'll be glad to help.
-
-**Support:** https://libertino.chat/support · **Privacy:** https://libertino.chat/privacy · **Terms:** https://libertino.chat/terms
-
-Apple wants the terms link in the description as well when an app sells plans, so end the description with "Terms: https://libertino.chat/terms".
+The words and the notes for review are in `apps/mobile/scripts/app-store-listing.mjs`, and the pictures are in `apps/mobile/store`.
 
 **Privacy answers in App Store Connect:** email address, user ID, purchase history, and photos or videos and other user content, all for making the app work and linked to the person. No tracking.
 
-**Notes for review:** people log in with an email code, so give App Review a test account's details, and explain that every request is checked for safety before anything is made.
+**Logging in during review:** reviewers use Sign in with Apple and buy credits in Apple's sandbox, so they don't need a test account.

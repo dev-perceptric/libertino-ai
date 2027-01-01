@@ -67,3 +67,5 @@ export const MAX_POST_TITLE = 100;
 // What the app sends to post something. Sending the same `id` again never posts twice.
 export type SocialPostRequest = { id: string; caption: string; accounts: string[]; creations: string[]; title?: string; at?: string };
 export type SocialPostAnswer = { id: string };
+// New words or another time for a post that is still waiting. Its accounts and files stay the same.
+export type SocialPostChange = { caption: string; at: string };

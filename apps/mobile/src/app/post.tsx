@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useAskFirst } from '@/components/AskFirst';
 import { Row } from '@/components/Sheet';
 import { Still } from '@/components/Made';
 import { Button, Card, Chip, NetworkLogo, Pixel, Problem, Text, useTask } from '@/components/ui';
@@ -45,6 +46,7 @@ export default function NewPost() {
   const [checking, setChecking] = useState(false);
   const adding = useTask();
   const sending = useTask();
+  const first = useAskFirst();
   // The same post keeps its id, so trying again after a lost connection never posts it twice.
   const attempt = useRef<{ post: string; id: string } | null>(null);
   const change = (more: Partial<Draft>) => { setChecking(false); setDraft((old) => ({ ...old, ...more })); };
@@ -69,6 +71,7 @@ export default function NewPost() {
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
   const add = () => adding.run(async () => {
+    if (!(await first.agreed())) return;
     const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.9, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible });
     if (picked.canceled) return;
     const { id } = await upload(picked.assets[0].uri);
@@ -76,6 +79,7 @@ export default function NewPost() {
     setDraft((old) => ({ ...old, creations: [...old.creations, id] }));
   });
   const send = () => sending.run(async () => {
+    if (!(await first.agreed())) return;
     const order = {
       caption: draft.caption.trim(), accounts: places.map((p) => p.id), creations: media.map((c) => c.id),
       ...(draft.title.trim() && takesTitle(places) ? { title: draft.title.trim() } : {}), ...(draft.at ? { at: draft.at.toISOString() } : {}),
@@ -128,7 +132,7 @@ export default function NewPost() {
         {checking ? (
           <Card>
             <Text look="label">{draft.at ? `Schedule this for ${moment(draft.at)}?` : 'Post this now?'}</Text>
-            <Text>It goes to {places.map((p) => `${NETWORKS[p.network]}${p.name ? ` (${p.name})` : ''}`).join(', ')}, where other people can see it. {draft.at ? 'You can cancel it until then.' : 'To take it down later, you’d delete it on the network itself.'}</Text>
+            <Text>It goes to {places.map((p) => `${NETWORKS[p.network]}${p.name ? ` (${p.name})` : ''}`).join(', ')}, where other people can see it. {draft.at ? 'You can change or cancel it until then.' : 'To take it down later, you’d delete it on the network itself.'}</Text>
             <Problem>{sending.problem}</Problem>
             <Button label={sending.busy ? 'Sending…' : draft.at ? 'Yes, schedule it' : 'Yes, post it'} disabled={sending.busy} onPress={() => void send()} />
             <Button tone="line" label="Keep editing" disabled={sending.busy} onPress={() => setChecking(false)} />
@@ -140,6 +144,7 @@ export default function NewPost() {
           </View>
         )}
       </ScrollView>
+      {first.sheet}
     </KeyboardAvoidingView>
   );
 }

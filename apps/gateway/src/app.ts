@@ -20,7 +20,7 @@ import type { StudioStore } from './studio/store.js';
 import type { Studio } from './studio/studio.js';
 import { MAX_UPLOAD_BYTES } from './studio/studio.js';
 import type { Media } from './studio/media.js';
-import { createApplePlanRoute, createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createPostRoute, createSocialPlanRoute, createSocialPostsRoute, createSocialRoute } from './social/routes.js';
+import { createApplePlanRoute, createCancelPostRoute, createChangePostRoute, createConnectAccountRoute, createDisconnectRoute, createPostRoute, createSocialPlanRoute, createSocialPostsRoute, createSocialRoute } from './social/routes.js';
 import type { Social } from './social/social.js';
 import type { SocialStore } from './social/store.js';
 import { createCreditHistoryRoute, createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
@@ -106,7 +106,7 @@ export const createApp = (deps: AppDeps): Hono => {
   const forApps = cors({ origin: '*', allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'], exposeHeaders: ['WWW-Authenticate', 'Mcp-Session-Id', 'Mcp-Protocol-Version'], maxAge: 600 });
   const forPages = cors({
     origin: deps.config.allowedOrigins,
-    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowHeaders: [
       'Authorization',
       'Content-Type',
@@ -168,6 +168,7 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/v1/social/plan/apple', makeLimit, createApplePlanRoute(deps));
   app.post('/v1/social/connect', createConnectAccountRoute(deps));
   app.delete('/v1/social/accounts/:id', createDisconnectRoute(deps));
+  app.patch('/v1/social/posts/:id', makeLimit, createChangePostRoute(deps));
   app.delete('/v1/social/posts/:id', createCancelPostRoute(deps));
   if (deps.media) app.get('/files/:name', createFileRoute(deps.media));
   const metadata = createMetadataRoute(deps);

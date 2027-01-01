@@ -164,6 +164,49 @@ describe('posting', () => {
     expect(await social.isWaitingFor(USER, PICTURE)).toBe(false);
     expect(await store.used(USER, later(-1))).toBe(0);
   });
+  it('can change its words and its time while it waits', async () => {
+    const at = later(2).toISOString();
+    const { id } = await social.post(USER, { caption: 'Soon', accounts: [await join('x'), await join('youtube')], creations: [VIDEO], title: 'Cake', captions: { x: 'Short' }, at });
+    await social.change(USER, id, { caption: 'Soon', at: later(3).toISOString() });
+    expect(pfm.posts[0].platform_configurations).toEqual({ x: { caption: 'Short' }, youtube: { title: 'Cake', contains_synthetic_media: true } });
+    await social.change(USER, id, { caption: 'Sooner', at: later(4).toISOString() });
+    // The short words for X go, so the new ones show everywhere, and nothing else is lost.
+    expect(pfm.posts).toMatchObject([{ caption: 'Sooner', scheduled_at: later(4).toISOString(), media: [{ url: creations[VIDEO].url }], platform_configurations: { youtube: { title: 'Cake', contains_synthetic_media: true } } }]);
+    expect(pfm.posts[0].platform_configurations.x).toBeUndefined();
+    expect((await social.info(USER)).upcoming).toMatchObject([{ id, caption: 'Sooner', at: later(4).toISOString(), places: [{ network: 'x' }, { network: 'youtube' }] }]);
+    expect(await store.used(USER, later(-1))).toBe(2);
+    expect(JSON.stringify(pfm.sent.at(-2)?.body ?? {}) + logged).not.toContain('SECRET-TOKEN');
+  });
+  it('keeps the old words and time when a change can’t be made', async () => {
+    const at = later(2).toISOString();
+    const { id } = await social.post(USER, { caption: 'Soon', accounts: [await join('x')], creations: [PICTURE], at });
+    const change = (caption: string, time = at, user = USER) => social.change(user, id, { caption, at: time });
+    await expect(change('Mine now', at, 'other')).rejects.toThrow('Creator and Agency');
+    await subscribe('creator', 0, later(20), 'other');
+    await expect(change('Mine now', at, 'other')).rejects.toThrow('isn’t there');
+    await expect(change('forbidden')).rejects.toThrow('against the rules');
+    await expect(change('Late', later(-1).toISOString())).rejects.toThrow('already passed');
+    await expect(change('Far', later(31).toISOString())).rejects.toThrow('only kept until');
+    pfm.state.updateStatus = 400;
+    await expect(change('Too long')).rejects.toThrow('turned down');
+    pfm.state.updateStatus = 503;
+    await expect(change('Lost')).rejects.toThrow('couldn’t reach');
+    expect((await social.info(USER)).upcoming).toMatchObject([{ caption: 'Soon', at }]);
+    // No answer came back, but the change was made.
+    pfm.state.lands = true;
+    await change('Landed', later(3).toISOString());
+    expect((await social.info(USER)).upcoming).toMatchObject([{ caption: 'Landed', at: later(3).toISOString() }]);
+  });
+  it('can’t change once it is out, about to go out, or cancelled', async () => {
+    const x = await join('x');
+    const out = await social.post(USER, { caption: 'Out', accounts: [x] });
+    await expect(social.change(USER, out.id, { caption: 'New', at: later(1).toISOString() })).rejects.toThrow('already gone out');
+    const close = await social.post(USER, { caption: 'Close', accounts: [x], at: new Date(Date.now() + 30_000).toISOString() });
+    await expect(social.change(USER, close.id, { caption: 'New', at: later(1).toISOString() })).rejects.toThrow('going out');
+    const gone = await social.post(USER, { caption: 'Gone', accounts: [x], at: later(1).toISOString() });
+    await social.cancel(USER, gone.id);
+    await expect(social.change(USER, gone.id, { caption: 'New', at: later(1).toISOString() })).rejects.toThrow('isn’t there');
+  });
   it('that is already out can’t be cancelled', async () => {
     const { id } = await social.post(USER, { caption: 'Out', accounts: [await join('x')] });
     await expect(social.cancel(USER, id)).rejects.toThrow('already gone out');
@@ -343,6 +386,16 @@ describe('the page and Stripe', () => {
     expect(await store.used(USER, later(-1))).toBe(1);
     expect((await ask('POST', '/v1/social/posts', { ...order, accounts: [] })).status).toBe(422);
     expect(logged).not.toContain('cake');
+  });
+  it('changes a waiting post from the app', async () => {
+    await subscribe('creator');
+    const { ask } = setup({});
+    const { id } = await social.post(USER, { caption: 'Soon', accounts: [await join('x')], at: later(2).toISOString() });
+    expect((await ask('PATCH', `/v1/social/posts/${id}`, { caption: 'Our secret cake', at: later(3).toISOString() })).status).toBe(204);
+    expect(pfm.posts).toMatchObject([{ caption: 'Our secret cake' }]);
+    expect((await ask('PATCH', `/v1/social/posts/${id}`, { caption: 'No time' })).status).toBe(422);
+    expect((await ask('PATCH', '/v1/social/posts/nope', { caption: 'x', at: later(3).toISOString() })).status).toBe(422);
+    expect(logged).not.toContain('secret');
   });
   it('tries a turned-down post again with the same id', async () => {
     await subscribe('creator');
