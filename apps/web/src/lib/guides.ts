@@ -74,7 +74,7 @@ export const sizeOf = (address: string): { width: number; height: number } => {
   return { width: head.readUInt16LE(26) & 0x3fff, height: head.readUInt16LE(28) & 0x3fff };
 };
 export const posterOf = (address: string): string => address.replace(/\.mp4$/, '-poster.webp');
-const inFolder = (guide: Guide, name: string): string => (name.startsWith('/') ? name : `/guides/${guide.slug}/${name}`);
+const inFolder = (guide: Pick<Guide, 'slug'>, name: string): string => (name.startsWith('/') ? name : `/guides/${guide.slug}/${name}`);
 const stillOf = (guide: Guide): string | null => (guide.result && /\.(webp|mp4)$/.test(guide.result) ? posterOf(inFolder(guide, guide.result)) : null);
 
 /** The picture that stands for a guide, with its size. Null for one that is only a sound. */
@@ -91,7 +91,7 @@ const media = (address: string, alt: string, first = false): string => {
     : `<img src="${address}" alt="${esc(alt)}" width="${width}" height="${height}"${first ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
 };
 
-const writer = (guide: Guide, isLive: (address: string) => boolean) => {
+const writer = (guide: Pick<Guide, 'slug'>, isLive: (address: string) => boolean) => {
   const markdown = new Marked({ gfm: true });
   markdown.use({
     renderer: {
@@ -116,6 +116,9 @@ const writer = (guide: Guide, isLive: (address: string) => boolean) => {
   });
   return (text: string): string => (markdown.parse(text) as string).replace(/<table>/g, '<div class="wide" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>');
 };
+
+/** Turns a page's Markdown into HTML, the way guides are written. */
+export const guideWriter = (slug: string, isLive: (address: string) => boolean): ((text: string) => string) => writer({ slug }, isLive);
 
 const dollars = (credits: number): string => `$${(credits / 100).toFixed(2)}`;
 const costTable = (guide: Guide): string => {

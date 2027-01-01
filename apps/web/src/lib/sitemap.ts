@@ -2,7 +2,7 @@ import { SITE_URL } from './addresses';
 import { livePosts } from './blog';
 import { liveGuides, pathOf, sectionsWith } from './guides';
 
-const PAGES = ['/', '/privacy', '/terms', '/rules', '/support'];
+const PAGES = ['/', '/privacy', '/terms', '/rules', '/support', '/help/claude'];
 
 /** Every address people can open right now. Posts and guides join at their own time. */
 export const sitemap = (now: number): string => {

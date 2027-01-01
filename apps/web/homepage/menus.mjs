@@ -40,6 +40,7 @@ const LEARN = [
     ['Connect it to Claude', '/how-to/connect-libertino-to-claude', '#chat'],
     ['Connect it to ChatGPT', '/how-to/connect-libertino-to-chatgpt', ''],
     ['How credits work', '/how-to/how-credits-work', '#pricing'],
+    ['Edit and post in Claude', '', '/help/claude'],
     ['Common questions', '', '#questions'],
   ]],
   ['How-to guides', [
@@ -54,7 +55,7 @@ const LEARN = [
 /** A link to a page that may not be live yet. */
 export const liveLink = (to, instead, words, cls = '') => `<a href="${to}"${cls && ` class="${cls}"`} data-live="${instead}">${words}</a>`;
 const link = (home) => ([words, guide, section, about]) => {
-  const inside = about ? `${words}<small>${about}</small>` : words, there = section && home + section;
+  const inside = about ? `${words}<small>${about}</small>` : words, there = section.startsWith('/') ? section : section && home + section;
   return guide ? liveLink(guide, there, inside) : `<a href="${there}">${inside}</a>`;
 };
 // A column whose links are all left out is left out too.
