@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const VERSION = '1.0.0';
+// Build 6 is the first that asks before sending anything to outside AI, which Apple requires.
+const FIRST_BUILD = 6;
 const LOCALE = 'en-US';
 const BASE = 'USA';
 // Apple asks for a government license to offer an AI app in mainland China.
@@ -140,10 +142,10 @@ export async function prepareListing({ call, find, app, ask, folder, packs, plan
   } else console.log('✓ Price and countries (the countries were already chosen)');
 
   const builds = (await call('GET', `/v1/builds?filter[app]=${app.id}&filter[preReleaseVersion.version]=${VERSION}&filter[expired]=false&filter[processingState]=VALID&sort=-uploadedDate&limit=1`)).data;
-  if (builds[0]) {
+  if (Number(builds[0]?.attributes.version) >= FIRST_BUILD) {
     await change('appStoreVersions', version.id, null, { build: link('builds', builds[0].id) });
     console.log(`✓ Build ${builds[0].attributes.version}`);
-  } else todo.push('Run this again once the newest build shows up in TestFlight, so it can be added to the version.');
+  } else todo.push(`Run this again once build ${FIRST_BUILD} or newer shows up in TestFlight, so it can be added to the version.`);
 
   const contact = await find(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`);
   const review = { demoAccountRequired: false, notes: NOTES };
