@@ -1,6 +1,6 @@
 import type { StudioModelInfo } from '@libertino/contracts';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FORM, missingFrom, modelFor, quoteFor, requestFor, withoutPicture, type Form } from './form';
+import { choicesIn, EMPTY_FORM, missingFrom, modelFor, moved, quoteFor, requestFor, withoutPicture, type Form } from './form';
 
 const model = (over: Partial<StudioModelInfo>): StudioModelInfo => ({
   id: 'a/one', kind: 'video', name: 'One', maker: 'A', about: '', from: 5, keepsNothing: true, isDefault: false, resolutions: ['720p', '1080p'], aspects: ['16:9', '9:16'],
@@ -33,6 +33,28 @@ describe('what is sent', () => {
   it('asks for a price without the words, except for a voice', () => {
     expect(quoteFor(requestFor('video', form({}), model({}))).prompt).toBe('');
     expect(quoteFor(requestFor('voice', form({}), model({ kind: 'voice' }))).prompt).toBe('A boat');
+  });
+});
+
+describe('going on with something else', () => {
+  const none = { image: EMPTY_FORM, video: EMPTY_FORM, voice: EMPTY_FORM, song: EMPTY_FORM };
+  it('brings the words, and the picture only where one fits', () => {
+    const forms = { ...none, image: form({ picture: 'p1', model: 'a/image' }) };
+    const video = moved(forms, 'image', 'video', {});
+    expect([video.video.prompt, video.video.picture, video.image.prompt, video.image.model]).toEqual(['A boat', 'p1', '', 'a/image']);
+    expect(moved(forms, 'image', 'song', {}).song).toMatchObject({ prompt: 'A boat', picture: null });
+    expect(moved(forms, 'image', 'video', { picture: 'p2' }).video.picture).toBe('p2');
+  });
+  it('keeps everything else when only the model changes', () => {
+    expect(moved({ ...none, image: form({}) }, 'image', 'image', { model: 'b' }).image).toEqual(form({ model: 'b' }));
+  });
+});
+
+describe('the options button', () => {
+  it('says what was chosen, and is gone when there is nothing to choose', () => {
+    expect(choicesIn(model({}), { sound: true })).toBe('Options');
+    expect(choicesIn(model({}), { aspect: '9:16', resolution: '4K', seconds: 8, sound: true })).toBe('9:16, 8 sec');
+    expect(choicesIn(model({ kind: 'song', aspects: [], resolutions: [], seconds: [], sound: false }), { sound: true })).toBeNull();
   });
 });
 

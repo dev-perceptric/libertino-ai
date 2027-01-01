@@ -122,7 +122,7 @@ for (const plan of PLANS) {
   const before = plansNow.find((p) => p.attributes.productId === plan.productId);
   const { id } = before ?? (await call('POST', '/v1/subscriptions', { data: {
     type: 'subscriptions', relationships: { group: link('subscriptionGroups', group.id) },
-    attributes: { name: plan.name, productId: plan.productId, subscriptionPeriod: 'ONE_MONTH', groupLevel: plan.level, familySharable: false, reviewNote: `Lets a person connect ${plan.accounts} of their own social accounts and post to them from the app’s Social tab.` },
+    attributes: { name: plan.name, productId: plan.productId, subscriptionPeriod: 'ONE_MONTH', groupLevel: plan.level, familySharable: false, reviewNote: `Lets a person connect ${plan.accounts} of their own social accounts and post to them from the Social page, which opens from the menu at the top left.` },
   } })).data;
   const sub = { subscription: link('subscriptions', id) };
 

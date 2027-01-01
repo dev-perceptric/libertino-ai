@@ -22,7 +22,7 @@ export default function You() {
   return (
     <Screen>
       <View style={S.head}>
-        <Text look="title">You</Text>
+        <Text look="title">Account and help</Text>
         <Text>{signedIn ? account.email : 'Log in to make things and keep them in your gallery.'}</Text>
         {signedIn ? null : <Button label="Log in" onPress={() => router.push('/login')} />}
       </View>
@@ -36,4 +36,4 @@ export default function You() {
     </Screen>
   );
 }
-const S = StyleSheet.create({ head: { gap: 10, padding: SIDE, paddingTop: 24 }, list: { borderTopWidth: 1, borderColor: C.line } });
+const S = StyleSheet.create({ head: { gap: 10, padding: SIDE, paddingTop: 4 }, list: { borderTopWidth: 1, borderColor: C.line } });

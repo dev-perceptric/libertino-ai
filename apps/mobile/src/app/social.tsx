@@ -143,7 +143,7 @@ export default function Social() {
 }
 
 const S = StyleSheet.create({
-  head: { gap: 8, padding: SIDE, paddingTop: 24 },
+  head: { gap: 8, padding: SIDE, paddingTop: 4 },
   page: { gap: 24, paddingHorizontal: SIDE, paddingBottom: 48 },
   part: { gap: 12 },
   list: { borderTopWidth: 1, borderColor: C.line, marginHorizontal: -SIDE },

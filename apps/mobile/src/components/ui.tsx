@@ -54,6 +54,9 @@ export function Text({ look = 'body', color, style, ...rest }: TextProps & { loo
   return <Plain {...rest} style={[LOOKS[look], color ? { color } : null, style]} />;
 }
 
+// Small controls that sit in a row stop growing here, so large text still fits beside its neighbors.
+export const BIGGEST = 1.35;
+
 type ButtonProps = { label: string; onPress: () => void; icon?: string; tone?: 'dark' | 'line' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle> };
 export function Button({ label, onPress, icon, tone = 'dark', disabled, style }: ButtonProps) {
   const color = disabled ? C.inkMuted : tone === 'dark' ? C.white : tone === 'danger' ? C.red : C.ink;

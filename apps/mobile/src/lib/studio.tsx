@@ -4,23 +4,29 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { AppState } from 'react-native';
 import { useAccount } from './account';
 import * as api from './api';
-import { EMPTY_FORM, withoutPicture, type Form } from './form';
+import { EMPTY_FORM, moved, withoutPicture, type Form } from './form';
 import { modelName } from './words';
 
-// Everything the screens share: the balance, the models, the gallery, and what's typed on the make screen. The words are
+// Everything the screens share: the balance, the models, the gallery, and the chat. Its words are
 // kept in memory only, so they're gone when the app closes.
 const WORKING_POLL_MS = 4000;
 const SIGNED_OUT = 'Please log in first.';
 
 type Gallery = { creations: Creation[]; next: string | null };
 type Forms = Record<CreationKind, Form>;
+// One thing asked for in the chat. `creationId` comes once the server has started on it.
+export type Turn = { key: string; kind: CreationKind; form: Form; model: string; creationId: string | null };
 type Studio = {
   nameFor: (model: string | null | undefined) => string | null;
-  info: StudioInfo | null; models: StudioModelInfo[]; gallery: Gallery | null; failed: boolean; forms: Forms;
+  info: StudioInfo | null; models: StudioModelInfo[]; gallery: Gallery | null; failed: boolean; forms: Forms; kind: CreationKind; turns: Turn[];
   setForm: (kind: CreationKind, change: Partial<Form>) => void;
+  // Makes this kind the one in the chat box, bringing the words along.
+  begin: (kind: CreationKind, change: Partial<Form>) => void;
+  send: (kind: CreationKind, form: Form, model: string, request: MakeRequest) => Promise<void>;
+  startOver: () => void;
   withToken: <T>(run: (token: string) => Promise<T>) => Promise<T>;
   refresh: () => Promise<void>; more: () => Promise<void>;
-  make: (request: MakeRequest) => Promise<Creation>; upload: (uri: string) => Promise<Creation>; remove: (id: string) => Promise<void>;
+  upload: (uri: string) => Promise<Creation>; remove: (id: string) => Promise<void>;
 };
 
 const NO_FORMS: Forms = { image: EMPTY_FORM, video: EMPTY_FORM, voice: EMPTY_FORM, song: EMPTY_FORM };
@@ -41,6 +47,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [gallery, setGallery] = useState<Gallery | null>(null);
   const [failed, setFailed] = useState(false);
   const [forms, setForms] = useState(NO_FORMS);
+  const [kind, setKind] = useState<CreationKind>('image');
+  const [turns, setTurns] = useState<Turn[]>([]);
   const hasModels = useRef(false);
   // The id each request goes out with. It stays until an answer comes, so trying again can't make or charge twice.
   const attempts = useRef(new Map<string, string>());
@@ -87,7 +95,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       // The next person on this phone starts from an empty app.
       hasModels.current = false;
       waiting.clear();
-      setInfo(null); setGallery(null); setModels([]); setForms(NO_FORMS);
+      setInfo(null); setGallery(null); setModels([]); setForms(NO_FORMS); setTurns([]); setKind('image');
     };
   }, [signedIn, refresh]);
 
@@ -100,28 +108,47 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback((creation: Creation) => setGallery((old) => ({ creations: [creation, ...(old?.creations ?? []).filter((c) => c.id !== creation.id)], next: old?.next ?? null })), []);
 
+  const make = useCallback(async (request: MakeRequest) => {
+    const key = JSON.stringify(request);
+    const id = attempts.current.get(key) ?? randomUUID();
+    attempts.current.set(key, id);
+    const { creation, creditsLeft } = await withToken((t) => api.make(t, { ...request, id })).catch((e: unknown) => {
+      // It may have started before the connection dropped, so look.
+      void refresh();
+      throw e;
+    });
+    attempts.current.delete(key);
+    add(creation);
+    setInfo((old) => old && { ...old, credits: creditsLeft });
+    return creation;
+  }, [withToken, refresh, add]);
+
   const value = useMemo<Studio>(() => ({
-    info, models, gallery, failed, forms, withToken, refresh,
+    info, models, gallery, failed, forms, kind, turns, withToken, refresh,
+    begin: (to, change) => { setForms((old) => moved(old, kind, to, change)); setKind(to); },
+    startOver: () => { setTurns([]); setForms((old) => ({ ...old, [kind]: { ...old[kind], prompt: '', picture: null } })); },
+    send: async (what, form, model, request) => {
+      const key = randomUUID();
+      const who = latest.current;
+      setTurns((old) => [...old, { key, kind: what, form, model, creationId: null }]);
+      setForms((old) => ({ ...old, [what]: { ...old[what], prompt: '', picture: null } }));
+      try {
+        const { id } = await make(request);
+        setTurns((old) => old.map((t) => (t.key === key ? { ...t, creationId: id } : t)));
+      } catch (e) {
+        setTurns((old) => old.filter((t) => t.key !== key));
+        // The words go back in the box, unless something new is there or someone else has logged in.
+        const same = who.status === 'signed-in' && latest.current.status === 'signed-in' && who.userId === latest.current.userId;
+        if (same) setForms((old) => (old[what].prompt ? old : { ...old, [what]: { ...old[what], prompt: form.prompt, picture: form.picture } }));
+        throw e;
+      }
+    },
     nameFor: (id) => models.find((m) => m.id === id)?.name ?? modelName(id),
-    setForm: (kind, change) => setForms((old) => ({ ...old, [kind]: { ...old[kind], ...change } })),
+    setForm: (of, change) => setForms((old) => ({ ...old, [of]: { ...old[of], ...change } })),
     more: async () => {
       if (!gallery?.next) return;
       const page = await withToken((t) => api.getCreations(t, gallery.next ?? undefined));
       setGallery({ creations: [...gallery.creations, ...page.creations], next: page.next });
-    },
-    make: async (request) => {
-      const key = JSON.stringify(request);
-      const id = attempts.current.get(key) ?? randomUUID();
-      attempts.current.set(key, id);
-      const { creation, creditsLeft } = await withToken((t) => api.make(t, { ...request, id })).catch((e: unknown) => {
-        // It may have started before the connection dropped, so look.
-        void refresh();
-        throw e;
-      });
-      attempts.current.delete(key);
-      add(creation);
-      setInfo((old) => old && { ...old, credits: creditsLeft });
-      return creation;
     },
     upload: async (uri) => {
       const creation = await withToken((t) => api.upload(t, uri));
@@ -133,6 +160,6 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setGallery((old) => old && { ...old, creations: old.creations.filter((c) => c.id !== id) });
       setForms((old) => withoutPicture(old, id));
     },
-  }), [info, models, gallery, failed, forms, withToken, refresh, add]);
+  }), [info, models, gallery, failed, forms, kind, turns, withToken, refresh, add, make]);
   return <StudioContext value={value}>{children}</StudioContext>;
 }

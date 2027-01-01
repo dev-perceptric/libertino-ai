@@ -41,7 +41,7 @@ The plans are **auto-renewable subscriptions** for one month, in the group "Libe
 | `chat.libertino.plans.agency` | Agency | $58.99 a month |
 
 3. The script also sets the App Store Server Notifications address (version 2) for production and sandbox to `https://api.libertino.chat/billing/apple`. That takes credits back after a refund, and keeps plans up to date when they renew, change or end. You can see it under **App Information**.
-4. Add a screenshot of the credits screen to each pack, and one of the Social tab to each plan, which Apple asks for before review.
+4. Add a screenshot of the credits screen to each pack, and one of the Social page (in the menu) to each plan, which Apple asks for before review.
 5. Attach the four packs and both plans to version 1.0 before sending it to review, because Apple reviews them together.
 
 Test purchases in TestFlight and App Review cost nothing but still make real things, so each account gets 1,000 test credits at most. A test plan renews once a day in TestFlight and stops by itself within about a week.
@@ -68,7 +68,7 @@ Test purchases in TestFlight and App Review cost nothing but still make real thi
 
 Libertino helps you turn an idea into a picture, a video, a voice or a song, all in one app. Describe what you'd like, pick a model, and you'll see the price before you make anything.
 
-If you're not sure where to begin, try one of the ready-made ideas on the home screen. Each one opens with the words filled in, so you can change a few and see what happens.
+If you're not sure where to begin, try one of the ready-made ideas above the chat box. A tap fills in the words, so you can change a few and see what happens.
 
 What you can make
 • Pictures from a description, or from a photo of your own

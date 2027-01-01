@@ -13,7 +13,7 @@ import { KINDS, MANY, NAMES } from '@/lib/words';
 export default function Gallery() {
   const router = useRouter();
   const signedIn = useAccount().status === 'signed-in';
-  const { gallery, failed, refresh, more } = useStudio();
+  const { gallery, failed, refresh, more, begin } = useStudio();
   const [only, setOnly] = useState<CreationKind | null>(null);
   const list = gallery?.creations.filter((c) => !only || c.kind === only) ?? [];
   return (
@@ -30,7 +30,7 @@ export default function Gallery() {
           <Card>
             <Text look="heading">There’s nothing here yet.</Text>
             <Text>{signedIn ? `The ${only ? MANY[only] : 'things'} you make will show up here.` : 'Log in to see what you’ve made.'}</Text>
-            <Button label={signedIn ? 'Make something' : 'Log in'} onPress={() => (signedIn ? router.navigate({ pathname: '/make', params: { kind: only ?? 'image' } }) : router.push('/login'))} />
+            <Button label={signedIn ? 'Make something' : 'Log in'} onPress={() => (signedIn ? (begin(only ?? 'image', {}), router.dismissTo('/')) : router.push('/login'))} />
           </Card>
         ) : null}
         {gallery?.next ? <Button tone="line" label="Show more" onPress={() => void more().catch(() => {})} /> : null}
@@ -38,4 +38,4 @@ export default function Gallery() {
     </Screen>
   );
 }
-const S = StyleSheet.create({ head: { gap: 8, padding: SIDE, paddingTop: 24 }, row: { gap: 8, paddingHorizontal: SIDE }, page: { gap: 18, padding: SIDE, paddingBottom: 40 } });
+const S = StyleSheet.create({ head: { gap: 8, padding: SIDE, paddingTop: 4 }, row: { gap: 8, paddingHorizontal: SIDE }, page: { gap: 18, padding: SIDE, paddingBottom: 40 } });

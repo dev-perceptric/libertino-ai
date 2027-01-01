@@ -1,6 +1,6 @@
 import { MAX_PROMPT, type CreationKind, type MakeRequest, type StudioModelInfo } from '@libertino/contracts';
 
-// What someone has chosen on the make screen. Choices a model doesn't have are left out, so switching models always works.
+// What someone has put in the chat box. Choices a model doesn't have are left out, so switching models always works.
 export type Choices = { aspect?: string; resolution?: string; quality?: string; seconds?: number; voice?: string; sound: boolean };
 export type Form = { prompt: string; model: string | null; picture: string | null; choices: Choices };
 
@@ -12,11 +12,27 @@ export const modelFor = (models: StudioModelInfo[], kind: CreationKind, wanted: 
   return some.find((m) => m.id === wanted) ?? able.find((m) => m.isDefault) ?? able[0] ?? null;
 };
 
+const kept = <T>(wanted: T | undefined, offered: T[]): T | undefined => (wanted !== undefined && offered.includes(wanted) ? wanted : undefined);
+
+// Going on with something else, or with another model. The words come along, and so does the picture where one fits.
+export const moved = (forms: Record<CreationKind, Form>, from: CreationKind, to: CreationKind, change: Partial<Form>): Record<CreationKind, Form> => {
+  if (from === to) return { ...forms, [to]: { ...forms[to], ...change } };
+  const { prompt, picture } = forms[from];
+  const fits = to === 'image' || to === 'video';
+  return { ...forms, [from]: { ...forms[from], prompt: '', picture: null }, [to]: { ...forms[to], prompt, picture: fits ? picture : null, ...change } };
+};
+
+// The choices a model offers, in a few words for a button. Null when it has none.
+export const choicesIn = (model: StudioModelInfo, { aspect, resolution, quality, seconds, voice }: Choices): string | null => {
+  const offered = [model.aspects, model.resolutions, model.qualities, model.seconds, model.voices].some((o) => o.length > 0) || (model.kind === 'video' && model.sound);
+  if (!offered) return null;
+  const chosen = [kept(aspect, model.aspects), kept(resolution, model.resolutions), kept(quality, model.qualities), kept(seconds, model.seconds), kept(voice, model.voices)];
+  return chosen.flatMap((c) => (c === undefined ? [] : [typeof c === 'number' ? `${c} sec` : c.charAt(0).toUpperCase() + c.slice(1)])).join(', ') || 'Options';
+};
+
 // A deleted picture leaves every form that was going to start from it.
 export const withoutPicture = <K extends string>(forms: Record<K, Form>, id: string): Record<K, Form> =>
   Object.fromEntries(Object.entries<Form>(forms).map(([kind, form]) => [kind, form.picture === id ? { ...form, picture: null } : form])) as Record<K, Form>;
-
-const kept = <T>(wanted: T | undefined, offered: T[]): T | undefined => (wanted !== undefined && offered.includes(wanted) ? wanted : undefined);
 
 export const requestFor = (kind: CreationKind, form: Form, model: StudioModelInfo | null): MakeRequest => {
   const { choices } = form;

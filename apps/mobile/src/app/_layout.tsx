@@ -25,7 +25,10 @@ export default function Layout() {
         <ShopProvider>
           <StatusBar style="dark" />
           <Stack screenOptions={{ contentStyle: { backgroundColor: C.paper }, headerStyle: { backgroundColor: C.paper }, headerTintColor: C.ink, headerTitleStyle: { fontFamily: F.head, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="index" options={{ headerShown: false, title: 'Chat' }} />
+            <Stack.Screen name="gallery" options={{ title: '' }} />
+            <Stack.Screen name="social" options={{ title: '' }} />
+            <Stack.Screen name="you" options={{ title: '' }} />
             <Stack.Screen name="credits" options={{ title: 'Credits' }} />
             <Stack.Screen name="creation/[id]" options={{ title: '' }} />
             <Stack.Screen name="post" options={{ title: 'New post' }} />
