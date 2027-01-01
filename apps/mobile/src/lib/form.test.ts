@@ -1,6 +1,6 @@
 import type { StudioModelInfo } from '@libertino/contracts';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FORM, missingFrom, modelFor, quoteFor, requestFor, type Form } from './form';
+import { EMPTY_FORM, missingFrom, modelFor, quoteFor, requestFor, withoutPicture, type Form } from './form';
 
 const model = (over: Partial<StudioModelInfo>): StudioModelInfo => ({
   id: 'a/one', kind: 'video', name: 'One', maker: 'A', about: '', from: 5, keepsNothing: true, isDefault: false, resolutions: ['720p', '1080p'], aspects: ['16:9', '9:16'],
@@ -33,6 +33,13 @@ describe('what is sent', () => {
   it('asks for a price without the words, except for a voice', () => {
     expect(quoteFor(requestFor('video', form({}), model({}))).prompt).toBe('');
     expect(quoteFor(requestFor('voice', form({}), model({ kind: 'voice' }))).prompt).toBe('A boat');
+  });
+});
+
+describe('a deleted picture', () => {
+  it('leaves the forms that used it, and only those', () => {
+    const forms = { image: form({ picture: 'p2' }), video: form({ picture: 'p1' }) };
+    expect(withoutPicture(forms, 'p1')).toEqual({ image: forms.image, video: form({ picture: null }) });
   });
 });
 

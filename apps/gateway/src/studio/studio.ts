@@ -68,7 +68,8 @@ export type Studio = {
   info(userId: string): Promise<StudioInfo>;
   models(): Promise<StudioModel[]>;
   quote(userId: string, order: Order): Promise<Quote>;
-  start(userId: string, order: Order): Promise<{ creation: Creation; creditsLeft: number }>;
+  // With an id, asking again answers with the first creation and takes no more credits.
+  start(userId: string, order: Order, id?: string): Promise<{ creation: Creation; creditsLeft: number }>;
   // Waits up to `ms` for a creation to finish, then answers how it stands.
   wait(userId: string, id: string, ms: number): Promise<Creation | null>;
   list(userId: string, options: { limit: number; before?: string; kind?: CreationKind }): Promise<Creation[]>;
@@ -472,8 +473,8 @@ export const createStudio = (deps: StudioDeps): Studio => {
     return { model, source, ...priced(model.cost(source.info.seconds ?? 0), model) };
   };
 
-  const begin = async (userId: string, plan: Pick<Plan, 'makes' | 'source' | 'model' | 'credits' | 'costUsd'>) => {
-    const started = await store.start({ userId, kind: plan.makes, source: plan.source, model: plan.model, credits: plan.credits, costUsd: plan.costUsd }, MAX_WORKING);
+  const begin = async (userId: string, plan: Pick<Plan, 'makes' | 'source' | 'model' | 'credits' | 'costUsd'>, id?: string) => {
+    const started = await store.start({ id, userId, kind: plan.makes, source: plan.source, model: plan.model, credits: plan.credits, costUsd: plan.costUsd }, MAX_WORKING);
     if (started.ok) return started;
     throw new OrderProblem(started.reason === 'too_many'
       ? `${MAX_WORKING} creations are already being made. Please wait for one to finish.`
@@ -521,14 +522,16 @@ export const createStudio = (deps: StudioDeps): Studio => {
       const plan = await planOf(userId, order);
       return { model: plan.model, credits: plan.credits };
     }),
-    start: (userId, order) => friendly(async () => {
+    start: (userId, order, id) => friendly(async () => {
+      const known = id ? await store.get(userId, id) : null;
+      if (known) return { creation: toCreation(known), creditsLeft: await store.balance(userId) };
       const plan = await planOf(userId, order);
       if (plan.ownServer) await needsPurchase(userId);
       const balance = await store.balance(userId);
       if (balance < plan.credits) throw new OrderProblem(`This takes ${plan.credits} credits and there are ${balance} left. ${tooFew}`);
       for (const words of plan.words) if (words.trim()) await check(words);
-      const started = await begin(userId, plan);
-      run(started.id, plan.source === 'model', () => plan.work(started.id));
+      const started = await begin(userId, plan, id);
+      if (!started.again) run(started.id, plan.source === 'model', () => plan.work(started.id));
       return { creation: toCreation((await store.get(userId, started.id)) as CreationRow), creditsLeft: started.credits };
     }),
     async wait(userId, id, ms) {

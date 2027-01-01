@@ -1,9 +1,10 @@
 import type { Creation, CreationKind, MakeRequest, StudioInfo, StudioModelInfo } from '@libertino/contracts';
+import { randomUUID } from 'expo-crypto';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { useAccount } from './account';
 import * as api from './api';
-import { EMPTY_FORM, type Form } from './form';
+import { EMPTY_FORM, withoutPicture, type Form } from './form';
 import { modelName } from './words';
 
 // Everything the screens share: the balance, the models, the gallery, and what's typed on the make screen. The words are
@@ -40,6 +41,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [gallery, setGallery] = useState<Gallery | null>(null);
   const [failed, setFailed] = useState(false);
   const [forms, setForms] = useState(NO_FORMS);
+  const hasModels = useRef(false);
+  // The id each request goes out with. It stays until an answer comes, so trying again can't make or charge twice.
+  const attempts = useRef(new Map<string, string>());
 
   const withToken = useCallback(async <T,>(run: (token: string) => Promise<T>): Promise<T> => {
     const who = latest.current;
@@ -49,7 +53,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    try {
+    const loadModels = async () => {
+      if (hasModels.current) return;
+      const list = await withToken(api.getModels);
+      hasModels.current = true;
+      setModels(list.models);
+    };
+    const loadGallery = async () => {
       const [studio, page] = await Promise.all([withToken(api.getStudio), withToken((t) => api.getCreations(t))]);
       setInfo(studio);
       // The newest page again, keeping the older ones people opened.
@@ -57,25 +67,29 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         const at = old?.creations.findIndex((c) => c.id === page.creations.at(-1)?.id) ?? -1;
         return old && at >= 0 && at < old.creations.length - 1 ? { creations: [...page.creations, ...old.creations.slice(at + 1)], next: old.next } : page;
       });
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
+    };
+    const results = await Promise.allSettled([loadGallery(), loadModels()]);
+    setFailed(results.some((r) => r.status === 'rejected'));
   }, [withToken]);
 
   useEffect(() => {
     if (!signedIn) return;
-    const open = async () => {
-      await Promise.all([refresh(), withToken(api.getModels).then((list) => setModels(list.models), () => setFailed(true))]);
-    };
-    void open();
-    const back = AppState.addEventListener('change', (state) => { if (state === 'active') void open(); });
+    void refresh();
+    // Models come and go, so coming back to the app looks at the list again.
+    const back = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      hasModels.current = false;
+      void refresh();
+    });
+    const waiting = attempts.current;
     return () => {
       back.remove();
       // The next person on this phone starts from an empty app.
+      hasModels.current = false;
+      waiting.clear();
       setInfo(null); setGallery(null); setModels([]); setForms(NO_FORMS);
     };
-  }, [signedIn, refresh, withToken]);
+  }, [signedIn, refresh]);
 
   const working = gallery?.creations.some((c) => c.status === 'working') ?? false;
   useEffect(() => {
@@ -96,7 +110,15 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setGallery({ creations: [...gallery.creations, ...page.creations], next: page.next });
     },
     make: async (request) => {
-      const { creation, creditsLeft } = await withToken((t) => api.make(t, request));
+      const key = JSON.stringify(request);
+      const id = attempts.current.get(key) ?? randomUUID();
+      attempts.current.set(key, id);
+      const { creation, creditsLeft } = await withToken((t) => api.make(t, { ...request, id })).catch((e: unknown) => {
+        // It may have started before the connection dropped, so look.
+        void refresh();
+        throw e;
+      });
+      attempts.current.delete(key);
       add(creation);
       setInfo((old) => old && { ...old, credits: creditsLeft });
       return creation;
@@ -109,6 +131,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     remove: async (id) => {
       await withToken((t) => api.removeCreation(t, id));
       setGallery((old) => old && { ...old, creations: old.creations.filter((c) => c.id !== id) });
+      setForms((old) => withoutPicture(old, id));
     },
   }), [info, models, gallery, failed, forms, withToken, refresh, add]);
   return <StudioContext value={value}>{children}</StudioContext>;

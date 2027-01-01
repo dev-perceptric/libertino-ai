@@ -12,6 +12,10 @@ export const modelFor = (models: StudioModelInfo[], kind: CreationKind, wanted: 
   return some.find((m) => m.id === wanted) ?? able.find((m) => m.isDefault) ?? able[0] ?? null;
 };
 
+// A deleted picture leaves every form that was going to start from it.
+export const withoutPicture = <K extends string>(forms: Record<K, Form>, id: string): Record<K, Form> =>
+  Object.fromEntries(Object.entries<Form>(forms).map(([kind, form]) => [kind, form.picture === id ? { ...form, picture: null } : form])) as Record<K, Form>;
+
 const kept = <T>(wanted: T | undefined, offered: T[]): T | undefined => (wanted !== undefined && offered.includes(wanted) ? wanted : undefined);
 
 export const requestFor = (kind: CreationKind, form: Form, model: StudioModelInfo | null): MakeRequest => {

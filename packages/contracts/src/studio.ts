@@ -98,6 +98,8 @@ export type MakeRequest =
   | { kind: 'video'; prompt: string; model?: string; aspect?: string; resolution?: string; seconds?: number; sound?: boolean; pictures?: string[] }
   | { kind: 'voice'; prompt: string; model?: string; voice?: string }
   | { kind: 'song'; prompt: string; model?: string };
+// The app names each thing it makes, so asking again after a lost connection finds the first one and costs nothing more.
+export type MakeBody = MakeRequest & { id?: string };
 export type QuoteAnswer = { model: string | null; credits: number };
 export type MakeAnswer = { creation: Creation; creditsLeft: number };
 export const MAX_PROMPT: Record<CreationKind, number> = { image: 6000, video: 6000, voice: 10_000, song: 6000 };

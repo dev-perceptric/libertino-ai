@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -109,6 +110,29 @@ describe('making something', () => {
     expect(sent.find((s) => s.url.endsWith('/videos'))?.body.frame_images).toHaveLength(1);
     expect(logged).not.toContain('teapot');
     expect(logged).not.toContain('steam');
+  });
+  it('makes and charges once when the same tap arrives twice', async () => {
+    await addCredits();
+    const body = { id: randomUUID(), kind: 'image', prompt: 'a red teapot' };
+    // Two at the same moment, and one later, as after a lost connection.
+    const both = await Promise.all([post('/v1/studio/creations', body), post('/v1/studio/creations', body)]);
+    const late = await post('/v1/studio/creations', body);
+    const answers = (await Promise.all([...both, late].map((r) => r.json()))) as MakeAnswer[];
+    expect(answers.map((a) => a.creation.id)).toEqual([body.id, body.id, body.id]);
+    const { credits } = await finished(body.id);
+    expect(await store.balance(TEST_USER_ID)).toBe(CREDITS - credits);
+    expect(sent.filter((s) => s.url.endsWith('/images'))).toHaveLength(1);
+    expect((await post('/v1/studio/creations', { ...body, id: 'not-an-id' })).status).toBe(422);
+  });
+  it('never hands over someone else’s creation by its id', async () => {
+    await addCredits();
+    const body = { id: randomUUID(), kind: 'song', prompt: 'a hymn' };
+    await post('/v1/studio/creations', body);
+    await finished(body.id);
+    await db.sql`update creations set user_id = 'someone-else' where id = ${body.id}`;
+    const before = await store.balance(TEST_USER_ID);
+    expect((await post('/v1/studio/creations', body)).status).toBe(500);
+    expect(await store.balance(TEST_USER_ID)).toBe(before);
   });
   it('makes voices and songs', async () => {
     await addCredits();

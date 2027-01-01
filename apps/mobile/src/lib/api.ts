@@ -1,4 +1,4 @@
-import type { Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeRequest, ModelList, QuoteAnswer, StudioInfo } from '@libertino/contracts';
+import type { Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, StudioInfo } from '@libertino/contracts';
 
 // Talks to the gateway's studio routes. The gateway answers problems in plain words, so those are shown as they are.
 
@@ -21,7 +21,7 @@ const after = (before?: string) => (before ? `?before=${encodeURIComponent(befor
 export const getStudio = (t: string) => ask<StudioInfo>('/v1/studio', t);
 export const getModels = (t: string) => ask<ModelList>('/v1/studio/models', t);
 export const getQuote = (t: string, request: MakeRequest) => post<QuoteAnswer>('/v1/studio/quote', t, request);
-export const make = (t: string, request: MakeRequest) => post<MakeAnswer>('/v1/studio/creations', t, request);
+export const make = (t: string, request: MakeBody) => post<MakeAnswer>('/v1/studio/creations', t, request);
 export const getCreations = (t: string, before?: string) => ask<CreationList>(`/v1/studio/creations${after(before)}`, t);
 export const removeCreation = (t: string, id: string) => ask<unknown>(`/v1/studio/creations/${id}`, t, { method: 'DELETE' });
 export const getHistory = (t: string, before?: string) => ask<CreditHistory>(`/v1/studio/credits${after(before)}`, t);

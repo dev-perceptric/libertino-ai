@@ -16,6 +16,7 @@
     "plugins": [
       ["expo-router", { "root": "src/app" }],
       "expo-font",
+      "expo-asset",
       "expo-image",
       "expo-video",
       ["expo-audio", { "microphonePermission": false }],

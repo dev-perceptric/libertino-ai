@@ -59,30 +59,33 @@ const withStudio = async (c: Context<AuthEnv>, deps: AppDeps, work: (studio: Stu
   }
 };
 
-const readOrder = async (c: Context): Promise<Order | null> => {
-  const parsed = MakeSchema.safeParse(await c.req.json().catch(() => null));
-  return parsed.success ? toOrder(parsed.data) : null;
+const ID = z.string().uuid();
+const Named = z.object({ id: ID.optional() });
+
+const readOrder = async (c: Context): Promise<{ order: Order; id?: string } | null> => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const [request, named] = [MakeSchema.safeParse(body), Named.safeParse(body)];
+  return request.success && named.success ? { order: toOrder(request.data), id: named.data.id } : null;
 };
 
 export const createModelsRoute = (deps: AppDeps): Handler<AuthEnv> => (c) =>
   withStudio(c, deps, async (studio) => c.json({ models: (await studio.models()).filter(isOffered).map(toInfo) } satisfies ModelList));
 
 export const createQuoteRoute = (deps: AppDeps): Handler<AuthEnv> => (c) => withStudio(c, deps, async (studio) => {
-  const order = await readOrder(c);
-  if (!order) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
-  return c.json(await studio.quote(c.get('userId'), order) satisfies QuoteAnswer);
+  const asked = await readOrder(c);
+  if (!asked) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  return c.json(await studio.quote(c.get('userId'), asked.order) satisfies QuoteAnswer);
 });
 
 const wordsOf = (order: Order): string => ('text' in order ? order.text : 'prompt' in order ? order.prompt : '');
 
 export const createMakeRoute = (deps: AppDeps): Handler<AuthEnv> => (c) => withStudio(c, deps, async (studio) => {
-  const order = await readOrder(c);
+  const asked = await readOrder(c);
   // A price can be asked without words. Making something needs them.
-  if (!order || !wordsOf(order).trim()) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
-  return c.json(await studio.start(c.get('userId'), order) satisfies MakeAnswer, HTTP.accepted);
+  if (!asked || !wordsOf(asked.order).trim()) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  return c.json(await studio.start(c.get('userId'), asked.order, asked.id) satisfies MakeAnswer, HTTP.accepted);
 });
 
-const ID = z.string().uuid();
 export const createCreationRoute = (deps: AppDeps): Handler<AuthEnv> => (c) => withStudio(c, deps, async (studio) => {
   const id = ID.safeParse(c.req.param('id'));
   const creation = id.success ? await studio.wait(c.get('userId'), id.data, 0) : null;

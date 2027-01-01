@@ -7,6 +7,8 @@ import type { PaymentProvider } from '../db.js';
 // Credits and creations. A balance only ever changes together with a line in credit_entries, in one transaction.
 
 export type NewCreation = {
+  // Chosen by the phone app, so the same tap sent twice is one creation.
+  id?: string;
   userId: string;
   kind: CreationKind;
   source: Creation['source'];
@@ -36,7 +38,8 @@ export type CreationRow = {
   createdAt: Date;
 };
 
-export type Started = { ok: true; id: string; credits: number } | { ok: false; reason: 'not_enough' | 'too_many'; credits: number };
+// `again` means this id was already started, and nothing was taken now.
+export type Started = { ok: true; id: string; credits: number; again?: true } | { ok: false; reason: 'not_enough' | 'too_many'; credits: number };
 
 export type StudioStore = {
   balance(userId: string): Promise<number>;
@@ -164,12 +167,16 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
       // Locking the balance also keeps two starts from one person from both passing the limit below.
       const held = await tx<{ credits: number }[]>`select credits from public.credit_balances where user_id = ${c.userId} for update`;
       const credits = held[0].credits;
+      if (c.id) {
+        const known = await tx`select 1 from public.creations where id = ${c.id} and user_id = ${c.userId}`;
+        if (known.length > 0) return { ok: true, id: c.id, credits, again: true } as const;
+      }
       const busy = await tx<{ n: number }[]>`select count(*)::int as n from public.creations where user_id = ${c.userId} and status = 'working'`;
       if (busy[0].n >= maxWorking) return { ok: false, reason: 'too_many', credits } as const;
       if (credits < c.credits) return { ok: false, reason: 'not_enough', credits } as const;
       const rows = await tx<{ id: string }[]>`
-        insert into public.creations (user_id, kind, source, model, credits, cost_usd)
-        values (${c.userId}, ${c.kind}, ${c.source}, ${c.model}, ${c.credits}, ${c.costUsd}) returning id`;
+        insert into public.creations (id, user_id, kind, source, model, credits, cost_usd)
+        values (${c.id ?? randomUUID()}, ${c.userId}, ${c.kind}, ${c.source}, ${c.model}, ${c.credits}, ${c.costUsd}) returning id`;
       const id = rows[0].id;
       if (c.credits > 0) {
         await tx`insert into public.credit_entries (user_id, kind, ref, credits) values (${c.userId}, 'spend', ${id}, ${-c.credits})`;
