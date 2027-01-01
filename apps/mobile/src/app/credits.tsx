@@ -43,7 +43,7 @@ export default function Credits() {
         </View>
         <Problem>{paying.problem ?? shop.problem}</Problem>
         <Button label={paying.busy ? 'One moment…' : `Add ${count(amount * CREDITS_PER_DOLLAR)} credits`} disabled={paying.busy || !shop.open} onPress={() => void paying.run(() => shop.buy(amount))} />
-        <Text look="note">You pay once, nothing renews, and your credits don’t expire.</Text>
+        <Text look="note">You pay for a pack once, and your credits don’t expire.</Text>
       </Card>
       <Card style={{ gap: 0 }}>
         <Text look="heading" style={{ marginBottom: 8 }}>History</Text>

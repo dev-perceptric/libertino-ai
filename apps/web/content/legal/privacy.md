@@ -28,7 +28,7 @@ If you connect a social account, Post for Me handles the sign-in and sends your 
 - **Your account.** Clerk keeps your email so you can sign in. We keep your Clerk account ID, your plan, and your credits and what they were used on.
 - **Safety counts.** When our check flags something, we add one to a daily count for that category. These counts are not linked to you.
 - **Your IP address.** We don't store or log it.
-- **Payments.** Stripe handles card payments and NOWPayments handles crypto payments. If you buy credits in our iPhone app, Apple handles the payment. They collect what they need to take the payment, under their own privacy policies. We never see your card number or your wallet. From us they get only a random checkout number, never your Libertino email or account ID. Their payment page may ask for an email for your receipt. We keep that number, which account it belongs to, what you bought, and when a plan renews or ends. For Apple, we also keep its number for the payment, so we can match a refund to it.
+- **Payments.** Stripe handles card payments and NOWPayments handles crypto payments. If you buy credits or a plan in our iPhone app, Apple handles the payment. They collect what they need to take the payment, under their own privacy policies. We never see your card number or your wallet. From us they get only a random checkout number, never your Libertino email or account ID. Their payment page may ask for an email for your receipt. We keep that number, which account it belongs to, what you bought, and when a plan renews or ends. For Apple, we also keep its number for the payment, so we can match a refund to it.
 
 ## Our earlier private chat
 

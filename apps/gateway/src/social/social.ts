@@ -184,7 +184,7 @@ export const createSocial = (deps: SocialDeps): Social => {
       ]);
       return {
         open: true, card: deps.card, postsUsed: used, accounts, upcoming,
-        plan: plan && { id: plan.id, extra: plan.extra, periodEnd: plan.periodEnd.toISOString(), renews: plan.renews },
+        plan: plan && { id: plan.id, extra: plan.extra, periodEnd: plan.periodEnd.toISOString(), renews: plan.renews, by: plan.by },
       };
     },
     async connect(userId, { network, bluesky }) {

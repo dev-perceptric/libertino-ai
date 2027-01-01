@@ -77,7 +77,7 @@ export type StudioStore = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type CreditProvider = PaymentProvider | 'apple';
+export type CreditProvider = PaymentProvider;
 const WAYS = { stripe: 'card', nowpayments: 'crypto', apple: 'apple' } as const;
 // TestFlight and App Review pay with test money, which still makes real things. This is all one person gets that way.
 const MOST_TEST_CREDITS = 1000;

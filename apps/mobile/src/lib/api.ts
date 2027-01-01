@@ -1,4 +1,4 @@
-import type { ConnectRequest, Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, SocialInfo, SocialPostAnswer, SocialPostRequest, SocialPosts, StudioInfo } from '@libertino/contracts';
+import type { ApplePlanRequest, AppleReceiptAnswer, ConnectRequest, Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, SocialInfo, SocialPostAnswer, SocialPostRequest, SocialPlanId, SocialPlanRequest, SocialPlanResponse, SocialPosts, StudioInfo } from '@libertino/contracts';
 
 // Talks to the gateway's studio routes. The gateway answers problems in plain words, so those are shown as they are.
 
@@ -28,7 +28,9 @@ export const getHistory = (t: string, before?: string) => ask<CreditHistory>(`/v
 export const buyCredits = (t: string, dollars: CreditAmount) => post<{ url: string }>('/v1/studio/credits', t, { dollars, way: 'card' });
 // A purchase in the App Store: its id first, then Apple's signed receipt.
 export const startApplePurchase = (t: string, dollars: CreditAmount) => post<{ id: string }>('/v1/studio/credits', t, { dollars, way: 'apple' });
-export const sendAppleReceipt = (t: string, transaction: string) => post<{ credits: number }>('/v1/studio/credits/apple', t, { transaction });
+export const sendAppleReceipt = (t: string, transaction: string) => post<AppleReceiptAnswer>('/v1/studio/credits/apple', t, { transaction });
+export const startApplePlan = (t: string, plan: SocialPlanId) => post<{ id: string }>('/v1/social/plan/apple', t, { plan } satisfies ApplePlanRequest);
+export const buyPlanByCard = (t: string, plan: SocialPlanId) => post<SocialPlanResponse>('/v1/social/plan', t, { plan, extra: 0 } satisfies SocialPlanRequest);
 export const getSocial = (t: string) => ask<SocialInfo>('/v1/social', t);
 export const getPosts = (t: string, from: Date, to: Date) => ask<SocialPosts>(`/v1/social/posts?from=${from.toISOString()}&to=${to.toISOString()}`, t);
 // The network's own sign-in page.

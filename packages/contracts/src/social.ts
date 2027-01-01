@@ -12,6 +12,8 @@ export const SOCIAL_PLANS = {
   agency: { name: 'Agency', dollars: 59, accounts: 30 },
 } as const;
 export type SocialPlanId = keyof typeof SOCIAL_PLANS;
+// The same plans in the iPhone app, by their App Store product ids. They renew every month.
+export const APPLE_PLANS: Record<SocialPlanId, string> = { creator: 'chat.libertino.plans.creator', agency: 'chat.libertino.plans.agency' };
 
 // Only Agency can add more accounts.
 export const EXTRA_ACCOUNT_DOLLARS = 3;
@@ -38,7 +40,8 @@ export type SocialInfo = {
   // False until the server has its Post for Me key.
   open: boolean;
   card: boolean;
-  plan: { id: SocialPlanId; extra: number; periodEnd: string; renews: boolean } | null;
+  // `by` is where it was bought, which is also the only place it can be changed.
+  plan: { id: SocialPlanId; extra: number; periodEnd: string; renews: boolean; by: 'card' | 'apple' } | null;
   postsUsed: number;
   // Null when Post for Me couldn't be reached.
   accounts: SocialAccount[] | null;
@@ -51,6 +54,10 @@ export type SocialPosts = { posts: SocialPost[]; more: boolean };
 export type SocialPlanRequest = { plan: SocialPlanId; extra: number };
 // A new plan leads to a payment page. Changing a plan someone already has answers with no address.
 export type SocialPlanResponse = { url: string | null };
+// Starts a plan in the iPhone app. Apple keeps the id it answers with the payment.
+export type ApplePlanRequest = { plan: SocialPlanId };
+// `yours` is false when the payment belongs to another Libertino account.
+export type AppleReceiptAnswer = { credits: number; yours: boolean };
 export type ConnectRequest = { network: Network; bluesky?: { handle: string; appPassword: string } };
 
 export const MAX_POST_CAPTION = 5000;

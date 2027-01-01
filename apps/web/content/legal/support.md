@@ -27,9 +27,11 @@ Your pictures, videos and sounds are in [your studio](https://app.libertino.chat
 
 ## Credits and payments
 
-Your balance and history are on the [credits page](https://app.libertino.chat/studio/credits). If you were charged by mistake, email us within 14 days and we'll make it right. If you bought credits in the iPhone app, Apple handles the refund, so the quickest way is to ask at [reportaproblem.apple.com](https://reportaproblem.apple.com).
+Your balance and history are on the [credits page](https://app.libertino.chat/studio/credits). If you were charged by mistake, email us within 14 days and we'll make it right. If you bought credits or a plan in the iPhone app, Apple handles the refund, so the quickest way is to ask at [reportaproblem.apple.com](https://reportaproblem.apple.com).
 
 ## Social posts
+
+If you bought your plan in the iPhone app, you can change or cancel it in the app's Social tab, or on [Apple's subscriptions page](https://apps.apple.com/account/subscriptions).
 
 You can see, connect and disconnect your accounts on the [social page](https://app.libertino.chat/studio/social). A scheduled post can be cancelled until it goes out. Once it's public, you'd need to delete it on the network itself.
 

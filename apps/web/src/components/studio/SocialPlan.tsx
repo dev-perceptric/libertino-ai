@@ -37,10 +37,22 @@ export function Plans({ busy, run }: { busy: boolean; run: Run }) {
   );
 }
 
+const APPLE_PAGE = 'https://apps.apple.com/account/subscriptions';
+
 export function Plan({ social, plan, busy, run }: { social: SocialInfo; plan: NonNullable<SocialInfo['plan']>; busy: boolean; run: Run }) {
   // What they'd change to, shown with its price before anything is charged.
   const [next, setNext] = useState<{ plan: SocialPlanId; extra: number } | null>(null);
   const other: SocialPlanId = plan.id === 'agency' ? 'creator' : 'agency';
+  if (plan.by === 'apple') {
+    return (
+      <section className="card" aria-labelledby="plan">
+        <h2 id="plan">Your plan</h2>
+        <p><b>{SOCIAL_PLANS[plan.id].name}</b>, with {accountsIn(plan.id, 0)} accounts and {count(postsIn(plan.id, 0))} posts a month. {plan.renews ? 'It renews' : 'It ends'} on {formatDay(plan.periodEnd)}.</p>
+        <p>You bought this plan in the iPhone app, so Apple looks after the payments. You can change or cancel it in the app, or on Apple’s own page.</p>
+        <div className="social-links"><a className="link" href={APPLE_PAGE}>Manage it at Apple</a></div>
+      </section>
+    );
+  }
   const [now, then] = [dollarsFor(plan.id, plan.extra), next ? dollarsFor(next.plan, next.extra) : 0];
   return (
     <section className="card" aria-labelledby="plan">

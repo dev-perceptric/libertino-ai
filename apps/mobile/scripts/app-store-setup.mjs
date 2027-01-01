@@ -1,7 +1,8 @@
-// Adds the credit packs and the refund notice address to App Store Connect. Run it on your own computer:
+// Adds the credit packs, the plans and the address for Apple's notices to App Store Connect. Run it on your own computer:
 //   node apps/mobile/scripts/app-store-setup.mjs
 // It reads your App Store Connect API key from ~/Downloads and signs in to Apple with it. The key stays on your computer.
-// Running it again is fine: packs that exist are kept, and their price and countries are set again.
+// Running it again is fine: what exists is kept. Packs get their price and countries set again, and plans only get the
+// prices they're missing, because a new price on a plan would reach people who already pay for it.
 import { createPrivateKey, sign } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -22,6 +23,13 @@ const PACKS = [
 ];
 const DESCRIPTION = 'For pictures, videos, voices and songs';
 const REVIEW_NOTE = 'Credits pay for the pictures, videos, voices and songs a person makes in the app. They don’t expire.';
+// The ids match APPLE_PLANS in packages/contracts/src/social.ts. Level 1 is the higher plan, so moving there starts right away.
+const GROUP = 'Libertino plans';
+const PLANS = [
+  { productId: 'chat.libertino.plans.agency', name: 'Agency', price: '58.99', level: 1, accounts: 30 },
+  { productId: 'chat.libertino.plans.creator', name: 'Creator', price: '28.99', level: 2, accounts: 5 },
+];
+const AT_ONCE = 5;
 const KEY_NAME = /^AuthKey_([A-Z0-9]+)\.p8$/;
 const TOKEN_SECONDS = 15 * 60;
 
@@ -100,8 +108,50 @@ for (const pack of PACKS) {
   console.log(`✓ ${pack.name}, $${pack.price}${before ? ' (it was already there)' : ''}`);
 }
 
+const groups = (await call('GET', `/v1/apps/${app.id}/subscriptionGroups?limit=200`)).data;
+const group = groups.find((g) => g.attributes.referenceName === GROUP) ?? (await call('POST', '/v1/subscriptionGroups', { data: {
+  type: 'subscriptionGroups', attributes: { referenceName: GROUP }, relationships: { app: link('apps', app.id) },
+} })).data;
+const groupWords = (await call('GET', `/v1/subscriptionGroups/${group.id}/subscriptionGroupLocalizations?limit=200`)).data;
+if (!groupWords.some((w) => w.attributes.locale === 'en-US')) await call('POST', '/v1/subscriptionGroupLocalizations', { data: {
+  type: 'subscriptionGroupLocalizations', attributes: { name: GROUP, locale: 'en-US' }, relationships: { subscriptionGroup: link('subscriptionGroups', group.id) },
+} });
+const plansNow = (await call('GET', `/v1/subscriptionGroups/${group.id}/subscriptions?limit=200`)).data;
+
+for (const plan of PLANS) {
+  const before = plansNow.find((p) => p.attributes.productId === plan.productId);
+  const { id } = before ?? (await call('POST', '/v1/subscriptions', { data: {
+    type: 'subscriptions', relationships: { group: link('subscriptionGroups', group.id) },
+    attributes: { name: plan.name, productId: plan.productId, subscriptionPeriod: 'ONE_MONTH', groupLevel: plan.level, familySharable: false, reviewNote: `Lets a person connect ${plan.accounts} of their own social accounts and post to them from the app’s Social tab.` },
+  } })).data;
+  const sub = { subscription: link('subscriptions', id) };
+
+  const words = (await call('GET', `/v1/subscriptions/${id}/subscriptionLocalizations?limit=200`)).data;
+  if (!words.some((w) => w.attributes.locale === 'en-US')) await call('POST', '/v1/subscriptionLocalizations', { data: {
+    type: 'subscriptionLocalizations', attributes: { name: plan.name, locale: 'en-US', description: `Post to ${plan.accounts} social accounts` }, relationships: sub,
+  } });
+  await call('POST', '/v1/subscriptionAvailabilities', { data: {
+    type: 'subscriptionAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { ...sub, availableTerritories: { data: territories } },
+  } });
+
+  // A plan needs its price set country by country. Apple suggests the matching price for each.
+  const priced = new Set((await call('GET', `/v1/subscriptions/${id}/prices?include=territory&limit=200`)).data.map((p) => p.relationships.territory.data.id));
+  const points = (await call('GET', `/v1/subscriptions/${id}/pricePoints?filter[territory]=${BASE}&limit=8000`)).data;
+  const point = points.find((p) => Number(p.attributes.customerPrice) === Number(plan.price));
+  if (!point) stop(`Apple doesn’t list a price of $${plan.price} for ${plan.name}.`);
+  const same = (await call('GET', `/v1/subscriptionPricePoints/${point.id}/equalizations?include=territory&limit=8000`)).data;
+  const pointFor = new Map([...same.map((p) => [p.relationships.territory.data.id, p.id]), [BASE, point.id]]);
+  const missing = [...pointFor].filter(([territory]) => !priced.has(territory));
+  for (let i = 0; i < missing.length; i += AT_ONCE) {
+    await Promise.all(missing.slice(i, i + AT_ONCE).map(([territory, pricePoint]) => call('POST', '/v1/subscriptionPrices', { data: {
+      type: 'subscriptionPrices', relationships: { ...sub, territory: link('territories', territory), subscriptionPricePoint: link('subscriptionPricePoints', pricePoint) },
+    } })));
+  }
+  console.log(`✓ ${plan.name}, $${plan.price} a month${before ? ' (it was already there)' : ''}`);
+}
+
 await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: {
   subscriptionStatusUrl: NOTICES, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: NOTICES, subscriptionStatusUrlVersionForSandbox: 'V2',
 } } });
-console.log('✓ Refund notices go to Libertino’s server');
-console.log('\nAll done. Each pack still needs one screenshot before you send the app to review.');
+console.log('✓ Notices about refunds and renewals go to Libertino’s server');
+console.log('\nAll done. Each pack and plan still needs one screenshot before you send the app to review.');

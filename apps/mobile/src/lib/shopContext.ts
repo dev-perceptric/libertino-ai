@@ -1,4 +1,4 @@
-import type { CreditAmount } from '@libertino/contracts';
+import type { CreditAmount, SocialPlanId } from '@libertino/contracts';
 import { createContext, use } from 'react';
 
 export type Shop = {
@@ -8,6 +8,11 @@ export type Shop = {
   prices: Partial<Record<CreditAmount, string>> | null;
   problem: string | null;
   buy: (amount: CreditAmount) => Promise<void>;
+  planPrices: Partial<Record<SocialPlanId, string>> | null;
+  buyPlan: (plan: SocialPlanId) => Promise<void>;
+  // Brings back a plan bought before, and opens Apple's own page to change or cancel one. Null outside the iPhone.
+  restore: (() => Promise<void>) | null;
+  manage: (() => Promise<void>) | null;
 };
 export const ShopContext = createContext<Shop | null>(null);
 export const useShop = (): Shop => {

@@ -4,7 +4,7 @@ import type { SocialPlanId } from '@libertino/contracts';
 
 // Who has a social plan, and a line for each post that counts toward it. No captions and no account names.
 
-export type SocialPlanRow = { id: SocialPlanId; extra: number; periodEnd: Date; renews: boolean; subscription: string };
+export type SocialPlanRow = { id: SocialPlanId; extra: number; periodEnd: Date; renews: boolean; subscription: string; by: 'card' | 'apple' };
 export type PostRow = { id: string; userId: string; providerId: string | null; goesOutAt: Date; cancelled: boolean };
 // With an `id`, asking again finds the same post.
 export type NewPost = { id?: string; accounts: number; creations: string[]; goesOutAt: Date };
@@ -43,12 +43,13 @@ const toRow = (r: Raw): PostRow => ({ id: r.id, userId: r.user_id, providerId: r
 
 export const createSocialStore = (sql: Sql): SocialStore => ({
   async plan(userId) {
-    const rows = await sql<{ product: SocialPlanId; extra_accounts: number; current_period_end: Date; cancel_at_period_end: boolean; external_id: string }[]>`
-      select product, extra_accounts, current_period_end, cancel_at_period_end, external_id from public.subscriptions
+    const rows = await sql<{ product: SocialPlanId; extra_accounts: number; current_period_end: Date; cancel_at_period_end: boolean; external_id: string; provider: string }[]>`
+      select product, extra_accounts, current_period_end, cancel_at_period_end, external_id, provider from public.subscriptions
       where user_id = ${userId} and product = any(${PRODUCTS}) and status = any(${PAYING}) and current_period_end > now()
       order by product = 'agency' desc, extra_accounts desc, current_period_end desc limit 1`;
     const r = rows[0];
-    return r ? { id: r.product, extra: r.extra_accounts, periodEnd: r.current_period_end, renews: !r.cancel_at_period_end, subscription: r.external_id } : null;
+    if (!r) return null;
+    return { id: r.product, extra: r.extra_accounts, periodEnd: r.current_period_end, renews: !r.cancel_at_period_end, subscription: r.external_id, by: r.provider === 'apple' ? 'apple' : 'card' };
   },
   async ref(userId) {
     const rows = await sql<{ ref: string }[]>`select ref from public.social_people where user_id = ${userId}`;

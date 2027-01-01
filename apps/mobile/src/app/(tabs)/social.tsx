@@ -2,6 +2,7 @@ import { accountsIn, NETWORK_IDS, NETWORKS, postsIn, type Network, type SocialAc
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, TextInput, View } from 'react-native';
+import { Plans, YourPlan } from '@/components/Plans';
 import { Screen } from '@/components/Screen';
 import { Row, Sheet } from '@/components/Sheet';
 import { Button, Card, NetworkLogo, Problem, Text, useTask } from '@/components/ui';
@@ -92,7 +93,7 @@ function Pages() {
       <Head />
       <View style={S.page}>
         {!open ? <Card><Text>Posting to your social pages is coming here soon.</Text></Card> : null}
-        {open && !plan ? <Card><Text look="heading">Posting needs a plan</Text><Text>It’s part of the Creator and Agency plans, and this account doesn’t have one yet. Everything else in the app works without it.</Text></Card> : null}
+        {open && !plan ? <Plans refresh={refresh} /> : null}
         {plan && accounts?.length ? <Button label="New post" icon="plus" onPress={() => router.push('/post')} /> : null}
         <Problem>{sheet ? null : task.problem}</Problem>
 
@@ -109,6 +110,7 @@ function Pages() {
 
         {upcoming.length > 0 ? <View style={S.part}><Text look="heading">Coming up</Text>{upcoming.map((p) => <Post key={p.id} post={p} busy={task.busy} onCancel={() => void act((t) => cancelPost(t, p.id))} />)}</View> : null}
         {lately.length > 0 ? <View style={S.part}><Text look="heading">Lately</Text>{lately.map((p) => <Post key={p.id} post={p} busy={task.busy} />)}</View> : null}
+        {plan ? <YourPlan plan={plan} refresh={refresh} /> : null}
       </View>
 
       <Sheet title="Connect an account" open={sheet === 'networks'} onClose={close}>

@@ -11,7 +11,7 @@ export type UsageStore = { record(userId: string, day: string, delta: UsageDelta
 
 export type SafetyStore = { increment(day: string, category: SafetyCategory | 'crisis_shown'): Promise<void> };
 
-export type PaymentProvider = 'stripe' | 'nowpayments';
+export type PaymentProvider = 'stripe' | 'nowpayments' | 'apple';
 
 export type SubscriptionUpdate = {
   provider: PaymentProvider;
@@ -26,6 +26,19 @@ export type SubscriptionUpdate = {
   extraAccounts: number;
 };
 
+export type ApplePlanUpdate = {
+  // Apple's id for the subscription, the same through every renewal and change of plan.
+  id: string;
+  userId: string;
+  product: SocialPlanId;
+  // When this stretch was paid for, or refunded.
+  at: Date;
+  periodEnd: Date;
+  refunded: boolean;
+  // Null when Apple didn't say.
+  renews: boolean | null;
+};
+
 export type BillingStore = {
   createCheckout(userId: string, provider: PaymentProvider, period: BillingPeriod): Promise<string>;
   checkout(id: string): Promise<{ userId: string; provider: PaymentProvider; period: BillingPeriod } | null>;
@@ -35,6 +48,8 @@ export type BillingStore = {
   // True the first time an event id is seen, false for a resent event.
   firstSeen(provider: PaymentProvider, eventId: string): Promise<boolean>;
   saveSubscription(update: SubscriptionUpdate): Promise<void>;
+  // Old news never overwrites newer news. Only with `mayAdd` can it add a plan that isn't there yet.
+  saveApplePlan(update: ApplePlanUpdate, mayAdd: boolean): Promise<void>;
   // Adds days of Pro after any Pro already paid in crypto. Returns the new end. A resent payment adds nothing.
   addPrepaid(userId: string, paymentId: string, days: number): Promise<Date>;
   status(userId: string): Promise<BillingStatus>;
@@ -125,6 +140,23 @@ export const createStores = (databaseUrl: string) => {
           extra_accounts = excluded.extra_accounts
         where subscriptions.event_at <= excluded.event_at`;
     },
+    async saveApplePlan(u, mayAdd) {
+      const status = u.refunded ? 'canceled' : 'active';
+      if (mayAdd) {
+        const added = await sql`
+          insert into public.subscriptions (provider, external_id, user_id, status, current_period_end, cancel_at_period_end, event_at, product)
+          values ('apple', ${u.id}, ${u.userId}, ${status}, ${u.periodEnd}, ${u.renews === false}, ${u.at}, ${u.product})
+          on conflict do nothing returning 1`;
+        if (added.length > 0) return;
+      }
+      const ends = u.renews === null ? null : !u.renews;
+      // A refund for an earlier month leaves the month that is running alone.
+      await sql`
+        update public.subscriptions set
+          user_id = ${u.userId}, status = ${status}, current_period_end = ${u.periodEnd}, event_at = ${u.at}, product = ${u.product},
+          cancel_at_period_end = coalesce(${ends}::boolean, cancel_at_period_end and event_at = ${u.at})
+        where provider = 'apple' and external_id = ${u.id} and event_at <= ${u.at} and (not ${u.refunded}::boolean or current_period_end <= ${u.periodEnd})`;
+    },
     async addPrepaid(userId, paymentId, days) {
       await sql`
         insert into public.subscriptions (provider, external_id, user_id, status, current_period_end, event_at)
@@ -139,7 +171,7 @@ export const createStores = (databaseUrl: string) => {
       return rows[0].current_period_end;
     },
     async status(userId) {
-      const subs = await sql<{ provider: PaymentProvider; current_period_end: Date; cancel_at_period_end: boolean }[]>`
+      const subs = await sql<{ provider: Exclude<PaymentProvider, 'apple'>; current_period_end: Date; cancel_at_period_end: boolean }[]>`
         select provider, current_period_end, cancel_at_period_end from public.subscriptions
         where user_id = ${userId} and product = 'pro' and status = any(${PRO_STATUSES}) and current_period_end > now()
         order by current_period_end desc limit 1`;

@@ -158,7 +158,7 @@ test('signing out leads to sign-in, and the studio fits a phone', async ({ page 
 
 const elsewhere = (page: Page) => page.route('https://pay.example.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Another page</h1>' }));
 const onCreator = (): SocialInfo => ({
-  open: true, card: true, postsUsed: 42, plan: { id: 'creator', extra: 0, periodEnd: '2027-01-27T10:00:00.000Z', renews: true },
+  open: true, card: true, postsUsed: 42, plan: { id: 'creator', extra: 0, periodEnd: '2027-01-27T10:00:00.000Z', renews: true, by: 'card' },
   accounts: [{ id: 'spc_1', network: 'instagram', name: 'sunnybakery' }, { id: 'spc_2', network: 'bluesky', name: 'sunny.bsky.social' }],
   upcoming: [{ id: 'post_1', status: 'scheduled', caption: 'Fresh from the oven', at: '2027-01-02T09:00:00.000Z', places: [{ account: 'sunnybakery', network: 'instagram', url: null, problem: null }] }],
 });
@@ -309,4 +309,14 @@ test('links to the one long page this used to be lead to the right place', async
   await expect(page).toHaveURL(/\/studio\/social$/);
   await page.goto('http://libertino.localhost:3100/studio/credits');
   await expect(page).toHaveURL('http://app.libertino.localhost:3100/studio/credits');
+});
+
+test('a plan bought in the iPhone app is looked after at Apple', async ({ page }) => {
+  const state = await setup(page);
+  const social = onCreator();
+  state.social = { ...social, plan: { ...social.plan!, by: 'apple' } };
+  await page.goto('/studio/social');
+  await expect(page.getByText('Paid in the App Store')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Manage it at Apple' })).toHaveAttribute('href', 'https://apps.apple.com/account/subscriptions');
+  await expect(page.getByRole('button', { name: 'Change to Agency' })).toHaveCount(0);
 });

@@ -115,6 +115,21 @@ const changePlan = async (deps: AppDeps, id: string, lines: Line[]) => {
   await saveStripeSubscription(deps, changed, deps.now(), false);
 };
 
+const BY_APPLE = 'You bought this plan in the iPhone app, so you can change it there or in your iPhone’s settings.';
+const BY_CARD = 'You already have a plan that’s paid by card on our website, so you can change it there.';
+
+// Starts a plan in the iPhone app. Nothing is paid yet: the app gives this id to Apple, and apple.ts takes the receipt.
+const ApplePlanSchema = PlanSchema.innerType().pick({ plan: true });
+export const createApplePlanRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const parsed = ApplePlanSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  const userId = c.get('userId');
+  return act(c, deps, async () => {
+    if ((await deps.socialPlans.plan(userId))?.by === 'card') throw new OrderProblem(BY_CARD);
+    return c.json({ id: await deps.billing.createCheckout(userId, 'apple', 'month') });
+  });
+};
+
 export const createSocialPlanRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
   const parsed = PlanSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
@@ -122,6 +137,7 @@ export const createSocialPlanRoute = (deps: AppDeps): Handler<AuthEnv> => async 
   const userId = c.get('userId');
   const lines = linesOf(parsed.data.plan, parsed.data.extra);
   const current = await deps.socialPlans.plan(userId);
+  if (current?.by === 'apple') return c.json({ error: 'problem', message: BY_APPLE }, HTTP.unprocessable);
   try {
     await makeProducts(deps, lines);
     if (current) {

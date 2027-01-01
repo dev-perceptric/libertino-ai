@@ -59,7 +59,7 @@ export function Social() {
             <Stat name="Next post" value={next ? shortDay(new Date(next.at)) : 'None yet'} note={next ? `At ${clockTime(next.at)}` : 'Nothing is scheduled'} />
             <Stat name="Posts this month" value={`${count(social.postsUsed)} of ${count(posts)}`} part={social.postsUsed / posts} note="Each account counts as one" />
             <Stat name="Accounts" value={social.accounts ? `${social.accounts.length} of ${allowed}` : '…'} part={(social.accounts?.length ?? 0) / allowed} />
-            <Stat name="Plan" value={SOCIAL_PLANS[plan.id].name} note={`$${dollarsFor(plan.id, plan.extra)} a month`} />
+            <Stat name="Plan" value={SOCIAL_PLANS[plan.id].name} note={plan.by === 'apple' ? 'Paid in the App Store' : `$${dollarsFor(plan.id, plan.extra)} a month`} />
           </dl>
           <Calendar upcoming={social.upcoming} busy={busy} run={run} withToken={withToken} />
           <div className="studio-two studio-short">

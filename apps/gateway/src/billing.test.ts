@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { BillingStatus } from '@libertino/contracts';
 import { loadConfig } from './config.js';
-import type { BillingStore, SubscriptionUpdate } from './db.js';
+import type { BillingStore, PaymentProvider, SubscriptionUpdate } from './db.js';
 import { makeTestApp, TEST_TOKEN, TEST_USER_ID } from '../test/fakes.js';
 
 const STRIPE_SECRET = 'whsec_test';
@@ -25,7 +25,7 @@ const CHECKOUT_ID = '7c0e1d2a-1111-4222-8333-444455556666';
 
 const memoryBilling = () => {
   const state = {
-    checkouts: new Map<string, { userId: string; provider: 'stripe' | 'nowpayments'; period: 'month' | 'year' }>(),
+    checkouts: new Map<string, { userId: string; provider: PaymentProvider; period: 'month' | 'year' }>(),
     customers: new Map<string, string>(),
     events: new Set<string>(),
     subs: [] as SubscriptionUpdate[],
@@ -34,6 +34,7 @@ const memoryBilling = () => {
   };
   const store: BillingStore & { state: typeof state } = {
     state,
+    saveApplePlan: async () => {},
     createCheckout: async (userId, provider, period) => {
       state.checkouts.set(CHECKOUT_ID, { userId, provider, period });
       return CHECKOUT_ID;

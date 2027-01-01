@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Button, Card, Pixel, Problem, Text, useTask } from '@/components/ui';
 import { useAccount } from '@/lib/account';
-import { deleteAccount } from '@/lib/api';
+import { deleteAccount, getSocial } from '@/lib/api';
+import { useShop } from '@/lib/shop';
 import { useStudio } from '@/lib/studio';
 import { SIDE } from '@/lib/theme';
 import { credits } from '@/lib/words';
@@ -18,6 +19,9 @@ export default function DeleteAccount() {
   const task = useTask();
   const emptied = useRef(false);
   const left = info?.credits ?? 0;
+  const { manage } = useShop();
+  const [appleRenews, setAppleRenews] = useState(false);
+  useEffect(() => { void withToken(getSocial).then(({ plan }) => setAppleRenews(plan?.by === 'apple' && plan.renews), () => {}); }, [withToken]);
 
   const erase = () => task.run(async () => {
     if (account.status !== 'signed-in') return;
@@ -32,6 +36,7 @@ export default function DeleteAccount() {
       <Text look="title">Delete your account?</Text>
       <Text>This deletes your login, everything in your gallery and your history. If you have a Creator or Agency plan, it ends today and your social accounts are disconnected.</Text>
       {left > 0 ? <Card><Text look="label">You still have {credits(left)}</Text><Text>They go with your account, and we can’t bring them back later.</Text></Card> : null}
+      {appleRenews ? <Card><Text look="label">Please cancel your plan with Apple first</Text><Text>We can’t stop Apple’s payments for you, so Apple would keep charging every month after your account is gone.</Text>{manage ? <Button tone="line" label="Cancel with Apple" onPress={() => void manage().catch(() => {})} /> : null}</Card> : null}
       <Text>You may want to save anything you’d like to keep first. We keep a record of past payments for our bookkeeping.</Text>
       <Problem>{task.problem}</Problem>
       {sure

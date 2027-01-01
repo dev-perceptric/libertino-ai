@@ -36,7 +36,9 @@ One credit costs one US cent. You can add credits from $5. You see the price in 
 
 Basic costs nothing a month. Creator costs $29 a month, with 5 connected social accounts and up to 500 posts a month. Agency costs $59 a month, with 30 connected accounts, up to 3,000 posts a month, and extra accounts at $3 a month each, which bring 100 more posts each. One post sent to three accounts counts as three. The count starts again on the first of each month. The plans don't include credits.
 
-These plans are paid by card and renew each month until you cancel, which you can do under "Billing" on the studio page. Your plan stays on until the end of the month you paid for. If you move to a higher plan, you pay the difference for the rest of the month right away. If you move to a lower one, the difference comes off your next bills. When a plan ends, scheduled posts are cancelled.
+On our website, these plans are paid by card and renew each month until you cancel, which you can do under "Billing" on the studio page. Your plan stays on until the end of the month you paid for. If you move to a higher plan, you pay the difference for the rest of the month right away. If you move to a lower one, the difference comes off your next bills. When a plan ends, scheduled posts are cancelled.
+
+You can also buy Creator or Agency in our iPhone app. Apple then charges your Apple account each month, at the price shown in the app, until you cancel in your iPhone's settings at least a day before the plan renews. Apple handles changes between plans and any money back. Extra accounts are only sold on our website. Deleting your Libertino account doesn't stop Apple's payments, so please cancel with Apple first.
 
 Prices are in US dollars and may change. We will tell you before a change reaches your plan.
 
