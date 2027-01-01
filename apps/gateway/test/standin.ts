@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { loadConfig } from '../src/config.js';
+import { createStores } from '../src/db.js';
+import { createPoster } from '../src/social/poster.js';
+import { createSocial } from '../src/social/social.js';
+import { createSocialStore } from '../src/social/store.js';
 import { createCatalog } from '../src/studio/catalog.js';
 import { downloadPublic } from '../src/studio/download.js';
 import { FAL_MODELS, withFal } from '../src/studio/fal.js';
@@ -16,6 +20,7 @@ import { createStudio } from '../src/studio/studio.js';
 import { fakeGuard, fakeSafety, makeTestApp, silentLogger, TEST_USER_ID } from './fakes.js';
 import { fakeOpenRouter, samples } from './openrouter.js';
 import { setupTestDb } from './pg.js';
+import { fakePostForMe } from './postforme.js';
 
 const PORT = 3999;
 const apiUrl = `http://localhost:${PORT}`;
@@ -24,7 +29,7 @@ const config = loadConfig({
   DATABASE_URL: 'postgres://unused', REDIS_URL: 'redis://unused', CLERK_ISSUER: 'https://clerk.test', DEEPINFRA_API_KEY: 'x', OPENROUTER_API_KEY: 'x',
   PUBLIC_API_URL: apiUrl, APP_URL: appUrl, ALLOWED_ORIGINS: appUrl, STRIPE_SECRET_KEY: 'sk', STRIPE_WEBHOOK_SECRET: 'whsec', NOWPAYMENTS_API_KEY: 'np', NOWPAYMENTS_IPN_SECRET: 'ipn',
 });
-const { sql } = await setupTestDb();
+const { sql, url } = await setupTestDb();
 const store = createStudioStore(sql);
 const media = createMedia(await mkdtemp(path.join(tmpdir(), 'libertino-standin-')));
 await media.init();
@@ -36,8 +41,16 @@ const studio = createStudio({
   download: downloadPublic, logger: silentLogger(), now: () => new Date(), card: true, crypto: true, pollMs: 200,
 });
 await store.purchase(await store.createCheckout(TEST_USER_ID, 'stripe', 10), TEST_USER_ID, 1000);
+// A Creator plan with two accounts. Nothing is ever posted.
+const pfm = fakePostForMe();
+const socialPlans = createSocialStore(sql);
+await createStores(url).billing.saveSubscription({ provider: 'stripe', externalId: 'sub_standin', userId: TEST_USER_ID, status: 'active', periodEnd: new Date(Date.now() + 20 * 86_400_000), cancelAtPeriodEnd: false, eventAt: new Date(), product: 'creator', extraAccounts: 0 });
+const ref = await socialPlans.makeRef(TEST_USER_ID);
+pfm.add(ref, 'instagram', 'corner.bakery');
+pfm.add(ref, 'x', 'cornerbakery');
+const social = createSocial({ poster: createPoster('x', pfm.fetch, 0), store: socialPlans, creation: (userId, id) => studio.wait(userId, id, 0), check: async () => {}, appUrl, card: true, logger: silentLogger(), now: () => new Date() });
 const app = makeTestApp({
-  config, studio, media, credits: store, connectAuth: { verify: async () => ({ userId: TEST_USER_ID }) },
+  social, socialPlans, config, studio, media, credits: store, connectAuth: { verify: async () => ({ userId: TEST_USER_ID }) },
   billingFetch: (async () => Response.json({ url: `${appUrl}/studio/credits?paid=1`, invoice_url: `${appUrl}/studio/credits?paid=1` })) as typeof fetch,
 });
 serve({ fetch: app.fetch, port: PORT }, () => process.stdout.write(`The stand-in studio is at ${apiUrl}\n`));

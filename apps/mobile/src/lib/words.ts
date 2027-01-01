@@ -15,6 +15,7 @@ export const count = (n: number): string => n.toLocaleString('en-US');
 export const credits = (n: number): string => `${count(n)} ${n === 1 ? 'credit' : 'credits'}`;
 export const dollars = (n: number): string => `$${(n / CREDITS_PER_DOLLAR).toFixed(2)}`;
 export const day = (iso: string): string => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+export const moment = (at: string | Date): string => new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export const priceOf = (c: Creation): string => (c.refunded ? 'Credits returned' : c.credits > 0 ? credits(c.credits) : 'No credits used');

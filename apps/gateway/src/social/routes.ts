@@ -1,5 +1,8 @@
 import type { Context, Handler } from 'hono';
-import { EXTRA_ACCOUNT_DOLLARS, MAX_EXTRA_ACCOUNTS, NETWORK_IDS, SOCIAL_PLANS, type Network, type SocialInfo, type SocialPlanId, type SocialPlanResponse, type SocialPosts } from '@libertino/contracts';
+import {
+  EXTRA_ACCOUNT_DOLLARS, MAX_EXTRA_ACCOUNTS, MAX_POST_ACCOUNTS, MAX_POST_CAPTION, MAX_POST_FILES, MAX_POST_TITLE, NETWORK_IDS, SOCIAL_PLANS,
+  type Network, type SocialInfo, type SocialPlanId, type SocialPlanResponse, type SocialPostAnswer, type SocialPosts,
+} from '@libertino/contracts';
 import { z } from 'zod';
 import type { AppDeps } from '../app.js';
 import type { AuthEnv } from '../auth.js';
@@ -37,6 +40,22 @@ export const createSocialPostsRoute = (deps: AppDeps): Handler<AuthEnv> => async
   const parsed = RangeSchema.safeParse(c.req.query());
   if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
   return act(c, deps, async (social) => c.json(await social.calendar(c.get('userId'), parsed.data.from, parsed.data.to) satisfies SocialPosts));
+};
+
+// Posting from our own app. The caption goes straight on to Post for Me.
+const PostSchema = z.object({
+  id: z.string().uuid(),
+  caption: z.string().max(MAX_POST_CAPTION),
+  accounts: z.array(z.string()).min(1).max(MAX_POST_ACCOUNTS),
+  creations: z.array(z.string().uuid()).max(MAX_POST_FILES),
+  title: z.string().trim().min(1).max(MAX_POST_TITLE).optional(),
+  at: z.string().datetime().optional(),
+});
+
+export const createPostRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
+  const parsed = PostSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
+  return act(c, deps, async (social) => c.json({ id: (await social.post(c.get('userId'), parsed.data)).id } satisfies SocialPostAnswer));
 };
 
 const ConnectSchema = z.object({

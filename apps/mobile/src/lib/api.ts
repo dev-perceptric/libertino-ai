@@ -1,4 +1,4 @@
-import type { Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, StudioInfo } from '@libertino/contracts';
+import type { ConnectRequest, Creation, CreationList, CreditAmount, CreditHistory, MakeAnswer, MakeBody, MakeRequest, ModelList, QuoteAnswer, SocialInfo, SocialPostAnswer, SocialPostRequest, SocialPosts, StudioInfo } from '@libertino/contracts';
 
 // Talks to the gateway's studio routes. The gateway answers problems in plain words, so those are shown as they are.
 
@@ -29,5 +29,12 @@ export const buyCredits = (t: string, dollars: CreditAmount) => post<{ url: stri
 // A purchase in the App Store: its id first, then Apple's signed receipt.
 export const startApplePurchase = (t: string, dollars: CreditAmount) => post<{ id: string }>('/v1/studio/credits', t, { dollars, way: 'apple' });
 export const sendAppleReceipt = (t: string, transaction: string) => post<{ credits: number }>('/v1/studio/credits/apple', t, { transaction });
+export const getSocial = (t: string) => ask<SocialInfo>('/v1/social', t);
+export const getPosts = (t: string, from: Date, to: Date) => ask<SocialPosts>(`/v1/social/posts?from=${from.toISOString()}&to=${to.toISOString()}`, t);
+// The network's own sign-in page.
+export const connectAccount = (t: string, request: ConnectRequest) => post<{ url: string }>('/v1/social/connect', t, request);
+export const disconnectAccount = (t: string, id: string) => ask<unknown>(`/v1/social/accounts/${encodeURIComponent(id)}`, t, { method: 'DELETE' });
+export const sendPost = (t: string, request: SocialPostRequest) => post<SocialPostAnswer>('/v1/social/posts', t, request);
+export const cancelPost = (t: string, id: string) => ask<unknown>(`/v1/social/posts/${encodeURIComponent(id)}`, t, { method: 'DELETE' });
 export const deleteAccount = (t: string) => ask<unknown>('/v1/account', t, { method: 'DELETE' });
 export const upload = async (t: string, uri: string) => ask<Creation>('/v1/studio/upload', t, { method: 'POST', body: await (await fetch(uri)).blob() });

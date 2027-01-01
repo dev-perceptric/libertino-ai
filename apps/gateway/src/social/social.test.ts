@@ -331,6 +331,28 @@ describe('the page and Stripe', () => {
     pfm.state.down = true;
     expect(((await (await ask('GET', '/v1/social')).json()) as SocialInfo).accounts).toBeNull();
   });
+  it('posts from the app once, also when the same post is sent again', async () => {
+    const { ask } = setup({});
+    const order = { id: '00000000-0000-4000-8000-0000000000aa', caption: 'Our new cake', creations: [PICTURE], title: 'Cake', accounts: ['spc_1'] };
+    const refused = await ask('POST', '/v1/social/posts', order);
+    expect([refused.status, ((await refused.json()) as { message: string }).message]).toEqual([422, expect.stringContaining('Creator and Agency')]);
+    await subscribe('creator');
+    await join('x');
+    for (let i = 0; i < 2; i++) expect(await (await ask('POST', '/v1/social/posts', order)).json()).toEqual({ id: order.id });
+    expect(created()).toHaveLength(1);
+    expect(await store.used(USER, later(-1))).toBe(1);
+    expect((await ask('POST', '/v1/social/posts', { ...order, accounts: [] })).status).toBe(422);
+    expect(logged).not.toContain('cake');
+  });
+  it('tries a turned-down post again with the same id', async () => {
+    await subscribe('creator');
+    const order = { id: '00000000-0000-4000-8000-0000000000ab', caption: 'Hi', accounts: [await join('x')] };
+    pfm.state.createStatus = 400;
+    await expect(social.post(USER, order)).rejects.toThrow('turned down');
+    pfm.state.createStatus = 200;
+    expect((await social.post(USER, order)).id).toBe(order.id);
+    expect(pfm.posts).toHaveLength(1);
+  });
   it('answers the calendar, and refuses a stretch that is too long', async () => {
     await subscribe('creator');
     const { ask } = setup({});

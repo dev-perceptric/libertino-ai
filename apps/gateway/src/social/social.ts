@@ -10,6 +10,8 @@ import type { PostRow, SocialPlanRow, SocialStore } from './store.js';
 // never kept or logged here.
 
 export type PostOrder = {
+  // Given by our own app, so a second try after a lost connection doesn't post twice.
+  id?: string;
   caption: string;
   accounts: string[];
   creations?: string[];
@@ -146,7 +148,7 @@ export const createSocial = (deps: SocialDeps): Social => {
       }
       const arrived = await poster.posts([id]).catch(() => null);
       if (arrived?.[0]) return arrived[0].id;
-      if (arrived === null) throw new OrderProblem('We don’t know yet whether that post went out. Look at list_posts in a minute before sending it again.');
+      if (arrived === null) throw new OrderProblem('We don’t know yet whether that post went out. Look at your posts in a minute before sending it again.');
       await store.release(id);
       throw new OrderProblem(TROUBLE);
     }
@@ -222,8 +224,9 @@ export const createSocial = (deps: SocialDeps): Social => {
       if (words) await deps.check(words);
 
       const limit = postsIn(plan.id, plan.extra);
-      const counted = await store.reserve(userId, { accounts: places.length, creations: media.map((c) => c.id), goesOutAt: at ?? deps.now() }, limit, monthStart(deps.now()));
+      const counted = await store.reserve(userId, { id: order.id, accounts: places.length, creations: media.map((c) => c.id), goesOutAt: at ?? deps.now() }, limit, monthStart(deps.now()));
       if (!counted.ok) throw new OrderProblem(`That would go over this month’s ${limit} posts, and ${counted.used} are used. A post on three accounts counts as three. The count starts again on the first of the month.`);
+      if (counted.again) return { id: counted.id, at, places };
       const byAi = media.some((c) => c.source !== 'upload');
       const networks = Object.fromEntries([...new Set(places.map((p) => p.network))].map((n) => [n, settingsFor(n, order, byAi)]).filter(([, settings]) => Object.keys(settings as object).length > 0));
       const providerId = await send(counted.id, { ref: counted.id, caption: order.caption, accountIds: places.map((p) => p.id), media: media.map((c) => c.url!), at, networks });

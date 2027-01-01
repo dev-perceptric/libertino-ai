@@ -1,5 +1,5 @@
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
-import { accountsIn, NETWORK_IDS, NETWORKS, postsIn, SOCIAL_PLANS, type Network, type SocialPost } from '@libertino/contracts';
+import { accountsIn, MAX_POST_ACCOUNTS, MAX_POST_CAPTION, MAX_POST_FILES, MAX_POST_TITLE, NETWORK_IDS, NETWORKS, postsIn, SOCIAL_PLANS, type Network, type SocialPost } from '@libertino/contracts';
 import { z } from 'zod4';
 import type { Social } from './social.js';
 
@@ -12,9 +12,6 @@ export const SOCIAL_INSTRUCTIONS = [
   'For a scheduled post, use the person’s own time zone, and ask if you don’t know it. Fit the caption to each network: X allows about 280 letters, and Instagram and TikTok like a few hashtags.',
 ].join('\n');
 
-const MAX_CAPTION = 5000;
-const MAX_ACCOUNTS = 30;
-const MAX_MEDIA = 10;
 const SHORT = 80;
 const MAX_LISTED = 25;
 
@@ -48,13 +45,13 @@ export const registerSocial = (server: McpServer, social: Social, userId: string
     title: 'Post to social pages',
     description: 'Posts pictures, videos or words to the person’s own social accounts, now or at a set time. Posts are public and can’t be taken back from here.',
     inputSchema: z.object({
-      caption: z.string().max(MAX_CAPTION).describe('The words of the post, exactly as the person approved them'),
-      accounts: z.array(z.string()).min(1).max(MAX_ACCOUNTS).describe('Ids of connected social accounts'),
-      creations: z.array(z.string()).max(MAX_MEDIA).optional().describe('Ids of the finished pictures or videos to post, in order. Instagram, TikTok, YouTube and Pinterest always need one.'),
+      caption: z.string().max(MAX_POST_CAPTION).describe('The words of the post, exactly as the person approved them'),
+      accounts: z.array(z.string()).min(1).max(MAX_POST_ACCOUNTS).describe('Ids of connected social accounts'),
+      creations: z.array(z.string()).max(MAX_POST_FILES).optional().describe('Ids of the finished pictures or videos to post, in order. Instagram, TikTok, YouTube and Pinterest always need one.'),
       at: z.iso.datetime({ offset: true }).optional().describe('When to post, with the person’s time zone, such as 2027-01-05T09:00:00-05:00. Leave it out to post now.'),
-      title: z.string().max(100).optional().describe('For YouTube, Pinterest and TikTok'),
+      title: z.string().max(MAX_POST_TITLE).optional().describe('For YouTube, Pinterest and TikTok'),
       placement: z.enum(['timeline', 'reels', 'stories']).optional().describe('For Instagram and Facebook'),
-      captions: z.partialRecord(z.enum(NETWORK_IDS as [Network, ...Network[]]), z.string().max(MAX_CAPTION)).optional().describe('Another caption for one network, such as {"x": "A shorter one"}'),
+      captions: z.partialRecord(z.enum(NETWORK_IDS as [Network, ...Network[]]), z.string().max(MAX_POST_CAPTION)).optional().describe('Another caption for one network, such as {"x": "A shorter one"}'),
     }),
     // A public post can’t be taken back from here, so apps should ask before each one.
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },

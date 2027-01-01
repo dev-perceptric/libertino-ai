@@ -1,3 +1,4 @@
+import type { Network } from '@libertino/contracts';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text as Plain, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -35,6 +36,10 @@ export function MakerLogo({ id, size = 22 }: { id: string; size?: number }) {
   const maker = id.split('/')[0];
   const xml = LOGOS[MARKS[maker] ?? maker];
   return xml ? <SvgXml xml={xml} width={size} height={size} color={C.ink} /> : <Pixel name="star" size={size / 3} />;
+}
+
+export function NetworkLogo({ network, size = 24 }: { network: Network; size?: number }) {
+  return <SvgXml xml={LOGOS[network]} width={size} height={size} color={C.ink} />;
 }
 
 const LOOKS = StyleSheet.create({

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Sql } from 'postgres';
 import type { SocialPlanId } from '@libertino/contracts';
 
@@ -5,7 +6,8 @@ import type { SocialPlanId } from '@libertino/contracts';
 
 export type SocialPlanRow = { id: SocialPlanId; extra: number; periodEnd: Date; renews: boolean; subscription: string };
 export type PostRow = { id: string; userId: string; providerId: string | null; goesOutAt: Date; cancelled: boolean };
-export type NewPost = { accounts: number; creations: string[]; goesOutAt: Date };
+// With an `id`, asking again finds the same post.
+export type NewPost = { id?: string; accounts: number; creations: string[]; goesOutAt: Date };
 
 export type SocialStore = {
   plan(userId: string): Promise<SocialPlanRow | null>;
@@ -14,7 +16,7 @@ export type SocialStore = {
   makeRef(userId: string): Promise<string>;
   used(userId: string, since: Date): Promise<number>;
   // Counts the post before it is sent, so two at once can't both take the last place.
-  reserve(userId: string, post: NewPost, limit: number, since: Date): Promise<{ ok: true; id: string } | { ok: false; used: number }>;
+  reserve(userId: string, post: NewPost, limit: number, since: Date): Promise<{ ok: true; id: string; again: boolean } | { ok: false; used: number }>;
   release(id: string): Promise<void>;
   sent(id: string, providerId: string): Promise<void>;
   cancelled(id: string): Promise<void>;
@@ -66,14 +68,18 @@ export const createSocialStore = (sql: Sql): SocialStore => ({
     return sql.begin(async (tx) => {
       // The lock makes a second post from the same person wait its turn.
       await tx`select 1 from public.social_people where user_id = ${userId} for update`;
+      if (post.id) {
+        const before = await tx<{ id: string }[]>`select id from public.social_posts where id = ${post.id} and user_id = ${userId}`;
+        if (before[0]) return { ok: true, id: post.id, again: true } as const;
+      }
       const rows = await tx<{ n: number }[]>`
         select coalesce(sum(accounts), 0)::int as n from public.social_posts where user_id = ${userId} and cancelled_at is null and created_at >= ${since}`;
       const used = rows[0].n;
       if (used + post.accounts > limit) return { ok: false, used } as const;
       const made = await tx<{ id: string }[]>`
-        insert into public.social_posts (user_id, accounts, creations, goes_out_at)
-        values (${userId}, ${post.accounts}, ${post.creations}::uuid[], ${post.goesOutAt}) returning id`;
-      return { ok: true, id: made[0].id } as const;
+        insert into public.social_posts (id, user_id, accounts, creations, goes_out_at)
+        values (${post.id ?? randomUUID()}, ${userId}, ${post.accounts}, ${post.creations}::uuid[], ${post.goesOutAt}) returning id`;
+      return { ok: true, id: made[0].id, again: false } as const;
     });
   },
   async release(id) {

@@ -28,6 +28,7 @@ export default function Layout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="credits" options={{ title: 'Credits' }} />
             <Stack.Screen name="creation/[id]" options={{ title: '' }} />
+            <Stack.Screen name="post" options={{ title: 'New post' }} />
             <Stack.Screen name="delete" options={{ title: 'Delete account' }} />
             <Stack.Screen name="login" options={{ title: 'Log in', presentation: 'modal' }} />
           </Stack>

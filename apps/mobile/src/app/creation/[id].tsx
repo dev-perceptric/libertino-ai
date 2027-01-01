@@ -84,6 +84,7 @@ export default function One() {
         </View>
         <Problem>{saving.problem ?? removing.problem}</Problem>
         {url ? <Button label={saving.busy ? 'Getting it ready…' : 'Save or share'} icon="download" disabled={saving.busy} onPress={() => void share(url)} /> : null}
+        {url && (creation.kind === 'image' || creation.kind === 'video') ? <Button tone="line" label="Post it" icon="talk" onPress={() => router.push({ pathname: '/post', params: { creation: creation.id } })} /> : null}
         {url && creation.kind === 'image' ? (
           <View style={S.two}>
             {animates ? <Button tone="line" label="Make it move" icon="play" style={S.half} onPress={() => startFrom('video')} /> : null}

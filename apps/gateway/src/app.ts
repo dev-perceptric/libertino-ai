@@ -20,7 +20,7 @@ import type { StudioStore } from './studio/store.js';
 import type { Studio } from './studio/studio.js';
 import { MAX_UPLOAD_BYTES } from './studio/studio.js';
 import type { Media } from './studio/media.js';
-import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createSocialPlanRoute, createSocialPostsRoute, createSocialRoute } from './social/routes.js';
+import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute, createPostRoute, createSocialPlanRoute, createSocialPostsRoute, createSocialRoute } from './social/routes.js';
 import type { Social } from './social/social.js';
 import type { SocialStore } from './social/store.js';
 import { createCreditHistoryRoute, createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
@@ -163,6 +163,7 @@ export const createApp = (deps: AppDeps): Hono => {
   app.delete('/v1/account', createDeleteAccountRoute(deps));
   app.get('/v1/social', createSocialRoute(deps));
   app.get('/v1/social/posts', createSocialPostsRoute(deps));
+  app.post('/v1/social/posts', makeLimit, createPostRoute(deps));
   app.post('/v1/social/plan', createSocialPlanRoute(deps));
   app.post('/v1/social/connect', createConnectAccountRoute(deps));
   app.delete('/v1/social/accounts/:id', createDisconnectRoute(deps));

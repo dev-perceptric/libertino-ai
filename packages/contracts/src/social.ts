@@ -52,3 +52,11 @@ export type SocialPlanRequest = { plan: SocialPlanId; extra: number };
 // A new plan leads to a payment page. Changing a plan someone already has answers with no address.
 export type SocialPlanResponse = { url: string | null };
 export type ConnectRequest = { network: Network; bluesky?: { handle: string; appPassword: string } };
+
+export const MAX_POST_CAPTION = 5000;
+export const MAX_POST_ACCOUNTS = 30;
+export const MAX_POST_FILES = 10;
+export const MAX_POST_TITLE = 100;
+// What the app sends to post something. Sending the same `id` again never posts twice.
+export type SocialPostRequest = { id: string; caption: string; accounts: string[]; creations: string[]; title?: string; at?: string };
+export type SocialPostAnswer = { id: string };

@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pixel } from '@/components/ui';
 import { C, F } from '@/lib/theme';
 
-const TABS = [['index', 'Home', 'mark'], ['make', 'Create', 'plus'], ['gallery', 'Gallery', 'picture'], ['you', 'You', 'menu']] as const;
+const TABS = [['index', 'Home', 'mark'], ['make', 'Create', 'plus'], ['gallery', 'Gallery', 'picture'], ['social', 'Social', 'talk'], ['you', 'You', 'menu']] as const;
 
 const HEIGHT = 58;
 

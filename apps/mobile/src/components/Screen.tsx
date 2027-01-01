@@ -25,13 +25,13 @@ function Top() {
 }
 
 // A tab's page: the brand and the balance on top, and everything else scrolling under them.
-export function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children, onPull }: { children: ReactNode; onPull?: () => Promise<unknown> }) {
   const { top } = useSafeAreaInsets();
   const { refresh } = useStudio();
   const [pulling, setPulling] = useState(false);
   const pull = async () => {
     setPulling(true);
-    await refresh();
+    await Promise.all([refresh(), onPull?.()]);
     setPulling(false);
   };
   return (

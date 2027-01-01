@@ -9,7 +9,7 @@ import { clock, ICONS, modelName, nameOf } from '@/lib/words';
 import { Pixel, Text } from './ui';
 
 // The first picture of a video, standing still.
-function Still({ url }: { url: string }) {
+export function Still({ url }: { url: string }) {
   const player = useVideoPlayer(url, (p) => { p.muted = true; });
   return <VideoView player={player} style={S.fill} nativeControls={false} contentFit="cover" />;
 }
