@@ -24,7 +24,7 @@ Say yes to making the certificate, the profile and the App Store Connect app. La
 ## 3. App Store Connect (once)
 
 1. Sign the **Paid Apps** agreement under Business, if SayHallelujah hasn't already needed it. Products don't load without it.
-2. Under **In-App Purchases**, add four **consumables**:
+2. Add the four credit packs and the refund notice address. A script does both, so you don't have to fill in the forms. Create an API key under **Users and Access → Integrations → App Store Connect API** with the **App Manager** role, download it to your Downloads folder, and run `node apps/mobile/scripts/app-store-setup.mjs`. The key stays on your computer. The packs are **consumables**:
 
 | Product ID | Name | Price |
 |---|---|---|
@@ -33,8 +33,9 @@ Say yes to making the certificate, the profile and the App Store Connect app. La
 | `chat.libertino.credits.2500` | 2,500 credits | $24.99 |
 | `chat.libertino.credits.5000` | 5,000 credits | $49.99 |
 
-3. Under **App Information**, set the App Store Server Notifications address (version 2) for production and sandbox to `https://api.libertino.chat/billing/apple`. That takes credits back after a refund.
-4. Attach the four products to version 1.0 before sending it to review, because Apple reviews them together.
+3. The script also sets the App Store Server Notifications address (version 2) for production and sandbox to `https://api.libertino.chat/billing/apple`. That takes credits back after a refund. You can see it under **App Information**.
+4. Add a screenshot of the credits screen to each pack, which Apple asks for before review.
+5. Attach the four products to version 1.0 before sending it to review, because Apple reviews them together.
 
 Test purchases in TestFlight and App Review cost nothing but still make real things, so each account gets 1,000 test credits at most.
 
