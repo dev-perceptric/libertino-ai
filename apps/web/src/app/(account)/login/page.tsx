@@ -38,6 +38,10 @@ const clerkLook = {
     footer: { background: 'transparent', boxShadow: 'none', opacity: 0.7 },
     dividerLine: { background: '#e2dfd5' },
     socialButtonsBlockButton: { height: '48px', borderRadius: ROUND, background: '#FFFFFF', boxShadow: EDGE, color: '#17161c', fontWeight: SEMIBOLD },
+    // Apple's login is on for the iPhone app. On the web it needs its own Apple keys first, and without them it only shows an error.
+    socialButtonsBlockButton__apple: { display: 'none' },
+    socialButtonsIconButton__apple: { display: 'none' },
+    socialButtonsBlockButton__google: { gridColumn: '1 / -1' },
     formFieldInput: { boxShadow: EDGE, minHeight: '48px', paddingBlock: '12px', borderRadius: ROUND, paddingInline: '18px' },
     formButtonPrimary: { height: '48px', borderRadius: ROUND, fontWeight: SEMIBOLD, boxShadow: 'none', backgroundImage: 'none', '&::after': { display: 'none' } },
   },
