@@ -1,14 +1,29 @@
 import { useSignIn, useSignUp } from '@clerk/expo';
+import { useSignInWithApple } from '@clerk/expo/apple';
 import { useSSO } from '@clerk/expo/experimental';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Platform, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { Button, Pixel, Problem, Text, useTask } from '@/components/ui';
 import { HAS_LOGIN, useAccount } from '@/lib/account';
 import { C, F, ROUND, SIDE } from '@/lib/theme';
 
 const NO_ACCOUNT = 'form_identifier_not_found';
 const must = ({ error }: { error: { message: string } | null }) => { if (error) throw new Error(error.message); };
+
+function AppleLogin({ task }: { task: ReturnType<typeof useTask> }) {
+  const { startAppleAuthenticationFlow } = useSignInWithApple();
+  const start = () => task.run(async () => {
+    const { createdSessionId, setActive } = await startAppleAuthenticationFlow();
+    // Nothing comes back when someone closes Apple's sheet.
+    if (createdSessionId) await setActive?.({ session: createdSessionId });
+  });
+  return (
+    <AppleAuthentication.AppleAuthenticationButton buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE} buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+      cornerRadius={ROUND} style={S.apple} onPress={() => { if (!task.busy) void start(); }} />
+  );
+}
 
 function LoginForm() {
   const { signIn } = useSignIn();
@@ -55,6 +70,7 @@ function LoginForm() {
       <TextInput value={email} onChangeText={setEmail} placeholder="Your email" accessibilityLabel="Your email" placeholderTextColor={C.inkMuted} keyboardType="email-address" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} style={S.input} />
       <Problem>{task.problem}</Problem>
       <Button label={task.busy ? 'One moment…' : 'Email me a code'} disabled={task.busy || !email.includes('@')} onPress={() => void send()} />
+      {Platform.OS === 'ios' ? <AppleLogin task={task} /> : null}
       <Button tone="line" label="Continue with Google" disabled={task.busy} onPress={() => void task.run(() => startSSOFlow({ strategy: 'oauth_google' }))} />
     </>
   );
@@ -63,7 +79,7 @@ function LoginForm() {
 export default function Login() {
   const router = useRouter();
   const signedIn = useAccount().status === 'signed-in';
-  useEffect(() => { if (signedIn) router.back(); }, [signedIn, router]);
+  useEffect(() => { if (!signedIn) return; if (router.canGoBack()) router.back(); else router.replace('/'); }, [signedIn, router]);
   return (
     <ScrollView contentContainerStyle={S.page} keyboardShouldPersistTaps="handled">
       <Pixel name="torch" size={40} />
@@ -74,6 +90,7 @@ export default function Login() {
   );
 }
 const S = StyleSheet.create({
+  apple: { height: 52 },
   page: { gap: 16, padding: SIDE + 6, paddingTop: 32 },
   input: { minHeight: 52, paddingHorizontal: 14, borderWidth: 1, borderColor: C.lineStrong, borderRadius: ROUND, backgroundColor: C.white, fontFamily: F.body, fontSize: 17, color: C.ink },
 });

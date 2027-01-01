@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Terms of service
 
-Last updated: December 27, 2026
+Last updated: January 1, 2027
 
 These terms are an agreement between you and Perceptric LLC, doing business as Libertino. By using Libertino you agree to them.
 
@@ -42,8 +42,8 @@ Prices are in US dollars and may change. We will tell you before a change reache
 
 ## Payments
 
-- **Processors.** Stripe processes card payments and NOWPayments processes crypto payments.
-- **Refunds.** Payments are not refundable, except where the law requires it. If you were charged by mistake, email support@libertino.chat within 14 days and we will make it right.
+- **Processors.** Stripe processes card payments and NOWPayments processes crypto payments. Apple processes payments made in the iPhone app.
+- **Refunds.** Payments are not refundable, except where the law requires it. If you were charged by mistake, email support@libertino.chat within 14 days and we will make it right. For something bought in the iPhone app, Apple decides on refunds, and you can ask at reportaproblem.apple.com.
 - **Taxes.** Prices may not include taxes that apply where you live.
 
 ## Arbitration

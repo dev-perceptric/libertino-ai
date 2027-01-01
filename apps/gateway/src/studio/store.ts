@@ -48,8 +48,12 @@ export type StudioStore = {
   lines(userId: string, options: { limit: number; before?: string }): Promise<CreditLine[]>;
   // What was spent and not given back, by the hour.
   used(userId: string, days: number): Promise<{ at: string; credits: number }[]>;
-  createCheckout(userId: string, provider: PaymentProvider, dollars: number): Promise<string>;
-  checkout(id: string): Promise<{ userId: string; provider: PaymentProvider; dollars: number } | null>;
+  createCheckout(userId: string, provider: CreditProvider, dollars: number): Promise<string>;
+  checkout(id: string): Promise<{ userId: string; provider: CreditProvider; dollars: number } | null>;
+  // Adds the credits for an Apple payment once. False when the checkout was already paid by another one.
+  applePurchase(payment: { transactionId: string; checkoutId: string; userId: string; credits: number; test: boolean }): Promise<boolean>;
+  // How many credits an Apple payment added.
+  appleCredits(transactionId: string): Promise<number | null>;
   // Adds bought credits. The second call for the same checkout adds nothing and answers false.
   purchase(checkoutId: string, userId: string, credits: number): Promise<boolean>;
   // Takes credits back after a refunded payment, down to zero at most. `total` is everything refunded so far.
@@ -73,11 +77,16 @@ export type StudioStore = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export type CreditProvider = PaymentProvider | 'apple';
+const WAYS = { stripe: 'card', nowpayments: 'crypto', apple: 'apple' } as const;
+// TestFlight and App Review pay with test money, which still makes real things. This is all one person gets that way.
+const MOST_TEST_CREDITS = 1000;
+
 const LINE_ID = /^\d{1,18}$/;
 
 type LineRaw = {
   id: string; kind: CreditLine['kind']; credits: number; created_at: Date;
-  made_kind: CreationKind | null; source: Creation['source'] | null; model: string | null; provider: PaymentProvider | null;
+  made_kind: CreationKind | null; source: Creation['source'] | null; model: string | null; provider: CreditProvider | null;
 };
 
 type Raw = {
@@ -115,7 +124,7 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
     return rows.map((r) => ({
       id: r.id, kind: r.kind, credits: r.credits, at: r.created_at.toISOString(),
       made: r.made_kind && r.source ? { kind: r.made_kind, source: r.source, model: r.model } : null,
-      way: r.provider ? (r.provider === 'stripe' ? 'card' : 'crypto') : null,
+      way: r.provider ? WAYS[r.provider] : null,
     }));
   },
   async used(userId, days) {
@@ -133,7 +142,7 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
   },
   async checkout(id) {
     if (!UUID.test(id)) return null;
-    const rows = await sql<{ user_id: string; provider: PaymentProvider; dollars: number }[]>`
+    const rows = await sql<{ user_id: string; provider: CreditProvider; dollars: number }[]>`
       select user_id, provider, dollars from public.credit_checkouts where id = ${id}`;
     return rows[0] ? { userId: rows[0].user_id, provider: rows[0].provider, dollars: rows[0].dollars } : null;
   },
@@ -148,6 +157,31 @@ export const createStudioStore = (sql: Sql): StudioStore => ({
         on conflict (user_id) do update set credits = credit_balances.credits + excluded.credits`;
       return true;
     });
+  },
+  async applePurchase(p) {
+    return sql.begin(async (tx) => {
+      await tx`insert into public.credit_balances (user_id, credits) values (${p.userId}, 0) on conflict do nothing`;
+      await tx`select 1 from public.credit_balances where user_id = ${p.userId} for update`;
+      const before = await tx<{ checkout_id: string }[]>`
+        select checkout_id from public.apple_purchases where transaction_id = ${p.transactionId} or checkout_id = ${p.checkoutId}`;
+      if (before.length > 0) return before.length === 1 && before[0].checkout_id === p.checkoutId && (await tx`
+        select 1 from public.apple_purchases where transaction_id = ${p.transactionId}`).length === 1;
+      let credits = p.credits;
+      if (p.test) {
+        const had = await tx<{ n: number }[]>`
+          select coalesce(sum(a.credits), 0)::int as n from public.apple_purchases a
+          join public.credit_checkouts c on c.id = a.checkout_id where a.test and c.user_id = ${p.userId}`;
+        credits = Math.max(0, Math.min(credits, MOST_TEST_CREDITS - had[0].n));
+      }
+      await tx`insert into public.apple_purchases (transaction_id, checkout_id, test, credits) values (${p.transactionId}, ${p.checkoutId}, ${p.test}, ${credits})`;
+      await tx`insert into public.credit_entries (user_id, kind, ref, credits) values (${p.userId}, 'purchase', ${p.checkoutId}, ${credits})`;
+      await tx`update public.credit_balances set credits = credits + ${credits} where user_id = ${p.userId}`;
+      return true;
+    });
+  },
+  async appleCredits(transactionId) {
+    const rows = await sql<{ credits: number }[]>`select credits from public.apple_purchases where transaction_id = ${transactionId}`;
+    return rows[0]?.credits ?? null;
   },
   async reverse(checkoutId, userId, total) {
     await sql.begin(async (tx) => {

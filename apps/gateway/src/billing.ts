@@ -35,11 +35,11 @@ const readPeriod = async (c: Context): Promise<BillingPeriod | null> => {
   return parsed.success ? parsed.data.period : null;
 };
 
-export const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string) => {
+export const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string, method: 'GET' | 'POST' | 'DELETE' = form ? 'POST' : 'GET') => {
   const stripe = deps.config.billing.stripe;
   if (!stripe) throw new ProviderError('stripe is off');
   const response = await deps.billingFetch(`${STRIPE_API}${path}`, {
-    method: form ? 'POST' : 'GET',
+    method,
     headers: {
       Authorization: `Bearer ${stripe.secretKey}`,
       ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
@@ -140,13 +140,14 @@ export const createCryptoRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) 
 // ---- Credits for the studio: one payment, nothing that renews ----
 
 const CREDITS_NAME = 'Libertino credits';
-const CreditsSchema = z.object({ dollars: z.number().refine((n) => (CREDIT_AMOUNTS as readonly number[]).includes(n)), way: z.enum(['card', 'crypto']) });
+const CreditsSchema = z.object({ dollars: z.number().refine((n) => (CREDIT_AMOUNTS as readonly number[]).includes(n)), way: z.enum(['card', 'crypto', 'apple']) });
 
 export const createCreditsRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) => {
   const parsed = CreditsSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP.unprocessable);
   const { dollars, way } = parsed.data;
   const { stripe, nowpayments, appUrl, apiUrl } = deps.config.billing;
+  if (deps.studio && way === 'apple') return c.json({ id: await deps.credits.createCheckout(c.get('userId'), 'apple', dollars) });
   if (!deps.studio || !(way === 'card' ? stripe : nowpayments)) return unavailable(c);
   const checkoutId = await deps.credits.createCheckout(c.get('userId'), way === 'card' ? 'stripe' : 'nowpayments', dollars);
   const [thanks, back] = [`${appUrl}/studio/credits?paid=1`, `${appUrl}/studio/credits`];

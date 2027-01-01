@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Privacy
 
-Last updated: December 27, 2026
+Last updated: January 1, 2027
 
 Libertino is run by Perceptric LLC, doing business as Libertino. With Libertino you make pictures, videos, voices and songs from your own AI chat, and post them to your social pages. This page says what we keep, what we don't, and who sees what.
 
@@ -10,7 +10,7 @@ Libertino is run by Perceptric LLC, doing business as Libertino. With Libertino 
 1. We never store or log the words you give the studio or the captions of your posts.
 2. Your work belongs to your account. We delete finished files after 30 days, and you can delete them sooner.
 3. The companies that run the AI models don't get your name, email, account ID or IP address from us.
-4. Sign-in is handled by Clerk, which keeps your email (or Google sign-in) for us. Libertino itself stores your account ID, your plan, your credits, your gallery, and safety counters that are not linked to any user.
+4. Sign-in is handled by Clerk, which keeps your email (or Google or Apple sign-in) for us. Libertino itself stores your account ID, your plan, your credits, your gallery, and safety counters that are not linked to any user.
 
 ## The studio
 
@@ -28,7 +28,7 @@ If you connect a social account, Post for Me handles the sign-in and sends your 
 - **Your account.** Clerk keeps your email so you can sign in. We keep your Clerk account ID, your plan, and your credits and what they were used on.
 - **Safety counts.** When our check flags something, we add one to a daily count for that category. These counts are not linked to you.
 - **Your IP address.** We don't store or log it.
-- **Payments.** Stripe handles card payments and NOWPayments handles crypto payments. They collect what they need to take the payment, under their own privacy policies. We never see your card number or your wallet. From us they get only a random checkout number, never your Libertino email or account ID. Their payment page may ask for an email for your receipt. We keep that number, which account it belongs to, what you bought, and when a plan renews or ends.
+- **Payments.** Stripe handles card payments and NOWPayments handles crypto payments. If you buy credits in our iPhone app, Apple handles the payment. They collect what they need to take the payment, under their own privacy policies. We never see your card number or your wallet. From us they get only a random checkout number, never your Libertino email or account ID. Their payment page may ask for an email for your receipt. We keep that number, which account it belongs to, what you bought, and when a plan renews or ends. For Apple, we also keep its number for the payment, so we can match a refund to it.
 
 ## Our earlier private chat
 
@@ -38,7 +38,7 @@ Libertino used to have a private chat, which closed on December 27, 2026. Its co
 
 - To delete something from your studio gallery, press Delete under it.
 - To disconnect a social account, use the studio page.
-- To delete your account, email support@libertino.chat from the address you signed in with. We delete your Clerk account, plan, credits, gallery and usage counts, and disconnect your social accounts.
+- To delete your account, open the You tab in our iPhone app and press "Delete my account", or email support@libertino.chat from the address you signed in with. We delete your Clerk account, plan, credits, gallery and usage counts, and disconnect your social accounts. We keep the payment records described above.
 
 ## Contact
 

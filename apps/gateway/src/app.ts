@@ -4,6 +4,8 @@ import { MAX_AUDIO_BYTES, SEALED_CHECK_HEADER, SEALED_REMAINING_HEADER } from '@
 import { cors } from 'hono/cors';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
+import { createDeleteAccountRoute, type AccountStore } from './account.js';
+import { createAppleCreditsRoute, createAppleWebhook, type AppleReceipts } from './apple.js';
 import { requireAuth, type Authenticator } from './auth.js';
 import type { BillingStore, PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
@@ -67,6 +69,9 @@ export type AppDeps = {
   billingFetch: typeof fetch;
   // Credits, and everything made with them.
   credits: StudioStore;
+  // Checks payments made in the iPhone app.
+  apple: AppleReceipts;
+  accounts: AccountStore;
   // Checks the tokens of connected apps such as ChatGPT and Claude.
   connectAuth: Authenticator;
   // Null until OPENROUTER_API_KEY is set.
@@ -123,6 +128,7 @@ export const createApp = (deps: AppDeps): Hono => {
   const webhookLimit = bodyLimit({ maxSize: WEBHOOK_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) });
   app.post('/billing/stripe', webhookLimit, createStripeWebhook(deps));
   app.post('/billing/nowpayments', webhookLimit, createNowPaymentsWebhook(deps));
+  app.post('/billing/apple', webhookLimit, createAppleWebhook(deps));
 
   app.use('/v1/*', requireAuth(deps.auth));
   // The private chat has closed: nothing on it answers, and its Pro plan can't be bought.
@@ -153,6 +159,8 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/v1/studio/upload', bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: (c) => c.json({ error: 'too_big' }, 413) }), createUploadRoute(deps));
   app.get('/v1/studio/credits', createCreditHistoryRoute(deps));
   app.post('/v1/studio/credits', createCreditsRoute(deps));
+  app.post('/v1/studio/credits/apple', makeLimit, createAppleCreditsRoute(deps));
+  app.delete('/v1/account', createDeleteAccountRoute(deps));
   app.get('/v1/social', createSocialRoute(deps));
   app.get('/v1/social/posts', createSocialPostsRoute(deps));
   app.post('/v1/social/plan', createSocialPlanRoute(deps));

@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { createAccountStore } from './account.js';
 import { createSocialStore } from './social/store.js';
 import { createStudioStore } from './studio/store.js';
 import type { BillingPeriod, BillingStatus, Plan, SafetyCategory, SocialPlanId } from '@libertino/contracts';
@@ -156,5 +157,5 @@ export const createStores = (databaseUrl: string) => {
     },
   };
 
-  return { plans, usage, safety, billing, studio: createStudioStore(sql), social: createSocialStore(sql), close: () => sql.end({ timeout: 5 }) };
+  return { plans, usage, safety, billing, studio: createStudioStore(sql), social: createSocialStore(sql), accounts: createAccountStore(sql), close: () => sql.end({ timeout: 5 }) };
 };

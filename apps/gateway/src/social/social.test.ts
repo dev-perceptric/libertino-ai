@@ -243,6 +243,18 @@ describe('the calendar', () => {
   });
 });
 
+describe('leaving', () => {
+  it('stops waiting posts and signs the accounts out right away, for that person only', async () => {
+    await subscribe('creator');
+    await social.post(USER, { caption: 'Soon', accounts: [await join('x')], at: later(5).toISOString() });
+    await join('x', 'someone', 'other');
+    await social.leave(USER);
+    expect(pfm.posts).toHaveLength(0);
+    expect(pfm.accounts.map((a) => a.status)).toEqual(['disconnected', 'connected']);
+    await social.leave(USER);
+  });
+});
+
 describe('tidying', () => {
   it('stops waiting posts once the plan ends, and signs accounts out a month later', async () => {
     await subscribe('creator');

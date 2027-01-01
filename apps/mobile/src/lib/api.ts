@@ -26,4 +26,8 @@ export const getCreations = (t: string, before?: string) => ask<CreationList>(`/
 export const removeCreation = (t: string, id: string) => ask<unknown>(`/v1/studio/creations/${id}`, t, { method: 'DELETE' });
 export const getHistory = (t: string, before?: string) => ask<CreditHistory>(`/v1/studio/credits${after(before)}`, t);
 export const buyCredits = (t: string, dollars: CreditAmount) => post<{ url: string }>('/v1/studio/credits', t, { dollars, way: 'card' });
+// A purchase in the App Store: its id first, then Apple's signed receipt.
+export const startApplePurchase = (t: string, dollars: CreditAmount) => post<{ id: string }>('/v1/studio/credits', t, { dollars, way: 'apple' });
+export const sendAppleReceipt = (t: string, transaction: string) => post<{ credits: number }>('/v1/studio/credits/apple', t, { transaction });
+export const deleteAccount = (t: string) => ask<unknown>('/v1/account', t, { method: 'DELETE' });
 export const upload = async (t: string, uri: string) => ask<Creation>('/v1/studio/upload', t, { method: 'POST', body: await (await fetch(uri)).blob() });

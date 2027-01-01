@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server';
+import { createAppleReceipts } from './apple.js';
 import { loadConfig } from './config.js';
 import { createLogger } from './logger.js';
 import { createApp } from './app.js';
@@ -71,6 +72,8 @@ const app = createApp({
   billing: stores.billing,
   billingFetch: fetch,
   credits: stores.studio,
+  apple: createAppleReceipts(),
+  accounts: stores.accounts,
   connectAuth: createConnectAuthenticator({ keys, issuer: config.clerkIssuer }),
   studio,
   media,

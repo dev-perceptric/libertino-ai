@@ -46,6 +46,8 @@ export type Social = {
   cancel(userId: string, id: string): Promise<void>;
   numbers(userId: string, accountId: string, limit: number): Promise<Numbers[]>;
   isWaitingFor(userId: string, creationId: string): Promise<boolean>;
+  // Cancels every waiting post and signs every account out, for someone deleting their account.
+  leave(userId: string): Promise<void>;
   // Stops the waiting posts of plans that ended, and later signs those people's accounts out.
   tidy(): Promise<void>;
 };
@@ -55,6 +57,7 @@ const DAY_MS = 24 * HOUR_MS;
 const MAX_DAYS_AHEAD = 90;
 const UPCOMING = 20;
 const MOST_IN_CALENDAR = 150;
+const MOST_WAITING = 5000;
 const SIGN_OUT_DAYS = 30;
 const NEEDS_MEDIA: Network[] = ['instagram', 'tiktok', 'youtube', 'pinterest'];
 const WITH_TITLE: Network[] = ['youtube', 'pinterest', 'tiktok'];
@@ -249,6 +252,15 @@ export const createSocial = (deps: SocialDeps): Social => {
       return tried(() => poster.numbers(account.id, limit), `${NETWORKS[account.network]} didn’t share its numbers for this account. Connecting it again may help.`);
     },
     isWaitingFor: (userId, creationId) => store.isWaitingFor(userId, creationId),
+    async leave(userId) {
+      for (const row of await store.posts(userId, { limit: MOST_WAITING, waiting: true })) {
+        const post = (await tried(() => poster.posts([row.id])))[0];
+        if (post?.status === 'scheduled') await tried(() => poster.cancel(post.id));
+        await store.cancelled(row.id);
+      }
+      const ref = await store.ref(userId);
+      if (ref) for (const account of await tried(() => poster.accounts(ref))) await tried(() => poster.disconnect(account.id));
+    },
     async tidy() {
       const each = async <T>(list: T[], work: (item: T) => Promise<void>) => {
         for (const item of list) await work(item).catch(() => deps.logger.error({ msg: 'social', code: 'tidy_failed' }));

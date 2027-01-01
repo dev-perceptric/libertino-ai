@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Libertino",
+    "owner": "sayhallelujah",
     "slug": "libertino",
     "scheme": "libertino",
     "version": "1.0.0",
@@ -10,6 +11,7 @@
     "ios": {
       "bundleIdentifier": "chat.libertino.app",
       "supportsTablet": false,
+      "usesAppleSignIn": true,
       "config": { "usesNonExemptEncryption": false }
     },
     "web": { "bundler": "metro", "output": "single" },
@@ -25,7 +27,10 @@
       "expo-sharing",
       ["expo-splash-screen", { "image": "./assets/icon.png", "imageWidth": 160, "backgroundColor": "#fbfaf6" }],
       ["expo-image-picker", { "photosPermission": "Choose a picture to start from.", "cameraPermission": false, "microphonePermission": false }],
-      "@clerk/expo"
-    ]
+      "@clerk/expo",
+      "expo-apple-authentication",
+      "expo-iap"
+    ],
+    "extra": { "eas": { "projectId": "7b88c77f-3df0-42b5-bea0-e943efefdaf5" } }
   }
 }

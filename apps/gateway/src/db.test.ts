@@ -67,6 +67,7 @@ it('no table in public has a text column that could hold messages', async () => 
   const cols = await sql`select table_name, column_name from information_schema.columns where table_schema='public' and data_type='text'`;
   expect(cols.map(c => `${c.table_name}.${c.column_name}`).sort())
     .toEqual([
+      'apple_purchases.transaction_id',
       'billing_events.event_id', 'billing_events.provider',
       'checkouts.period', 'checkouts.provider', 'checkouts.user_id',
       // `problem` holds one of the studio's own sentences and `file` a random name. Neither repeats a request.

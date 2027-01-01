@@ -11,7 +11,7 @@ import { TopUp } from './TopUp';
 import { UsageChart } from './UsageChart';
 
 const dollars = (credits: number) => (credits / CREDITS_PER_DOLLAR).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const WAYS = { card: 'Paid by card', crypto: 'Paid with crypto' };
+const WAYS = { card: 'Paid by card', crypto: 'Paid with crypto', apple: 'Paid in the App Store' };
 
 const titleOf = ({ kind, made }: CreditLine): string => {
   if (kind === 'purchase') return 'Credits added';

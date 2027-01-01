@@ -63,7 +63,7 @@ export default function Make() {
   const picture = form.picture ? gallery?.creations.find((c) => c.id === form.picture) : null;
   const canStart = (kind === 'image' || kind === 'video') && models.some((m) => m.kind === kind && m.maxPictures > 0);
   const choose = () => adding.run(async () => {
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible });
     if (picked.canceled) return;
     const added = await upload(picked.assets[0].uri);
     setForm(kind, { picture: added.id });

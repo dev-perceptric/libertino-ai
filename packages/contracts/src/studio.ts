@@ -4,6 +4,10 @@
 export const CREDIT_AMOUNTS = [5, 10, 25, 50] as const;
 export type CreditAmount = (typeof CREDIT_AMOUNTS)[number];
 export const CREDITS_PER_DOLLAR = 100;
+// The same packs in the iPhone app, by their App Store product ids.
+export const APPLE_PRODUCTS: Record<CreditAmount, string> = {
+  5: 'chat.libertino.credits.500', 10: 'chat.libertino.credits.1000', 25: 'chat.libertino.credits.2500', 50: 'chat.libertino.credits.5000',
+};
 
 // What a creation costs in credits: the model's own price times this, rounded up.
 export const MARKUP = 1.8;
@@ -59,7 +63,7 @@ export type CreditLine = {
   credits: number;
   at: string;
   made: { kind: CreationKind; source: Creation['source']; model: string | null } | null;
-  way: 'card' | 'crypto' | null;
+  way: 'card' | 'crypto' | 'apple' | null;
 };
 
 export const USAGE_DAYS = 30;

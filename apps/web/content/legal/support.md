@@ -27,7 +27,7 @@ Your pictures, videos and sounds are in [your studio](https://app.libertino.chat
 
 ## Credits and payments
 
-Your balance and history are on the [credits page](https://app.libertino.chat/studio/credits). If you were charged by mistake, email us within 14 days and we'll make it right.
+Your balance and history are on the [credits page](https://app.libertino.chat/studio/credits). If you were charged by mistake, email us within 14 days and we'll make it right. If you bought credits in the iPhone app, Apple handles the refund, so the quickest way is to ask at [reportaproblem.apple.com](https://reportaproblem.apple.com).
 
 ## Social posts
 
@@ -35,7 +35,7 @@ You can see, connect and disconnect your accounts on the [social page](https://a
 
 ## Deleting your account
 
-Email us from the address you sign in with, and we'll delete your account and what's in it. Our [privacy page](/privacy) explains what that covers.
+In the iPhone app, open the You tab and press "Delete my account". On the web, email us from the address you sign in with, and we'll delete your account and what's in it. Our [privacy page](/privacy) explains what that covers.
 
 ## Reporting something harmful
 

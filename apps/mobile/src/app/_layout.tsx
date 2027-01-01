@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AgeGate } from '@/components/AgeGate';
 import { AccountProvider } from '@/lib/account';
+import { ShopProvider } from '@/lib/shop';
 import { StudioProvider } from '@/lib/studio';
 import { C, F } from '@/lib/theme';
 
@@ -21,14 +22,17 @@ export default function Layout() {
   return (
     <AccountProvider>
       <StudioProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ contentStyle: { backgroundColor: C.paper }, headerStyle: { backgroundColor: C.paper }, headerTintColor: C.ink, headerTitleStyle: { fontFamily: F.head, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="credits" options={{ title: 'Credits' }} />
-          <Stack.Screen name="creation/[id]" options={{ title: '' }} />
-          <Stack.Screen name="login" options={{ title: 'Log in', presentation: 'modal' }} />
-        </Stack>
-        <AgeGate />
+        <ShopProvider>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ contentStyle: { backgroundColor: C.paper }, headerStyle: { backgroundColor: C.paper }, headerTintColor: C.ink, headerTitleStyle: { fontFamily: F.head, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="credits" options={{ title: 'Credits' }} />
+            <Stack.Screen name="creation/[id]" options={{ title: '' }} />
+            <Stack.Screen name="delete" options={{ title: 'Delete account' }} />
+            <Stack.Screen name="login" options={{ title: 'Log in', presentation: 'modal' }} />
+          </Stack>
+          <AgeGate />
+        </ShopProvider>
       </StudioProvider>
     </AccountProvider>
   );
