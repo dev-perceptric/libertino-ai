@@ -68,3 +68,36 @@ export const USAGE_DAYS = 30;
 export type CreditHistory = { lines: CreditLine[]; next: string | null; used: { at: string; credits: number }[] };
 
 export type CreationList = { creations: Creation[]; next: string | null };
+
+// What the phone app shows about a model, so it only offers choices the model has.
+export type StudioModelInfo = {
+  id: string;
+  kind: CreationKind;
+  name: string;
+  maker: string;
+  about: string;
+  // Credits for the smallest ordinary request. Null for voices, which are priced by their words.
+  from: number | null;
+  keepsNothing: boolean;
+  isDefault: boolean;
+  resolutions: string[];
+  aspects: string[];
+  qualities: string[];
+  seconds: number[];
+  voices: string[];
+  sound: boolean;
+  // Pictures it can work from. A video starts from its one picture.
+  maxPictures: number;
+  needsPicture: boolean;
+};
+export type ModelList = { models: StudioModelInfo[] };
+
+// What the phone app sends to make something, or to ask what it would cost.
+export type MakeRequest =
+  | { kind: 'image'; prompt: string; model?: string; aspect?: string; resolution?: string; quality?: string; pictures?: string[] }
+  | { kind: 'video'; prompt: string; model?: string; aspect?: string; resolution?: string; seconds?: number; sound?: boolean; pictures?: string[] }
+  | { kind: 'voice'; prompt: string; model?: string; voice?: string }
+  | { kind: 'song'; prompt: string; model?: string };
+export type QuoteAnswer = { model: string | null; credits: number };
+export type MakeAnswer = { creation: Creation; creditsLeft: number };
+export const MAX_PROMPT: Record<CreationKind, number> = { image: 6000, video: 6000, voice: 10_000, song: 6000 };

@@ -22,6 +22,7 @@ import { createCancelPostRoute, createConnectAccountRoute, createDisconnectRoute
 import type { Social } from './social/social.js';
 import type { SocialStore } from './social/store.js';
 import { createCreditHistoryRoute, createFileRoute, createGalleryRoute, createRemoveRoute, createStudioInfoRoute, createUploadRoute } from './studio/routes.js';
+import { createCreationRoute, createMakeRoute, createModelsRoute, createQuoteRoute } from './studio/make.js';
 import { createMcpRoute, createMetadataRoute, RESOURCE_METADATA_PATH } from './studio/mcp.js';
 import {
   createCheckoutRoute,
@@ -37,6 +38,7 @@ import {
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 const IMAGES_BODY_LIMIT = 16 * 1024;
+const MAKE_BODY_LIMIT = 64 * 1024;
 // Sealing adds a little to every chunk.
 const SEAL_ROOM = 1024 * 1024;
 
@@ -142,6 +144,12 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get('/v1/studio', createStudioInfoRoute(deps));
   app.get('/v1/studio/creations', createGalleryRoute(deps));
   app.delete('/v1/studio/creations/:id', createRemoveRoute(deps));
+  // Making things from the phone app. Chats do it through /mcp.
+  const makeLimit = bodyLimit({ maxSize: MAKE_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) });
+  app.get('/v1/studio/models', createModelsRoute(deps));
+  app.post('/v1/studio/quote', makeLimit, createQuoteRoute(deps));
+  app.post('/v1/studio/creations', makeLimit, createMakeRoute(deps));
+  app.get('/v1/studio/creations/:id', createCreationRoute(deps));
   app.post('/v1/studio/upload', bodyLimit({ maxSize: MAX_UPLOAD_BYTES, onError: (c) => c.json({ error: 'too_big' }, 413) }), createUploadRoute(deps));
   app.get('/v1/studio/credits', createCreditHistoryRoute(deps));
   app.post('/v1/studio/credits', createCreditsRoute(deps));

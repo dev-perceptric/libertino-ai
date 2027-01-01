@@ -1,0 +1,176 @@
+[
+ {
+  "id": "food-truck-tacos",
+  "kind": "image",
+  "title": "Tacos in Front of a Food Truck",
+  "prompt": "Three street tacos in a paper tray held up by one hand in front of a bright turquoise food truck, grilled chicken, pink pickled onion, coriander and lime. Midday sun, truck softly out of focus, no readable signs. Food photo."
+ },
+ {
+  "id": "moon-colony",
+  "kind": "image",
+  "title": "Moon Colony",
+  "prompt": "A small colony of white domes on the grey surface of the moon, warm light in the round windows, two astronauts walking between them with long shadows, the blue Earth low in a black sky. Wide realistic film still."
+ },
+ {
+  "id": "paper-cut-town",
+  "kind": "image",
+  "title": "Tiny Town Made of Paper",
+  "prompt": "A tiny town made of layered cut paper, with rows of colorful houses, paper trees and a paper river. Soft shadows between the layers, light from the top left, teal, coral and cream colors. Photo of a handmade paper scene."
+ },
+ {
+  "id": "croissant-torn-open",
+  "kind": "image",
+  "title": "Croissant Torn in Half",
+  "prompt": "A golden croissant torn in half on brown baking paper, showing thin airy layers inside, a few flakes scattered around it. Soft early light from a bakery window, floured wooden counter. Close-up food photo."
+ },
+ {
+  "id": "haunted-library",
+  "kind": "image",
+  "title": "Haunted Library",
+  "prompt": "A tall old library at night, one floating candle lights an open book on a desk, pale ghostly pages drift between the shelves, moonlight from a high window. Spooky and beautiful painted illustration, nobody there."
+ },
+ {
+  "id": "glass-letters",
+  "kind": "image",
+  "title": "Glass Letters With Flowers",
+  "prompt": "The word \"BLOOM\" made of thick clear glass letters standing on a white surface, small pink flowers trapped inside the glass, sunlight passing through and throwing colored light on the table. Realistic photo."
+ },
+ {
+  "id": "iced-latte-layers",
+  "kind": "image",
+  "title": "Iced Latte Layers",
+  "prompt": "An iced latte in a tall clear glass on a white marble table, showing separate layers of milk, espresso and ice cubes, the coffee swirling down into the milk. Bright daylight, plain pale background. Close-up drink photo."
+ },
+ {
+  "id": "kitten-adventure",
+  "kind": "image",
+  "title": "Kitten Adventure",
+  "prompt": "A tiny grey kitten in a small leaf hat peeks out from behind a giant mushroom in a mossy garden after rain, water drops on everything. Soft morning light, very low camera, warm and playful photo."
+ },
+ {
+  "id": "concert-poster",
+  "kind": "image",
+  "title": "Concert Poster in Two Inks",
+  "prompt": "Screen-printed concert poster. A big sun made of rough orange and yellow circles above a line of dark blue hills. The words \"SUMMER HILL\" very large at the top and \"JULY 18\" smaller at the bottom. Flat ink colors, slight print grain."
+ },
+ {
+  "id": "view-from-a-train",
+  "kind": "image",
+  "title": "View From a Train",
+  "prompt": "View through a train window of green mountains and a turquoise lake in the early morning, a paper cup of tea on the small table, slight reflection on the glass, blurred grass close to the track. Calm travel photo."
+ },
+ {
+  "id": "fruit-falling-into-water",
+  "kind": "image",
+  "title": "Fruit Falling Into Water",
+  "prompt": "A lemon, a lime and three strawberries falling into clear water, seen from the side, bubbles and splashes around them, pure white background, bright studio light, everything sharp and frozen in motion."
+ },
+ {
+  "id": "embroidered-landmark",
+  "kind": "image",
+  "title": "Embroidered Lighthouse",
+  "prompt": "An embroidered picture of a red lighthouse on a rocky coast, thick colorful thread stitches on natural linen inside a round wooden hoop, stitches clearly visible, soft daylight from the left. Close-up photo."
+ },
+ {
+  "id": "paper-city",
+  "kind": "video",
+  "title": "Paper City Lights Up",
+  "prompt": "The camera glides slowly over the paper town. Small paper trees sway and tiny warm lights turn on in the windows one by one. Soft paper rustle. No music."
+ },
+ {
+  "id": "train-mystery",
+  "kind": "video",
+  "title": "Train Mystery",
+  "prompt": "The woman slowly looks down at the letter in her hands, then up toward the dark window. Light passes over her face as the train moves. The camera moves slowly closer. Train wheels on rails. No music."
+ },
+ {
+  "id": "hand-drawn-loop",
+  "kind": "video",
+  "title": "Hand-Drawn Loop",
+  "prompt": "The stick figure pushes the giant ball a small step up the hill, slips back a little and pushes again. Hand-drawn lines that wobble slightly. White background. The camera stays still. A soft scratchy pencil sound. No music."
+ },
+ {
+  "id": "candle-at-night",
+  "kind": "video",
+  "title": "Candle at Night",
+  "prompt": "The candle flame moves gently and its warm light flickers on the stone wall. The jar and its label stay still. The camera moves very slowly closer. Quiet crackle of the wick, rain far away. No music."
+ },
+ {
+  "id": "watch-with-a-light-sweep",
+  "kind": "video",
+  "title": "Watch With a Light Sweep",
+  "prompt": "A soft beam of gold light moves slowly from left to right across the watch, glinting on the metal and glass. The second hand moves. The watch stays still and does not change. The camera stays still. Quiet ticking. No music."
+ },
+ {
+  "id": "gadget-that-comes-apart",
+  "kind": "video",
+  "title": "Headphones That Come Apart",
+  "prompt": "The coral headphones slowly come apart in the air: the ear cushions, the ear cups and the headband drift away from each other and stay floating. Plain coral background. The camera stays still. Soft mechanical clicks. No music."
+ },
+ {
+  "id": "calm-narrator",
+  "kind": "voice",
+  "title": "Calm Narrator",
+  "prompt": "Every morning, the river leaves something new on the stones. Today it is a blue glass bottle, worn smooth by the sand. Nobody knows how far it has come. But if you hold it up to the light, you can almost see the sea."
+ },
+ {
+  "id": "whispered-story",
+  "kind": "voice",
+  "title": "Whispered Story",
+  "prompt": "[whispers] Close your eyes for a moment. [whispers] The house is still. [whispers] The rain has slowed down, and somewhere outside, one last car goes home. [whispers] There is nothing you need to do now. [whispers] Just breathe, and let the day get smaller."
+ },
+ {
+  "id": "acid-jazz",
+  "kind": "song",
+  "title": "Acid Jazz for Cooking and Cafes",
+  "prompt": "Upbeat acid jazz instrumental. Funky electric bass, bright electric piano, tight drums, short trumpet phrases, 108 beats per minute, sunny and confident. No singing."
+ },
+ {
+  "id": "birthday-song",
+  "kind": "song",
+  "title": "Birthday Song With a Name",
+  "prompt": "Cheerful folk birthday song with acoustic guitar, hand claps and a warm female voice, 110 beats per minute. Lyrics: \"Another candle on the cake, another wish for you to make, we saved the biggest slice for you, happy day to you, Marie.\""
+ },
+ {
+  "id": "lullaby",
+  "kind": "song",
+  "title": "Music Box Lullaby",
+  "prompt": "Gentle lullaby on a small music box and soft harp, 60 beats per minute in three-four time, sleepy, warm and very simple. Instrumental, no singing."
+ },
+ {
+  "id": "synthwave",
+  "kind": "song",
+  "title": "Synthwave for Night Scenes",
+  "prompt": "Late-night synthwave instrumental. Slow pulsing bass, warm analog synth chords, soft electronic drums with a big snare, 90 beats per minute, neon city mood, a little lonely. No singing."
+ },
+ {
+  "id": "indie-pop",
+  "kind": "song",
+  "title": "Indie Pop Song",
+  "prompt": "Bright indie pop song with jangly electric guitar, soft drums and a young adult female voice, 118 beats per minute, warm summer mood. Lyrics: \"We left the city with the windows down, no map, no plan, the long way round, and every song was one we knew, the sky was wide and so were you.\""
+ },
+ {
+  "id": "1950s-ballad",
+  "kind": "song",
+  "title": "1950s Love Ballad",
+  "prompt": "Slow 1950s style love ballad with a warm male voice, brushed drums, piano triplets, upright bass and soft backing singers, 72 beats per minute, old radio sound. Lyrics: \"Save me one dance before you go, the lights are low, the band plays slow, and I have waited all year through, to dance this one last dance with you.\""
+ },
+ {
+  "id": "cafe-piano-music",
+  "kind": "song",
+  "title": "Rainy Morning Piano for a Cafe",
+  "prompt": "Calm solo piano for a small cafe on a rainy morning. Slow, 72 beats per minute, warm felt piano, a few soft low notes, gentle and hopeful. Instrumental, no singing."
+ },
+ {
+  "id": "podcast-intro",
+  "kind": "song",
+  "title": "Podcast Intro Music",
+  "prompt": "Short friendly podcast theme. Plucky bass line, finger snaps, warm electric piano and light drums, 100 beats per minute, curious and cheerful mood. A clear start in the first second, and a clean ending. Instrumental."
+ },
+ {
+  "id": "trailer-music",
+  "kind": "song",
+  "title": "Dark Trailer Music",
+  "prompt": "Dark film trailer music. Low slow strings, deep drum hits with long silence between them, a rising tone that builds to one huge hit at the end. Tense, 70 beats per minute. Instrumental."
+ }
+]

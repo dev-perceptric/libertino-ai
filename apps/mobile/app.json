@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Libertino",
+    "slug": "libertino",
+    "scheme": "libertino",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "chat.libertino.app",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [
+      ["expo-router", { "root": "src/app" }],
+      "expo-font",
+      "expo-image",
+      "expo-video",
+      ["expo-audio", { "microphonePermission": false }],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      "expo-web-browser",
+      "expo-sharing",
+      ["expo-splash-screen", { "image": "./assets/icon.png", "imageWidth": 160, "backgroundColor": "#fbfaf6" }],
+      ["expo-image-picker", { "photosPermission": "Choose a picture to start from.", "cameraPermission": false, "microphonePermission": false }],
+      "@clerk/expo"
+    ]
+  }
+}
