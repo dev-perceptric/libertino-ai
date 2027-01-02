@@ -40,7 +40,7 @@ That's nine clips, and it's the reason people want a tool with many models in th
 | OpenArt | Couldn't confirm | $34 a month for business use | Gone monthly |
 | Magic Hour | 3,150 credits | $10 pack | Stay for good |
 | Krea | About 3,269 units, clip length unclear | $9 a month | Gone monthly |
-| Magnific | 6,650 credits | $20 a month | Valid for a year, by its page |
+| Magnific | 6,650 credits | $20 a month | End with the month, or the year on a yearly plan |
 | fal | 35 seconds at $0.157 | $5.50 | Last a year (when last checked) |
 | WaveSpeedAI | 35 seconds at $0.157 (reported) | $5.50 | Stay for good |
 | Kie.ai | 35 seconds at $0.1425 (reported) | $4.99 | Stay for good |

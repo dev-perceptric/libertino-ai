@@ -18,7 +18,7 @@ The information is from pricing pages, help pages and a few reviews, all read in
 | Tool | How it charges | Six rooms | Turnaround |
 |---|---|---|---|
 | Libertino | 10 credits a picture (Nano Banana 3, 2K) | $1.80 with three tries each | Made while you wait |
-| REimagineHome | 1 credit a design | Fits the $14 plan | AI tool |
+| REimagineHome | 1 credit a design | 6 of the 30 credits in the $19 plan | AI tool |
 | Virtual Staging AI | 6 photos a month on Basic | $16, billed yearly at $192 | AI tool |
 | Collov AI | 60 photos a month on Standard | $19 | AI tool |
 | AI HomeDesign | 30 photos a month on Pro | $35, or $19 a month paid yearly | AI tool |
@@ -180,20 +180,25 @@ Its own pages show two sets of prices, one of them exactly 20% lower, which look
 
 REimagineHome is a web tool that restages and redesigns rooms and outdoor spaces from a photo. It goes further than furniture. You can show a buyer the same kitchen in another style, or a bare yard with plants, and staging can use real products that people can buy.
 
-That's a conversation tool, and it should stay one. A redesigned kitchen in the listing photos is a kitchen the house doesn't have. Keep such pictures for a clearly marked "what it could be" page. Its pages also disagree about how many credits each plan includes, so check that at checkout.
+That's a conversation tool, and it should stay one. A redesigned kitchen in the listing photos is a kitchen the house doesn't have. Keep such pictures for a clearly marked "what it could be" page.
+
+For real estate there are monthly plans. One staged picture uses one credit, or two if the furniture has to match real products. Six rooms with three tries each are 18 credits, so they fit in Essential's 30. A whole listing processed in one batch needs Pro at $36. The $30 top-up you may see first on the pricing page is for homeowners and has a separate balance.
 
 **Pros:**
 - Rooms and yards
 - Furniture that can be bought
-- Low first plan
+- 5 free designs without a card
 
 **Cons:**
-- Credit amounts differ between its pages
-- Free pictures have a watermark, as reported
+- Batch editing starts with the $36 plan
+- Monthly credits expire at the end of the billing cycle
 - Easy to go beyond what the house is
 
 **Pricing** (from [REimagineHome](https://www.reimaginehome.ai/pricing)):
-- $14, $29, $49 or $99 a month, by number of designs
+- Essential: $19/month, 30 credits
+- Pro: $36/month, 200 credits
+- Advanced: $59/month, 400 credits
+- Agency: $119/month, 900 credits
 
 ### 8. Styldod
 
@@ -311,7 +316,7 @@ As a staging tool it's a poor choice. It can put AI-made things into a picture, 
 
 Capybaroar is a social media manager that you run from ChatGPT, Claude or its dashboard. We should say that it's our sister product, from the same company as Libertino. You tell it the house goes live on Friday, and it writes a teaser, a tour post and an open house reminder, then waits for your yes. "Is it still available?" lands in one inbox with a reply suggested.
 
-It isn't needed for the staging or the video, and you'd pay for both this and a photo tool. Compared with posting from Libertino, you connect fewer accounts for the same $29, and you get the inbox, results and one page that links to all your listings.
+It isn't needed for the staging or the video, and you'd pay for both this and a photo tool. Compared with posting from Libertino, you connect 15 accounts for the same $29 and not 5, and you get the inbox, results and one page that links to all your listings.
 
 **Pros:**
 - Comments from most networks in one inbox
@@ -324,8 +329,8 @@ It isn't needed for the staging or the video, and you'd pay for both this and a 
 - No listing templates tied to your MLS that we know of
 
 **Pricing** (from [Capybaroar](https://capybaroar.com/pricing)):
-- Creator: $29/month, 3 accounts
-- Pro: $49/month, 5 accounts, with approvals for clients
+- Creator: $29/month, 15 accounts
+- Pro: $49/month, 40 accounts, with approvals for clients
 
 ### 14. Arrowsterr
 

@@ -7,7 +7,7 @@ published: 2027-01-04T14:38-05:00
 checked: 2026-12-28
 related: higgsfield-pricing, libertino-vs-higgsfield, pay-as-you-go-ai-video-generator
 ---
-The best Higgsfield alternative depends on what annoyed you. If it was paying for a month you didn't use, look at Libertino, GenMagic or Magic Hour, where credits don't expire. If you only ever used Kling, its own app costs $8.80 a month after the first one, against $19 for Higgsfield's smallest plan. If you mostly edit footage, go to Runway.
+The best Higgsfield alternative depends on what annoyed you. If it was paying for a month you didn't use, look at Libertino or Magic Hour, where credits don't expire, or GenMagic, where a top-up lasts 12 months. If you only ever used Kling, its own app costs $8.80 a month after the first one, against $19 for Higgsfield's smallest plan. If you mostly edit footage, go to Runway.
 
 Higgsfield itself is a good product for people who make a lot of video. It has many companies' models under one subscription and an official connector for Claude. The people who leave usually have a problem with the plan and not with the clips.
 
@@ -175,7 +175,7 @@ Read the yearly offers slowly. The first year of Basic was about $100 and it ren
 
 **Best for:** pay per result, with a website and an API as well as Claude
 
-[GenMagic](https://genmagic.co/pricing) is a pay-per-result service for pictures, video, speech and music from more than 450 AI models. Like us, it lets you top up from $5 without a plan, and that money doesn't expire. Unlike us, it has a website to work on, sells an API, and connects to personal ChatGPT plans.
+[GenMagic](https://genmagic.co/pricing) is a pay-per-result service for pictures, video, speech and music from more than 450 AI models. Like us, it lets you top up from $5 without a plan. That money is valid for 12 months. Unlike us, it has a website to work on, sells an API, and connects to personal ChatGPT plans.
 
 Its prices are in dollars, so there are no credits to convert. An eight-second Veo 3.1 Lite clip in 720p is $0.60, and we charge $0.72 for that one. The flower shop could get six of them for $3.60.
 
@@ -202,7 +202,7 @@ There are optional plans that give you a bit more credit than you pay for. Skip 
 
 [Magic Hour](https://magichour.ai/pricing) is an AI video and picture generator with ready-made tools such as face swap and lip sync. It solves the expiry problem directly: unused credits stay in your account, even after you cancel.
 
-You can also buy a pack without subscribing. $10 gets you 4,000 credits, removes the watermark and opens the models of the Creator plan. Its API page lists Kling 4.0 in 720p at 80 credits a second, so five seconds are 400 credits. At the pack rate that's about $1 a clip, and the flower shop's month would be about $6.
+You can also buy a pack without subscribing. $10 gets you 4,000 credits, removes the watermark and opens the models of the Creator plan. Its API page lists Kling 4.0 in 720p at 90 credits a second, so five seconds are 450 credits. At the pack rate that's about $1.13 a clip, and the flower shop's month would be about $6.75.
 
 **Pros:**
 - Credits never expire, on plans or packs
@@ -390,8 +390,8 @@ These aren't identical clips, because each tool has its own strongest model. The
 | Runway Standard | Gen-4.5, 720p | $15 | Expires |
 | Pollo AI Lite | Kling 3.0 Standard | $15 | Expires |
 | Dreamina Basic | Seedance, 720p | $15 | Expires |
-| GenMagic | Veo 3.1 Lite, 720p, 8 seconds | $3.60 | Stays |
-| Magic Hour pack | Kling 4.0, 720p | about $6 of a $10 pack | Stays |
+| GenMagic | Veo 3.1 Lite, 720p, 8 seconds | $3.60 | Lasts a year |
+| Magic Hour pack | Kling 4.0, 720p | about $6.75 of a $10 pack | Stays |
 | Krea Basic | Kling 4.0, clip length not stated | $9 | Expires |
 | Google Flow Plus | Omni 1.2 Flash, 720p | $4.99 | Expires |
 | fal | Kling 4.0, 1080p | $7.05 | Lasts a year |
@@ -417,7 +417,7 @@ For a few Kling clips a month, Kling's own Standard plan at $8.80 after the firs
 Google Flow gives 50 free credits a day. Dreamina gives free credits every day (120 in the US, less than one 720p Seedance clip), and Runway gives 125 credits once, which is two short clips. Free clips can carry a watermark, and most free plans don't allow business use. Runway is an exception on the second point.
 
 ### Which Higgsfield alternative has credits that don't expire?
-Libertino and Magic Hour, and GenMagic and PixVerse for the credits you buy outside a plan. Extra credits bought on Runway don't expire either, but its monthly Standard and Pro credits do.
+Libertino and Magic Hour, and PixVerse for the credits you buy outside a plan. GenMagic's top-ups last 12 months. Extra credits bought on Runway don't expire either, but its monthly Standard and Pro credits do.
 
 ### Which alternatives have both Kling and Seedance?
 Libertino and fal have both without a plan. Pollo AI and Pika have both on a subscription. Kling's own app and Dreamina each have only one side of that pair as their main model.

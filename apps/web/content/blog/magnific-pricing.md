@@ -83,7 +83,7 @@ Now take a café that uses the same 120 pictures on menus, posters and Instagram
 
 ## Extra credits and expiry
 
-- **Plan credits** don't roll over. On a monthly plan, they end with the month.
+- **Plan credits** don't roll over. On a monthly plan, they end with the month. A yearly plan hands over the whole year's credits at once, and they're valid for that year.
 - **Extra credits** last 3 years after you buy them, which is generous. You need Plus or higher to buy them.
 - **Free plan pictures** don't come with a commercial license, so use them for trying things out.
 - **From a chat:** Magnific can be used inside Claude and ChatGPT on the paid plans. There, models that are unlimited on the website still use credits.
@@ -120,7 +120,7 @@ There's a free plan with limited daily AI use. It has no commercial license, so 
 It's now called Plus. The price stayed at $45 a month, or $33.75 a month when you pay for a year, and it comes with 45,000 credits a month.
 
 ### Do Magnific credits roll over?
-Credits that come with your plan don't. Extra credits you buy separately last for 3 years, and they're available on Plus and above.
+Credits that come with a monthly plan don't. On a yearly plan they're valid for the year. Extra credits you buy separately last for 3 years, and they're available on Plus and above.
 
 ### Can I print Magnific pictures on products I sell?
 You need the merchandise license, which only comes with Pro, from $110 a month. The free plan has no commercial license at all, and the smaller paid plans don't extend to merchandise.

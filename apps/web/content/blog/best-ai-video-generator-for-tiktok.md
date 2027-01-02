@@ -48,7 +48,7 @@ This is where the list splits in two. Libertino, Blotato, Predis.ai, Submagic an
 
 Libertino is our AI studio for people who already work in Claude or another connected chat. The mechanic could upload Tuesday's clip and write: "Make a 5-second opening of a rusty chain snapping, tall, put my clip after it, burn in captions, and schedule it for tomorrow at six." He sees the price first, then the post, and nothing goes out until he has looked at it.
 
-You should know about three limits. It doesn't answer comments. It can't watch an hour of footage and find the good bit, so you say where to cut. And there's no calendar view to move posts around on, which some people miss within a week.
+You should know about three limits. It doesn't answer comments. It can't watch an hour of footage and find the good bit, so you say where to cut. And the calendar in the studio shows your posts and lets you cancel one, but you can't drag a post to another day.
 
 **Pros:**
 - Goes from idea to scheduled TikTok in one conversation
@@ -386,7 +386,7 @@ Look at the last ten videos you posted and ask what slowed you down. If it was e
 CapCut's editor is free and has no watermark if you use only free material. Google Flow gives 50 credits a day, enough for five Veo 3.1 Lite clips, but check Google's terms before you use them for a business. Dreamina gives 120 credits a day in the US, which is about 3 seconds of Seedance 2.6. Captions gives new users up to 200 credits once.
 
 ### Can AI post to TikTok automatically?
-Yes, with a tool that connects to your account. Libertino and Blotato both do it from $29 a month. OpusClip schedules from its $29 Pro plan, Predis.ai starts at $32 and Submagic does it from Pro at $39. Libertino always shows you the post before it goes out, and we'd suggest keeping that habit with any tool.
+Yes, with a tool that connects to your account. Libertino and Blotato both do it from $29 a month. OpusClip schedules from its $29 Pro plan, Predis.ai posts by itself from Rise at $79 and Submagic does it from Pro at $39. Libertino always shows you the post before it goes out, and we'd suggest keeping that habit with any tool.
 
 ### Do I have to label AI videos on TikTok?
 Yes, when the content looks realistic and was made or heavily edited with AI. TikTok can also label it for you. Ads have their own setting in Ads Manager.

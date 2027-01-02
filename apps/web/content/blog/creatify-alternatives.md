@@ -36,7 +36,7 @@ You'll want about the same in April and May. From October to January you sell to
 |---|---|---|---|
 | Creatify (for reference) | Yes | Standard, 50 of 55 credits | $15 |
 | Libertino | No, you paste the facts and a photo | None | $11.96 |
-| Predis.ai | Has a product video tool | Core, 1,300 credits | $19 |
+| Predis.ai | Has a product video tool | Core, 1,300 credits | $32 |
 | InVideo AI | We couldn't confirm | Starter, 400 credits | $20 |
 | HeyGen | Yes | Creator, about 40 of 600 credits | $29 |
 | JoggAI | Yes | Starter, about 500 of 12,000 credits | $29 |
@@ -277,7 +277,7 @@ You do more of the thinking, though. There's no promise of ten ads from ten link
 
 **Best for:** a shop that also needs the ordinary posts between the ads
 
-Predis makes posts, carousels and short videos for online shops, and puts them in a calendar. Its page today shows $19 a month for Core, which is lower than the $32 list price we noted in December, so look at the renewal amount.
+Predis makes posts, carousels and short videos for online shops, and puts them in a calendar. Core is $32 a month. Its page opens on $19, but that's a New Year price for a whole year paid at once.
 
 Generated video uses its credits fast. In December a standard clip was 200 credits for 8 seconds, and at that rate Core makes about three of your 15-second ads. Simple faceless videos were 5 credits per 10 seconds, and ten of those would hardly be noticed.
 
@@ -292,8 +292,8 @@ Generated video uses its credits fast. In December a standard clip was 200 credi
 - Payments aren't refunded after the 3-day trial
 
 **Pricing ([Predis.ai](https://predis.ai/pricing/)):**
-- Core: $19 a month, 1,300 credits
-- Rise: $40 a month, 3,200 credits
+- Core: $32 a month, 1,300 credits
+- Rise: $79 a month, 3,200 credits
 
 ### 11. Punchy Mango
 
@@ -366,7 +366,7 @@ For the sums behind Creatify's plans, see [Creatify pricing](/blog/creatify-pric
 ## FAQ
 
 ### What is the cheapest Creatify alternative?
-For ten 15-second presenter ads, Libertino comes to $11.96 with three retakes and no plan. Among monthly plans, Predis shows $19 and InVideo $20, but neither is as direct a way from link to ad. Creatify itself is $15.
+For ten 15-second presenter ads, Libertino comes to $11.96 with three retakes and no plan. Among monthly plans, InVideo is $20 and Predis $32, but neither is as direct a way from link to ad. Creatify itself is $15.
 
 ### Which tools turn a product link into a video ad?
 Topview, HeyGen, JoggAI, Tagshop AI and Creatify all read a product page. Libertino doesn't have that button. You paste the product text and a photo into the chat, and you check the script before anything is made.

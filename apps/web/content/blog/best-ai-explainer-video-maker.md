@@ -97,7 +97,7 @@ What it does better for this job:
 
 Synthesia is an avatar video maker that treats a video like a set of slides with a script underneath. Its assistant drafts the text from a prompt, you fix it scene by scene, and the avatar only speaks once you're content. For a heat pump company, the presenter could stand beside your own diagram.
 
-Note the allowance, because it changed: [Starter now shows 1,250 credits](https://www.synthesia.io/pricing) a month, which Synthesia puts at up to about 12 minutes. Your 75 seconds would use roughly a tenth of it. The free plan makes videos too, and would be enough to hear whether the script works.
+Note the allowance: [Starter shows 1,250 credits](https://www.synthesia.io/pricing) a month, which Synthesia puts at up to about 12 minutes. Your 75 seconds would use roughly a tenth of it. The free plan makes videos too, and would be enough to hear whether the script works.
 
 **Pros:**
 - Script and scenes are edited like a document

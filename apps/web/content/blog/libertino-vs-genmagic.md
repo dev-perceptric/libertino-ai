@@ -126,7 +126,7 @@ We didn't find social posting on the pages we read, which doesn't prove it isn't
 GenMagic, with 450+ against more than 200. We have 40 for video, 68 for pictures, 55 voices, 3 for music and 40 for captions. Neither of us can tell you that the extra ones will suit your work, so check for the model you want.
 
 ### Do I lose credits if I stop using one of them?
-Top-up credit doesn't expire on either. Credit from a GenMagic monthly plan does go if you don't use it in time.
+On Libertino credit doesn't expire. GenMagic's top-up credit is valid for 12 months. Credit from a GenMagic monthly plan does go if you don't use it in time.
 
 ### Can I use both together?
 You can, on a paid Claude plan with both connectors added. You could make the clips with GenMagic, and use Libertino to edit and post them. The editing itself is free with us once you've added credits.

@@ -37,7 +37,7 @@ That last one removed several well-known names. It also helps to look at two det
 | 9. Segmind | Nano Banana 3 | About $3.56, plus your words | $10 | Never | Not for ready-made workflows |
 | 10. WaveSpeedAI | Nano Banana 3 | From $3.60 | $5 | Never | No, there's a web page |
 | 11. fal | Nano Banana 2.1 | About $6 | Not confirmed | After 365 days | Not when used from a chat |
-| 12. GenMagic | Nano Banana 2.1 | About $6 | $5 | Never | No |
+| 12. GenMagic | Nano Banana 2.1 | About $6 | $5 | After 12 months | No |
 | 13. Ideogram | Ideogram 4.6, medium quality | $6.00 | $10 | After 365 days | No |
 | 14. CreativeClaw | Nano Banana 3 | $12 | $10 | Never | No |
 
@@ -310,7 +310,7 @@ GenMagic is a pay-per-result service for pictures, video, speech and music, with
 Nano Banana 2.1 costs about 6 cents, so the groomer's 100 pictures come to about $6, a dollar less than with us. New accounts were reported to get 50 cents of free credit after confirming an email address, enough for around eight pictures.
 
 **Pros:**
-- Balance in dollars, with top-ups that never expire
+- Balance in dollars, with top-ups that last 12 months
 - Website, chat connection and API
 - Failed results aren't charged
 
@@ -400,7 +400,7 @@ For a small, simple model, Magic Hour works out at about $1.25 for 100 pictures,
 Yes. All fourteen services here let you buy credit without a monthly plan. The smallest top-up we could confirm is $5, on Libertino, OpenRouter, WaveSpeedAI and GenMagic. It's usually $5 at Google too.
 
 ### Do pay-as-you-go credits expire?
-It depends on the service. On fal, Ideogram, Replicate and Google AI Studio they expire after a year, and OpenRouter's terms allow it to do the same. Libertino, Magic Hour, Kie.ai, Runware, Segmind, WaveSpeedAI, GenMagic and CreativeClaw say bought credits don't expire.
+It depends on the service. On fal, Ideogram, Replicate, GenMagic and Google AI Studio they expire after a year, and OpenRouter's terms allow it to do the same. Libertino, Magic Hour, Kie.ai, Runware, Segmind, WaveSpeedAI and CreativeClaw say bought credits don't expire.
 
 ### Are failed pictures charged?
 Usually not when the failure is technical. Libertino, Kie.ai, GenMagic and CreativeClaw all say so. A picture that was made correctly but isn't to your taste is normally charged, so it pays to be specific in your request.

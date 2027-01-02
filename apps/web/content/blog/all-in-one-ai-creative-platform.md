@@ -146,7 +146,7 @@ There's no monthly fee unless you want one. Top up $5, spend it whenever, and pa
 - So many models that choosing takes time
 
 **Pricing:**
-- [From $5](https://genmagic.co/pricing), top-ups never expire
+- [From $5](https://genmagic.co/pricing), top-ups last 12 months
 - Pro: $18 a month for $20 of credit
 
 ### 6. Canva

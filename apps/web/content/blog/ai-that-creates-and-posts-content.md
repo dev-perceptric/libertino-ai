@@ -57,7 +57,7 @@ What's missing is the office around it. You won't find a drag-and-drop calendar,
 - You see the price before each item is made
 
 **Cons:**
-- No comment replies, calendar view or approvals
+- No comment replies or approvals
 - No free trial
 - Results you don't like still cost credits
 
@@ -101,15 +101,16 @@ Nothing is published until someone approves it, unless you tell your AI to sched
 - Drafts first by default
 - Pictures, video, voices and music with 17 engines
 - Inbox and calendar included
+- 15 accounts on the first plan
 
 **Cons:**
-- 3 accounts on the first plan
+- No client approvals before Pro
 - No free plan
 - Media costs extra after the first 50 credits
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Creator: $29, 3 accounts
-- Pro: $49, 5 accounts, client approvals
+- Creator: $29, 15 accounts
+- Pro: $49, 40 accounts, client approvals
 - Credits: pay as you go from $1
 
 ### 4. Predis.ai
@@ -339,7 +340,7 @@ Take a woman who makes hot sauce and sells it at markets and online. She has fou
 - **Libertino:** the plan is $29. Eight Nano Banana 3 pictures at 7 credits are 56 credits ($0.56). Four 8-second Veo 3.1 Lite clips with sound at 72 credits are 288 ($2.88). Together that's $32.44 a month.
 - **Postiz:** Standard has 20 pictures but only 3 videos, so she'd need Team at $39. It includes 10 videos.
 - **Blotato:** $29 if 1,250 credits cover it. The trial would show her.
-- **Capybaroar:** Creator stops at three accounts, so she'd need Pro at $49, plus credits for the media.
+- **Capybaroar:** Creator at $29 has room for all four accounts, plus credits for the media.
 - **Simplified:** $29 with room for all four accounts, if the credits last.
 - **Adobe Express:** $0 or $9.99, and an evening of her time each week.
 

@@ -36,7 +36,7 @@ The example is a man who makes three video shows, about birdwatching, old radios
 | Blotato | $79 | Solo + 10 extra | Yes, in credits | Instagram, Facebook |
 | Libertino | $59 + what you make | Agency, up to 30 | Yes, paid per item | No |
 | Postiz | $49 | Pro, up to 30 | 300 pictures, 30 videos | None found |
-| Capybaroar | $99 + what you make | Agency, up to 30 | Yes, paid per item | Eight networks |
+| Capybaroar | $29 + what you make | Creator, up to 15 | Yes, paid per item | Eight networks |
 | Metricool | $25 | Starter, 3 of 5 brands | Couldn't confirm | Yes |
 | Social Champ | $71 | Professional + 3 extra | Pictures only, monthly limit | Yes |
 | Buffer | $80 | Essentials | Not listed | Comments |
@@ -60,7 +60,7 @@ Libertino is an AI studio with social posting that you use from inside a chat, a
 
 You choose from more than 200 models, so a quick picture can cost 2 credits ($0.02) with Muse Image 2, while an important 8-second clip in Kling 4.0 at 720p costs 227 ($2.27). It also joins clips, adds music and burns in captions, and you check every post before it goes out.
 
-Compared with Blotato, you lose the Instagram and Facebook inbox, the free week and the extra channels such as Slack and Telegram. There's no calendar view either. With 5 accounts, Blotato's $29 includes AI credits and ours doesn't, so for light use Blotato can be the cheaper of the two.
+Compared with Blotato, you lose the Instagram and Facebook inbox, the free week and the extra channels such as Slack and Telegram. With 5 accounts, Blotato's $29 includes AI credits and ours doesn't, so for light use Blotato can be the cheaper of the two.
 
 **Pros:**
 - 30 accounts for $59
@@ -68,7 +68,7 @@ Compared with Blotato, you lose the Instagram and Facebook inbox, the free week 
 - Credits never expire
 
 **Cons:**
-- No inbox, approvals or calendar view
+- No inbox or approvals
 - No trial
 - ChatGPT only on Business, Enterprise and Edu for now
 
@@ -106,7 +106,7 @@ It counts its AI in pictures and videos, so you know where you stand on the 20th
 
 Capybaroar is a social media manager you use from an AI chat or from its own dashboard, made by the same team as Libertino. It keeps the way of working you know from Blotato. The inbox brings in comments from Facebook, Instagram, Threads, YouTube, X, LinkedIn Pages, Bluesky and Mastodon, so the birdwatchers on YouTube finally get an answer.
 
-For 15 accounts it isn't a way to save. You'd be on the $99 plan, $20 more than Blotato, though with room for 30. AI pictures and video aren't included in that either. You pay for them as you go, after a first 50 credits.
+His 15 accounts fill the $29 Creator plan exactly, and that's $50 a month less than Blotato. A sixteenth account means Pro at $49. AI pictures and video aren't included. You pay for them as you go, after a first 50 credits.
 
 **Pros:**
 - Comments from eight networks
@@ -114,14 +114,14 @@ For 15 accounts it isn't a way to save. You'd be on the $99 plan, $20 more than 
 - Unused credits stay for up to 12 months
 
 **Cons:**
-- More expensive than Blotato for 6 to 18 accounts
-- 3 accounts for $29, where Blotato has 5
+- No monthly AI credits in the plan, where Blotato has 1,250
+- Client approvals only from Pro
 - YouTube can't be posted to from the chat
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Creator: $29, 3 accounts
-- Pro: $49, 5 accounts, 5 brands
-- Agency: $99, 30 accounts
+- Creator: $29, 15 accounts, 5 brands
+- Pro: $49, 40 accounts, 15 brands
+- Agency: $99, 200 accounts
 
 ### 4. Metricool
 

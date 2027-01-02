@@ -41,7 +41,7 @@ So the shop wouldn't leave Canva because it ran out. People leave for three othe
 | Figma | A blank page or shared templates | Couldn't confirm, 3,000 credits | $16 a seat |
 | Gamma | An outline | Depends on the picture model, 1,500 credits | About $10 (reported) |
 | Simplified | Templates and a post calendar | Couldn't confirm | $29 |
-| Predis.ai | A topic or product | Couldn't confirm, 1,300 credits | $19, or $40 with auto posting |
+| Predis.ai | A topic or product | Couldn't confirm, 1,300 credits | $32, or $79 with auto posting |
 | Ideogram | A sentence | 384 credits | $3.84 from a $10 pack |
 | ChatGPT | A conversation | No published limit | $0 to about $20 |
 
@@ -65,7 +65,7 @@ It answers 63 credits. You pick the second one and say "same picture, but make t
 
 And the shop dog? "Make a five-second clip of him looking up from the rug" is 72 credits with Muse Video 2 in 720p.
 
-These are our reasons for choosing it over the tools below. You pay $5.32 for a month with four events and close to nothing in February, where Adobe Express takes $9.99 and Predis.ai at least $19 either way. It follows plain corrections, so you never search for a text box. Your picture starts from your sentence, so it can't be the same template the café used. And it can post for you: the optional Creator plan at $29 a month covers five accounts and 500 posts, waits for your yes each time, and includes TikTok and Pinterest. Predis.ai needs its $40 plan for auto posting.
+These are our reasons for choosing it over the tools below. You pay $5.32 for a month with four events and close to nothing in February, where Adobe Express takes $9.99 and Predis.ai $32 either way. It follows plain corrections, so you never search for a text box. Your picture starts from your sentence, so it can't be the same template the café used. And it can post for you: the optional Creator plan at $29 a month covers five accounts and 500 posts, waits for your yes each time, and includes TikTok and Pinterest. Predis.ai needs its $40 plan for auto posting.
 
 **Who should choose it:** the bookseller with a clear picture in her head and no patience for alignment guides. A church secretary who already uses Claude for the newsletter and needs six seasonal pictures. A food truck owner who can dictate a post while the oil heats up.
 
@@ -310,7 +310,7 @@ Predis.ai writes and designs whole social posts from a topic, including the capt
 
 Type "used mystery novels, rainy week" and it proposes posts that look finished. That's further than Canva goes, and for 20 squares a month it may save the most minutes on this page. In return, you accept its idea of your shop, which may be more cheerful than you are.
 
-Check the plan before you picture a hands-free life. [Core at $19](https://predis.ai/pricing/) makes the posts but doesn't publish them by itself. Auto posting begins with Rise at $40.
+Check the plan before you picture a hands-free life. [Core at $32](https://predis.ai/pricing/) makes the posts but doesn't publish them by itself. Auto posting begins with Rise at $79.
 
 **Pros:**
 - Picture, caption and hashtags at once
@@ -319,12 +319,12 @@ Check the plan before you picture a hands-free life. [Core at $19](https://predi
 
 **Cons:**
 - A card is needed for the 3-day trial
-- Posting by itself costs $40 a month
+- Posting by itself costs $79 a month
 - Window posters aren't what it's for
 
 **Pricing (sale prices when we looked):**
-- Core: $19 a month, $32 list
-- Rise: $40 a month, $79 list
+- Core: $32 a month, or $19 a month paid yearly until January 7
+- Rise: $79 a month, or $40 a month paid yearly until January 7
 
 ### 12. Ideogram
 

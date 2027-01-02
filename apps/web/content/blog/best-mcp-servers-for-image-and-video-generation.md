@@ -74,7 +74,7 @@ GenMagic is a pay-per-result service with 450+ AI models for pictures, video, sp
 It's cheaper than Libertino on several models. An 8-second Veo 3.1 Lite clip at 720p is $0.60 there and $0.72 with us, and Nano Banana 2.1 is about $0.06 against our $0.07. Your balance is shown in dollars, so there's nothing to convert. We put the two side by side in [Libertino vs GenMagic](/blog/libertino-vs-genmagic/).
 
 **Pros:**
-- Top-ups never expire, and failed renders aren't charged
+- Top-ups last 12 months, and failed renders aren't charged
 - Works on ChatGPT's personal plans through its directory
 - Website, API and MCP on one balance
 
@@ -368,7 +368,7 @@ Some models are far cheaper than Seedance 2.5. Our [cost per second table](/blog
 | Server | Cheapest way in | Something free | ChatGPT | Unused credits |
 |---|---|---|---|---|
 | Libertino | $5 | No | Business, Enterprise, Edu | Never expire |
-| GenMagic | $5 | $0.50, reported | Yes, directory | Top-ups never expire |
+| GenMagic | $5 | $0.50, reported | Yes, directory | Top-ups last 12 months |
 | CreativeClaw | $10 for 1,000 credits | 100 credits | Yes, directory | Never expire |
 | Higgsfield | $19 a month | Not for MCP | Not confirmed | Reset monthly |
 | fal | Pay per run | Not confirmed | Yes, plugin | Expire after 365 days |

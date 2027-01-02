@@ -98,7 +98,6 @@ Plans make sense when you want a proper editor, a cloned voice, or a bill that's
 | ElevenLabs Creator | $22/month | About 121 min | $0.18 |
 | Speechify Studio Starter | $100/year | About 1,440 min a year | $0.07 |
 | Murf Creator | Reported at $29/month | 120 min | $0.24 |
-| WellSaid Pro | Reported at $49/month | 180 min | $0.27 |
 
 "If you use it all" is doing a lot of work in that last column. A plan with 180 minutes that you use for twelve costs about $4 a minute. The [ElevenLabs price guide](/blog/elevenlabs-pricing/) shows how to work out when a bigger plan pays off.
 

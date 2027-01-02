@@ -30,7 +30,7 @@ These are monthly prices for one person, before tax, worked out from each compan
 | Libertino | $29 | $59 | $59 | 9 | 500 posts a month on Creator, 3,000 on Agency |
 | Blotato | $29 | $54 | $97 | 9 | No fee per post |
 | Buffer Essentials | $30 | $60 | $135 | 9 | 5,000 per channel, fair use |
-| Capybaroar | $49 | $99 | $99 | 14, YouTube only from its calendar | Unlimited |
+| Capybaroar | $29 | $29 | $49 | 14, YouTube only from its calendar | Unlimited |
 | Metricool | $25 | $25 to $45 | $25 to $210 | 9, X costs extra | 20 a month on Free |
 | Social Champ | $25 | $49 | $149 | 9 and more | 15 per account on Free, fair use on paid plans |
 | Postiz | $29 | $39 | $49 | 9 | Unlimited in its docs |
@@ -123,7 +123,7 @@ It connects to Claude, ChatGPT, Grok, Perplexity and others without an API key. 
 
 Capybaroar is a social media manager built to be run by an AI, and it's our second product on this page, made by the same team as Libertino. From Claude or ChatGPT you can plan a week, ask for a picture, and have it find the unanswered comments and reply to them. There's also a normal dashboard with a calendar for the days when typing feels like work.
 
-Your AI saves posts as drafts and they wait for your yes, unless you tell it to schedule them. One gap to know before you connect it: AI apps can't use your YouTube channel, so somebody has to send those posts from the calendar. On price it's among the most expensive here at five accounts, and the Creator plan with three accounts won't fit most businesses for long.
+Your AI saves posts as drafts and they wait for your yes, unless you tell it to schedule them. One gap to know before you connect it: AI apps can't use your YouTube channel, so somebody has to send those posts from the calendar. On price it's level with most of this list at five accounts and among the cheapest at ten, because Creator has room for 15.
 
 **Pros:**
 - 14 networks, including Mastodon, Discord and Telegram
@@ -136,9 +136,9 @@ Your AI saves posts as drafts and they wait for your yes, unless you tell it to 
 - In ChatGPT it needs a plan with custom connections, which OpenAI lists for Business, Enterprise and Edu
 
 **Pricing:**
-- [Creator](https://capybaroar.com/pricing): $29 a month, 3 accounts
-- Pro: $49, 5 accounts, client approvals
-- Agency: $99, 30 accounts
+- [Creator](https://capybaroar.com/pricing): $29 a month, 15 accounts
+- Pro: $49, 40 accounts, client approvals
+- Agency: $99, 200 accounts
 - 20% less if you pay for a year, and a 14-day trial without a card
 
 ### 5. Metricool
@@ -378,7 +378,7 @@ A mobile dog groomer has five accounts: Instagram, Facebook, TikTok, YouTube and
 
 Most paid plans in the table can handle 65 posts, although Typefully doesn't reach four of her five networks and Xcalibruh reaches none of them. Buffer Free can't, since it stops at three channels. Metricool Free stops at 20 posts. Planable would count 13 posts with five versions each, so ask how it adds those up. That leaves her a good choice between $25 and $30 a month, and the $5 between them shouldn't decide it.
 
-What should decide it is where her videos come from. If she films the dogs herself, Metricool at $25 is enough, and she gets reports. If she wants 13 pictures made as well, those cost 13 × 7 = 91 credits ($0.91) on Libertino, on top of the $29. If half her bookings arrive as Instagram comments, she should go with Metricool, Social Champ, Pallyy, Blotato or Buffer, where she can answer them in the app. Capybaroar can answer them from the chat, but with five accounts it's $49.
+What should decide it is where her videos come from. If she films the dogs herself, Metricool at $25 is enough, and she gets reports. If she wants 13 pictures made as well, those cost 13 × 7 = 91 credits ($0.91) on Libertino, on top of the $29. If half her bookings arrive as Instagram comments, she should go with Metricool, Social Champ, Pallyy, Blotato or Buffer, where she can answer them in the app. Capybaroar can answer them from the chat, at $29 for up to 15 accounts.
 
 ## Other servers we looked at
 

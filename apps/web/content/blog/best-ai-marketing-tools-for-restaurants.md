@@ -196,7 +196,7 @@ It posts what you give it. The photo has to come from somewhere else, and the de
 
 Capybaroar is a social media manager you run from ChatGPT, Claude or its own dashboard. It's our sister product, made by the same company as Libertino, so read this with that in mind. You tell it the al pastor is back on Friday, it drafts the week, and nothing goes out until you approve it. When somebody asks under a post if there's a table for six, it writes a reply for you to check.
 
-How does it differ from Libertino's posting plan at the same $29? Libertino is for making the pictures, and connects five accounts. Capybaroar connects three on that plan, and adds the inbox, results for most networks and a link-in-bio page where a winter menu can appear and disappear by date. Few small restaurants need both.
+How does it differ from Libertino's posting plan at the same $29? Libertino is for making the pictures, and connects five accounts. Capybaroar connects 15 on that plan, and adds the inbox, results for most networks and a link-in-bio page where a winter menu can appear and disappear by date. Few small restaurants need both.
 
 **Pros:**
 - Drafts replies to comments, and to messages on Instagram and Facebook
@@ -209,8 +209,8 @@ How does it differ from Libertino's posting plan at the same $29? Libertino is f
 - AI pictures cost extra credits, and it has no ordering, email or texts
 
 **Pricing** (from [Capybaroar's pricing page](https://capybaroar.com/pricing)):
-- Creator: $29/month for 3 accounts
-- Pro: $49/month for 5 accounts
+- Creator: $29/month for 15 accounts
+- Pro: $49/month for 40 accounts
 
 ### 8. Marqii
 
