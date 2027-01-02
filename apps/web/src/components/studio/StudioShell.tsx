@@ -10,6 +10,7 @@ import { useStudio } from '@/hooks/useStudio';
 import { useAccount, type Account } from '@/lib/account';
 import { CONNECT_PATH, CREDITS_PATH, SITE_URL, SOCIAL_PATH, loginFor, STUDIO_PATH } from '@/lib/addresses';
 import { count } from '@/lib/numbers';
+import { openSupportChat, resumeSupportChat } from '@/lib/supportChat';
 
 type SignedIn = Extract<Account, { status: 'signed-in' }>;
 
@@ -29,6 +30,7 @@ function Studio({ account, children }: { account: SignedIn; children: ReactNode 
   useEffect(() => {
     if (location.hash === '#social') router.replace(SOCIAL_PATH);
   }, [router]);
+  useEffect(resumeSupportChat, []);
   return (
     <div className="studio">
       <header className="studio-top">
@@ -52,6 +54,7 @@ function Studio({ account, children }: { account: SignedIn; children: ReactNode 
         <a href={`${SITE_URL}/terms`}>Terms</a>
         <a href={`${SITE_URL}/rules`}>Rules</a>
         <a href={`${SITE_URL}/support`}>Support</a>
+        <button type="button" onClick={() => void openSupportChat()}>Chat with us</button>
       </footer>
       <AgeGate />
     </div>

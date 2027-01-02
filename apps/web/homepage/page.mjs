@@ -75,6 +75,7 @@ export const render = () => settle(`<!doctype html>
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/menu.js" defer></script>
+<script src="/chat.js" defer></script>
 <script src="/home.js" defer></script>
 <style>
 ${css()}
@@ -246,6 +247,7 @@ export const renderShell = () => settle(`<!doctype html>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/blog.css">
 <script src="/menu.js" defer></script>
+<script src="/chat.js" defer></script>
 <script src="/blog.js" defer></script>
 </head>
 <body>

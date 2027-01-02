@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Privacy
 
-Last updated: January 1, 2027
+Last updated: January 2, 2027
 
 Libertino is run by Perceptric LLC, doing business as Libertino. With Libertino you make pictures, videos, voices and songs from your own AI chat, and post them to your social pages. This page says what we keep, what we don't, and who sees what.
 
@@ -22,6 +22,10 @@ Libertino is run by Perceptric LLC, doing business as Libertino. With Libertino 
 ## Posting to social networks
 
 If you connect a social account, Post for Me handles the sign-in and sends your posts. It keeps your sign-in to that network, your account's name, and the captions and files you post. From us it gets a random reference instead of your email or account ID. We keep which plan you have, how many accounts each post went to, when it goes out, and which gallery files it uses. The network you post to also receives your post, and its own policy applies. When you disconnect an account, we ask Post for Me to end its access. If your plan ends, we cancel any scheduled posts and disconnect your accounts 30 days later.
+
+## When you write to us
+
+If you open the help chat on our site or in your studio, MagpieReply keeps what you write there so that we can answer you, along with your email if you give it. MagpieReply is also run by Perceptric LLC. An AI assistant may write the first answer, and it sends your message to the AI company that runs it. The chat sets a cookie once you open it, so that you can come back to the same conversation. Nothing is sent and no cookie is set if you never open it. Please don't paste private things there. To have a conversation deleted, email support@libertino.chat.
 
 ## What this means in practice
 

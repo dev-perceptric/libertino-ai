@@ -112,8 +112,8 @@ button { font: inherit; cursor: pointer; }
 .auth-lead { margin: 14px 0 28px; color: var(--lb-ink-soft); text-wrap: pretty; }
 .auth-form { width: 100%; }
 .auth-foot { display: flex; justify-content: center; gap: 20px; padding: 28px; font-size: 14px; border-top: 1px solid var(--lb-line); }
-.auth-foot a { color: var(--lb-ink-muted); text-decoration: none; }
-.auth-foot a:hover { color: var(--lb-ink); }
+.auth-foot :is(a, button) { padding: 0; border: 0; background: none; font: inherit; color: var(--lb-ink-muted); text-decoration: none; cursor: pointer; }
+.auth-foot :is(a, button):hover { color: var(--lb-ink); }
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; }
   .auth-brand { display: none; }

@@ -1,6 +1,6 @@
 # Support
 
-If something isn't working, or you're not sure how to do something, we're glad to help. Email [support@libertino.chat](mailto:support@libertino.chat) and tell us what happened.
+If something isn't working, or you're not sure how to do something, we're glad to help. Press the chat button on this page and tell us what happened, or email [support@libertino.chat](mailto:support@libertino.chat).
 
 It helps to include:
 
