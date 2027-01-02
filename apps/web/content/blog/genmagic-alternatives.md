@@ -7,7 +7,7 @@ published: 2027-01-06T10:35-05:00
 checked: 2026-12-28
 related: libertino-vs-genmagic, creativeclaw-alternatives, pay-as-you-go-ai-video-generator
 ---
-GenMagic offers a lot for little money: 450+ AI models, pictures from $0.011, and top-ups from $5 that never expire. The best alternatives each win on one narrower point. Libertino edits and posts what you make, CreativeClaw gives more free credit, Magic Hour keeps even your plan credits forever, WaveSpeedAI lists lower prices on some models, and Krea has a free allowance every day. fal, Replicate, OpenRouter and Runware are mostly for people who write code.
+GenMagic offers a lot for little money: 450+ AI models, pictures from $0.011, and top-ups from $5 that last 12 months. The best alternatives each win on one narrower point. Libertino edits and posts what you make, CreativeClaw gives more free credit, Magic Hour keeps even your plan credits forever, WaveSpeedAI lists lower prices on some models, and Krea has a free allowance every day. fal, Replicate, OpenRouter and Runware are mostly for people who write code.
 
 So this is a list for people with a specific complaint. If you have none, you can close the page with our blessing.
 
@@ -306,7 +306,7 @@ It suits a steady maker of clips. Kling 3.0 Standard has been reported at 30 cre
 
 | Tool | Models | Website to click in | Works in Claude | Smallest payment | Bought credit |
 |---|---|---|---|---|---|
-| GenMagic | 450+ | Yes | Yes | $5 | Never expires |
+| GenMagic | 450+ | Yes | Yes | $5 | 12 months |
 | Libertino | More than 200 | Balance and files only | Yes | $5 | Never expires |
 | CreativeClaw | We couldn't confirm | We couldn't confirm | Yes | $10 for 1,000 credits | Never expires |
 | Magic Hour | We couldn't confirm | Yes | MCP offered | $10 | Never expires |
@@ -347,4 +347,4 @@ Magic Hour, Krea, ImagineArt and Pollo AI have normal websites with buttons. Lib
 Yes. You add it as a custom connector and sign in, and it runs on the web, desktop and mobile versions of Claude. A free Claude account can hold one custom connector at a time.
 
 ### Do GenMagic credits expire?
-Top-up credit doesn't. Credit included in a monthly plan doesn't carry over to the next month, so match the plan to a quiet month rather than a busy one.
+Yes. Top-up credit is valid for 12 months. Credit included in a monthly plan doesn't carry over to the next month, so match the plan to a quiet month rather than a busy one.

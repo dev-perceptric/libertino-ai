@@ -140,7 +140,7 @@ For an 8-second Veo 3.1 Lite clip at 720p it charges $0.60. We charge $0.72 for 
 
 **Pros:**
 - Cheaper than us on several models
-- Top-ups never expire
+- Top-ups last 12 months
 - Failed renders aren't charged
 
 **Cons:**

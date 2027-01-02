@@ -7,7 +7,7 @@ published: 2026-12-27T18:42-05:00
 checked: 2026-12-28
 related: elevenlabs-pricing, ai-voiceover-cost, best-ai-voice-generator-for-videos
 ---
-The best ElevenLabs alternative depends on what bothers you about ElevenLabs. If it's the monthly plan, you can pay per voiceover in Libertino from about 1 cent a minute. If it's the price of the API, Fish Audio and Google's Gemini voices cost less than half as much as Eleven v4. If you'd like a calmer studio for training videos, look at Murf or WellSaid, although both cost more per minute.
+The best ElevenLabs alternative depends on what bothers you about ElevenLabs. If it's the monthly plan, you can pay per voiceover in Libertino from about 1 cent a minute. If it's the price of the API, Fish Audio and Google's Gemini voices cost less than half as much as Eleven v4. If you'd like a calmer studio for training videos, look at Murf, which costs more per minute, or WellSaid, which gives its price on request.
 
 For reference, ElevenLabs itself is $6 a month for about 30 minutes of speech, or roughly $0.20 a minute, so it isn't expensive to begin with. Some of the tools below beat it on price, and others beat it on something else.
 
@@ -331,7 +331,7 @@ WellSaid is an AI voiceover studio aimed at companies and their training content
 
 Only the audio you download counts toward your minutes. You can regenerate a sentence about fire exits eleven times until it sounds less threatening, and pay for it once. That's a real advantage over every tool here that charges for each attempt.
 
-Starter is reported at $19 a month for 20 downloaded minutes, a little short of the agent's 25. Pro, at $49, has 180 minutes, so $0.27 each at full use.
+WellSaid's [pricing page](https://www.wellsaid.io/ai-voice-pricing) no longer lists prices, so you have to ask for a quote. In December we still found reports of a $49 plan with 180 minutes. Ask if something like it exists before you plan around it.
 
 **Pros:**
 - Retakes don't use up your minutes
@@ -339,14 +339,11 @@ Starter is reported at $19 a month for 20 downloaded minutes, a little short of 
 - Plans for single users and teams
 
 **Cons:**
-- High price per minute on Starter, about $0.95
-- Business is sold by the year only
-- The rate for extra minutes isn't public
+- No public prices
+- Hard to compare without a sales conversation
 
-**Pricing (reported):**
-- Starter: $19/month, or $10 paid yearly
-- Pro: $49/month, or $33 paid yearly
-- Business: $160 per user a month, billed yearly
+**Pricing:**
+- On request
 
 ### 13. Fliki
 
@@ -412,7 +409,6 @@ It's last because we couldn't find how many minutes of AI voice its credits buy,
 | MiniMax Starter, HD | $0.045 | $5 plan | Yes |
 | Speechify Studio Starter | $0.07 | $100 for the year | No |
 | Murf Creator | $0.24 | $29 plan | No |
-| WellSaid Pro | $0.27 | $49 plan | No |
 | Fliki Standard | $0.31 to $0.47, video included | $28 plan | No |
 | Descript | Not clear | $24 plan | No |
 

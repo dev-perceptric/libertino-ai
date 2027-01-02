@@ -85,7 +85,7 @@ We aren't the cheapest seller of every model. Eight seconds of Veo 3.1 Lite in 7
 
 [GenMagic](https://genmagic.co/pricing) is a pay-per-result service with more than 450 AI models for video, pictures, speech and music. It works on its own website, through an API, and in Claude and personal ChatGPT plans.
 
-Everything is priced in dollars, which removes a whole layer of arithmetic. You top up from $5, that credit never expires, and failed clips aren't charged. An eight-second Veo 3.1 Lite clip in 720p is $0.60, so the groomer's three would be $1.80. New accounts have been reported to get $0.50 once they confirm their email, which isn't quite enough for one of those.
+Everything is priced in dollars, which removes a whole layer of arithmetic. You top up from $5, that credit is valid for 12 months, and failed clips aren't charged. An eight-second Veo 3.1 Lite clip in 720p is $0.60, so the groomer's three would be $1.80. New accounts have been reported to get $0.50 once they confirm their email, which isn't quite enough for one of those.
 
 It also sells monthly plans with a little bonus credit. Unused plan credit doesn't carry over, while top-ups do, so for our purpose the plans are the wrong door.
 
@@ -132,7 +132,7 @@ After that, $10 buys 1,000 credits, which don't expire. Five seconds of Kling 4.
 
 [Magic Hour](https://magichour.ai/pricing) is a web app for AI video and pictures, with ready-made tools for things like face swap and lip sync. It's mostly sold as a plan, but you can buy a pack without one. The pack also removes the watermark and opens better models.
 
-Packs start at $10 for 4,000 credits. Kling 4.0 in 720p is listed at 80 credits a second on its API page, so five seconds are 400 credits, or about $1. The groomer would spend about $3 and keep 2,800 credits that never expire.
+Packs start at $10 for 4,000 credits. Kling 4.0 in 720p is listed at 90 credits a second on its API page, so five seconds are 450 credits, or about $1.13. The groomer would spend about $3.38 and keep 2,650 credits that never expire.
 
 **Pros:**
 - Easy to use without any setup
@@ -351,9 +351,9 @@ Its [Kling 4.0 page](https://kie.ai/kling-4-0) lists 28.5 credits a second in 72
 | Tool | Smallest top-up | Does credit expire? | Example clip | Code needed? |
 |---|---|---|---|---|
 | Libertino | $5 | Never | Kling 4.0, 5 s, 720p: $1.42 | No |
-| GenMagic | $5 | Never | Veo 3.1 Lite, 8 s, 720p: $0.60 | No |
+| GenMagic | $5 | After 12 months | Veo 3.1 Lite, 8 s, 720p: $0.60 | No |
 | CreativeClaw | $10 | Never | Kling 4.0 Omni, 5 s, 720p: $1.57 | No |
-| Magic Hour | $10 pack | Never | Kling 4.0, 5 s, 720p: about $1 | No |
+| Magic Hour | $10 pack | Never | Kling 4.0, 5 s, 720p: about $1.13 | No |
 | WaveSpeedAI | $5 | Never | Depends on the model | No, in the playground |
 | PixVerse | $5 | Never | V7 Flash, 5 s, 720p: $0.40 | No |
 | Pika | $25 | After 365 days | H3 Flex, 5 s, 768p: $0.17 | No |

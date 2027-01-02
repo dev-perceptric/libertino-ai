@@ -22,7 +22,7 @@ Prices are paid monthly, before tax. We assumed an agency where each client has 
 | Libertino | $59 | $59 | $149 | Account, above 30 |
 | Sendible | $99 | see below | see below | Client workspace |
 | SocialPilot | $42 to $50 | $120 | $240 | Account |
-| Capybaroar | $99 | $99 | On request | Account bundle |
+| Capybaroar | $49 | $49 | $99 | Account bundle |
 | Planable | $117 to $156 | $390 | $780 | Client workspace |
 | Blotato | $54 | $97 | $127 | Account |
 | ContentStudio | $69 | $139 + 5 accounts | On request | Account bundle |
@@ -40,6 +40,7 @@ How we got there, where it isn't obvious:
 - **Sendible:** by accounts alone, 30 fit in Premium at $199. But Premium has 7 workspaces, and ten clients need ten. With one workspace per client you'd be on Elite, reported at about $299, and twenty clients would need Enterprise, reported at about $750.
 - **SocialPilot:** Premium at $100 has 25 accounts, plus 5 at $4. For 60 it's Ultimate at $200 plus 10 at $4.
 - **Blotato:** Team at $97 has 50 accounts, plus 10 at $3 for the last column.
+- **Capybaroar:** Pro at $49 has 40 accounts and client approvals. Ten accounts would fit in Creator at $29, without approvals. For 60 it's Agency at $99, with 200 places.
 - **Planable:** Basic at $39 for each client, before any discount. Making approval compulsory needs Pro at $59.
 - **ContentStudio:** Advanced at $69 for 10, with two workspaces. For 30 it's Agency Unlimited with 25 accounts, plus five at a rate it doesn't publish.
 - **Social Champ:** Agency at $149 has 30 accounts, and 30 more at $3 are $90.
@@ -65,7 +66,7 @@ If your problem is producing the content, more than sending it out, our list of 
 
 Libertino is an AI studio with social posting that works from inside a chat such as Claude, and we make it. You ask for a client's picture or clip in plain words, look at it, and then tell it which accounts it should go to and when. The Agency plan covers 30 accounts and up to 3,000 posts a month. A post sent to three accounts counts as three, so 30 accounts could each get about three posts a day.
 
-It isn't a full agency platform. There are no team seats, no approval flow for clients, no calendar to drag posts around in, and no inbox for comments or messages. A one-person agency that shows clients a preview by email can live with that. An agency of six probably can't. It does show how posts performed, and it always shows you the post before it's sent.
+It isn't a full agency platform. There are no team seats, no approval flow for clients, no way to drag posts around in the calendar, and no inbox for comments or messages. A one-person agency that shows clients a preview by email can live with that. An agency of six probably can't. It does show how posts performed, and it always shows you the post before it's sent.
 
 **Pros:**
 - 30 accounts for $59, and $3 for each one after that
@@ -73,7 +74,7 @@ It isn't a full agency platform. There are no team seats, no approval flow for c
 - Credits for making things never expire
 
 **Cons:**
-- No client approvals, inbox or calendar view
+- No client approvals or inbox
 - No team seats
 - Making content costs extra, per picture or clip
 
@@ -131,11 +132,11 @@ There's one thing to clear up before you sign. SocialPilot shows two different p
 
 ### 4. Capybaroar
 
-**Best for:** agencies with 10 to 30 accounts that like working with an AI
+**Best for:** agencies with 10 to 200 accounts that like working with an AI
 
-Capybaroar is a social media manager with approvals, an inbox and client reports, and you can run it from Claude, ChatGPT or its own dashboard. The team behind it is the same one that makes Libertino. It has what Libertino's cons list says is missing, for $40 a month more on the 30-account plan.
+Capybaroar is a social media manager with approvals, an inbox and client reports, and you can run it from Claude, ChatGPT or its own dashboard. The team behind it is the same one that makes Libertino. It has what Libertino's cons list says is missing, and with 30 accounts it costs $10 a month less.
 
-People and brands are unlimited on Agency, so neither a new hire nor a new small client changes the bill until you pass 30 accounts. After that there's no public price, and you have to write to the team. For ten accounts you'd already need Agency, since Pro ends at five, and that makes it one of the dearer choices for a young agency.
+People are unlimited from Pro, so a new hire doesn't change the bill. Pro stops at 40 accounts and 15 brands, and a twentieth client means Agency at $99, where brands are unlimited and there's room for 200 accounts. Above that there's no public price, and you have to write to the team. For ten accounts you could start on Creator at $29, if your clients don't need to approve posts inside the tool.
 
 **Pros:**
 - Clients say yes or no to every post, from Pro
@@ -143,13 +144,14 @@ People and brands are unlimited on Agency, so neither a new hire nor a new small
 - A credit limit for each client's AI pictures and video
 
 **Cons:**
-- Nothing between 5 and 30 accounts
+- No client approvals on the $29 plan
 - No numbers for TikTok
 - TikTok and Pinterest comments aren't in the inbox
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Pro: $49, 5 accounts, 5 brands
-- Agency: $99, 30 accounts, unlimited brands
+- Creator: $29, 15 accounts, 5 brands
+- Pro: $49, 40 accounts, 15 brands
+- Agency: $99, 200 accounts, unlimited brands
 
 ### 5. Planable
 
@@ -413,7 +415,7 @@ Libertino's Agency plan sits on the cheap side of that list too, and it suits pe
 ## FAQ
 
 ### What is the cheapest social media scheduler for 30 client accounts?
-Postiz Pro at $49 a month, followed by Libertino Agency at $59 and Blotato Team at $97. Capybaroar and Pallyy are $99 with approvals included, although Pallyy wants the 30 to belong to ten clients or fewer. Metricool can be cheaper still if the 30 accounts belong to five clients with six networks each, because it charges by brand.
+Postiz Pro and our own Capybaroar Pro at $49 a month, followed by Libertino Agency at $59 and Blotato Team at $97. Capybaroar includes approvals at that price. Pallyy has them too, at $99, although it wants the 30 to belong to ten clients or fewer. Metricool can be cheaper still if the 30 accounts belong to five clients with six networks each, because it charges by brand.
 
 ### Which scheduler lets clients approve posts?
 Sendible from Plus, SocialPilot from Premium, Capybaroar and Pallyy from Pro, Social Champ from Professional, SocialBee from Accelerate, Vista Social and Agorapulse from Advanced, and RecurPost and ContentStudio on their agency plans. Planable is built around it. Ask each one whether the client needs an account to approve, because that decides whether they'll do it.

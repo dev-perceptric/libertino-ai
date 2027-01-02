@@ -124,7 +124,7 @@ With Nano Banana 2.1 at about 6 cents, the florist would spend around 84 cents a
 
 **Pros:**
 - Low price per picture, with nothing to convert
-- Top-ups never expire and failed results aren't charged
+- Top-ups last 12 months and failed results aren't charged
 - Works in Claude, ChatGPT and on its own site
 
 **Cons:**

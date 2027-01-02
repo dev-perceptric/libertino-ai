@@ -243,7 +243,7 @@ Per second it's one of the better deals here, because the clip is longer than th
 
 **Pros:**
 - Failed renders aren't charged
-- Top-ups never expire
+- Top-ups last 12 months
 - Also works from Claude and ChatGPT
 
 **Cons:**

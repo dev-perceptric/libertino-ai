@@ -1,13 +1,13 @@
 ---
-title: 15 AI Tools With Credits That Never Expire
-desc: 15 AI picture and video tools whose credits never expire, with the fine print on each. Compare them with top-ups that end after 60 days, 90 days or a year.
+title: 14 AI Tools With Credits That Never Expire
+desc: 14 AI picture and video tools whose credits never expire, with the fine print on each. Compare them with top-ups that end after 60 days, 90 days or a year.
 keyword: ai tools with credits that never expire
 kind: best
 published: 2027-01-01T18:23-05:00
 checked: 2026-12-28
 related: pay-as-you-go-ai-video-generator, pay-as-you-go-ai-image-generator, higgsfield-pricing
 ---
-We found fifteen AI picture and video tools where credits you buy never expire. With Libertino, Magic Hour, GenMagic, CreativeClaw and WaveSpeedAI you can top up without a plan. Others, such as Recraft and Runway, only sell extra credits to subscribers. Elsewhere, bought credits can last 60 days (OpenArt), 90 days (Higgsfield and Krea) or a year (fal and Replicate).
+We found fourteen AI picture and video tools where credits you buy never expire. With Libertino, Magic Hour, CreativeClaw and WaveSpeedAI you can top up without a plan. Others, such as Recraft and Runway, only sell extra credits to subscribers. Elsewhere, bought credits can last 60 days (OpenArt), 90 days (Higgsfield and Krea) or a year (fal, Replicate and GenMagic).
 
 The words "never expire" don't mean the same thing on every site, however. On one it covers only top-ups. On another it lasts as long as your account does, and on a third the credits stay but work on fewer models once your plan ends. The differences look small until one of them costs you a balance.
 
@@ -26,7 +26,6 @@ There are four separate questions hiding in those two words:
 |---|---|---|---|---|
 | Libertino | Never expire | No credit plan | Yes | $5 |
 | Magic Hour | Never expire | Never expire, also after cancelling | Yes | $10 |
-| GenMagic | Never expire | Don't carry over | Yes | $5 |
 | CreativeClaw | Never expire | We couldn't confirm | Yes | $10 for 1,000 credits |
 | WaveSpeedAI | Never expire | No plan | Yes | $5 |
 | Leonardo AI | Never expire while the account is open | Bank up to three months' worth | Yes, by its newer pages | Not public |
@@ -40,7 +39,7 @@ There are four separate questions hiding in those two words:
 | Kie.ai | Never expire | No plan | Yes | $5, reported |
 | Runware | Never expire | No plan | Yes | $20 |
 
-## 15 AI tools with credits that never expire
+## 14 AI tools with credits that never expire
 
 ### 1. Libertino
 
@@ -86,28 +85,7 @@ Magic Hour is a web app and API for AI video and pictures, with ready-made tools
 - Packs: from $10
 - Creator: $19 a month, or $12 paid yearly, 12,000 credits a month
 
-### 3. GenMagic
-
-**Best for:** buying a small balance and spending it on many different models
-
-GenMagic is a pay-per-result service with more than 450 models for pictures, video, speech, music and text. Its credit is simply dollars, which makes it easy to know what you have left.
-
-**The fine print:** Read this one twice, because there are two kinds of credit. Top-ups never expire. Credit that comes with a monthly plan doesn't carry over to the next month. The Pro plan gives you $20 of credit for $18, and if you use only $12 of it, the other $8 is gone. For an irregular user the plain top-up is the safer choice. Unused top-up credit can be refunded within 14 days, which is more than most offer.
-
-**Pros:**
-- Top-ups from $5
-- A refund window for unused credit
-- Cheaper than Libertino on several models
-
-**Cons:**
-- Plan credit is use it or lose it
-- Free credit is small, reported at $0.50
-
-**Pricing:**
-- [$5 to $1,000 top-ups](https://genmagic.co/pricing)
-- Pro: $18 a month for $20 of credit
-
-### 4. CreativeClaw
+### 3. CreativeClaw
 
 **Best for:** getting your first credits for free and keeping them
 
@@ -128,7 +106,7 @@ CreativeClaw is a service that adds picture, video, audio and 3D tools to Claude
 - $10 for 1,000 credits
 - Pro: $50 a month for 5,500 credits
 
-### 5. WaveSpeedAI
+### 4. WaveSpeedAI
 
 **Best for:** low picture prices, if you don't mind a plain interface
 
@@ -149,7 +127,7 @@ WaveSpeedAI is an API and web playground with over 1,000 models. You don't have 
 - From $5
 - Nano Banana Pro: $0.14 at 1K or 2K, $0.24 at 4K
 
-### 6. Leonardo AI
+### 5. Leonardo AI
 
 **Best for:** regular picture makers who also have slow months
 
@@ -169,7 +147,7 @@ Leonardo AI is a picture and video generator that runs on tokens. You can use it
 - Free: 150 tokens a day
 - [Essential](https://leonardo.ai/pricing): $12 a month, or $10 paid yearly, 8,500 tokens
 
-### 7. NightCafe
+### 6. NightCafe
 
 **Best for:** hobby artists who enjoy a community
 
@@ -190,7 +168,7 @@ NightCafe is an AI art site with daily challenges, a community and many picture 
 - [AI Beginner](https://help.nightcafe.studio/portal/en/kb/articles/nightcafe-pro-plans): $7.49 a month, 100 credits
 - AI Hobbyist: $12.49 a month, 200 credits
 
-### 8. Recraft
+### 7. Recraft
 
 **Best for:** designers who want a small reserve for icons and logos
 
@@ -211,7 +189,7 @@ Recraft is an AI design tool for pictures and vector files. It sells the smalles
 - Top-ups: $3 for 200 credits, $10 for 800
 - [Basic](https://www.recraft.ai/pricing): $12 a month, or $10 paid yearly, 1,000 credits
 
-### 9. Runway
+### 8. Runway
 
 **Best for:** video makers with one very busy season
 
@@ -232,7 +210,7 @@ Runway is an AI video studio with its own models, including one that changes foo
 - [Standard](https://runway.com/pricing): $15 a month, or $12 paid yearly, 625 credits
 - Extra credits: at least 1,000 at a time, reported at $10
 
-### 10. PixVerse
+### 9. PixVerse
 
 **Best for:** a few inexpensive video clips now and then
 
@@ -253,7 +231,7 @@ PixVerse is a video generator with its own models. A pack of 500 credits is $5, 
 - [Packs](https://app.pixverse.ai/subscribe): $5 for 500 credits, $20 for 2,000
 - Standard: $10 a month, or $8 paid yearly, 1,200 credits
 
-### 11. Artificial Studio
+### 10. Artificial Studio
 
 **Best for:** a cheap monthly plan whose leftovers pile up
 
@@ -273,7 +251,7 @@ Artificial Studio is a web app for AI pictures, video, music and 3D. It's one of
 - Starter: listed at $9 a month, about 1,300 credits
 - Creator: listed at $19 a month, about 2,850 credits
 
-### 12. Pollo AI
+### 11. Pollo AI
 
 **Best for:** people already on one of its bigger plans
 
@@ -293,7 +271,7 @@ Pollo AI is a video and picture generator with many companies' models in one sub
 - Lite: $15 a month, 400 credits
 - Pro: $29 a month for 800 credits, $59 for 2,000
 
-### 13. Segmind
+### 12. Segmind
 
 **Best for:** repeating the same steps on every photo
 
@@ -314,7 +292,7 @@ Segmind is a platform for picture and video models, with a visual builder where 
 - [Top-ups from $10](https://docs.segmind.com/docs/platform/pricing-and-billing)
 - Pro: $39 a month with $50 of credit
 
-### 14. Kie.ai
+### 13. Kie.ai
 
 **Best for:** developers who want one balance for pictures, video and songs
 
@@ -335,7 +313,7 @@ Kie.ai is an API that resells many companies' models. There's a playground for t
 - 1 credit is about [half a cent](https://kie.ai/pricing)
 - Kling 4.0: listed from $0.0425 a second
 
-### 15. Runware
+### 14. Runware
 
 **Best for:** software teams whose projects come and go
 
@@ -367,6 +345,7 @@ These are all reasonable services with a clock attached. The times are for credi
 | Krea | 90 days |
 | fal | 365 days |
 | Replicate | 1 year |
+| GenMagic | 12 months, without a plan |
 | Poe | 1 year |
 | Pika packs | 365 days |
 | Ideogram pay as you go | 365 days |
@@ -394,14 +373,14 @@ Now take a shop that makes something every single day. It'll finish any credits 
 
 ## Conclusion
 
-Magic Hour has the most generous rule for most people, because it covers plan credits as well and sells packs without a plan. Artificial Studio and Segmind keep plan credits too. GenMagic, WaveSpeedAI and Libertino are the simplest for people who only want to top up now and then, starting at $5. CreativeClaw is the one to open first if you'd like credits before paying, and Leonardo and NightCafe suit people who mostly make pictures for the pleasure of it. If you already pay for Recraft, Runway or Pollo AI, their extra credits are a sensible way through a busy month. Kie.ai and Runware are for people who write code.
+Magic Hour has the most generous rule for most people, because it covers plan credits as well and sells packs without a plan. Artificial Studio and Segmind keep plan credits too. WaveSpeedAI and Libertino are the simplest for people who only want to top up now and then, starting at $5. CreativeClaw is the one to open first if you'd like credits before paying, and Leonardo and NightCafe suit people who mostly make pictures for the pleasure of it. If you already pay for Recraft, Runway or Pollo AI, their extra credits are a sensible way through a busy month. Kie.ai and Runware are for people who write code.
 
 Whichever you choose, buy what you'd use in about three months. If the credits last longer than that, you've lost nothing. More tools without a subscription are in our lists of pay-as-you-go [video generators](/blog/pay-as-you-go-ai-video-generator/) and [image generators](/blog/pay-as-you-go-ai-image-generator/), and [Krea pricing](/blog/krea-pricing/) covers one of the 90-day tools in detail.
 
 ## FAQ
 
 ### Which AI video generator has credits that never expire?
-Magic Hour, GenMagic, CreativeClaw, WaveSpeedAI and Libertino all make video and say bought credits don't expire. Artificial Studio, PixVerse, Segmind, Kie.ai and Runware say the same. Bought credits on Runway and Pollo AI don't expire either, but you need a paid plan to buy them and the plan's own credits reset.
+Magic Hour, CreativeClaw, WaveSpeedAI and Libertino all make video and say bought credits don't expire. Artificial Studio, PixVerse, Segmind, Kie.ai and Runware say the same. Bought credits on Runway and Pollo AI don't expire either, but you need a paid plan to buy them and the plan's own credits reset.
 
 ### Do Midjourney hours expire?
 Yes. The fast hours in a monthly plan don't roll over, and extra hours you buy at $4 each last 60 days. Hours you earn on the site last 30 days.

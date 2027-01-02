@@ -31,7 +31,7 @@ What matters more for an agency than for a single business:
 | Libertino | Pictures, video, voice and posting from a chat | Yes, 30 accounts | $59/month plus credits |
 | Canva | Designs in each client's style | Yes, on paid plans, 7 networks reported | About $25 per person/month |
 | Blotato | AI posts on a flat plan | Yes, 50 accounts | $97/month |
-| Capybaroar | Posting, inbox and approvals, run by an AI | Yes, 30 accounts | $99/month plus credits |
+| Capybaroar | Posting, inbox and approvals, run by an AI | Yes, 40 accounts | $49/month plus credits |
 | ContentStudio | AI media, calendar and client workspaces | Yes, 25 accounts | $139/month |
 | Predis.ai | Ads and posts from a brief | Yes, 20 accounts | About $79/month |
 | Simplified | Design, video and scheduling together | Yes, 30 accounts | $199/month |
@@ -54,7 +54,7 @@ Libertino is an AI studio with social posting, used from inside a chat such as C
 
 The Agency plan is one $59 bill for 30 connected accounts and up to 3,000 posts a month. Each further account is $3. Making things comes out of prepaid credits, which don't expire, so a slow January doesn't waste anything. You can also see how posts did.
 
-Its limits are real for an agency. It has no seats for a team, no client approval flow, no calendar view and no inbox. Finished files are kept for 30 days and then deleted, so save the client's work somewhere of your own. And a few models have their own rules about commercial use, which it tells you before you start.
+Its limits are real for an agency. It has no seats for a team, no client approval flow and no inbox. Finished files are kept for 30 days and then deleted, so save the client's work somewhere of your own. And a few models have their own rules about commercial use, which it tells you before you start.
 
 **Pros:**
 - One bill for 30 accounts, with a price shown before each item
@@ -121,21 +121,21 @@ Its $97 plan had 40 accounts until November 24, 2026, and older reviews still sa
 
 Capybaroar is a social media manager you run from Claude, ChatGPT or a dashboard, made by the same team as Libertino. It covers the steps Libertino leaves out. Clients approve each post before it goes out, comments arrive in an inbox, and you can send a report as a link or a PDF.
 
-On Agency there's a separate brand for each of your six clients and a credit limit you can set per brand, so the dance school's video ideas don't eat the garden center's budget. Pictures, video and voices are pay as you go, with 17 engines to choose from. If you only want to make media and post it, Libertino costs $40 a month less for the same 30 accounts.
+Pro has room for 40 accounts and 15 brands, so six clients with 30 accounts fit in it at $49. Agency adds a credit limit for each brand, so the dance school's video ideas don't eat the garden center's budget. Pictures, video and voices are pay as you go, with 17 engines to choose from. For posting alone that's $10 a month less than Libertino's Agency plan. Libertino's side of the scale is the making: more than 200 models, and editing in the same chat.
 
 **Pros:**
-- Unlimited people and brands on Agency
+- Unlimited people from Pro, and unlimited brands on Agency
 - Approvals and client reports from Pro
 - Reports with your own logo on Agency
 
 **Cons:**
 - No numbers for TikTok, so that part of a client report stays empty
 - YouTube posts have to be sent from the calendar, not by the AI
-- Above 30 accounts you have to ask for a price
+- Above 200 accounts you have to ask for a price
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Pro: $49, 5 accounts, 5 brands
-- Agency: $99, 30 accounts, unlimited brands, plus credits for media
+- Pro: $49, 40 accounts, 15 brands, plus credits for media
+- Agency: $99, 200 accounts, unlimited brands, plus credits for media
 
 ### 5. ContentStudio
 
@@ -359,7 +359,7 @@ Now compare that with other ways to do the same month:
 
 - **Blotato Team** is $97, if 7,500 credits cover 54 pictures and 18 clips. The trial will tell you.
 - **Sendible Premium plus Libertino credits** is $199 plus $26.28, so $225.28. You make the media in a chat without our posting plan and use Sendible for approvals and the inbox.
-- **Capybaroar Agency plus credits** is $99 and whatever the media costs there. It includes the inbox and the approvals, which the first sum doesn't.
+- **Capybaroar Pro plus credits** is $49 and whatever the media costs there. It includes the inbox and the approvals, which the first sum doesn't.
 - **Canva Business for two people plus Buffer Team** is $50 plus $195 for 30 accounts, or $245, with much more work done by hand.
 
 Sprout Social's [cost guide](https://sproutsocial.com/insights/social-media-management-cost/) puts a small business social program at $500 to $5,000 a month, so in every version the software is a small part of what you'd charge.
@@ -384,7 +384,7 @@ If clients approve and comment, build around Sendible and let the AI tools feed 
 If you make and post the content alone, a tool that does both saves the most time, so Libertino or Blotato. If clients approve posts, pair any media tool with a scheduler that has approvals, such as Sendible, or pick one that makes media and has approvals, like Capybaroar, ContentStudio or Simplified.
 
 ### Can one tool handle 30 client accounts?
-Yes. Libertino's Agency plan includes 30 for $59, Blotato's Team plan includes 50 for $97, Capybaroar's Agency plan includes 30 for $99, and Sendible Premium has room for 42 accounts across 7 clients at $199.
+Yes. Libertino's Agency plan includes 30 for $59, Blotato's Team plan includes 50 for $97, Capybaroar's Pro plan includes 40 for $49, and Sendible Premium has room for 42 accounts across 7 clients at $199.
 
 ### Is it allowed to use AI pictures for clients?
 Usually, on a paid plan. Free plans often leave out commercial use, and some models have their own terms. Check the plan's license, and put a line about AI in your client contract.

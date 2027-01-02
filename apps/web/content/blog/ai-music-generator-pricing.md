@@ -34,7 +34,7 @@ Each row is a paid option most small buyers would look at first, and every song 
 
 These figures assume you use the whole plan. Download three songs in a month on Suno Pro and each one cost you $3.33.
 
-Two names are missing. Udio has plans from about $10 a month, but by the latest reports its songs can't be downloaded, so there's no price per finished file to give. Mubert's plans start at $14, but its own pages disagree about how many tracks you get.
+Two names are missing. Udio has plans from about $10 a month, but by the latest reports its songs can't be downloaded, so there's no price per finished file to give. Mubert's plans start at $14 for 100 tracks a month, but that plan isn't for commercial use.
 
 ## Attempts or downloads: what are you paying for?
 

@@ -263,9 +263,9 @@ WellSaid is an AI voiceover studio for companies and training content.
 
 **Best for:** training videos with many rounds of corrections
 
-It counts downloads, and nothing before that. If the safety officer, the lawyer and the manager each want one word changed, you can regenerate all afternoon and download once. The Starter plan is reported at $19 a month for 20 downloaded minutes, so the bike shop's 18 would just fit.
+It counts downloads, and nothing before that. If the safety officer, the lawyer and the manager each want one word changed, you can regenerate all afternoon and download once. WellSaid's [pricing page](https://www.wellsaid.io/ai-voice-pricing) no longer lists prices, so you have to ask for a quote.
 
-You pay for that calm. At $0.95 a minute, Starter is the most expensive of the voice-only plans on this page, and Pro brings it to about $0.27.
+That makes it hard to compare for one bike shop. In December its first plan was still reported at $19 a month for 20 downloaded minutes, which would just have fit the shop's 18. Ask whether anything that size exists today.
 
 **Pros:**
 - Unlimited fussing before you download
@@ -273,13 +273,11 @@ You pay for that calm. At $0.95 a minute, Starter is the most expensive of the v
 - A clear focus on training
 
 **Cons:**
-- Expensive minutes on Starter
-- Business is billed yearly only
-- Extra-minute prices aren't public
+- No public prices
+- You have to contact the company before you can budget
 
-**Pricing (reported):**
-- Starter: $19/month, or $10 paid yearly
-- Pro: $49/month, or $33 paid yearly, 180 minutes a month
+**Pricing:**
+- On request
 
 ### 11. Fish Audio
 
@@ -366,7 +364,7 @@ A person with one video to finish shouldn't start here, since there's no editor 
 | Fliki | $28 plan | It builds the video around the voice | $28 plan |
 | Pictory | $29 plan | It builds the video around the voice | Couldn't confirm |
 | Speechify Studio | $100 a year | Couldn't confirm | $100 a year |
-| WellSaid | $19 plan | Couldn't confirm | Ask for your use |
+| WellSaid | On request | Couldn't confirm | Ask for your use |
 | Fish Audio | $15 plan | Not that we found | Paid plans |
 | Cartesia | $5 plan | Not that we found | $5 plan |
 | Gemini TTS | About $0.49 from January 1 | No | Paid API |

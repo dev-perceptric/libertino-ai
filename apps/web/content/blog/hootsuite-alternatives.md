@@ -44,7 +44,7 @@ Our example is a family company with three small hotels. It has 10 accounts and 
 | Libertino | $59 + media | Agency, one login | No |
 | SocialPilot | about $50 | Standard, 3 users, 15 accounts | Yes |
 | Sendible | $99 | Plus, unlimited users | Yes |
-| Capybaroar | $99 + media | Agency, unlimited people, 30 accounts | Yes |
+| Capybaroar | $29 + media | Creator, 5 people, 15 accounts | Yes |
 | Loomly | $65 | Starter, 3 users, 12 accounts | Yes |
 | Social Champ | $59 | Professional, 5 users, 12 accounts | Yes |
 | ContentStudio | $89 | Advanced, plus 1 user and 1 workspace | Yes |
@@ -67,7 +67,7 @@ If the hotels paid yearly, Hootsuite would be $297 a month and SocialPilot $42.5
 
 Libertino is an AI studio with social posting that you use from inside a chat such as Claude, and we make it. The hotel's marketing manager could upload last summer's terrace photo, ask for a short clip with a voiceover in a friendly tone, and have it posted to the accounts of all three hotels on Friday. She'd see the price first and the post before it goes out.
 
-Now the other side. The two receptionists would have nothing to do here, because there's no inbox. It has no team seats, no approvals and no calendar view. It shows how your posts did, and that isn't the same as Hootsuite's reports for a board meeting. If two or more of those matter to you, go to number 2.
+Now the other side. The two receptionists would have nothing to do here, because there's no inbox. It has no team seats and no approvals. It shows how your posts did, and that isn't the same as Hootsuite's reports for a board meeting. If two or more of those matter to you, go to number 2.
 
 **Pros:**
 - Makes the media and posts it
@@ -136,7 +136,7 @@ A Priority Inbox is on every plan, though several reviews say it doesn't cover X
 
 Capybaroar is a social media manager with an inbox, approvals and reports, run from Claude, ChatGPT or its own dashboard. We make it too, and unlike Libertino it was built for the receptionists as well. They'd all see the same messages, start from a suggested reply and correct it before sending.
 
-Look at where your guests write. Direct messages work on Instagram, Facebook and Mastodon. For X, YouTube, LinkedIn Pages, Threads and Bluesky it's comments and mentions, and TikTok isn't in the inbox at all. The three hotels need the $99 plan because they have 10 accounts, and there's no plan between 5 and 30.
+Look at where your guests write. Direct messages work on Instagram, Facebook and Mastodon. For X, YouTube, LinkedIn Pages, Threads and Bluesky it's comments and mentions, and TikTok isn't in the inbox at all. The three hotels fit in the $29 plan, which has 15 accounts, 5 people and 5 brands. They'd move to Pro at $49 if somebody has to approve the posts.
 
 **Pros:**
 - Unlimited people from Pro
@@ -149,9 +149,9 @@ Look at where your guests write. Direct messages work on Instagram, Facebook and
 - Not made for a customer service department with shifts and response targets
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Creator: $29, 3 accounts, 3 people
-- Pro: $49, 5 accounts, unlimited people
-- Agency: $99, 30 accounts, unlimited people
+- Creator: $29, 15 accounts, 5 people
+- Pro: $49, 40 accounts, unlimited people
+- Agency: $99, 200 accounts, unlimited people
 
 ### 5. Loomly
 

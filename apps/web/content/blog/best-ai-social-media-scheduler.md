@@ -33,7 +33,7 @@ These are monthly prices divided by the number of connected accounts, before tax
 | Blotato | $5.80 | $3.23 | Yes, monthly credits | Yes | Instagram and Facebook |
 | Buffer | $6.00 | $4.50 | Not listed | Yes | Yes |
 | Postiz | $5.80 | $1.63 | Yes, monthly limits | Yes | Couldn't confirm |
-| Capybaroar | $9.80 | $3.30 | Yes, paid per item | Yes | Yes, on 8 networks |
+| Capybaroar | $5.80 | $1.63 | Yes, paid per item | Yes | Yes, on 8 networks |
 | Ocoya | $5.80 | $6.63 | Couldn't confirm | Yes | Team plan |
 | ContentStudio | $5.80 | $5.63 | Yes, monthly credits | Yes | From Advanced |
 | Predis.ai | about $6.40 | about $8.30 | Yes, monthly credits | Yes | Couldn't confirm |
@@ -61,7 +61,7 @@ There are more than 200 models behind it, and you pay for each thing you make. T
 - Credits never expire
 
 **Cons:**
-- No comment inbox, calendar view or approvals
+- No comment inbox or approvals
 - No free trial or free credits
 - In ChatGPT it works on Business, Enterprise and Edu plans only for now
 
@@ -145,7 +145,7 @@ At 30 accounts it costs $49, the lowest fixed price in this list. Running it you
 
 Capybaroar is a social media manager you run from Claude, ChatGPT or its own dashboard, and it's made by the same team as Libertino. It has the parts our other product lacks: a calendar, an inbox and client approvals. What your AI writes is saved as a draft until you approve it or tell it to schedule.
 
-It connects to 14 networks, Mastodon, Discord and Telegram among them. YouTube has a catch: you can schedule to it from the calendar, but not from the AI chat. Pictures and video are paid from credits as you go, and unused credits stay valid for up to 12 months. With exactly 5 accounts it's a poor deal, because Creator stops at 3 and Pro costs $49. At 30 accounts the price looks a lot better.
+It connects to 14 networks, Mastodon, Discord and Telegram among them. YouTube has a catch: you can schedule to it from the calendar, but not from the AI chat. Pictures and video are paid from credits as you go, and unused credits stay valid for up to 12 months. With 5 accounts it costs the same $29 as most tools here, and Creator still has ten places free. Thirty accounts fit in Pro at $49, which is $1.63 each.
 
 **Pros:**
 - Inbox and calendar on every plan
@@ -153,15 +153,15 @@ It connects to 14 networks, Mastodon, Discord and Telegram among them. YouTube h
 - Unlimited posts
 
 **Cons:**
-- Only 3 accounts on the $29 plan
+- One X account and 100 X posts a month on the $29 plan
 - No numbers for TikTok, Discord, Telegram or WordPress
 - Direct messages only on Instagram, Facebook and Mastodon
 - No free plan
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Creator: $29, 3 accounts, 1 brand
-- Pro: $49, 5 accounts, 5 brands
-- Agency: $99, 30 accounts, unlimited brands
+- Creator: $29, 15 accounts, 5 brands
+- Pro: $49, 40 accounts, 15 brands
+- Agency: $99, 200 accounts, unlimited brands
 
 ### 6. Ocoya
 
@@ -381,7 +381,7 @@ Yes. Buffer's free plan has 3 accounts and an AI writing assistant. Social Champ
 Not alone, but they can through a connected tool. All 13 tools here offer some connection to AI chats. We compare the ones made for posting in our list of [MCP servers for social media](/blog/best-mcp-servers-for-social-media/).
 
 ### What is the cheapest AI scheduler for 30 accounts?
-Postiz has the lowest fixed price at $49 a month. Libertino's Agency plan is $59, with pictures and video paid separately. Blotato's Team plan is $97 with AI credits included, and Capybaroar's Agency plan is $99 plus credits. Metricool can be as low as $25 if the 30 accounts belong to five brands.
+Postiz and our own Capybaroar share the lowest fixed price, $49 a month, with Capybaroar's pictures and video paid separately. Libertino's Agency plan is $59, also without the media, and Blotato's Team plan is $97 with AI credits included. Metricool can be as low as $25 if the 30 accounts belong to five brands.
 
 ### Which AI schedulers can answer comments?
 Buffer, Metricool, Social Champ, Capybaroar, FeedHive, Blotato (for Instagram and Facebook), Ocoya on its Team plan, ContentStudio from Advanced and Hootsuite from Standard. Libertino can't, so you'd keep answering people in the apps themselves.

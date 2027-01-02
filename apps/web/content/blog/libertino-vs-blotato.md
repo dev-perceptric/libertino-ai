@@ -115,7 +115,7 @@ What we can say is that Libertino is built around making things and Blotato is b
 - **A check on product pictures,** so the result is compared with your original photo.
 - **A preview of every post,** each time, as a fixed rule.
 
-Neither of the two is the right tool for a team with a sign-off process. Blotato's own comparison posts say it has no client approvals, though one outside review claims otherwise. We have none, and no team seats or calendar view either. For that, look at Sendible or SocialPilot in our list of [schedulers for agencies](/blog/best-social-media-scheduler-for-agencies/).
+Neither of the two is the right tool for a team with a sign-off process. Blotato's own comparison posts say it has no client approvals, though one outside review claims otherwise. We have none, and no team seats either. For that, look at Sendible or SocialPilot in our list of [schedulers for agencies](/blog/best-social-media-scheduler-for-agencies/).
 
 ## Which one should you choose?
 

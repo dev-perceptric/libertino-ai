@@ -53,11 +53,11 @@ Our example is a wedding photographer with two brands, one for weddings and one 
 | RecurPost | $37 | Personal with 5, plus 3 | No |
 | Later | about $50 | Growth, 2 social sets | Unclear |
 | Blotato | $44 | Solo with 5, plus 3 | No |
-| Capybaroar | $99 + media | Agency, up to 30 | No |
+| Capybaroar | $29 + media | Creator, up to 15 | No |
 | Zoho Social | about $57 | Professional, plus 1 brand | Yes, without scheduling |
 | Typefully | Doesn't fit | None of the 4 networks | Yes |
 
-Two things stand out. Our own two products have the highest prices for 8 accounts, because their smaller plans stop at 5. And the tools that count by brand or set (Metricool, Pallyy, Later and Zoho Social) are only cheap if your accounts are spread neatly across networks. Eight Instagram accounts would be a different story.
+Two things stand out. Our own Libertino has the highest price for 8 accounts, because its smaller plan stops at 5, while our other product, Capybaroar, is one of the cheapest. And the tools that count by brand or set (Metricool, Pallyy, Later and Zoho Social) are only cheap if your accounts are spread neatly across networks. Eight Instagram accounts would be a different story.
 
 ## The 14 best Buffer alternatives
 
@@ -75,7 +75,7 @@ Buffer starts where the media is finished. We start earlier. If your phone alrea
 - Editing and captions by asking for them
 
 **Cons:**
-- No inbox, calendar view or approvals
+- No inbox or approvals
 - No free plan or trial
 - 6 to 10 accounts cost more than on most rivals
 
@@ -317,7 +317,7 @@ Read only recent reviews of it. The plans changed on November 24, 2026, and the 
 
 Capybaroar is a social media manager you can run from Claude, ChatGPT or a dashboard, and it's made by the same team as Libertino. You can ask for a week of posts with pictures, look at them on a calendar, and approve them one by one. Comments come back to an inbox, as they do in Buffer.
 
-The honest problem is the size of the plans. Creator has 3 accounts and Pro has 5, so with 8 the photographer lands on Agency at $99, the highest bill in the table. She'd have 22 empty places. With up to five accounts it's a fairer comparison, and Buffer is still cheaper for plain scheduling.
+The photographer's 8 accounts fit in Creator at $29, with 7 places free, and that's $19 a month less than Buffer Essentials. Two things move the sum. Pictures and video cost extra, and if a couple has to approve their wedding post inside the tool, she needs Pro at $49. With three or four accounts, Buffer is still cheaper for plain scheduling.
 
 **Pros:**
 - Makes pictures, video and voices, paid as you go
@@ -326,13 +326,13 @@ The honest problem is the size of the plans. Creator has 3 accounts and Pro has 
 
 **Cons:**
 - No free plan
-- Very expensive for 6 to 15 accounts
+- Costs more than Buffer if you have four accounts or fewer
 - Pinterest comments and TikTok numbers aren't available
 
 **Pricing ([monthly, 20% less if paid yearly](https://capybaroar.com/pricing)):**
-- Creator: $29, 3 accounts
-- Pro: $49, 5 accounts
-- Agency: $99, 30 accounts
+- Creator: $29, 15 accounts
+- Pro: $49, 40 accounts
+- Agency: $99, 200 accounts
 
 ### 13. Zoho Social
 

@@ -350,7 +350,7 @@ Mubert Render is an AI generator of background tracks for videos, apps and strea
 
 Tracks can run up to 25 minutes on Pro, a limit that only Loudly's 30 minutes beats on this list. For a live stream of a four-hour board game, that's a kindness to everyone.
 
-The plan names are a trap, however. Creator, at $14 a month, is described as non-commercial, so a café with a monetized channel needs Pro at $39. Client work and apps need Ultra. [Mubert's own pages](https://mubert.com/render/pricing) also give different numbers for how many tracks are included, so ask before paying for a year.
+The plan names are a trap, however. Creator, at $14 a month, is described as non-commercial, so a café with a monetized channel needs Pro at $39. Client work and apps need Ultra. [Its pricing page](https://mubert.com/render/pricing) lists 100 tracks a month on Creator, 500 on Pro and 1,000 on Ultra.
 
 **Pros:**
 - Tracks up to 25 minutes
@@ -360,12 +360,12 @@ The plan names are a trap, however. Creator, at $14 a month, is described as non
 **Cons:**
 - No commercial use on the $14 plan
 - Attribution required on the free plan
-- Track limits aren't clear
+- Tracks can't go on Spotify or other streaming services
 
 **Pricing:**
-- Creator: $14/month, or $11.67 paid yearly
-- Pro: $39/month, or $32.49 paid yearly
-- Ultra: $89/month, or $62.50 paid yearly
+- Creator: $14/month, or $11.67 paid yearly, 100 tracks
+- Pro: $39/month, or $32.49 paid yearly, 500 tracks
+- Ultra: $89/month, or $62.50 paid yearly, 1,000 tracks
 
 ## Suno alternatives compared
 
